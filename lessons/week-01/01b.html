@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="基础设施系统工程 01B：在 Envoy、Go 和 MySQL 中复现超时，核对事务终态与重试副作用">
+<title>01B · 跑一次真实对照：504 后如何证明订单状态？</title>
+<style>
+:root {
+  --page:#f5f7fa; --surface:#fff; --text:#172033; --muted:#475467; --border:#d8dfe8;
+  --accent:#1d4ed8; --blue:#eef3ff; --success:#166534; --green:#edf7f0; --danger:#991b1b;
+  --red:#fff0f0; --warning:#854d0e; --amber:#fff7e5; --radius:12px;
+  --mono:ui-monospace,"SF Mono",Consolas,monospace;
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--page);color:var(--text);font-size:16px;line-height:1.65}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(28px,3vw,36px);letter-spacing:-.025em;line-height:1.3}
+h2 {font-size:20px;line-height:1.4}
+h3 {font-size:16px;line-height:1.5}
+p {max-width:46em}
+a {color:var(--accent);text-underline-offset:3px}
+button,input,select {font:inherit;color:inherit}
+button,select,summary {cursor:pointer}
+button:disabled {opacity:.48;cursor:default}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+code,.mono {font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.muted {color:var(--muted)}
+.small {font-size:13px}
+.topbar {background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar-inner {max-width:1280px;margin:auto;padding:14px 32px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand {font-size:14px;font-weight:700}
+.nav {display:flex;gap:20px;font-size:13px;flex-wrap:wrap}
+.nav a {text-decoration:none;color:var(--muted)}
+main {max-width:1280px;margin:auto;padding:28px 32px 48px}
+.headline {margin:0 0 20px}
+.course-id {color:var(--accent);font-size:13px;font-weight:650;margin-bottom:7px}
+.headline p {margin-top:8px;color:var(--muted)}
+.card {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-width:0}
+.pad {padding:20px 24px}
+.guide {display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-bottom:16px}
+.guide h2 {font-size:17px}
+.guide ul {margin:8px 0 0;padding-left:20px;font-size:15px}
+.route {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.route a {display:flex;flex-direction:column;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:8px;text-decoration:none;background:#f8fafc;line-height:1.45;font-size:14px}
+.route span {font-size:12px;color:var(--muted)}
+.guide-check {margin-top:10px;border-top:1px solid var(--border);padding-top:10px;grid-column:1/-1;font-size:15px}
+.workbench {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start}
+.head {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tag {display:inline-flex;align-items:center;white-space:nowrap;gap:6px;border:1px solid #d2def8;background:var(--blue);color:var(--accent);padding:3px 9px;font-size:12px;font-weight:650;border-radius:6px}
+.tag::before {content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+.tag.amber {color:var(--warning);background:var(--amber);border-color:#e4cf9a}
+.scenes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:4px;background:#f1f4f8;border-radius:9px;margin-bottom:10px}
+.scenes button {border:1px solid transparent;border-radius:7px;background:transparent;min-height:44px;font-weight:650;font-size:13px;line-height:1.3;padding:6px 3px;color:var(--muted)}
+.scenes button[aria-pressed=true] {background:white;color:var(--accent);border-color:#b7c8f3}
+.scene-note {font-size:14px;color:var(--muted);margin:10px 0}
+.predict {padding:12px 14px;border:1px solid var(--border);border-radius:9px;background:#f8fafc;margin:12px 0}
+.predict h3 {margin-bottom:8px}
+.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field {display:block;font-size:13px;font-weight:600}
+.field select {display:block;width:100%;min-height:44px;border:1px solid #64748b;border-radius:7px;background:white;padding:6px;margin-top:4px;font-size:14px}
+.predict-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btn {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #64748b;background:white;border-radius:8px;font-size:13px;font-weight:650;gap:6px;text-decoration:none}
+.btn.primary {background:var(--accent);color:white;border-color:var(--accent)}
+.btn.ghost {border-color:var(--border)}
+.btn:hover:not(:disabled) {box-shadow:0 0 0 1px #b9c7e4}
+.lanes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 0}
+.node {position:relative;border:1px solid var(--border);border-radius:9px;padding:11px 6px;text-align:center;font-size:14px;background:#f8fafc;line-height:1.45}
+.node:not(:last-child)::after {content:"›";position:absolute;right:-8px;margin-right:-1px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px}
+.node.active {border-color:#92abe9;background:var(--blue);color:#244b9b}
+.node b {display:block}
+.node small {display:block;font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.timeline {list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.timeline li {display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;padding:10px 13px;min-height:40px;border-top:1px solid var(--border);font-size:14px;align-items:start}
+.timeline li:first-child {border-top:0}
+.timeline li.current {background:var(--blue);color:#244b9b}
+.timeline li.pending {color:var(--muted)}
+.timeline .ordinal {font-family:var(--mono);color:var(--muted);font-size:12px}
+.timeline strong {display:block}
+.timeline span.detail {display:block;color:var(--muted);font-size:13px}
+.controls {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.controls .position {margin-left:auto;color:var(--muted);font-size:13px}
+.notice {font-size:13px;color:var(--muted);min-height:20px;margin-top:7px}
+.side h2 {font-size:18px}
+.fact {padding:13px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;margin-bottom:10px}
+.fact .label {font-size:12px;color:var(--muted)}
+.fact strong {display:block;font-size:22px;line-height:1.4;margin:5px 0;font-weight:700}
+.fact p {font-size:13px;color:var(--muted)}
+.metric-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.metric {padding:10px 12px;border:1px solid var(--border);border-radius:9px;min-width:0}
+.metric span {display:block;font-size:12px;color:var(--muted)}
+.metric b {font-size:19px;font-family:var(--mono);overflow-wrap:anywhere}
+.actual-box {border-top:1px solid var(--border);padding-top:13px;margin-top:12px}
+.actual-box p {font-size:14px;color:var(--muted);margin:7px 0}
+.file {display:block;width:100%;min-height:44px;font-size:13px;padding:5px 0}
+.file::file-selector-button {margin-right:7px;min-height:36px;border:1px solid #64748b;border-radius:7px;background:white;color:var(--text);cursor:pointer}
+.badge {display:inline-block;font-size:12px;font-weight:650;line-height:1.4;padding:3px 7px;border-radius:5px;background:var(--amber);color:var(--warning)}
+.badge.ok {background:var(--green);color:var(--success)}
+.badge.bad {background:var(--red);color:var(--danger)}
+.explain-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.mechanism {padding:14px 0;border-top:1px solid var(--border)}
+.mechanism h3 {margin-bottom:5px}
+.mechanism p,.tradeoff p {font-size:15px;color:var(--muted)}
+.evidence-line {border-left:3px solid #a7bdf0;padding:8px 10px;background:#f8fafc;margin:7px 0;border-radius:4px;font-size:14px}
+.tradeoff {padding:13px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;margin-top:10px}
+.tradeoff p {margin-top:6px}
+.table-wrap {overflow:auto}
+table {border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td {padding:10px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+thead th {font-size:12px;color:var(--muted);background:#f8fafc}
+tbody th {font-weight:650}
+.table-wrap td {font-variant-numeric:tabular-nums}
+.note {font-size:13px;color:var(--muted);margin-top:9px}
+.expand-card {margin-top:16px;padding:0 24px}
+.expand-card>summary {min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:17px;font-weight:700}
+.expand-card>summary::-webkit-details-marker {display:none}
+.expand-card>summary::after {content:"＋";color:var(--muted);font-weight:400;font-size:20px}
+.expand-card[open]>summary::after {content:"−"}
+.expand-body {border-top:1px solid var(--border);padding:18px 0 24px}
+.meta {margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+.handout-article {max-width:36em;margin:auto;font-size:17px;line-height:1.8;overflow-wrap:anywhere}
+.handout-article h3 {font-size:20px;line-height:1.5;margin:28px 0 12px}
+.handout-article h3:first-child {margin-top:0}
+.handout-article p {margin:0 0 14px;max-width:none}
+.handout-article p:last-child {margin-bottom:0}
+.lab {margin-top:16px}
+.lab h3 {margin:14px 0 7px}
+.lab p {font-size:15px;color:var(--muted);margin:6px 0}
+.codebox {border:1px solid var(--border);background:#f8fafc;border-radius:9px;margin:10px 0;overflow:hidden}
+pre {margin:0;padding:12px 14px;overflow:auto;color:#20365c;font:13px/1.6 var(--mono);white-space:pre}
+.codeheader {border-bottom:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.lab-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab-item {border:1px solid var(--border);border-radius:9px;padding:14px;min-width:0}
+.lab-item h3 {margin-top:0}
+.lab-item p {font-size:14px}
+.lab-steps {margin:8px 0;padding-left:21px;font-size:15px}
+.lab-steps li {margin:8px 0}
+.source-list {padding-left:20px;font-size:14px;overflow-wrap:anywhere}
+.source-list li {margin:8px 0}
+.review-card {margin-top:16px}
+.review-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.review-grid details {padding:14px;border:1px solid var(--border);border-radius:9px;background:#f8fafc;min-width:0}
+.review-grid summary {font-size:15px;font-weight:650;min-height:44px}
+.review-grid p {font-size:14px;margin-top:10px;color:var(--muted)}
+.checks label {display:flex;gap:9px;min-height:44px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);font-size:15px}
+.checks input {width:18px;height:18px;margin:4px 0 0;flex:none;accent-color:var(--accent)}
+footer {font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--border);padding-top:12px}
+[hidden] {display:none!important}
+@media(max-width:1079px) {
+  .workbench {grid-template-columns:1fr}
+  .metric-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:750px) {
+  .topbar-inner, main {padding-left:16px;padding-right:16px}
+  .topbar-inner {align-items:flex-start;flex-direction:column;gap:6px}
+  .nav {gap:14px}
+  .guide,.explain-grid,.lab-grid,.review-grid {grid-template-columns:1fr}
+  .guide-check {grid-column:1}
+  .pad {padding:16px}
+  .expand-card {padding:0 16px}
+  .metric-grid {grid-template-columns:1fr 1fr}
+  .handout-article {font-size:16px}
+  .handout-article h3 {font-size:18px}
+  .scenes {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .node {font-size:12px;padding:10px 4px}
+  .node small {font-size:11px}
+  .form-grid {grid-template-columns:1fr}
+  .route {gap:5px}
+  .route a {padding:8px 5px;font-size:13px}
+  .controls .position {width:100%;text-align:right}
+  .meta {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand">Modern Backend Infrastructure Engineering</div>
+  <nav class="nav" aria-label="本课导航"><a href="../../index.html">课程目录</a><a href="#experiment">实验</a><a href="#handout">讲义</a><a href="#review">复习</a></nav>
+</div></header>
+<main>
+  <header class="headline">
+    <div class="course-id">W01 / 01B · K01 截止时间、取消与未知结果</div>
+    <h1>跑一次真实对照：504 后如何证明订单状态？</h1>
+    <p>在同一套 Envoy、Go 订单 API、MySQL 环境中改变故障时点，用代理日志、应用阶段与主库查询建立证据链。</p>
+  </header>
+  <section class="card pad guide" aria-labelledby="guide-title">
+    <div><h2 id="guide-title">学完你能</h2>
+      <ul><li>控制提交前、提交后两个故障点，并确认注入位置。</li><li>按 request_id 连接客户端响应、代理 attempt、事务终态与主库对账。</li><li>用同键重试和不同意图反证检验副作用边界。</li></ul>
+    </div>
+    <div><h2>学习路径 · 50 分钟</h2>
+      <div class="route"><a href="#experiment">基线<span>8 分钟</span></a><a href="#workbench">注入与重试<span>18 分钟</span></a><a href="#source-trace">源码<span>12 分钟</span></a><a href="#review">对账复位<span>12 分钟</span></a></div>
+      <p class="small muted">产出：一份带实际 run ID、原始观测和结论的证据卡。首次镜像下载时间另计。</p>
+    </div>
+    <p class="guide-check"><b>先回想 01A</b>　如果客户端同样收到 504，哪个信号能帮助你判断原事务是否提交？先预测，再按实验组检查证据。</p>
+  </section>
+
+  <div class="workbench" id="workbench">
+    <section class="card pad" aria-labelledby="exercise-title">
+      <div class="head"><h2 id="exercise-title">对照演练</h2><span class="tag amber">实验假设</span></div>
+      <div class="scenes" role="group" aria-label="选择对照组">
+        <button type="button" data-scene="normal" aria-pressed="true">基线</button>
+        <button type="button" data-scene="before" aria-pressed="false">提交前</button>
+        <button type="button" data-scene="after" aria-pressed="false">提交后</button>
+        <button type="button" data-scene="conflict" aria-pressed="false">不同意图</button>
+        <button type="button" data-scene="recover" aria-pressed="false">恢复</button>
+      </div>
+      <p id="scene-note" class="scene-note"></p>
+      <div class="predict">
+        <h3>先写下预测</h3>
+        <div class="form-grid">
+          <label class="field">首次客户端结果<select id="prediction-status"><option value="">选择预测</option><option value="200">HTTP 200</option><option value="504">HTTP 504</option><option value="unknown">结果未知</option></select></label>
+          <label class="field">首次事务结束后，订单 / Outbox<select id="prediction-count"><option value="">选择预测</option><option value="0">0 / 0</option><option value="1">1 / 1</option><option value="unknown">证据待确认</option></select></label>
+        </div>
+        <div class="predict-actions"><button type="button" class="btn" id="save-prediction">保存预测</button><span class="small muted" id="prediction-feedback" role="status">选择后再逐步揭晓。</span></div>
+      </div>
+      <div class="lanes" aria-label="客户端、Envoy、Go API、MySQL 四个独立观测点">
+        <div class="node" data-lane="client"><b>客户端</b><small id="lane-client">发起请求</small></div>
+        <div class="node" data-lane="envoy"><b>Envoy</b><small id="lane-envoy">600 ms</small></div>
+        <div class="node" data-lane="api"><b>Go API</b><small id="lane-api">业务执行</small></div>
+        <div class="node" data-lane="db"><b>MySQL</b><small id="lane-db">事务状态</small></div>
+      </div>
+      <ol class="timeline" id="timeline" aria-label="预期实验步骤"></ol>
+      <div class="controls">
+        <button type="button" class="btn ghost" id="prev">上一步</button>
+        <button type="button" class="btn primary" id="next">下一步 →</button>
+        <button type="button" class="btn" id="play" aria-label="播放">播放</button>
+        <button type="button" class="btn ghost" id="reset">复位</button>
+        <span class="position mono" id="position"></span>
+      </div>
+      <p id="notice" class="notice" role="status">当前为简化的实验假设。先保存预测，逐步观察。</p>
+      <p class="note">图按事件顺序排列，不代表实测时间间隔。600 ms、1.5 s、2 s 是教学配置；取消到达、事务及响应耗时由真实运行决定。</p>
+    </section>
+
+    <aside class="card pad side" aria-labelledby="evidence-title">
+      <div class="head"><h2 id="evidence-title">证据面板</h2><span class="tag amber">假设 / 导入实测</span></div>
+      <div class="fact"><span class="label">当前步骤预期客户端状态</span><strong id="client-result">待发送</strong><p id="client-hint">尚无客户端观测。</p></div>
+      <div class="metric-grid">
+        <div class="metric"><span>预期事务终态</span><b id="expected-terminal">?</b></div>
+        <div class="metric"><span>预期上游尝试数</span><b id="expected-attempt">?</b></div>
+        <div class="metric"><span>预期订单行</span><b id="expected-orders">?</b></div>
+        <div class="metric"><span>预期 Outbox 行</span><b id="expected-outbox">?</b></div>
+      </div>
+      <div class="actual-box">
+        <h3>导入按实验组采集的证据</h3>
+        <p>运行下方实验脚本后，导入 evidence.json，可同时选择多份。页面本地解析，不会上传文件。</p>
+        <label for="import-evidence" class="small muted">选择实验记录 JSON</label>
+        <input id="import-evidence" class="file" type="file" accept=".json,application/json" multiple>
+        <p class="notice" id="import-status" role="status">尚无本地导入记录。本课发布时未运行真实三组件实验。</p>
+        <div id="actual-summary"></div>
+        <details id="raw-details" hidden><summary class="small">查看原始阶段日志与查询记录</summary><div class="codebox"><pre id="raw-evidence"></pre></div></details>
+      </div>
+    </aside>
+  </div>
+
+  <div class="explain-grid" id="mechanisms">
+    <section class="card pad">
+      <div class="head"><h2>取证的三个边界</h2><span class="small muted">K01</span></div>
+      <div class="mechanism"><h3>入口 · 504 只记录这一层的结果</h3><p>路由时限耗尽时，Envoy 终止在途上游请求。无自动重试的实验组应检查本地 504、响应详情与上游尝试数。</p><div class="evidence-line">记录：response_code、response_code_details、upstream_attempts。区分 curl 自己超时的 000。</div></div>
+      <div class="mechanism"><h3>应用 · 注入点与终态决定可证伪性</h3><p>提交前挂起在两次 INSERT 之后且 COMMIT 之前，收到取消或达到 2 秒上限即显式回滚。提交后挂起在 COMMIT 返回成功之后，首个响应头尚未写出。</p><div class="evidence-line">记录：before_commit_wait / after_commit_wait、commit_ok / rollback_ok、attempt_end。缺少终态时保持未知。</div></div>
+      <div class="mechanism"><h3>数据库 · 独立查询确认业务状态</h3><p>等待应用终态后用独立 MySQL 客户端按 request_id 查订单与 Outbox。随后保持相同键和意图重试，检查行数和已有订单 ID。</p><div class="evidence-line">记录：orders、outbox、order_id。对账时两个结果都必须记录。</div></div>
+      <div class="tradeoff"><b>工程取舍</b><p>稳定键与数据库唯一约束把去重判断放在实际副作用落点，额外承担意图保存和冲突处理。需要先查单或确认原事务终态，避免把暂时查不到当作确定回滚。</p></div>
+    </section>
+    <section class="card pad" id="comparison">
+      <div class="head"><h2>实验对照记录</h2><span class="tag">预期 + 实测分列</span></div>
+      <p class="small muted">预期是可被推翻的假设。导入后自动列出同组实际观测，完整性和差异同时显示。</p>
+      <div class="table-wrap" style="margin-top:12px"><table>
+        <thead><tr><th scope="col">组别</th><th scope="col">假设：首次 → 重试</th><th scope="col">导入记录</th><th scope="col">判据</th></tr></thead>
+        <tbody id="comparison-body"></tbody>
+      </table></div>
+      <p class="note">行数顺序为订单 / Outbox。若日志或主库对账未取得，保持「证据不完整」。</p>
+      <div class="tradeoff"><h3>关联下一周</h3>
+        <p>W02 将检查排队如何消耗代理预算。即使应用事务执行快，等待仍可能增加超时。W05 会追踪 COMMIT 与刷盘，W13 会用 Outbox 发布窗口验证重复事件。</p>
+      </div>
+    </section>
+  </div>
+
+  <details class="card expand-card" id="handout">
+    <summary>本课讲义 <span class="meta">选读 · 约 5–10 分钟</span></summary>
+    <div class="expand-body">
+      <article class="handout-article" aria-label="实验取证与事务终态讲义">
+        <h3>让两个相同的错误变成一个可验证的问题</h3>
+        <p>01A 中我们看到两种超时路径：相同的 504 可能对应随后完成的事务回滚，也可能对应先前已经成功的提交。本课把这个判断搬到真实组件上。我们需要一套能够重复制造这两种情况的实验，并从不同组件取得足以支撑结论的证据。</p>
+        <p>实验仍使用同一类订单请求。Envoy 将请求代理到 Go API，API 在同一个 MySQL 事务内写入订单和 Outbox。我们固定请求、路由时限、数据库结构及重试规则，再控制故障发生于提交前还是提交后。每组使用新的 request_id，组内重试复用该键。</p>
+        <h3>如何控制提交前后的故障位置</h3>
+        <p>首次请求走两次 INSERT，订单与事件记录还在同一个未提交事务中。提交前实验在这里等待，直到收到请求取消通知或到达两秒的故障等待上限，然后明确调用 ROLLBACK。实验事务使用独立的五秒上限，以便记录显式回滚的返回值。这个设置专门服务于取证，实际服务可以采用绑定请求 context 的事务策略。</p>
+        <p>第二种实验则先等待 COMMIT 成功返回，再延迟写出 HTTP 响应头。即使 Envoy 在 600 ms 结束等待，已经完成的事务仍然存在。是否收到取消通知、实际回滚时间以及客户端观察到的状态都要从实测日志获得。</p>
+        <p>这也是我们需要先跑正常基线的原因。如果正常 COMMIT 已耗尽入口时限，或者某个上游连接根本没建立，就很难说本次 504 是我们设定的故障点触发的。先确认正常组稳定，再检查故障组确实进入指定的等待点，实验才具有可比性。</p>
+        <h3>由哪几条记录拼出真正的结果？</h3>
+        <p>一个客户端错误只能说明调用侧观测到的结果。代理日志提供更多上下文，例如 HTTP 状态、响应结束原因和尝试次数。应用日志则用同一个 run_id、request_id 及客户端尝试编号描述两次写入、COMMIT 调用、成功返回或回滚的阶段。</p>
+        <p>尤其重要的是最后一次独立查询。原事务尚未结束时，从另一连接暂时查不到订单，不能保证它最终回滚。实验程序会等到应用记录了可确认的事务终态，再从独立 MySQL 会话对账。若 COMMIT 返回未知错误或缺少终态日志，保留该记录并停止自动复核，提醒学习者继续调查。</p>
+        <p>日志还来自不同的时钟。Go 的耗时使用进程内的单调计时，相对时间可以直接比较，跨进程绝对时刻则依赖时钟与采样误差。通过同一个业务键和阶段关联证据，必要时保留顺序未知的区间，避免仅凭日志文本顺序推断因果关系。</p>
+        <h3>同键重试如何验证工程设计</h3>
+        <p>当提交前事务已回滚，随后去掉注入故障并发送相同业务意图，可以创建一笔订单。对于已经提交的情况，重复插入会遇到数据库的唯一键约束。应用结束失败的插入事务，从新的读取中找到原订单，再比较保存的请求意图摘要并返回既有结果。这样可以检查两次请求最终是否仍只有一笔订单和一条 Outbox。</p>
+        <p>仅检查总行数还不够。把首次查询出来的 order_id 与重试后的 order_id 对比，才能判断是否仍是同一订单。为了反证幂等键的作用域，另做一组实验，保留 request_id 却修改商品数量，系统应报告冲突并保留原记录。这能发现过度宽松的重复请求处理。</p>
+        <p>实验脚本会保存第一次与第二次的客户端返回、Go 和 Envoy 日志，以及查询的原始 TSV。导入页面后，预期与实际结果并列展示。如果观察到不一致，先保留证据，检查镜像版本、故障点、路由配置或 SQL 终态，然后再决定是否重复实验。</p>
+        <h3>从本周实验延伸到确认链路</h3>
+        <p>今天的两次对照把入口等待、应用执行和数据库提交串在了一起。Envoy Router 的全局响应定时器触发后会处理尚在进行的上游请求，MySQL 的事务协调入口则沿着自己的提交过程工作。这两条独立路径解释了为什么数据库状态需要由业务证据来确认。</p>
+        <p>Outbox 与订单一起写入只代表待发布事件已落库。将事件发往 Kafka 并记录发布状态，仍有自己的确认边界。W05 会继续研究日志持久化，W13 会用重复发布与消费实验检查副作用是否收敛。你现在完成的证据卡也会成为这些专题的基线。</p>
+        <p class="small muted">本课尚未在发布环境执行三组件实验。上面的结果描述是实验假设，实际数据以本地脚本采集的记录为准。一手资料见本页末尾。</p>
+      </article>
+    </div>
+  </details>
+
+  <section class="card pad lab" id="experiment">
+    <div class="head"><h2>真实实验 · 环境与操作</h2><span class="tag amber">待复现</span></div>
+    <p>本课配有完整最小实验。只在本机隔离实例和合成订单上操作。Docker Engine / Compose v2、curl、Python 3 为运行前提，需要能够下载镜像及 Go 模块。仅 Envoy 入口绑定 127.0.0.1:18080。</p>
+    <div class="lab-grid" style="margin-top:12px">
+      <div class="lab-item"><h3>从完整仓库启动</h3>
+        <div class="codebox"><pre><code>cd labs/week-01
+docker compose up -d --build
+docker compose ps</code></pre></div>
+        <p>固定候选镜像 Envoy v1.40.2、MySQL 9.7.4.1 与 Go 1.27.4-bookworm，Go MySQL 驱动 v1.10.1。首次下载和架构匹配需在你的主机核验。</p>
+        <p>每次运行保存实际版本、容器镜像 ID 与本地 fixture SHA-256。版本读取失败会保留缺失标记。</p>
+      </div>
+      <div class="lab-item"><h3>只下载了本课 HTML？</h3>
+        <p>本页已内嵌相同的七份实验文件，可直接下载生成脚本。它只向新目录写入文件。</p>
+        <button id="download-lab" class="btn primary" type="button">下载 setup-01b.sh</button>
+        <div class="codebox"><pre><code>bash setup-01b.sh
+cd mbi-week01-lab
+docker compose up -d --build</code></pre></div>
+      </div>
+    </div>
+    <h3>配置与预热</h3>
+    <div class="codebox"><pre><code>docker compose exec envoy envoy --mode validate -c /etc/envoy/envoy.yaml
+curl -i --max-time 1.5 http://127.0.0.1:18080/healthz</code></pre></div>
+    <p>路由 timeout 600 ms、curl 总时限 1.5 s、首轮故障等待上限 2 s、交易上限 5 s。Envoy 未配置 retry_policy。若基线出现超时，先检查环境与查询耗时再调整并记录统一参数。实验脚本只在首次请求设置故障控制头，第二次关闭故障。</p>
+    <h3>按组执行 → 导入证据 → 对照判据</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>步骤</th><th>执行</th><th>检查</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1. 正常基线</th><td><code>python3 run.py normal</code></td><td>首次 200、1/1，同键重试返回既有订单，提前检查正常耗时。</td></tr>
+        <tr><th scope="row">2. 提交前</th><td><code>python3 run.py before</code></td><td>客户端 504、挂起点及回滚确认；独立查询 0/0；重试后 1/1。</td></tr>
+        <tr><th scope="row">3. 提交后</th><td><code>python3 run.py after</code></td><td>COMMIT 成功先于响应延迟；504 后查询 1/1；重试保持原 order_id。</td></tr>
+        <tr><th scope="row">4. 不同意图</th><td><code>python3 run.py conflict</code></td><td>首次正常写，第二次同键修改数量。期待 409、1/1 与原 order_id。</td></tr>
+        <tr><th scope="row">5. 恢复</th><td><code>python3 run.py recover</code></td><td>无故障的 fresh key。复核正常基线恢复。</td></tr>
+      </tbody>
+    </table></div>
+    <p>每条命令输出临时目录内 evidence.json 路径与实际观测。先运行一个组，再将文件导入本页。脚本工件包含每次响应、代理与应用日志、独立查询、版本和镜像 ID；终态或查询未确认时省略下一次自动请求，保留部分证据。异常不强行判为成功。</p>
+    <h3>手工核查与复位</h3>
+    <div class="codebox"><pre><code>docker compose logs --no-color --no-log-prefix envoy api
+docker compose exec -T -e MYSQL_PWD=local-lab-only mysql mysql -ulab -Dorder_lab -N -B -e 'SELECT VERSION_WITH_UPDATE()'
+docker compose down</code></pre></div>
+    <p>每组使用新 request_id，组内第二次将故障设为 normal。记录终态、响应与订单/事件 ID 后执行 recover 组，随后 down 释放容器。数据卷保留，便于回顾。若要从空数据重试，可在确认仅为这套本地实验卷后使用 <code>docker compose down -v</code>。</p>
+    <details class="codebox"><summary class="codeheader">查看内嵌实验文件（Go API / Compose / 收集脚本）</summary>
+      <div style="padding:10px 12px"><label for="file-select" class="small muted">文件</label> <select id="file-select" style="min-height:44px;border:1px solid #64748b;border-radius:7px;padding:6px"></select></div>
+      <pre id="file-preview"></pre>
+    </details>
+  </section>
+
+  <details class="card expand-card" id="source-trace">
+    <summary>源码与版本取证 <span class="meta">12 分钟 · 对照两个入口</span></summary>
+    <div class="expand-body">
+      <div class="lab-grid">
+        <article class="lab-item">
+          <h3>Envoy v1.40.2 · Router 定时器</h3>
+          <p class="small muted">已读取 tag 源码与对应测试</p>
+          <div class="evidence-line">onRequestComplete() → 启动 global timeout → onResponseTimeout() → resetStream() → onUpstreamTimeoutAbort()</div>
+          <p>在 Router 中，完整下游请求到达后初始化全局响应计时。计时到期时遍历在途上游请求，更新超时统计并重置流。随后设置响应原因，必要时生成本地错误响应。</p>
+          <p>单元测试 UpstreamTimeout 触发全局定时器，预期上游重置、HTTP 504 和超时计数增加，并检查全局到期后的重试路径。实际环境仍需查看 response flags 与详情；若已发响应头，可能表现为流重置。</p>
+          <ul class="source-list"><li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1370-L1392">Router · onRequestComplete，1370–1392</a></li><li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1413-L1457">Router · onResponseTimeout，1413–1457</a></li><li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L1768-L1802">RouterTest · UpstreamTimeout</a></li></ul>
+        </article>
+        <article class="lab-item">
+          <h3>MySQL 9.7.4.1 · 事务协调</h3>
+          <p class="small muted">已读取 mysql-9.7.4.1 tag 源码</p>
+          <div class="evidence-line">ha_commit_trans() → tc_log-&gt;commit(thd, all) → 提交结果；失败路径进入 ha_rollback_trans()</div>
+          <p>SQL 层提交协调函数含有预处理、协调日志的提交及错误分支。针对本课只确认成功返回和显式回滚的观察边界。binlog ordered_commit 的各阶段与持久化参数在 W05 延伸。</p>
+          <p>用源码中的错误处理解释为什么本地应用记录 COMMIT 错误时还需要业务查证。连接中断可能使客户端缺失服务器的最终结果，源码与外部观测要按各自边界解释。</p>
+          <ul class="source-list"><li><a href="https://github.com/mysql/mysql-server/blob/mysql-9.7.4.1/sql/handler.cc#L1686">handler.cc · ha_commit_trans()</a></li><li><a href="https://github.com/mysql/mysql-server/blob/mysql-9.7.4.1/sql/handler.cc#L1859-L1864">协调提交与错误分支</a></li><li><a href="https://github.com/mysql/mysql-server/blob/mysql-9.7.4.1/sql/binlog.cc#L7913">binlog.cc · ordered_commit()</a></li></ul>
+        </article>
+      </div>
+      <div class="tradeoff"><h3>可选分支 · per-try timeout</h3><p>先保存本课无重试基线。独立配置对照中可令整体 timeout 1.2s、per-try timeout 0.3s、最多一次 retry，并明确可重试的 reset 类条件。客户端总时限改为 2s，使用同一业务键。在支持缓冲的小请求和受控重置场景下，观察资格与实际 Envoy attempt。这一分支尚未执行，01C 继续研究重试策略及版本差异。</p></div>
+    </div>
+  </details>
+
+  <section class="card pad review-card" id="review">
+    <div class="head"><h2>对账与复述</h2><span class="small muted">12 分钟</span></div>
+    <p class="muted" style="font-size:15px">选取两组 504 的实际证据，按「触发点 → 事务终态 → 入口结果 → 独立查询 → 重试」口述 60–90 秒。如果事件跨进程时间无法精确排序，用阶段与业务键解释证据边界。</p>
+    <div class="review-grid">
+      <details><summary>初次查不到订单，为何还要等终态？</summary><p>一个尚未提交的事务可以在之后提交。先确认回滚完成，或保留结果未知状态，再用独立读取对账。</p></details>
+      <details><summary>如何识别本课两类 504？</summary><p>先查同一 run_id 的挂起点、COMMIT / ROLLBACK 确认，再核对代理 attempt 和主库订单及 Outbox 行数。</p></details>
+      <details><summary>同键重试怎么证明只创建一次？</summary><p>核对原 order_id、订单及事件各一行。同键不同意图需要冲突；Kafka 发布仍有独立重复窗口（W13）。</p></details>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox"> 我完成基线与提交前、提交后两组，并保留各自证据文件。</label>
+      <label><input type="checkbox"> 我能指出代理结果与事务终态的验证信号，解释一个不完整的证据反例。</label>
+      <label><input type="checkbox"> 我验证同键重试、不同意图冲突与恢复组，记录实际差异及复位结果。</label>
+    </div>
+    <p class="note">若尚未执行实机实验，可以先完成假设对照与口述，真实数据项保留待复现。</p>
+  </section>
+
+  <details class="card expand-card" id="sources">
+    <summary>一手资料与实验版本</summary>
+    <div class="expand-body">
+      <p class="muted" style="font-size:14px">课程固定基线，2026-12-03 核对相关版本的官方文档、源文件与标签。镜像尚未实际拉取。01C 对照 Envoy 1.39 / 1.40 与 MySQL 8.4 / 9.7 两条稳定线。</p>
+      <ul class="source-list">
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/faq/configuration/timeouts">Envoy v1.40.2 · 超时作用域</a></li>
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/configuration/advanced/substitution_formatter">Envoy · Access log format</a> 和 <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/configuration/http/http_conn_man/response_code_details">response code details</a>，核对实际 upstream attempt、超时原因与单位。</li>
+        <li><a href="https://dev.mysql.com/doc/refman/9.7/en/commit.html">MySQL 9.7 · START TRANSACTION / COMMIT / ROLLBACK</a>；<a href="https://dev.mysql.com/doc/refman/9.7/en/mysql-nutshell.html">版本精确标识</a>。</li>
+        <li><a href="https://pkg.go.dev/database/sql#DB.BeginTx">Go database/sql · BeginTx</a>；请求上下文与本课用于显式回滚的独立有界事务上下文对照。</li>
+        <li><a href="https://github.com/go-sql-driver/mysql/releases/tag/v1.10.1">go-sql-driver/mysql v1.10.1</a>；<a href="https://github.com/go-sql-driver/mysql/blob/v1.10.1/go.mod">版本依赖</a>。</li>
+        <li><a href="https://github.com/docker-library/docs/blob/master/mysql/README.md">MySQL 官方镜像标签</a>；<a href="https://hub.docker.com/r/envoyproxy/envoy/tags?name=v1.40.2">Envoy 镜像</a>；<a href="https://hub.docker.com/_/golang">Go 官方镜像</a>。</li>
+      </ul>
+    </div>
+  </details>
+  <footer>Modern Backend Infrastructure Engineering · 01B · 实验假设 / 本地导入证据。独立 HTML，课程实验代码已内嵌。</footer>
+</main>
+<script id="lab-files" type="application/json">
+{
+  "compose.yaml": "name: mbi-w01\nservices:\n  mysql:\n    image: mysql:9.7.4.1\n    environment:\n      MYSQL_ROOT_PASSWORD: local-root-only\n      MYSQL_DATABASE: order_lab\n      MYSQL_USER: lab\n      MYSQL_PASSWORD: local-lab-only\n    volumes:\n      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro\n      - db-data:/var/lib/mysql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"MYSQL_PWD=local-lab-only mysql -h127.0.0.1 -ulab -Dorder_lab -e 'SELECT 1' >/dev/null 2>&1\"]\n      interval: 2s\n      timeout: 3s\n      retries: 40\n  api:\n    build: .\n    environment:\n      MYSQL_DSN: lab:local-lab-only@tcp(mysql:3306)/order_lab?timeout=2s&readTimeout=4s&writeTimeout=4s\n    depends_on:\n      mysql:\n        condition: service_healthy\n  envoy:\n    image: envoyproxy/envoy:v1.40.2\n    command: [\"-c\", \"/etc/envoy/envoy.yaml\"]\n    volumes:\n      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro\n    ports:\n      - \"127.0.0.1:18080:8080\"\n    depends_on:\n      - api\nvolumes:\n  db-data:\n",
+  "envoy.yaml": "static_resources:\n  listeners:\n  - name: order_ingress\n    address:\n      socket_address: { address: 0.0.0.0, port_value: 8080 }\n    filter_chains:\n    - filters:\n      - name: envoy.filters.network.http_connection_manager\n        typed_config:\n          \"@type\": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\n          stat_prefix: order_ingress\n          route_config:\n            name: order_routes\n            virtual_hosts:\n            - name: orders\n              domains: [\"*\"]\n              routes:\n              - match: { prefix: \"/\" }\n                route:\n                  cluster: order_api\n                  timeout: 0.6s\n          http_filters:\n          - name: envoy.filters.http.router\n            typed_config:\n              \"@type\": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\n          access_log:\n          - name: envoy.access_loggers.stdout\n            typed_config:\n              \"@type\": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog\n              log_format:\n                json_format:\n                  time: \"%START_TIME%\"\n                  run_id: \"%REQ(X-RUN-ID)%\"\n                  request_id: \"%REQ(X-ORDER-REQUEST-ID)%\"\n                  client_attempt: \"%REQ(X-LAB-ATTEMPT)%\"\n                  status: \"%RESPONSE_CODE%\"\n                  details: \"%RESPONSE_CODE_DETAILS%\"\n                  flags: \"%RESPONSE_FLAGS%\"\n                  upstream_attempts: \"%UPSTREAM_REQUEST_ATTEMPT_COUNT%\"\n                  duration_ms: \"%DURATION%\"\n  clusters:\n  - name: order_api\n    type: STRICT_DNS\n    connect_timeout: 0.25s\n    load_assignment:\n      cluster_name: order_api\n      endpoints:\n      - lb_endpoints:\n        - endpoint:\n            address:\n              socket_address: { address: api, port_value: 8080 }\n",
+  "schema.sql": "USE order_lab;\nCREATE TABLE IF NOT EXISTS orders (\n  order_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n  request_id VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  intent_hash BINARY(32) NOT NULL,\n  sku VARCHAR(64) NOT NULL,\n  quantity INT UNSIGNED NOT NULL,\n  PRIMARY KEY (order_id),\n  UNIQUE KEY uq_orders_request (request_id)\n) ENGINE=InnoDB;\nCREATE TABLE IF NOT EXISTS outbox (\n  event_id VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\n  order_id BIGINT UNSIGNED NOT NULL,\n  aggregate_version BIGINT UNSIGNED NOT NULL,\n  payload JSON NOT NULL,\n  PRIMARY KEY (event_id),\n  UNIQUE KEY uq_outbox_version (order_id, aggregate_version),\n  CONSTRAINT fk_outbox_order FOREIGN KEY (order_id) REFERENCES orders(order_id)\n) ENGINE=InnoDB;\n",
+  "Dockerfile": "FROM golang:1.27.4-bookworm\nWORKDIR /app\nCOPY go.mod main.go ./\nRUN go mod tidy && go build -o /usr/local/bin/order-api .\nCMD [\"/usr/local/bin/order-api\"]\n",
+  "go.mod": "module mbi/order-lab\n\ngo 1.27.0\n\nrequire github.com/go-sql-driver/mysql v1.10.1\n",
+  "main.go": "package main\n\nimport (\n\t\"context\"\n\t\"crypto/sha256\"\n\t\"database/sql\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"log\"\n\t\"log/slog\"\n\t\"net/http\"\n\t\"os\"\n\t\"regexp\"\n\t\"time\"\n\n\t\"github.com/go-sql-driver/mysql\"\n)\n\ntype intent struct {\n\tSKU      string `json:\"sku\"`\n\tQuantity uint32 `json:\"quantity\"`\n}\n\nvar idPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,96}$`)\n\nfunc main() {\n\tdb, err := sql.Open(\"mysql\", os.Getenv(\"MYSQL_DSN\"))\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tdefer db.Close()\n\tdb.SetMaxOpenConns(8)\n\tdb.SetMaxIdleConns(4)\n\tlogger := slog.New(slog.NewJSONHandler(os.Stdout, nil))\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /healthz\", func(w http.ResponseWriter, r *http.Request) {\n\t\tif err := db.PingContext(r.Context()); err != nil {\n\t\t\thttp.Error(w, \"database unavailable\", 503)\n\t\t\treturn\n\t\t}\n\t\tw.WriteHeader(200)\n\t})\n\tmux.HandleFunc(\"POST /orders\", func(w http.ResponseWriter, r *http.Request) {\n\t\tcreateOrder(db, logger, w, r)\n\t})\n\tserver := &http.Server{Addr: \":8080\", Handler: mux, ReadHeaderTimeout: 2 * time.Second}\n\tlog.Fatal(server.ListenAndServe())\n}\n\nfunc reply(w http.ResponseWriter, status int, orderID int64, result string) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(status)\n\t_ = json.NewEncoder(w).Encode(map[string]any{\"order_id\": orderID, \"result\": result})\n}\n\nfunc createOrder(db *sql.DB, logger *slog.Logger, w http.ResponseWriter, r *http.Request) {\n\trunID := r.Header.Get(\"X-Run-ID\")\n\trequestID := r.Header.Get(\"X-Order-Request-ID\")\n\tattempt := r.Header.Get(\"X-Lab-Attempt\")\n\tfault := r.Header.Get(\"X-Lab-Fault\")\n\tif !idPattern.MatchString(runID) || !idPattern.MatchString(requestID) ||\n\t\t(attempt != \"1\" && attempt != \"2\") {\n\t\thttp.Error(w, \"invalid lab identifiers\", 400)\n\t\treturn\n\t}\n\tif (fault != \"normal\" && fault != \"before\" && fault != \"after\") ||\n\t\t(attempt == \"2\" && fault != \"normal\") {\n\t\thttp.Error(w, \"invalid lab fault\", 400)\n\t\treturn\n\t}\n\tvar body intent\n\tdecoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))\n\tdecoder.DisallowUnknownFields()\n\tif err := decoder.Decode(&body); err != nil || body.SKU != \"sku-01\" || body.Quantity == 0 {\n\t\thttp.Error(w, \"invalid order\", 400)\n\t\treturn\n\t}\n\tstart := time.Now()\n\tentry := logger.With(\"run_id\", runID, \"request_id\", requestID, \"attempt\", attempt, \"fault\", fault)\n\tmark := func(phase string, args ...any) {\n\t\targs = append([]any{\"phase\", phase, \"elapsed_ms\", time.Since(start).Milliseconds()}, args...)\n\t\tentry.Info(\"order\", args...)\n\t}\n\tresult := \"error\"\n\tdefer func() { mark(\"attempt_end\", \"result\", result) }()\n\tmark(\"received\")\n\tnormalized, _ := json.Marshal(body)\n\tdigest := sha256.Sum256(normalized)\n\n\t// Bound the teaching transaction independently so explicit hook rollback has\n\t// a definite return value. The request context still controls the fault wait.\n\ttxCtx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)\n\tdefer cancel()\n\ttx, err := db.BeginTx(txCtx, nil)\n\tif err != nil {\n\t\tmark(\"begin_error\", \"error\", err.Error())\n\t\thttp.Error(w, \"begin failed\", 503)\n\t\treturn\n\t}\n\tdefer tx.Rollback()\n\n\trollback := func() bool {\n\t\tif err := tx.Rollback(); err != nil {\n\t\t\tresult = \"rollback_unconfirmed\"\n\t\t\tmark(\"rollback_error\", \"error\", err.Error())\n\t\t\treturn false\n\t\t}\n\t\tresult = \"rollback_ok\"\n\t\tmark(\"rollback_ok\")\n\t\treturn true\n\t}\n\tres, err := tx.ExecContext(txCtx,\n\t\t\"INSERT INTO orders(request_id,intent_hash,sku,quantity) VALUES(?,?,?,?)\",\n\t\trequestID, digest[:], body.SKU, body.Quantity)\n\tif err != nil {\n\t\tvar duplicate *mysql.MySQLError\n\t\tif errors.As(err, &duplicate) && duplicate.Number == 1062 {\n\t\t\tif !rollback() {\n\t\t\t\thttp.Error(w, \"rollback uncertain\", 503)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tvar savedHash []byte\n\t\t\tvar id int64\n\t\t\t// New read outside the failed transaction. The unique index resolves\n\t\t\t// concurrent insertion of the same request_id.\n\t\t\terr = db.QueryRowContext(r.Context(), \"SELECT order_id,intent_hash FROM orders WHERE request_id=?\", requestID).\n\t\t\t\tScan(&id, &savedHash)\n\t\t\tif err != nil {\n\t\t\t\tresult = \"duplicate_read_error\"\n\t\t\t\tmark(result, \"error\", err.Error())\n\t\t\t\thttp.Error(w, \"lookup failed\", 503)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tif string(savedHash) != string(digest[:]) {\n\t\t\t\tresult = \"conflict\"\n\t\t\t\tmark(result, \"order_id\", id)\n\t\t\t\treply(w, 409, id, \"conflict\")\n\t\t\t\treturn\n\t\t\t}\n\t\t\tresult = \"duplicate_read\"\n\t\t\tmark(result, \"order_id\", id)\n\t\t\treply(w, 200, id, \"existing\")\n\t\t\treturn\n\t\t}\n\t\tmark(\"insert_error\", \"error\", err.Error())\n\t\trollback()\n\t\thttp.Error(w, \"insert failed\", 503)\n\t\treturn\n\t}\n\tid, err := res.LastInsertId()\n\tif err != nil {\n\t\trollback()\n\t\thttp.Error(w, \"id failed\", 503)\n\t\treturn\n\t}\n\teventID := fmt.Sprintf(\"order-created-%d\", id)\n\tevent, _ := json.Marshal(map[string]any{\"order_id\": id, \"sku\": body.SKU, \"quantity\": body.Quantity})\n\t_, err = tx.ExecContext(txCtx,\n\t\t\"INSERT INTO outbox(event_id,order_id,aggregate_version,payload) VALUES(?,?,1,?)\",\n\t\teventID, id, string(event))\n\tif err != nil {\n\t\tmark(\"outbox_error\", \"error\", err.Error())\n\t\trollback()\n\t\thttp.Error(w, \"outbox failed\", 503)\n\t\treturn\n\t}\n\tmark(\"both_inserted\", \"order_id\", id)\n\tif fault == \"before\" {\n\t\tmark(\"before_commit_wait\")\n\t\tmark(waitForRelease(r.Context()))\n\t\trollback()\n\t\treturn\n\t}\n\tif r.Context().Err() != nil {\n\t\tmark(\"canceled_before_commit\")\n\t\trollback()\n\t\treturn\n\t}\n\tmark(\"commit_called\")\n\tif err := tx.Commit(); err != nil {\n\t\tresult = \"commit_unknown\"\n\t\tmark(result, \"error\", err.Error())\n\t\thttp.Error(w, \"commit outcome unknown\", 503)\n\t\treturn\n\t}\n\tresult = \"commit_ok\"\n\tmark(\"commit_ok\", \"order_id\", id)\n\tif fault == \"after\" {\n\t\tmark(\"after_commit_wait\")\n\t\tmark(waitForRelease(r.Context()))\n\t\tif r.Context().Err() != nil {\n\t\t\treturn\n\t\t}\n\t}\n\tmark(\"response_write_attempt\")\n\treply(w, 200, id, \"created\")\n}\n\nfunc waitForRelease(ctx context.Context) string {\n\ttimer := time.NewTimer(2 * time.Second)\n\tdefer timer.Stop()\n\tselect {\n\tcase \u003c-ctx.Done():\n\t\treturn \"request_canceled\"\n\tcase \u003c-timer.C:\n\t\treturn \"fault_wait_elapsed\"\n\t}\n}\n",
+  "run.py": "#!/usr/bin/env python3\n\"\"\"Run a single controlled comparison against the local Compose lab.\"\"\"\nimport argparse\nimport datetime\nimport hashlib\nimport json\nfrom pathlib import Path\nimport subprocess\nimport tempfile\nimport time\nimport uuid\n\nLAB = Path(__file__).resolve().parent\nURL = \"http://127.0.0.1:18080\"\nSAFE_TERMINAL = {\"commit_ok\", \"rollback_ok\", \"duplicate_read\", \"conflict\"}\n\n\ndef now():\n    return datetime.datetime.now(datetime.timezone.utc).isoformat()\n\n\ndef command(args, timeout=15):\n    return subprocess.run(args, cwd=LAB, text=True, capture_output=True,\n                          timeout=timeout, check=False)\n\n\ndef compose(*args, timeout=15):\n    return command([\"docker\", \"compose\", *args], timeout)\n\n\ndef records(output, run_id, attempt):\n    result = []\n    for line in output.splitlines():\n        try:\n            record = json.loads(line)\n        except json.JSONDecodeError:\n            continue\n        if (isinstance(record, dict) and record.get(\"run_id\") == run_id\n                and str(record.get(\"attempt\", record.get(\"client_attempt\"))) == str(attempt)):\n            result.append(record)\n    return result\n\n\ndef logs(service, run_id, attempt):\n    result = compose(\"logs\", \"--no-color\", \"--no-log-prefix\", service)\n    if result.returncode:\n        raise RuntimeError(f\"Cannot read {service} logs: {result.stderr.strip()}\")\n    return records(result.stdout, run_id, attempt)\n\n\ndef query(request_id):\n    # request_id is created by this script from a UUID, never external SQL input.\n    sql = (\"SELECT COUNT(DISTINCT o.order_id), COALESCE(MIN(o.order_id),0), \"\n           \"COUNT(e.event_id) FROM orders o LEFT JOIN outbox e ON e.order_id=o.order_id \"\n           \"WHERE o.request_id='\" + request_id + \"'\")\n    data = compose(\"exec\", \"-T\", \"-e\", \"MYSQL_PWD=local-lab-only\", \"mysql\",\n                   \"mysql\", \"-ulab\", \"-Dorder_lab\", \"-N\", \"-B\", \"-e\", sql)\n    if data.returncode:\n        return {\"error\": data.stderr.strip()}\n    try:\n        order_count, order_id, event_count = data.stdout.strip().split(\"\\t\")\n        return {\"orders\": int(order_count), \"order_id\": None if order_id == \"0\" else order_id,\n                \"outbox\": int(event_count), \"tsv\": data.stdout}\n    except ValueError:\n        return {\"error\": \"Unexpected query output\", \"raw\": data.stdout}\n\n\ndef request(run_id, request_id, attempt, fault, quantity, directory):\n    result = {\"attempt\": attempt, \"fault\": fault, \"quantity\": quantity,\n              \"started_at\": now(), \"query\": None, \"api\": [], \"envoy\": []}\n    body_path = directory / f\"attempt-{attempt}.body\"\n    try:\n        response = command([\"curl\", \"-sS\", \"--max-time\", \"1.5\",\n                            \"-o\", str(body_path), \"-w\", \"%{http_code}\",\n                            \"-H\", \"Content-Type: application/json\",\n                            \"-H\", f\"X-Run-ID: {run_id}\",\n                            \"-H\", f\"X-Order-Request-ID: {request_id}\",\n                            \"-H\", f\"X-Lab-Attempt: {attempt}\",\n                            \"-H\", f\"X-Lab-Fault: {fault}\",\n                            \"--data\", json.dumps({\"sku\":\"sku-01\", \"quantity\":quantity}),\n                            URL + \"/orders\"], timeout=6)\n        result.update(http_code=response.stdout.strip(), curl_exit=response.returncode,\n                      curl_error=response.stderr, client_finished_at=now())\n        result[\"body\"] = body_path.read_text(errors=\"replace\") if body_path.exists() else \"\"\n        deadline = time.monotonic() + 8\n        while time.monotonic() \u003c deadline:\n            result[\"api\"] = logs(\"api\", run_id, attempt)\n            result[\"envoy\"] = logs(\"envoy\", run_id, attempt)\n            terminal = [event for event in result[\"api\"] if event.get(\"phase\") == \"attempt_end\"]\n            if terminal and result[\"envoy\"]:\n                result[\"terminal\"] = terminal[-1].get(\"result\")\n                break\n            time.sleep(.25)\n        if result.get(\"terminal\") in SAFE_TERMINAL:\n            result[\"query\"] = query(request_id)\n            result[\"query_at\"] = now()\n        else:\n            result[\"query_note\"] = \"No confirmed terminal state; no final-state assertion.\"\n    except (RuntimeError, subprocess.TimeoutExpired, OSError) as exc:\n        result[\"error\"] = str(exc)\n    return result\n\n\ndef version(*args):\n    result = compose(*args)\n    return (result.stdout + result.stderr).strip() if result.returncode == 0 else \"未取得\"\n\n\ndef image_ids():\n    ids = {}\n    for service in (\"mysql\", \"api\", \"envoy\"):\n        result = compose(\"ps\", \"-q\", service)\n        if result.returncode == 0 and result.stdout.strip():\n            inspected = command([\"docker\", \"inspect\", \"--format\", \"{{.Image}}\", result.stdout.strip()])\n            ids[service] = inspected.stdout.strip() if inspected.returncode == 0 else \"未取得\"\n        else:\n            ids[service] = \"未取得\"\n    return ids\n\n\ndef wait_ready():\n    for _ in range(25):\n        try:\n            result = command([\"curl\", \"--fail\", \"-sS\", \"--max-time\", \"1\", URL + \"/healthz\"], timeout=3)\n            if result.returncode == 0:\n                return True\n        except (subprocess.TimeoutExpired, OSError):\n            pass\n        time.sleep(1)\n    return False\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"scene\", choices=[\"normal\", \"before\", \"after\", \"conflict\", \"recover\"])\n    args = parser.parse_args()\n    if not wait_ready():\n        raise SystemExit(\"Lab not ready. Inspect docker compose ps and logs first.\")\n    run_id = \"lab-\" + uuid.uuid4().hex\n    request_id = \"req-\" + uuid.uuid4().hex\n    directory = Path(tempfile.mkdtemp(prefix=f\"mbi-{args.scene}-\"))\n    mysql_version = version(\"exec\", \"-T\", \"-e\", \"MYSQL_PWD=local-lab-only\", \"mysql\",\n                            \"mysql\", \"-ulab\", \"-Dorder_lab\", \"-N\", \"-B\", \"-e\", \"SELECT VERSION_WITH_UPDATE()\")\n    if mysql_version == \"未取得\":\n        mysql_version = version(\"exec\", \"-T\", \"-e\", \"MYSQL_PWD=local-lab-only\", \"mysql\",\n                                \"mysql\", \"-ulab\", \"-Dorder_lab\", \"-N\", \"-B\", \"-e\", \"SELECT VERSION()\")\n        mysql_version += \" (compatibility version only)\"\n    fixture_files = (\"compose.yaml\", \"envoy.yaml\", \"schema.sql\", \"Dockerfile\", \"go.mod\", \"main.go\", \"run.py\")\n    config = compose(\"config\")\n    if config.returncode == 0:\n        (directory / \"compose-resolved.yaml\").write_text(config.stdout, encoding=\"utf-8\")\n    report = {\n        \"schema\": 1, \"scene\": args.scene, \"run_id\": run_id, \"request_id\": request_id,\n        \"recorded_at\": now(), \"versions\": {\n            \"mysql\": mysql_version, \"envoy\": version(\"exec\", \"-T\", \"envoy\", \"envoy\", \"--version\"),\n            \"go\": version(\"exec\", \"-T\", \"api\", \"go\", \"version\")},\n        \"image_ids\": image_ids(),\n        \"fixture_sha256\": {name: hashlib.sha256((LAB / name).read_bytes()).hexdigest() for name in fixture_files},\n        \"attempts\": [],\n    }\n    fault = args.scene if args.scene in (\"before\", \"after\") else \"normal\"\n    first = request(run_id, request_id, 1, fault, 1, directory)\n    report[\"attempts\"].append(first)\n    query_data = first.get(\"query\") or {}\n    if first.get(\"terminal\") in SAFE_TERMINAL and \"orders\" in query_data and \"outbox\" in query_data:\n        report[\"attempts\"].append(request(run_id, request_id, 2, \"normal\",\n                                          2 if args.scene == \"conflict\" else 1, directory))\n    else:\n        report[\"retry_note\"] = \"First attempt did not provide a confirmed terminal state and query. Retry skipped.\"\n    filename = directory / \"evidence.json\"\n    filename.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding=\"utf-8\")\n    print(f\"Evidence: {filename}\")\n    for result in report[\"attempts\"]:\n        print(json.dumps({key: result.get(key) for key in (\n            \"attempt\", \"http_code\", \"curl_exit\", \"terminal\", \"query\",\n        )}, ensure_ascii=False))\n    if len(report[\"attempts\"]) != 2 or any(\n        a.get(\"terminal\") not in SAFE_TERMINAL or \"orders\" not in (a.get(\"query\") or {})\n        for a in report[\"attempts\"]\n    ):\n        raise SystemExit(\"Incomplete evidence. Keep the file and inspect logs before rerunning.\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const variants = {
+  normal: {name:"基线", note:"无故障，固定 600 ms 代理预算，第一次正常创建，第二次同键复用。", first:"200", count:1, terminal:"commit_ok", retry:"200", retryTerminal:"duplicate_read"},
+  before: {name:"提交前", note:"只在两次 INSERT 之后、COMMIT 之前挂起第一尝试，随后显式回滚。", first:"504", count:0, terminal:"rollback_ok", retry:"200", retryTerminal:"commit_ok"},
+  after: {name:"提交后", note:"只在 COMMIT 成功返回且响应头尚未写出时挂起第一尝试。", first:"504", count:1, terminal:"commit_ok", retry:"200", retryTerminal:"duplicate_read"},
+  conflict: {name:"不同意图", note:"第一尝试正常创建，第二次保持 request_id 但数量改为 2。", first:"200", count:1, terminal:"commit_ok", retry:"409", retryTerminal:"conflict"},
+  recover: {name:"恢复", note:"关闭故障，使用新的业务键，复核正常基线。", first:"200", count:1, terminal:"commit_ok", retry:"200", retryTerminal:"duplicate_read"}
+};
+const state = {scene:"normal", step:0, timer:null, predictions:{}, evidence:{}, revealed:new Set()};
+const phaseLabels={commit_ok:"提交确认",rollback_ok:"回滚确认",duplicate_read:"既有订单",conflict:"意图冲突"};
+function buildSteps(scene) {
+  const item = variants[scene];
+  const fault = scene === "before" ? "提交前挂起" : scene === "after" ? "提交成功后延迟响应头" : "无故障";
+  return [
+    {title:"发起订单请求", detail:"固定业务意图、run ID 与新 request_id。", lane:"client", client:"待返回"},
+    {title:"确认执行路径", detail:"两次 INSERT 进入同一事务。注入设置：" + fault + "。", lane:"api", client:"等待", attempt:1},
+    {title:"记录首次客户端结果", detail:"假设 HTTP " + item.first + "。暂停并检查入口日志。", lane:"envoy", client:"HTTP "+item.first, attempt:1},
+    {title:"核对事务终态", detail:"等待 " + phaseLabels[item.terminal] + " 及 attempt_end。缺少终态时保留未知。", lane:"api", client:"HTTP "+item.first, attempt:1, terminal:item.terminal},
+    {title:"独立连接查询", detail:"预期 " + item.count + " 笔订单 / " + item.count + " 行 Outbox。", lane:"db", client:"HTTP "+item.first, attempt:1, terminal:item.terminal,count:item.count},
+    {title:"重试并对账", detail:scene==="conflict"?"同键数量变更，预期 409 与原订单。":scene==="before"?"同键正常重试，预期成功创建一笔订单。":"同键相同意图，预期返回原订单。", lane:"db", client:"HTTP "+item.retry, attempt:1,terminal:item.retryTerminal,count:1}
+  ];
+}
+function stop() {
+  if (state.timer !== null) clearInterval(state.timer);
+  state.timer=null;
+  $("play").textContent="播放";
+  $("play").setAttribute("aria-label","播放");
+}
+function forward() {
+  if (state.step < 5) state.step++;
+  if (state.step===4) state.revealed.add(state.scene);
+  if (state.step===2) {
+    stop();
+    $("notice").textContent="到达入口观测。先回答预测，再查看事务终态与独立查询。";
+  } else if(state.step===5) {
+    stop();
+    $("notice").textContent="本组假设已演练。请运行真实组件并导入证据。";
+  }
+  render();
+}
+function setScene(scene) {
+  stop();
+  state.scene=scene;
+  state.step=0;
+  const answer=state.predictions[scene];
+  $("prediction-status").value=answer?.status||"";
+  $("prediction-count").value=answer?.count||"";
+  $("prediction-feedback").textContent=answer?"该组已有预测记录。":"选择后再逐步揭晓。";
+  $("notice").textContent="当前场景已复位。已导入的实际证据保留。";
+  render();
+}
+function predictionText() {
+  const answer=state.predictions[state.scene], variant=variants[state.scene];
+  if(!answer) return;
+  if(state.step>=4) {
+    const correct=answer.status===variant.first&&answer.count===String(variant.count);
+    $("prediction-feedback").textContent=correct?"预测与实验假设一致，等待实测验证。":"与实验假设存在差异，请用导入的证据检验。";
+  }
+}
+function render() {
+  const item=variants[state.scene], steps=buildSteps(state.scene), step=steps[state.step];
+  document.querySelectorAll("[data-scene]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scene===state.scene)));
+  $("scene-note").textContent=item.note;
+  $("timeline").replaceChildren();
+  const labels=["发出请求","执行与注入","入口结果","事务终态","独立查询","同键复核"];
+  for(let i=0;i<steps.length;i++) {
+    const el=document.createElement("li");
+    el.className=i===state.step?"current":i>state.step?"pending":"";
+    if(i===state.step)el.setAttribute("aria-current","step");
+    const ordinal=document.createElement("span"); ordinal.className="ordinal"; ordinal.textContent=String(i+1).padStart(2,"0");
+    const content=document.createElement("div");
+    const title=document.createElement("strong");title.textContent=i<=state.step?steps[i].title:labels[i];
+    content.append(title);
+    if(i<=state.step){const detail=document.createElement("span");detail.className="detail";detail.textContent=steps[i].detail;content.append(detail);}
+    el.append(ordinal,content);$("timeline").append(el);
+  }
+  document.querySelectorAll("[data-lane]").forEach(node=>node.classList.toggle("active",node.dataset.lane===step.lane));
+  $("lane-client").textContent=step.client;
+  $("lane-api").textContent=state.step<3?"执行 / 观察":phaseLabels[step.terminal]||"终态";
+  $("lane-db").textContent=step.count===undefined?"等待对账":step.count+"/"+step.count;
+  $("client-result").textContent=step.client;
+  $("client-hint").textContent=state.step===5?"第二次尝试预期结果":state.step>=2?"首次请求预期结果":"尚无客户端观测。";
+  $("expected-terminal").textContent=phaseLabels[step.terminal]||"?";
+  $("expected-attempt").textContent=step.attempt??"?";
+  $("expected-orders").textContent=step.count??"?";
+  $("expected-outbox").textContent=step.count??"?";
+  $("prev").disabled=state.step===0;$("next").disabled=state.step===5;$("play").disabled=state.step===5;
+  $("position").textContent=(state.step+1)+" / "+steps.length;
+  predictionText();
+  renderEvidence();
+  renderComparison();
+}
+function plainObject(x) { return x && typeof x==="object"&&!Array.isArray(x); }
+function validRecord(data) {
+  return plainObject(data)&&data.schema===1&&Object.hasOwn(variants,data.scene)&&
+    typeof data.run_id==="string"&&data.run_id.length>0&&
+    typeof data.request_id==="string"&&data.request_id.length>0&&
+    Array.isArray(data.attempts)&&data.attempts.length<=2&&
+    data.attempts.every((a,i)=>plainObject(a)&&Number(a.attempt)===i+1&&Array.isArray(a.api)&&Array.isArray(a.envoy));
+}
+function matching(event,data,attempt,field) {
+  return plainObject(event)&&event.run_id===data.run_id&&event.request_id===data.request_id&&String(event[field])===String(attempt);
+}
+function getAttempt(data,index) {
+  const a=data.attempts[index];
+  if(!a)return null;
+  const terminal=a.api.filter(e=>matching(e,data,index+1,"attempt")&&e.phase==="attempt_end");
+  const matchingEnvoy=a.envoy.filter(e=>matching(e,data,index+1,"client_attempt"));
+  const confirmed=terminal.length>0&&terminal[terminal.length-1].result===a.terminal;
+  const evidencePhase=a.api.filter(e=>matching(e,data,index+1,"attempt")&&e.phase===a.terminal);
+  const query=plainObject(a.query)?a.query:null;
+  const counts=query&&Number.isInteger(query.orders)&&Number.isInteger(query.outbox)&&
+    (query.orders===0?query.order_id===null:typeof query.order_id==="string"&&query.order_id.length>0);
+  const edge=matchingEnvoy.length===1?matchingEnvoy[0]:null;
+  return {a,confirmed,evidencePhase,query,counts,edge};
+}
+function evaluateRecord(data) {
+  if(!data)return {label:"待实测",className:"",details:"暂无导入记录。"};
+  const v=variants[data.scene], first=getAttempt(data,0), second=getAttempt(data,1);
+  const complete=x=>x&&x.confirmed&&x.evidencePhase.length>0&&x.counts&&x.edge&&
+    typeof x.a.http_code==="string"&&Number.isInteger(x.a.curl_exit)&&x.a.terminal&&x.a.query_at;
+  if(!complete(first)||!complete(second))return {label:"证据不完整",className:"",details:"需要两个尝试的终态、阶段证据、Envoy access log 和独立查询。"};
+  const check=(x,http,terminal,count)=>x.a.curl_exit===0&&x.a.http_code===http&&
+    String(x.edge.status)===http&&String(x.edge.upstream_attempts)==="1"&&
+    (http!=="504"||x.edge.details==="upstream_response_timeout")&&
+    x.a.terminal===terminal&&x.query.orders===count&&x.query.outbox===count&&
+    (count===0||x.evidencePhase.some(e=>String(e.order_id)===x.query.order_id));
+  const idMatch = v.count===0 ? first.query.order_id===null&&second.query.order_id!==null :
+    first.query.order_id===second.query.order_id;
+  const phases=first.a.api.filter(e=>matching(e,data,1,"attempt")).map(e=>e.phase);
+  function ordered(names) {
+    let last=-1;
+    for(const name of names){
+      const next=phases.indexOf(name,last+1);
+      if(next===-1)return false;
+      last=next;
+    }
+    return true;
+  }
+  const hookConfirmed=data.scene==="before"?
+    ordered(["both_inserted","before_commit_wait","rollback_ok","attempt_end"])&&!phases.includes("commit_called"):
+    data.scene==="after"?
+    ordered(["both_inserted","commit_called","commit_ok","after_commit_wait","attempt_end"])&&
+        (!phases.includes("response_write_attempt")||phases.indexOf("response_write_attempt")>phases.indexOf("after_commit_wait")):
+    ordered(["both_inserted","commit_called","commit_ok","attempt_end"]);
+  const expectedFault=data.scene==="before"||data.scene==="after"?data.scene:"normal";
+  const inputMatch=first.a.fault===expectedFault&&first.a.quantity===1&&second.a.fault==="normal"&&
+    second.a.quantity===(data.scene==="conflict"?2:1);
+  const match=check(first,v.first,v.terminal,v.count)&&check(second,v.retry,v.retryTerminal,1)&&idMatch&&hookConfirmed&&inputMatch;
+  return match?{label:"符合预期",className:"ok",details:"客户端、代理、终态、行数与订单 ID 均匹配本课判据。仍需人工核对版本、时序和故障点。"}:
+    {label:"与假设不同",className:"bad",details:"保留原始记录。检查入口代码/尝试数、注入点、终态、行数或订单 ID 的差异。"};
+}
+function node(tag,className,content) {
+  const el=document.createElement(tag); if(className)el.className=className;
+  if(content!==undefined)el.textContent=content;return el;
+}
+function badges(result) {return node("span","badge "+result.className,result.label);}
+function attemptLine(data,index) {
+  const a=data.attempts[index];
+  if(!a)return "无记录";
+  const q=a.query;
+  return (a.http_code||"无响应")+" · "+(q&&Number.isInteger(q.orders)&&Number.isInteger(q.outbox)?q.orders+"/"+q.outbox:"无对账");
+}
+function renderEvidence() {
+  const data=state.evidence[state.scene], target=$("actual-summary"), raw=$("raw-details");
+  target.replaceChildren();
+  raw.hidden=!data;
+  if(!data){raw.open=false;$("raw-evidence").textContent="";return;}
+  const result=evaluateRecord(data);
+  target.append(badges(result),node("p","small",result.details));
+  target.append(node("p","mono small","Run ID "+data.run_id+" · "+data.request_id));
+  const tableWrap=node("div","table-wrap");
+  const table=node("table");
+  const head=table.createTHead().insertRow();
+  ["证据","首次","重试"].forEach(value=>head.append(node("th","",value)));
+  const body=table.createTBody();
+  const first=getAttempt(data,0),second=getAttempt(data,1);
+  function edgeText(x) {
+    if(!x?.edge)return "无记录";
+    return [x.edge.status,x.edge.details,x.edge.flags,"尝试 "+x.edge.upstream_attempts].filter(Boolean).join(" · ");
+  }
+  function queryText(x) {
+    return x?.counts?x.query.orders+"/"+x.query.outbox+" · order_id="+(x.query.order_id??"无"):"无对账";
+  }
+  const lines=[
+    ["客户端",first?.a.http_code??"无记录",second?.a.http_code??"无记录"],
+    ["Envoy",edgeText(first),edgeText(second)],
+    ["Go 终态",first?.a.terminal??"无记录",second?.a.terminal??"无记录"],
+    ["主库",queryText(first),queryText(second)]
+  ];
+  for(const line of lines){
+    const row=body.insertRow();
+    line.forEach((value,index)=>row.append(node(index===0?"th":"td","small",String(value))));
+  }
+  tableWrap.append(table);
+  target.append(tableWrap);
+  const versions=plainObject(data.versions)?data.versions:{};
+  target.append(node("p","small","版本 · "+(versions.mysql||"MySQL 无记录")+" / "+(versions.envoy||"Envoy 无记录")+" / "+(versions.go||"Go 无记录")));
+  $("raw-evidence").textContent=JSON.stringify(data,null,2);
+}
+function renderComparison() {
+  const body=$("comparison-body");body.replaceChildren();
+  for(const [key,v] of Object.entries(variants)) {
+    const data=state.evidence[key], row=document.createElement("tr");
+    const title=node("th","",v.name);title.scope="row";
+    const expected=node("td","mono",state.revealed.has(key)||data?v.first+" "+v.count+"/"+v.count+" → "+v.retry+" 1/1":"完成演练后显示");
+    const observed=node("td","",data?attemptLine(data,0)+" → "+attemptLine(data,1):"未导入");
+    const verdict=node("td");verdict.append(badges(evaluateRecord(data)));
+    row.append(title,expected,observed,verdict);body.append(row);
+  }
+}
+document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene)));
+$("save-prediction").addEventListener("click",()=>{
+  const status=$("prediction-status").value,count=$("prediction-count").value;
+  if(!status||!count){$("prediction-feedback").textContent="请先选择两项预测。";return;}
+  state.predictions[state.scene]={status,count};
+  $("prediction-feedback").textContent="预测已记录。推进到独立查询后检查。";
+  predictionText();
+});
+$("next").addEventListener("click",()=>{stop();forward();});
+$("prev").addEventListener("click",()=>{
+  stop();if(state.step>0)state.step--;
+  $("notice").textContent="回到前一事件。";
+  render();
+});
+$("reset").addEventListener("click",()=>setScene(state.scene));
+$("play").addEventListener("click",()=>{
+  if(state.timer!==null){stop();return;}
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){forward();return;}
+  if(state.step===2){forward();if(state.step===5)return;}
+  state.timer=setInterval(forward,1050);
+  $("play").textContent="暂停";
+  $("play").setAttribute("aria-label","暂停");
+});
+$("import-evidence").addEventListener("change",async(event)=>{
+  let accepted=0;const errors=[];
+  for(const file of Array.from(event.target.files||[])){
+    try{
+      if(file.size>2_000_000)throw Error("文件超过 2 MB");
+      const data=JSON.parse(await file.text());
+      if(!validRecord(data))throw Error("记录结构不匹配");
+      state.evidence[data.scene]=data;accepted++;
+    }catch(error){errors.push(file.name+"："+error.message);}
+  }
+  $("import-status").textContent="本地导入 "+accepted+" 份（来源由学习者确认）。"+(errors.length?" 未接受："+errors.join("；"):" 每组保留最后导入的一份记录。");
+  event.target.value="";
+  renderEvidence();renderComparison();
+});
+const labFiles=JSON.parse($("lab-files").textContent);
+for(const filename of Object.keys(labFiles)){
+  const option=node("option","",filename);option.value=filename;$("file-select").append(option);
+}
+function previewFile() { $("file-preview").textContent=labFiles[$("file-select").value]||""; }
+$("file-select").addEventListener("change",previewFile);
+function setupScript(files) {
+  const lines=['#!/usr/bin/env bash','set -euo pipefail','target="${1:-mbi-week01-lab}"','mkdir -- "$target"'];
+  let index=0;
+  for(const [filename,content] of Object.entries(files)){
+    const delimiter="MBI_FILE_"+(++index)+"_END";
+    lines.push('cat > "$target/'+filename+'" <<\''+delimiter+'\'',content.replace(/\n$/,""),delimiter);
+  }
+  lines.push('printf "Experiment files created in %s\\n" "$target"');
+  return lines.join("\n")+"\n";
+}
+$("download-lab").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([setupScript(labFiles)],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="setup-01b.sh";document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+previewFile();render();
+</script>
+</body>
+</html>

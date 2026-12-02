@@ -1,0 +1,51 @@
+static_resources:
+  listeners:
+  - name: order_ingress
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 8080 }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: order_ingress
+          route_config:
+            name: order_routes
+            virtual_hosts:
+            - name: orders
+              domains: ["*"]
+              routes:
+              - match: { prefix: "/" }
+                route:
+                  cluster: order_api
+                  timeout: 0.6s
+          http_filters:
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+          access_log:
+          - name: envoy.access_loggers.stdout
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+              log_format:
+                json_format:
+                  time: "%START_TIME%"
+                  run_id: "%REQ(X-RUN-ID)%"
+                  request_id: "%REQ(X-ORDER-REQUEST-ID)%"
+                  client_attempt: "%REQ(X-LAB-ATTEMPT)%"
+                  status: "%RESPONSE_CODE%"
+                  details: "%RESPONSE_CODE_DETAILS%"
+                  flags: "%RESPONSE_FLAGS%"
+                  upstream_attempts: "%UPSTREAM_REQUEST_ATTEMPT_COUNT%"
+                  duration_ms: "%DURATION%"
+  clusters:
+  - name: order_api
+    type: STRICT_DNS
+    connect_timeout: 0.25s
+    load_assignment:
+      cluster_name: order_api
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: api, port_value: 8080 }

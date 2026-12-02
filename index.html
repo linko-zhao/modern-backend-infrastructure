@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="现代基础设施系统工程课程目录与每日讲义">
+  <title>课程目录 · Modern Backend Infrastructure Engineering</title>
+  <style>
+    :root {
+      --page: #f5f7fa;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #475467;
+      --border: #d8dfe8;
+      --accent: #1d4ed8;
+      --accent-light: #eef3ff;
+      --radius: 12px;
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); line-height: 1.65; font-size: 16px; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px;
+    }
+    .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner {
+      max-width: 1140px; margin: auto; padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .brand { font-size: 14px; font-weight: 700; }
+    .topbar a { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    main { max-width: 1140px; margin: auto; padding: 32px 32px 52px; }
+    .intro { margin-bottom: 24px; }
+    h1 { font-size: clamp(28px, 3.5vw, 38px); line-height: 1.25; letter-spacing: -.025em; }
+    .intro p { color: var(--muted); margin-top: 10px; }
+    .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .overview { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+    .overview > section { padding: 24px; }
+    .overview h2 { font-size: 16px; font-weight: 650; }
+    .progress-numbers { display: flex; align-items: baseline; gap: 7px; margin: 10px 0 14px; }
+    .progress-numbers strong { font-size: 36px; font-weight: 750; line-height: 1; }
+    .progress-numbers span { color: var(--muted); font-size: 16px; }
+    progress { width: 100%; height: 9px; display: block; border: 0; border-radius: 5px; overflow: hidden; background: #e7ebf2; }
+    progress::-webkit-progress-bar { background: #e7ebf2; border-radius: 5px; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 5px; }
+    progress::-moz-progress-bar { background: var(--accent); border-radius: 5px; }
+    #progress-description { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .latest-title { font-size: 20px; font-weight: 700; line-height: 1.45; margin: 8px 0 14px; }
+    .latest-title .mono { margin-right: 6px; color: var(--accent); font-size: 14px; }
+    .primary-link {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; gap: 12px;
+      background: var(--accent); border-radius: 8px; color: white; font-weight: 650; font-size: 14px;
+    }
+    .primary-link:hover { background: #1e40af; text-decoration: none; }
+    .catalog-heading {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 30px 0 12px;
+    }
+    .catalog-heading h2 { font-size: 22px; }
+    .catalog-heading p { color: var(--muted); font-size: 13px; }
+    .stage { margin: 12px 0; overflow: hidden; }
+    .stage > summary {
+      display: flex; align-items: center; gap: 12px; padding: 18px 20px; min-height: 58px;
+      cursor: pointer; list-style: none; font-weight: 650; line-height: 1.4;
+    }
+    .stage > summary::-webkit-details-marker { display: none; }
+    .stage > summary::after { content: "＋"; color: var(--muted); font-size: 19px; font-weight: 400; }
+    .stage[open] > summary::after { content: "−"; }
+    .stage[open] > summary { border-bottom: 1px solid var(--border); }
+    .stage-title { flex: 1; }
+    .stage-count { font-size: 13px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+    .weeks { padding: 0 20px; }
+    .week { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .week:last-child { border-bottom: none; }
+    .week-heading { display: flex; align-items: baseline; gap: 10px; }
+    .week-heading h3 { font-size: 17px; line-height: 1.5; }
+    .week-number { color: var(--accent); font-size: 14px; font-weight: 650; white-space: nowrap; }
+    .projects { margin: 5px 0 14px; color: var(--muted); font-size: 13px; }
+    .lesson-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .lesson {
+      min-width: 0; padding: 13px 14px; border: 1px solid var(--border); border-radius: 9px;
+      min-height: 87px; display: flex; flex-direction: column; gap: 6px;
+      background: #f8fafc; color: var(--muted); overflow-wrap: anywhere;
+    }
+    .lesson-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .lesson-code { font-size: 13px; font-weight: 650; }
+    .lesson-status { font-size: 12px; white-space: nowrap; }
+    .lesson-label { font-size: 14px; line-height: 1.45; }
+    a.lesson {
+      background: white; border-color: #a7bdf0; color: var(--text); text-decoration: none;
+    }
+    a.lesson:hover { background: var(--accent-light); border-color: var(--accent); }
+    a.lesson .lesson-code, a.lesson .lesson-status { color: var(--accent); }
+    a.lesson .lesson-label { font-weight: 650; }
+    .lesson-role { color: var(--muted); font-size: 12px; }
+    footer { border-top: 1px solid var(--border); margin-top: 26px; padding-top: 15px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 780px) {
+      .overview { grid-template-columns: 1fr; }
+      .lesson-list { grid-template-columns: 1fr; }
+      .lesson { min-height: 0; }
+    }
+    @media (max-width: 520px) {
+      main { padding: 24px 16px 36px; }
+      .topbar-inner { padding: 12px 16px; }
+      .brand { font-size: 12px; }
+      .topbar a { font-size: 12px; }
+      .overview > section { padding: 18px; }
+      .catalog-heading { flex-direction: column; gap: 2px; }
+      .stage > summary { padding: 14px 12px; font-size: 14px; gap: 8px; }
+      .stage-count { font-size: 12px; }
+      .weeks { padding: 0 12px; }
+      .week-heading h3 { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Modern Backend Infrastructure Engineering</div>
+      <a href="https://github.com/linko-zhao/modern-backend-infrastructure">GitHub 仓库 ↗</a>
+    </div>
+  </header>
+  <main>
+    <header class="intro">
+      <h1>现代基础设施系统工程 · 课程目录</h1>
+      <p>围绕统一订单系统，按 32 周的工程问题研究基础设施内部机制与故障路径。</p>
+    </header>
+    <div class="overview">
+      <section class="card" aria-labelledby="progress-title">
+        <h2 id="progress-title">课程发布进度</h2>
+        <div class="progress-numbers mono"><strong id="published-count">—</strong><span id="total-count"></span></div>
+        <progress id="publish-progress" aria-label="课程发布进度" value="0" max="96"></progress>
+        <p id="progress-description"></p>
+      </section>
+      <section class="card" aria-labelledby="latest-heading">
+        <h2 id="latest-heading">最近发布的课件</h2>
+        <div id="latest-lesson"></div>
+      </section>
+    </div>
+    <div class="catalog-heading">
+      <h2>按教学阶段浏览</h2>
+      <p>每周三课 · A 认识问题 · B 取证与验证 · C 比较与迁移</p>
+    </div>
+    <div id="catalog"></div>
+    <noscript><p>请启用 JavaScript 以显示内嵌课程目录。</p></noscript>
+    <footer>下载完整仓库后可打开本目录，本地课件链接按相对路径访问。</footer>
+  </main>
+  <!-- Curriculum questions and project focus, based on curriculum-roadmap.md. -->
+  <script type="application/json" id="course-catalog">
+[
+  {
+    "title": "第一阶段 · 请求路径、排队与反压",
+    "weeks": [
+      {
+        "week": "01",
+        "question": "客户端超时，订单到底成功了吗？",
+        "projects": "Envoy、MySQL"
+      },
+      {
+        "week": "02",
+        "question": "CPU 还没满，为什么 p99 先失控？",
+        "projects": "Envoy、Redis / Valkey"
+      },
+      {
+        "week": "03",
+        "question": "线程多了，为什么事务吞吐反而降？",
+        "projects": "MySQL、Go Runtime"
+      },
+      {
+        "week": "04",
+        "question": "下游变慢时，应当从哪一层停止接活？",
+        "projects": "Envoy、Kafka、gRPC"
+      }
+    ]
+  },
+  {
+    "title": "第二阶段 · 持久化与异常恢复",
+    "weeks": [
+      {
+        "week": "05",
+        "question": "写入成功到底确认了什么？",
+        "projects": "MySQL、Kafka、Redis / Valkey"
+      },
+      {
+        "week": "06",
+        "question": "重启后，谁从哪条日志找回状态？",
+        "projects": "MySQL、Redis / Valkey"
+      },
+      {
+        "week": "07",
+        "question": "后台快照为什么会拖慢前台？",
+        "projects": "Redis / Valkey、etcd"
+      },
+      {
+        "week": "08",
+        "question": "为什么维护债务会突然挤压线上写入？",
+        "projects": "MySQL、Kafka"
+      }
+    ]
+  },
+  {
+    "title": "第三阶段 · 复制、仲裁与读一致性",
+    "weeks": [
+      {
+        "week": "09",
+        "question": "失去一个成员时，哪些写会失败？",
+        "projects": "Kafka、etcd"
+      },
+      {
+        "week": "10",
+        "question": "有副本时，为什么切换仍会失去可用性或最新写入？",
+        "projects": "MySQL、Redis / Valkey"
+      },
+      {
+        "week": "11",
+        "question": "哪种读取可以证明看见了先前那次写？",
+        "projects": "etcd、MySQL、Redis / Valkey"
+      },
+      {
+        "week": "12",
+        "question": "慢节点与网络分区怎样表现出不同的恢复轨迹？",
+        "projects": "etcd、Kafka"
+      }
+    ]
+  },
+  {
+    "title": "第四阶段 · 异步一致性、所有权与回放",
+    "weeks": [
+      {
+        "week": "13",
+        "question": "事务发出了事件，谁能保证副作用只发生一次？",
+        "projects": "MySQL、Kafka"
+      },
+      {
+        "week": "14",
+        "question": "重放与乱序会把订单投影退回旧状态吗？",
+        "projects": "Kafka、Redis / Valkey"
+      },
+      {
+        "week": "15",
+        "question": "Worker 停顿后回来了，为什么还能尝试写？",
+        "projects": "Kafka、etcd"
+      },
+      {
+        "week": "16",
+        "question": "CDC 追得上时，事件 schema 仍会破坏旧消费者吗？",
+        "projects": "MySQL、Kafka、Debezium"
+      }
+    ]
+  },
+  {
+    "title": "第五阶段 · 控制面与流量收敛",
+    "weeks": [
+      {
+        "week": "17",
+        "question": "配置已经 ACK，为什么请求还走旧路径？",
+        "projects": "Envoy、Kubernetes、etcd"
+      },
+      {
+        "week": "18",
+        "question": "控制器重连后，为什么一次 relist 会打满 API？",
+        "projects": "Kubernetes、etcd"
+      },
+      {
+        "week": "19",
+        "question": "API 请求过载时，谁还能先执行？",
+        "projects": "Kubernetes、Envoy"
+      },
+      {
+        "week": "20",
+        "question": "Pod 正在终止时，如何保护在途请求？",
+        "projects": "Kubernetes、Envoy、gRPC"
+      }
+    ]
+  },
+  {
+    "title": "第六阶段 · 运行时、宿主资源与观测可靠性",
+    "weeks": [
+      {
+        "week": "21",
+        "question": "机器不忙，为什么容器仍被 CPU 饿住？",
+        "projects": "Linux、Go Runtime、Kubernetes"
+      },
+      {
+        "week": "22",
+        "question": "为什么 RSS 增长会先打坏一个看似无关的组件？",
+        "projects": "Linux、Redis / Valkey、Go Runtime"
+      },
+      {
+        "week": "23",
+        "question": "磁盘慢和网络慢为什么可能看起来一样？",
+        "projects": "Linux、Kafka、etcd"
+      },
+      {
+        "week": "24",
+        "question": "监控后端不可用时，业务和证据会先失去什么？",
+        "projects": "OpenTelemetry、Prometheus、Envoy"
+      }
+    ]
+  },
+  {
+    "title": "第七阶段 · 数据移动、升级与恢复",
+    "weeks": [
+      {
+        "week": "25",
+        "question": "在线迁移时，谁拥有某个 key 的写权？",
+        "projects": "Redis / Valkey、Kafka"
+      },
+      {
+        "week": "26",
+        "question": "历史数据变远以后，恢复速度受哪段链路限制？",
+        "projects": "Kafka、MySQL"
+      },
+      {
+        "week": "27",
+        "question": "二进制升级完，何时已经无法靠回退二进制恢复？",
+        "projects": "Kafka、etcd、Kubernetes"
+      },
+      {
+        "week": "28",
+        "question": "从备份恢复之后，为什么读到订单也不算恢复完成？",
+        "projects": "MySQL、Kafka、etcd"
+      }
+    ]
+  },
+  {
+    "title": "第八阶段 · 工程迁移、可靠性与综合演练",
+    "weeks": [
+      {
+        "week": "29",
+        "question": "持久工作流重跑时，如何避免扣库存两次？",
+        "projects": "Temporal、MySQL、Kafka"
+      },
+      {
+        "week": "30",
+        "question": "缓存故障为何会拖垮入口和数据库？",
+        "projects": "Envoy、Redis / Valkey、MySQL"
+      },
+      {
+        "week": "31",
+        "question": "新版上线后，哪个指标决定继续放量？",
+        "projects": "Envoy、Kubernetes、Prometheus"
+      },
+      {
+        "week": "32",
+        "question": "能否用证据证明故障停止传播且数据修复完成？",
+        "projects": "Envoy、MySQL、Kafka"
+      }
+    ]
+  }
+]
+  </script>
+  <!-- Publication manifest. Keep in sync with verified lessons on main. -->
+  <script type="application/json" id="published-lessons">
+{
+  "01A": {
+    "title": "超时以后，订单到底成功了吗？",
+    "path": "lessons/week-01/01a.html"
+  }
+}
+  </script>
+  <script>
+    "use strict";
+    const stages = JSON.parse(document.getElementById("course-catalog").textContent);
+    const published = JSON.parse(document.getElementById("published-lessons").textContent);
+    const roles = { A: "认识问题", B: "取证与验证", C: "比较与迁移" };
+    const lessonCodes = stages.flatMap(stage => stage.weeks.flatMap(week =>
+      Object.keys(roles).map(role => week.week + role)
+    ));
+    function expectedPath(code) {
+      return "lessons/week-" + code.slice(0, 2) + "/" + code.toLowerCase() + ".html";
+    }
+    function isPublished(code) {
+      const entry = published[code];
+      return Boolean(entry && typeof entry.title === "string" && entry.title.trim() &&
+        entry.path === expectedPath(code));
+    }
+    const available = lessonCodes.filter(isPublished);
+    const latestCode = available[available.length - 1];
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    document.getElementById("published-count").textContent = available.length;
+    document.getElementById("total-count").textContent = "/ " + lessonCodes.length + " 课";
+    const progress = document.getElementById("publish-progress");
+    progress.max = lessonCodes.length;
+    progress.value = available.length;
+    document.getElementById("progress-description").textContent =
+      available.length + " 节已发布 · " + (lessonCodes.length - available.length) + " 节待发布";
+
+    const latest = document.getElementById("latest-lesson");
+    if (latestCode) {
+      const heading = element("p", "latest-title");
+      heading.append(element("span", "mono", latestCode), document.createTextNode(published[latestCode].title));
+      const link = element("a", "primary-link", "打开课件 →");
+      link.href = published[latestCode].path;
+      latest.append(heading, link);
+    } else {
+      latest.append(element("p", "latest-title", "等待首节课件发布"));
+    }
+
+    const catalog = document.getElementById("catalog");
+    for (const stage of stages) {
+      const stageCodes = stage.weeks.flatMap(week => Object.keys(roles).map(role => week.week + role));
+      const count = stageCodes.filter(isPublished).length;
+      const section = element("details", "stage card");
+      section.open = latestCode ? stageCodes.includes(latestCode) : stage === stages[0];
+      const summary = element("summary");
+      summary.append(element("span", "stage-title", stage.title),
+        element("span", "stage-count mono", count + " / " + stageCodes.length + " 已发布"));
+      section.append(summary);
+      const weeks = element("div", "weeks");
+
+      for (const week of stage.weeks) {
+        const row = element("section", "week");
+        const head = element("div", "week-heading");
+        head.append(element("span", "week-number mono", "W" + week.week),
+          element("h3", "", week.question));
+        row.append(head, element("p", "projects", week.projects));
+        const list = element("div", "lesson-list");
+
+        for (const role of Object.keys(roles)) {
+          const code = week.week + role;
+          const ready = isPublished(code);
+          const lesson = element(ready ? "a" : "div", "lesson");
+          lesson.dataset.lesson = code;
+          if (ready) lesson.href = published[code].path;
+          const label = element("div", "lesson-head");
+          label.append(element("span", "lesson-code mono", code),
+            element("span", "lesson-status", ready ? "已发布 ↗" : "待发布"));
+          lesson.append(label, element("span", "lesson-label", ready ? published[code].title : roles[role]));
+          if (ready) lesson.append(element("span", "lesson-role", roles[role]));
+          list.append(lesson);
+        }
+        row.append(list);
+        weeks.append(row);
+      }
+      section.append(weeks);
+      catalog.append(section);
+    }
+  </script>
+</body>
+</html>

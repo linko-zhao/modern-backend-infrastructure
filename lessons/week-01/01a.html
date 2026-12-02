@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Modern Backend Infrastructure Engineering 第 01A 课：请求失败与事务状态">
+<title>01A · 超时以后，订单到底成功了吗？</title>
+<style>
+:root {
+  --page:#f5f7fa;
+  --surface:#fff;
+  --text:#172033;
+  --muted:#475467;
+  --border:#d8dfe8;
+  --control-border:#64748b;
+  --accent:#1d4ed8;
+  --radius:12px;
+  --font-text:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-code:ui-monospace,"SF Mono",Consolas,monospace;
+  --success:#166534;
+  --danger:#991b1b;
+  --warning:#854d0e;
+  --blue-bg:#eef3ff;
+  --green-bg:#edf7f0;
+  --red-bg:#fff0f0;
+  --amber-bg:#fff7e5;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--page);
+  color:var(--text);
+  font-family:var(--font-text);
+  font-size:16px;
+  line-height:1.65;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  color:inherit;
+}
+
+button:disabled {
+  cursor:default;
+  opacity:.48;
+}
+
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+a {
+  color:var(--accent);
+  text-underline-offset:3px;
+}
+
+code,.mono {
+  font-family:var(--font-code);
+  font-size:.9em;
+}
+
+h1,h2,h3,p {
+  margin:0;
+}
+
+h2 {
+  font-size:20px;
+  line-height:1.4;
+}
+
+h3 {
+  font-size:16px;
+}
+
+p {
+  max-width:46em;
+}
+
+small,.small {
+  font-size:13px;
+}
+
+.muted {
+  color:var(--muted);
+}
+
+.topbar {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width:1280px;
+  margin:auto;
+  padding:14px 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+
+.brand-icon {
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:var(--accent);
+  color:white;
+  font-family:var(--font-code);
+  font-size:14px;
+}
+
+.topnav {
+  display:flex;
+  gap:20px;
+  align-items:center;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.topnav a {
+  text-decoration:none;
+  color:var(--muted);
+}
+
+main {
+  max-width:1280px;
+  margin:auto;
+  padding:28px 32px 48px;
+}
+
+.headline {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:24px;
+  margin-bottom:24px;
+}
+
+.lesson-info {
+  font-size:13px;
+  font-weight:650;
+  color:var(--accent);
+  margin-bottom:7px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.lesson-info span+span {
+  color:var(--muted);
+  font-weight:500;
+}
+
+.headline h1 {
+  font-size:clamp(27px,3vw,36px);
+  letter-spacing:-.035em;
+  line-height:1.29;
+  font-weight:760;
+}
+
+.headline p {
+  margin-top:9px;
+  color:var(--muted);
+  font-size:16px;
+}
+
+.lesson-duration {
+  white-space:nowrap;
+  font-size:13px;
+  color:var(--muted);
+  border-left:1px solid var(--border);
+  padding-left:20px;
+}
+
+.lesson-duration b {
+  display:block;
+  color:var(--text);
+  font-size:17px;
+}
+
+.workbench {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  min-width:0;
+}
+
+.card-pad {
+  padding:24px;
+}
+
+.main-card {
+  overflow:hidden;
+}
+
+.card-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+}
+
+.card-head h2 {
+  font-size:18px;
+}
+
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid #d2def8;
+  background:var(--blue-bg);
+  color:var(--accent);
+  padding:3px 9px;
+  font-size:12px;
+  font-weight:650;
+  border-radius:6px;
+  white-space:nowrap;
+}
+
+.tag::before {
+  content:"";
+  height:7px;
+  width:7px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.tag.neutral {
+  background:#f4f6f9;
+  border-color:var(--border);
+  color:var(--muted);
+}
+
+.scenes {
+  display:flex;
+  gap:6px;
+  background:#f1f4f8;
+  border-radius:10px;
+  padding:4px;
+  margin:15px 0 18px;
+}
+
+.scenes button,.view-toggle button {
+  min-height:44px;
+  border:1px solid transparent;
+  border-radius:7px;
+  background:transparent;
+  font-size:14px;
+  font-weight:650;
+  flex:1;
+  line-height:1.3;
+  padding:8px 4px;
+  color:var(--muted);
+}
+
+.scenes button[aria-pressed=true],.view-toggle button[aria-pressed=true] {
+  background:white;
+  color:var(--accent);
+  border-color:#b7c8f3;
+  box-shadow:0 1px 3px #25395b0a;
+}
+
+.config {
+  display:flex;
+  gap:16px;
+  align-items:center;
+  margin-bottom:16px;
+  padding:11px 14px;
+  background:#f8fafc;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+.config label {
+  font-size:13px;
+  font-weight:650;
+  white-space:nowrap;
+}
+
+.config input {
+  min-width:65px;
+  flex:1;
+  accent-color:var(--accent);
+  height:32px;
+}
+
+.config output {
+  min-width:74px;
+  text-align:right;
+  font-family:var(--font-code);
+  font-size:14px;
+  font-weight:650;
+  color:var(--accent);
+}
+
+.canvas {
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+.lanes {
+  display:grid;
+  grid-template-columns:60px repeat(4,minmax(0,1fr));
+  background:#f8fafc;
+  border-bottom:1px solid var(--border);
+  align-items:stretch;
+}
+
+.lane {
+  min-width:0;
+  padding:13px 8px;
+  text-align:center;
+  border-left:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+}
+
+.lane .lane-icon {
+  margin:auto;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  border-radius:7px;
+  font-family:var(--font-code);
+  color:#30425d;
+  background:#e9eef6;
+  font-size:12px;
+  font-weight:750;
+}
+
+.lane b {
+  font-size:13px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+
+.lane small {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.3;
+}
+
+.time-head {
+  padding:12px 6px;
+  align-self:center;
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.4;
+}
+
+.timeline {
+  min-height:243px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+
+.event-row {
+  display:grid;
+  grid-template-columns:60px repeat(4,minmax(0,1fr));
+  min-height:48px;
+  position:relative;
+  border-top:1px solid #eef1f5;
+}
+
+.event-row:first-child {
+  border-top:0;
+}
+
+.event-row.current {
+  background:#f2f6ff;
+}
+
+.event-row .stamp {
+  font-family:var(--font-code);
+  font-size:11px;
+  color:var(--muted);
+  text-align:center;
+  padding:12px 2px;
+  border-right:1px solid var(--border);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  line-height:1.3;
+}
+
+.event-cell {
+  display:flex;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  border-right:1px solid #edf0f4;
+  padding:5px;
+  min-width:0;
+}
+
+.event-cell:last-child {
+  border-right:none;
+}
+
+.event-pill {
+  border:1px solid #b9ccf6;
+  background:#eef3ff;
+  border-radius:6px;
+  padding:5px 6px;
+  font-size:12px;
+  color:#244b9b;
+  font-weight:620;
+  line-height:1.4;
+  text-align:center;
+  position:relative;
+  z-index:2;
+  overflow-wrap:anywhere;
+  width:100%;
+}
+
+.event-pill.ok {
+  background:var(--green-bg);
+  color:var(--success);
+  border-color:#a9d5b4;
+}
+
+.event-pill.bad {
+  background:var(--red-bg);
+  color:var(--danger);
+  border-color:#e4b3b3;
+}
+
+.event-pill.wait {
+  background:var(--amber-bg);
+  color:var(--warning);
+  border-color:#e4cf9a;
+}
+
+.event-pill.hidden-event {
+  background:#f5f6f8;
+  color:var(--muted);
+  border-style:dashed;
+  border-color:#aeb9c9;
+  font-weight:500;
+}
+
+.event-row .connector {
+  position:absolute;
+  left:50%;
+  right:0;
+  top:50%;
+  height:2px;
+  background:#8da8e6;
+  z-index:0;
+}
+
+.event-row .connector.incoming {
+  left:0;
+  right:50%;
+}
+
+.event-row .connector.incoming::after {
+  content:"";
+  position:absolute;
+  right:0;
+  top:-3px;
+  border-top:4px solid transparent;
+  border-bottom:4px solid transparent;
+  border-left:6px solid #8da8e6;
+}
+
+.event-row .connector.incoming.reverse {
+  left:50%;
+  right:0;
+}
+
+.event-row .connector.incoming.reverse::after {
+  left:0;
+  right:auto;
+  border-left:0;
+  border-right:6px solid #8da8e6;
+}
+
+.event-row .connector.pass {
+  left:0;
+  right:0;
+}
+
+.event-row .connector.outgoing.reverse {
+  left:0;
+  right:50%;
+}
+
+.future-row {
+  min-height:42px;
+  display:grid;
+  grid-template-columns:60px repeat(4,minmax(0,1fr));
+  border-top:1px solid #eff2f6;
+}
+
+.future-row>div {
+  border-left:1px solid #edf0f4;
+}
+
+.future-row>div:first-child {
+  border-left:0;
+}
+
+.future-message {
+  padding:10px;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  background:#f8fafc;
+  border-top:1px dashed var(--border);
+}
+
+.canvas-footer {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  background:#f8fafc;
+  border-top:1px solid var(--border);
+  padding:8px 12px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.current-step {
+  padding:15px 0 12px;
+  min-height:82px;
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+}
+
+.step-indicator {
+  height:27px;
+  min-width:27px;
+  border-radius:6px;
+  background:var(--blue-bg);
+  display:grid;
+  place-items:center;
+  color:var(--accent);
+  font:650 12px var(--font-code);
+  margin-top:1px;
+}
+
+.step-text b {
+  display:block;
+  font-size:15px;
+  line-height:1.4;
+}
+
+.step-text p {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:4px;
+  line-height:1.55;
+}
+
+.controls {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-top:1px solid var(--border);
+  padding-top:14px;
+}
+
+.btn {
+  background:white;
+  border:1px solid var(--control-border);
+  font-size:13px;
+  font-weight:650;
+  border-radius:8px;
+  min-height:44px;
+  padding:8px 12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:white;
+  border-color:var(--accent);
+}
+
+.btn.ghost {
+  border-color:var(--border);
+}
+
+.btn svg {
+  width:15px;
+  height:15px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.controls .step-number {
+  margin-left:auto;
+  font:12px var(--font-code);
+  color:var(--muted);
+}
+
+.side-card {
+  padding:20px;
+}
+
+.side-card .card-head {
+  align-items:center;
+}
+
+.view-toggle {
+  display:flex;
+  background:#f1f4f8;
+  padding:3px;
+  border-radius:8px;
+  margin:13px 0 16px;
+  gap:4px;
+}
+
+.view-toggle button {
+  font-size:13px;
+}
+
+.status-main {
+  background:#f8fafc;
+  border-radius:9px;
+  border:1px solid var(--border);
+  padding:13px 15px;
+  margin-bottom:12px;
+}
+
+.status-main .label {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+
+.status-main .status-value {
+  font-size:23px;
+  font-weight:730;
+  line-height:1.4;
+  letter-spacing:-.02em;
+}
+
+.status-main.bad {
+  background:var(--red-bg);
+  border-color:#e4b3b3;
+  color:var(--danger);
+}
+
+.status-main.ok {
+  background:var(--green-bg);
+  border-color:#a9d5b4;
+  color:var(--success);
+}
+
+.status-main.wait {
+  background:var(--amber-bg);
+  border-color:#e4cf9a;
+  color:var(--warning);
+}
+
+.status-main .status-hint {
+  font-size:12px;
+  margin-top:6px;
+  color:var(--muted);
+}
+
+.data-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+
+.metric {
+  padding:11px 12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  min-width:0;
+}
+
+.metric label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.35;
+}
+
+.metric strong {
+  display:block;
+  font-size:19px;
+  font-family:var(--font-code);
+  margin-top:5px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.metric strong.unknown {
+  color:var(--warning);
+}
+
+.metric small {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.question {
+  margin-top:15px;
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+
+.question h3 {
+  font-size:15px;
+  line-height:1.5;
+}
+
+.question p {
+  font-size:13px;
+  color:var(--muted);
+  margin:5px 0 10px;
+}
+
+.answers {
+  display:grid;
+  gap:6px;
+}
+
+.answer {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  min-height:44px;
+  padding:8px 10px;
+  width:100%;
+  text-align:left;
+  background:white;
+  border:1px solid var(--control-border);
+  border-radius:8px;
+  font-size:13px;
+}
+
+.answer[aria-pressed=true] {
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+  background:var(--blue-bg);
+  color:var(--accent);
+  font-weight:650;
+}
+
+.answer:disabled {
+  opacity:.6;
+}
+
+.selection-mark {
+  border:1px solid currentColor;
+  border-radius:50%;
+  width:14px;
+  height:14px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.answer[aria-pressed=true] .selection-mark::after {
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.reveal-note {
+  font-size:13px;
+  line-height:1.6;
+  padding:10px 12px;
+  border-radius:8px;
+  background:var(--blue-bg);
+  color:#244b9b;
+  margin-top:10px;
+}
+
+.reveal-note:empty {
+  display:none;
+}
+
+.assumptions {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:14px;
+}
+
+.assumptions summary {
+  font-weight:600;
+  cursor:pointer;
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.assumptions summary::before {
+  content:"＋";
+}
+
+.assumptions[open] summary::before {
+  content:"−";
+}
+
+.assumptions p {
+  margin:0 0 6px 15px;
+}
+
+.status-live {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:9px;
+  min-height:20px;
+}
+
+.below {
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.section-heading {
+  margin-bottom:14px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+
+.section-heading h2 {
+  font-size:19px;
+}
+
+.warmup {
+  padding:20px 24px;
+  margin-top:20px;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+
+.warmup h2 {
+  font-size:17px;
+  min-width:112px;
+}
+
+.warmup p {
+  color:var(--muted);
+  font-size:14px;
+}
+
+.inline-notes {
+  display:grid;
+  gap:9px;
+}
+
+.mechanism {
+  padding:13px 0;
+  border-top:1px solid var(--border);
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr);
+  gap:10px;
+}
+
+.mechanism:first-of-type {
+  padding-top:3px;
+  border-top:0;
+}
+
+.bullet-icon {
+  height:28px;
+  width:28px;
+  border-radius:7px;
+  background:#edf2ff;
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  font-size:13px;
+}
+
+.mechanism p {
+  font-size:14px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.tradeoff {
+  padding:12px;
+  background:#f8fafc;
+  border-radius:8px;
+  margin-top:4px;
+  font-size:13px;
+}
+
+.tradeoff p {
+  margin-top:5px;
+  color:var(--muted);
+}
+
+.compare-wrap {
+  overflow:auto;
+}
+
+.compare {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+  font-size:13px;
+}
+
+.compare th,.compare td {
+  padding:10px 7px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+
+.compare th {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:650;
+  background:#f8fafc;
+}
+
+.compare th:first-child,.compare td:first-child {
+  padding-left:10px;
+}
+
+.compare td {
+  font-family:var(--font-code);
+  font-size:12px;
+}
+
+.compare td:first-child {
+  font-family:var(--font-text);
+  font-size:13px;
+  font-weight:600;
+}
+
+.compare .unseen {
+  color:var(--warning);
+}
+
+.compare-info {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+.expand-card {
+  margin-top:16px;
+  padding:0 24px;
+}
+
+.expand-card>summary {
+  cursor:pointer;
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-weight:700;
+  font-size:17px;
+  gap:12px;
+  list-style:none;
+}
+
+.expand-card>summary::-webkit-details-marker {
+  display:none;
+}
+
+.expand-card>summary::after {
+  content:"＋";
+  font-size:20px;
+  font-weight:450;
+  color:var(--muted);
+}
+
+.expand-card[open]>summary::after {
+  content:"−";
+}
+
+.expand-body {
+  padding-bottom:24px;
+  border-top:1px solid var(--border);
+  padding-top:16px;
+}
+
+.two-col {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.snippet {
+  border:1px solid var(--border);
+  border-radius:9px;
+  overflow:hidden;
+  min-width:0;
+}
+
+.snippet-title {
+  background:#f8fafc;
+  border-bottom:1px solid var(--border);
+  padding:12px 14px;
+}
+
+.snippet-title h3 {
+  font-size:15px;
+}
+
+.snippet-title .small {
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+
+pre {
+  margin:0;
+  padding:14px 16px;
+  overflow:auto;
+  font:13px/1.65 var(--font-code);
+  background:#f8fafc;
+  color:#20365c;
+  white-space:pre;
+}
+
+.snippet p {
+  font-size:13px;
+  margin:0;
+  padding:12px 14px;
+  color:var(--muted);
+}
+
+.sources-list {
+  font-size:13px;
+  margin:10px 0 0;
+  padding-left:22px;
+  overflow-wrap:anywhere;
+}
+
+.sources-list li {
+  margin:8px 0;
+}
+
+.checks {
+  display:grid;
+  gap:10px;
+  font-size:14px;
+  margin-top:12px;
+}
+
+.checks label {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  min-height:44px;
+  border-bottom:1px solid var(--border);
+  padding:8px 0;
+}
+
+.checks input {
+  margin-top:5px;
+  width:18px;
+  height:18px;
+  accent-color:var(--accent);
+  flex-shrink:0;
+}
+
+.review-area {
+  margin-top:16px;
+}
+
+.review-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+
+.review {
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#f8fafc;
+  padding:15px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:stretch;
+}
+
+.review h3 {
+  font-size:15px;
+  line-height:1.55;
+}
+
+.review p {
+  font-size:14px;
+  color:var(--muted);
+}
+
+.review .btn {
+  margin-top:auto;
+}
+
+.review-answer[hidden] {
+  display:none;
+}
+
+.review-answer {
+  border-top:1px solid var(--border);
+  padding-top:10px;
+}
+
+.review-count {
+  font-size:13px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+
+.foot {
+  margin-top:22px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:var(--muted);
+  font-size:12px;
+  flex-wrap:wrap;
+}
+
+.review-meta {
+  font-size:12px;
+  color:var(--accent);
+  font-weight:650;
+}
+
+.sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+}
+
+@media(max-width:1079px) {
+  .workbench {
+    grid-template-columns:1fr;
+  }
+  .side-card {
+    padding:20px 24px;
+  }
+  .data-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .answers {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .timeline {
+    min-height:240px;
+  }
+  .lesson-duration {
+    display:none;
+  }
+}
+
+@media(max-width:700px) {
+  main {
+    padding:22px 16px 36px;
+  }
+  .topbar-inner {
+    padding:12px 16px;
+  }
+  .brand {
+    font-size:12px;
+  }
+  .topnav {
+    gap:12px;
+  }
+  .topnav a:first-child {
+    display:none;
+  }
+  .headline {
+    margin-bottom:18px;
+  }
+  .headline h1 {
+    font-size:28px;
+  }
+  .headline p {
+    font-size:15px;
+  }
+  .card-pad,.side-card {
+    padding:16px;
+  }
+  .below,.two-col,.review-grid {
+    grid-template-columns:1fr;
+  }
+  .warmup {
+    padding:16px;
+    display:block;
+  }
+  .warmup h2 {
+    margin-bottom:8px;
+  }
+  .config {
+    padding:8px 9px;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .config label {
+    white-space:normal;
+    flex-basis:100%;
+  }
+  .config input {
+    min-width:0;
+  }
+  .lanes,.event-row,.future-row {
+    grid-template-columns:37px repeat(4,minmax(0,1fr));
+  }
+  .lane {
+    padding:10px 3px;
+  }
+  .lane b {
+    font-size:11px;
+  }
+  .lane small {
+    font-size:10px;
+  }
+  .event-row .stamp {
+    font-size:10px;
+    flex-direction:column;
+    gap:0;
+  }
+  .event-cell {
+    padding:4px 2px;
+  }
+  .event-pill {
+    font-size:10.5px;
+    padding:4px 2px;
+  }
+  .canvas-footer {
+    font-size:10px;
+    padding:7px 8px;
+  }
+  .controls {
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .controls .btn {
+    flex:1;
+    padding:7px 6px;
+    white-space:nowrap;
+  }
+  .controls .step-number {
+    width:100%;
+    text-align:right;
+    margin-top:4px;
+  }
+  .data-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .answers {
+    grid-template-columns:1fr;
+  }
+  .scenes button {
+    font-size:12px;
+  }
+  .expand-card {
+    padding:0 16px;
+  }
+  .headline h1 {
+    overflow-wrap:anywhere;
+  }
+  .tag {
+    font-size:11px;
+  }
+  .card-head h2 {
+    font-size:17px;
+  }
+}
+
+@media(max-width:700px) {
+  .timeline {
+    min-height:170px;
+  }
+  .event-row {
+    grid-template-columns:54px minmax(0,1fr);
+    grid-auto-rows:minmax(30px,auto);
+    padding:5px 0;
+  }
+  .event-row .stamp {
+    grid-column:1;
+    grid-row:1 / span 4;
+    justify-content:center;
+    align-self:stretch;
+    font-size:12px;
+  }
+  .event-cell {
+    grid-column:2;
+    border-right:0;
+    justify-content:flex-start;
+    gap:10px;
+    padding:4px 10px;
+    min-height:30px;
+  }
+  .event-cell:not([data-actor]) {
+    display:none;
+  }
+  .event-cell::before {
+    content:attr(data-actor);
+    width:56px;
+    flex:none;
+    font-size:12px;
+    font-weight:650;
+    color:var(--muted);
+  }
+  .event-pill {
+    width:auto;
+    flex:1;
+    text-align:left;
+    font-size:13px;
+    padding:5px 7px;
+  }
+  .event-row .connector {
+    display:none;
+  }
+  .future-row {
+    min-height:24px;
+  }
+  .canvas-footer span:first-child {
+    display:none;
+  }
+  .topnav {
+    display:none;
+  }
+  .brand {
+    font-size:13px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">M</span> <span>Modern Backend Infrastructure</span></div>
+    <nav class="topnav" aria-label="本课导航"><a href="#mechanisms">机制</a><a href="#review">复习</a><a href="#sources">资料</a></nav>
+  </div>
+</header>
+<main>
+  <header class="headline">
+    <div>
+      <div class="lesson-info"><span>W01 / 01A</span><span>K01 · 截止时间与未知结果</span></div>
+      <h1>超时以后，订单到底成功了吗？</h1>
+      <p>观察同一个请求的两条故障路径，判断什么证据才能确认事务结果。</p>
+    </div>
+    <div class="lesson-duration"><b>约 35 分钟</b>Envoy · MySQL / InnoDB</div>
+  </header>
+
+  <div class="workbench" id="demo">
+    <section class="card card-pad main-card" aria-labelledby="demo-title">
+      <div class="card-head"><h2 id="demo-title">请求时间线</h2><span class="tag">简化模拟</span></div>
+      <div class="scenes" role="group" aria-label="选择故障场景">
+        <button type="button" data-scene="normal" aria-pressed="false">正常请求</button>
+        <button type="button" data-scene="before" aria-pressed="false">提交前超时</button>
+        <button type="button" data-scene="after" aria-pressed="true">提交后超时</button>
+      </div>
+      <div class="config">
+        <label for="timeout">Envoy 请求超时 <span class="muted small">默认 600 ms</span></label>
+        <input type="range" id="timeout" min="200" max="1800" step="100" value="600" aria-describedby="config-limit">
+        <output id="timeout-value" for="timeout">600 ms</output>
+      </div>
+      <span id="config-limit" class="sr-only">范围 200 到 1800 毫秒。调整后重置场景。场景名对应默认预算下的故障位置，实际响应随预算变化。</span>
+      <div class="canvas" aria-label="四条泳道，显示已播放的请求事件">
+        <div class="lanes">
+          <div class="time-head">相对<br>时间</div>
+          <div class="lane"><span class="lane-icon" aria-hidden="true">C</span><b>客户端</b><small>响应</small></div>
+          <div class="lane"><span class="lane-icon" aria-hidden="true">E</span><b>Envoy</b><small>计时</small></div>
+          <div class="lane"><span class="lane-icon" aria-hidden="true">G</span><b>Go API</b><small>业务处理</small></div>
+          <div class="lane"><span class="lane-icon" aria-hidden="true">DB</span><b>MySQL</b><small>事务</small></div>
+        </div>
+        <div class="timeline" id="timeline"></div>
+        <div class="canvas-footer"><span>实线 · 消息传递</span><span>事件顺序图 · 间距不按时间比例</span></div>
+      </div>
+      <div class="current-step">
+        <span class="step-indicator" id="step-indicator" aria-hidden="true">01</span>
+        <div class="step-text" aria-live="polite" aria-atomic="true"><b id="event-title"></b><p id="event-explanation"></p></div>
+      </div>
+      <div class="controls" aria-label="时间线控制">
+        <button class="btn ghost" id="prev" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5"/></svg>上一步</button>
+        <button class="btn primary" id="next" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+        <button class="btn" id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg><span id="play-label">播放</span></button>
+        <button class="btn ghost" id="reset" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7a6 6 0 1 1 0 7M5 7V3M5 7h4"/></svg>复位</button>
+        <span class="step-number" id="step-number"></span>
+      </div>
+      <p class="status-live" id="notice" role="status"></p>
+    </section>
+
+    <aside class="card side-card" aria-labelledby="evidence-title">
+      <div class="card-head"><h2 id="evidence-title">状态与证据</h2><span class="small muted mono">req-001</span></div>
+      <div class="view-toggle" role="group" aria-label="观察视角">
+        <button type="button" data-view="edge" aria-pressed="true">入口观测</button>
+        <button type="button" data-view="truth" aria-pressed="false">业务真值</button>
+      </div>
+      <div class="status-main" id="client-box">
+        <div class="label">客户端结果</div>
+        <div class="status-value" id="client-value">等待响应</div>
+        <div class="status-hint" id="client-hint">本次 HTTP POST</div>
+      </div>
+      <div class="data-grid">
+        <div class="metric"><label>上游尝试</label><strong id="attempt-value">0</strong><small>自动重试关闭</small></div>
+        <div class="metric"><label>事务状态</label><strong id="tx-value" class="unknown">?</strong><small id="tx-hint">独立连接查询</small></div>
+        <div class="metric"><label>已提交 orders</label><strong id="order-value" class="unknown">?</strong><small>行数 / request_id</small></div>
+        <div class="metric"><label>已提交 outbox</label><strong id="outbox-value" class="unknown">?</strong><small>行数 / order_id</small></div>
+      </div>
+      <div class="question">
+        <h3 id="question-title">先做一个预测</h3>
+        <p id="question-text">如果客户端收到 504，数据库里是否已经存在订单？</p>
+        <div class="answers" role="group" aria-label="预测客户端结果能否确定订单">
+          <button type="button" class="answer" data-answer="zero" aria-pressed="false"><span class="selection-mark" aria-hidden="true"></span>一定没有订单</button>
+          <button type="button" class="answer" data-answer="one" aria-pressed="false"><span class="selection-mark" aria-hidden="true"></span>一定有订单</button>
+          <button type="button" class="answer" data-answer="unknown" aria-pressed="false"><span class="selection-mark" aria-hidden="true"></span>需要查业务真值</button>
+        </div>
+        <div class="reveal-note" id="answer-feedback" role="status"></div>
+      </div>
+      <details class="assumptions">
+        <summary>模拟假设</summary>
+        <p>时间从完整请求进入 Envoy 并启动本模型计时开始。首次尝试无自动重试，入口响应超时为 504。</p>
+        <p>提交前故障在调用 COMMIT 前挂起，模型假定取消及时阻止提交，并在 40 ms 后回滚。提交后故障仅推迟响应头。相同时间点按超时优先。</p>
+        <p>省略真实网络、线程调度、复制、刷盘与 COMMIT 返回未知的窗口。数值是教学参数，真值面板展示模拟状态。</p>
+      </details>
+    </aside>
+  </div>
+
+  <section class="card warmup" aria-labelledby="warmup-title">
+    <h2 id="warmup-title">开场回想</h2>
+    <p>你在 Go 中遇到 <code>context.DeadlineExceeded</code> 时，能根据这个错误断言远端没有执行吗？先口头回答，再依次跑两种超时，记录同样的客户端现象背后有什么不同。</p>
+  </section>
+  <div class="below">
+    <section class="card card-pad" id="mechanisms">
+      <div class="section-heading"><h2>三个独立边界</h2><span class="small muted">K01</span></div>
+      <div class="mechanism"><div class="bullet-icon">1</div><div><h3>入口超时 · Envoy</h3><p>路由超时限制上游响应完成的时间。入口耗尽预算时，请求可在上游已完成事务的情况下返回超时。</p></div></div>
+      <div class="mechanism"><div class="bullet-icon">2</div><div><h3>取消 · Go</h3><p>取消通知为协作停止提供信号。使用 <code>BeginTx(ctx, ...)</code> 时，事务上下文被取消会触发 <code>database/sql</code> 的回滚处理。如果 COMMIT 已经成功，后续取消无法撤销它。</p></div></div>
+      <div class="mechanism"><div class="bullet-icon">3</div><div><h3>事务边界 · MySQL</h3><p>同事务的订单与 outbox 一起提交或回滚。COMMIT 成功与 HTTP 响应送达是两个可分开的边界。实机持久性还取决于刷盘等配置。</p></div></div>
+      <div class="tradeoff"><b>工程取舍</b><p>对未知结果，用稳定的业务幂等键查询或重试。事务内唯一约束和意图摘要能去重，但需要保存、校验并返回原始结果。</p></div>
+    </section>
+    <section class="card card-pad" aria-labelledby="compare-title">
+      <div class="section-heading"><h2 id="compare-title">对照记录</h2><span class="tag">简化模拟</span></div>
+      <p class="small muted" style="margin-bottom:12px">每个场景保留最近一次独立查询的模拟记录。调整 timeout，再比较结果。</p>
+      <div class="compare-wrap"><table class="compare"><thead><tr><th scope="col">场景</th><th scope="col">预算</th><th scope="col">响应</th><th scope="col">订单 / 事件</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
+      <p class="compare-info" id="comparison-hint">运行两个故障场景的默认预算，看看相同 504 是否对应相同行数。</p>
+      <div class="tradeoff"><b>下一站 · Kafka</b><p>outbox 的一行说明订单与待发布事件已一起提交。Kafka 发送及消费属于后续确认边界。W13 将用重复发布实验重新验证。</p></div>
+    </section>
+  </div>
+
+  <details class="card expand-card" id="implementation">
+    <summary>实现切片与源码入口 <span class="small muted" style="font-weight:500;margin-left:auto">按需展开</span></summary>
+    <div class="expand-body">
+      <div class="two-col">
+        <article class="snippet">
+          <div class="snippet-title"><h3>Envoy · 路由超时配置</h3><p class="small">v1.40.2 · 教学配置片段</p></div>
+          <pre><code>route:
+  cluster: order_api
+  timeout: 0.6s
+# 本课未配置自动 retry_policy</code></pre>
+          <p>查 <code>source/common/router/</code> 和对应测试中的路由定时器、上游响应与终止分支。实际触发路径待 01B 用访问日志及版本源码核对。<a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/faq/configuration/timeouts">[1]</a></p>
+        </article>
+        <article class="snippet">
+          <div class="snippet-title"><h3>MySQL · 提交与回滚</h3><p class="small">9.7 LTS · 机制示意 SQL</p></div>
+          <pre><code>START TRANSACTION;
+INSERT INTO orders (...) VALUES (...);
+INSERT INTO outbox (...) VALUES (...);
+COMMIT;
+-- HTTP 响应在提交之后写出</code></pre>
+          <p>对照 <code>sql/handler.cc</code>、<code>sql/binlog.cc</code> 的提交入口及事务测试。刷盘路径留到 W05。该片段表示课程业务顺序，源码路径待实验核对。<a href="https://dev.mysql.com/doc/refman/9.7/en/commit.html">[2]</a></p>
+        </article>
+      </div>
+      <p class="small muted" style="margin-top:12px">版本研究基线来自 2026-12-01 的课程资料索引。对照 Envoy 1.39 / 1.40、MySQL 8.4 / 9.7 LTS 的实际差异安排在 01C。</p>
+    </div>
+  </details>
+
+  <details class="card expand-card" id="experiment">
+    <summary>真实实验准备 <span class="small muted" style="font-weight:500;margin-left:auto">实验假设 · 01B 待复现</span></summary>
+    <div class="expand-body">
+      <p class="muted" style="font-size:14px">固定 Envoy、Go API、MySQL 与 request_id。对正常、提交前挂起和提交后挂起分别使用新键，组内重试使用同键。等待请求结束和已知事务终态后，使用独立连接从主库查询。</p>
+      <div class="two-col" style="margin-top:14px">
+        <div class="snippet"><div class="snippet-title"><h3>业务对账查询 · 计划</h3></div><pre><code>SELECT o.order_id,
+       COUNT(e.event_id) AS events
+FROM orders o
+LEFT JOIN outbox e
+  ON e.order_id = o.order_id
+WHERE o.request_id = ?
+GROUP BY o.order_id;</code></pre><p>没有行表示查询时未看到该订单。还要确认原事务终态，并核对独立读取到的 outbox 记录与预期唯一 event_id。</p></div>
+        <div class="snippet"><div class="snippet-title"><h3>预期证据 · 待采集</h3></div><p>入口 access log 中的响应码、响应详情、attempt；Go 日志的提交或回滚确认；主库按 request_id 查询的结果。同意图重试后订单与事件各一行。最后关闭故障开关并确认正常基线恢复。</p><p><b>当前状态：</b> 本课没有真实运行记录。01B 将执行上述对照。</p></div>
+      </div>
+    </div>
+  </details>
+
+  <section class="card card-pad review-area" id="review" aria-labelledby="review-title">
+    <div class="section-heading"><h2 id="review-title">主动回忆</h2><span class="review-count" id="review-count">0 / 3 已揭晓</span></div>
+    <p class="small muted">先用自己的话回答，每张卡约 60 秒，再展开对照。</p>
+    <div class="review-grid">
+      <article class="review">
+        <span class="review-meta">K01 · 观察</span><h3>只看到 HTTP 504，第一条业务证据是什么？</h3>
+        <p class="review-answer" id="recall-1" hidden>使用 request_id 从主库查订单和 outbox，再把事务终态与 Envoy 尝试对应起来。查不到时，确认是否还有在途事务。</p>
+        <button type="button" class="btn ghost" data-recall="recall-1" aria-expanded="false" aria-controls="recall-1">揭晓答案</button>
+      </article>
+      <article class="review">
+        <span class="review-meta">K01 · 反例</span><h3>Go context 取消后，什么时候仍然可能有订单？</h3>
+        <p class="review-answer" id="recall-2" hidden>例如数据库事务已提交，应用还没有发出响应。取消不能撤销已提交事务。COMMIT 返回错误时也可能需要进一步查证。</p>
+        <button type="button" class="btn ghost" data-recall="recall-2" aria-expanded="false" aria-controls="recall-2">揭晓答案</button>
+      </article>
+      <article class="review">
+        <span class="review-meta">K01 → K11 · 迁移</span><h3>只有一行 outbox，Kafka 会只收到一条事件吗？</h3>
+        <p class="review-answer" id="recall-3" hidden>发布器发送成功后、记录已发送状态前可能退出。恢复时可能重复发布，需要 event_id、消费者去重与副作用边界。</p>
+        <button type="button" class="btn ghost" data-recall="recall-3" aria-expanded="false" aria-controls="recall-3">揭晓答案</button>
+      </article>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox"> 能口述事务结束、响应发出和客户端观测之间的顺序。</label>
+      <label><input type="checkbox"> 能解释两种超时的差异，指出重试前必须检查的业务条件，并记录两个场景的模拟结果。</label>
+    </div>
+  </section>
+
+  <details class="card expand-card" id="sources">
+    <summary>一手资料与后续研究</summary>
+    <div class="expand-body">
+      <ol class="sources-list">
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/faq/configuration/timeouts">Envoy v1.40.2 · Timeouts</a> — 查看 route timeout 与 per-try timeout 的作用域。</li>
+        <li><a href="https://dev.mysql.com/doc/refman/9.7/en/commit.html">MySQL 9.7 · START TRANSACTION, COMMIT, ROLLBACK</a> — 查看事务开始、提交、回滚语义。</li>
+        <li><a href="https://pkg.go.dev/database/sql#DB.BeginTx">Go database/sql · DB.BeginTx</a> — 查看事务上下文取消时的行为。</li>
+        <li><a href="https://github.com/envoyproxy/envoy/tree/v1.40.2/source/common/router">Envoy Router 源码入口（v1.40.2）</a> · <a href="https://github.com/mysql/mysql-server/tags">MySQL release tags</a> — 01B 按实际分发版本追踪对应实现。</li>
+      </ol>
+      <p class="small muted" style="margin-top:12px">复习锚点：W02 队列与预算 · W05 持久化确认 · W09 复制确认 · W13 副作用去重。</p>
+    </div>
+  </details>
+  <footer class="foot"><span>Modern Backend Infrastructure Engineering · 01A</span><span>离线单文件 · 证据类型：简化模拟 / 实验假设</span></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sceneNames={normal:"正常请求",before:"提交前超时",after:"提交后超时"};
+const state={scene:"after",timeout:600,view:"edge",index:0,answer:null,timer:null,records:{}};
+
+// This model is a deterministic teaching timeline, with no network or database.
+function buildTimeline(scene, budget){
+  const commitAt=scene==="before"?1060:160;
+  const responseAt=scene==="after"?1240:scene==="before"?1140:240;
+  const failed=budget<=responseAt;
+  const committed=(!failed||budget>commitAt);
+  const event=(time,labels,extra)=>({time,labels,...extra});
+  const entries=[
+    event(0,{0:"POST /orders",1:"接收请求"},{title:"客户端提交订单",description:"Envoy 开始本次路由的模拟计时。request_id = req-001。",from:0,to:1,attempt:0}),
+    event(40,{1:"转发",2:"收到请求"},{title:"请求进入 Go 订单 API",description:"第一次上游尝试开始，代理计时继续。",from:1,to:2,attempt:1}),
+    event(90,{2:"写入两行",3:"事务进行中"},{title:"订单与 outbox 进入同一事务",description:"应用在同一事务内写入订单和待发布事件。",private:true,from:2,to:3,attempt:1,tx:"进行中",order:0})
+  ];
+  if(scene==="before"){
+    entries.push(event(100,{2:"等待提交",3:"未提交"},{title:"提交调用被延迟",description:"故障点位于 COMMIT 之前。模型等待取消或故障释放。",private:true,kind:"wait",attempt:1,tx:"进行中",order:0}));
+  }
+  if(committed){
+    entries.push(event(commitAt,{3:"COMMIT",2:"提交成功"},{title:"MySQL 已确认提交",description:"订单和 outbox 已在本次事务中提交。HTTP 响应仍有可能没有送达。",private:true,from:3,to:2,kind:"ok",attempt:1,tx:"已提交",order:1}));
+  }
+  if(scene==="after"&&committed){
+    entries.push(event(170,{2:"延迟响应头"},{title:"响应头尚未写出",description:"应用已收到 COMMIT 的成功结果，但故障点使首个 HTTP 响应头迟迟未写出。",private:true,kind:"wait",attempt:1,tx:"已提交",order:1}));
+  }
+  if(failed){
+    entries.push(event(budget,{1:"预算耗尽",0:"HTTP 504"},{title:"客户端收到超时",description:"暂停并预测。仅凭入口的 HTTP 504，能确认订单是否已经提交吗？",gate:true,kind:"bad",from:1,to:0,client:"HTTP 504",attempt:1,tx:committed?"已提交":"进行中",order:committed?1:0}));
+    if(!committed)entries.push(event(budget+40,{2:"收到取消",3:"ROLLBACK"},{title:"取消后回滚",description:"本故障场景假定取消在 COMMIT 之前生效。事务明确回滚，先前写入的两条记录均未提交。",reveal:true,from:2,to:3,kind:"wait",client:"HTTP 504",attempt:1,tx:"已回滚",order:0}));
+  }else{
+    entries.push(event(responseAt,{2:"返回结果",1:"转发结果",0:"HTTP 200"},{title:"客户端收到响应",description:"本模型的正常提交、响应都在入口预算内完成。继续用独立连接核对数据。",from:2,to:0,kind:"ok",client:"HTTP 200",attempt:1,tx:"已提交",order:1}));
+  }
+  const queryAt=Math.max(...entries.map(e=>e.time))+60;
+  entries.push(event(queryAt,{2:"按键查询",3:committed?"1 订单 / 1 事件":"0 订单 / 0 事件"},{title:"独立连接查询业务真值",description:committed?"已提交一笔订单和一行 outbox。即使客户端之前见到超时，这些记录仍然存在。":"确认回滚完成后查询，两张表都没有该请求的已提交记录。",from:2,to:3,kind:"ok",observe:true,reveal:true,client:failed?"HTTP 504":"HTTP 200",attempt:1,tx:committed?"已提交":"已回滚",order:committed?1:0}));
+  entries.push(event(queryAt+180,{0:"同键重试",1:"第 2 次尝试",2:committed?"返回原结果":"创建订单",3:"1 订单 / 1 事件"},{title:"同一业务意图再次提交",description:committed?"唯一键使重复请求返回原订单，业务记录仍各一行。":"首次未提交，本次成功创建订单与 outbox，各一行。",kind:"ok",reveal:true,client:"HTTP 200",attempt:2,tx:"已提交",order:1,retry:true}));
+  return entries;
+}
+let events=buildTimeline(state.scene,state.timeout);
+
+function stop(){
+  if(state.timer!==null)clearInterval(state.timer);
+  state.timer=null;
+  $("play-label").textContent="播放";
+  $("play").setAttribute("aria-label","播放");
+}
+function setNotice(message){$("notice").textContent=message;}
+function reset(message){
+  stop();
+  events=buildTimeline(state.scene,state.timeout);
+  state.index=0;state.answer=null;state.view="edge";
+  render();setNotice(message||"已复位，开始新一轮模拟。");
+}
+function forward(){
+  if(state.index>=events.length-1){stop();return}
+  const leaving=events[state.index];
+  if(leaving.gate){
+    state.view="truth";
+  }
+  state.index++;
+  const current=events[state.index];
+  if(current.observe){
+    state.view="truth";
+    state.records[state.scene]={budget:state.timeout,client:current.client,order:current.order};
+  }
+  if(current.gate){stop();setNotice("已暂停在客户端观测点。请先预测，再点下一步。");}
+  if(state.index===events.length-1){stop();setNotice("本轮已结束。可切换另一场景进行对照。");}
+  render();
+}
+function backward(){
+  stop();
+  if(state.index>0){state.index--;render();setNotice("回到上一个事件。");}
+}
+function addConnector(cell,className){
+  const span=document.createElement("span");span.className="connector "+className;span.setAttribute("aria-hidden","true");cell.append(span);
+}
+function renderTimeline(){
+  $("timeline").replaceChildren();
+  const showTruth=state.view==="truth";
+  for(let i=0;i<=state.index;i++){
+    const e=events[i],row=document.createElement("div");
+    row.className="event-row"+(i===state.index?" current":"");
+    if(i===state.index)row.setAttribute("aria-current","step");
+    const time=document.createElement("div");time.className="stamp";time.textContent=String(e.time)+" ms";row.append(time);
+    const hidden=e.private&&!showTruth;
+    for(let c=0;c<4;c++){
+      const cell=document.createElement("div");cell.className="event-cell";
+      if(e.labels[c])cell.dataset.actor=["客户端","Envoy","Go API","MySQL"][c];
+      if(!hidden&&e.from!==undefined){
+        const direction=e.to<e.from?" reverse":"";
+        if(c===e.from)addConnector(cell,"outgoing"+direction);
+        if(c===e.to)addConnector(cell,"incoming"+direction);
+        if(c>Math.min(e.from,e.to)&&c<Math.max(e.from,e.to))addConnector(cell,"pass");
+      }
+      if(e.labels[c]){
+        const pill=document.createElement("span");
+        pill.className="event-pill"+(hidden?" hidden-event":e.kind?" "+e.kind:"");
+        pill.textContent=hidden?"内部事件":e.labels[c];
+        cell.append(pill);
+      }
+      row.append(cell);
+    }
+    $("timeline").append(row);
+  }
+  if(state.index<events.length-1){
+    for(let i=state.index+1;i<4;i++){
+      const row=document.createElement("div");row.className="future-row";row.setAttribute("aria-hidden","true");
+      for(let c=0;c<5;c++)row.append(document.createElement("div"));
+      $("timeline").append(row);
+    }
+    const p=document.createElement("div");p.className="future-message";p.textContent=events[state.index].gate?"先预测订单状态，再继续验证":"下一段事件随步进显示";$("timeline").append(p);
+  }
+}
+function renderComparison(){
+  const body=$("comparison-body");body.replaceChildren();
+  for(const key of Object.keys(sceneNames)){
+    const row=document.createElement("tr"),record=state.records[key];
+    [sceneNames[key],record?record.budget+"ms":"—",record?record.client.replace("HTTP ",""):"—",record?record.order+" / "+record.order:"待验证"].forEach((value,idx)=>{
+      const cell=document.createElement(idx===0?"th":"td");if(idx===0)cell.scope="row";cell.textContent=value;if(!record&&idx>0)cell.classList.add("unseen");row.append(cell);
+    });
+    body.append(row);
+  }
+  const a=state.records.before,b=state.records.after;
+  $("comparison-hint").textContent=a&&b?(a.client===b.client&&a.order!==b.order?"你已观察到相同入口响应对应不同事务结果。": "两条路径已对照。尝试将两组超时预算恢复为 600 ms，再验证相同 504 对应的行数。"):"运行两个故障场景的默认预算，看看相同 504 是否对应相同行数。";
+}
+function render(){
+  const e=events[state.index],showTruth=state.view==="truth";
+  const disclosed=events.slice(0,state.index+1).some(event=>event.reveal);
+  document.querySelectorAll("[data-scene]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.scene===state.scene)));
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===state.view)));
+  document.querySelectorAll("[data-answer]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.answer===state.answer)));
+  $("timeout-value").textContent=state.timeout+" ms";
+  $("step-number").textContent=(state.index+1)+" / "+events.length;
+  $("step-indicator").textContent=String(state.index+1).padStart(2,"0");
+  $("event-title").textContent=e.private&&!showTruth?"上游内部处理中":e.title;
+  $("event-explanation").textContent=e.private&&!showTruth?"入口仍在等待上游响应。内部事件需要业务侧证据来确认。":e.description;
+  $("prev").disabled=state.index===0;
+  $("next").disabled=state.index===events.length-1;
+  $("play").disabled=state.index===events.length-1;
+  $("play-label").textContent=state.timer===null?"播放":"暂停";
+  $("play").setAttribute("aria-label",state.timer===null?"播放":"暂停");
+  $("client-box").className="status-main"+(e.client?(e.client.includes("504")?" bad":" ok"):"");
+  $("client-value").textContent=e.client||"等待响应";
+  $("client-hint").textContent=e.retry?"同一 request_id 的第二次尝试":e.client?.includes("504")?"入口预算耗尽，业务结果待查":e.client?"响应已到达客户端":"本次 HTTP POST";
+  $("attempt-value").textContent=e.attempt;
+  const visible=showTruth||e.observe||e.retry;
+  $("tx-value").textContent=visible?(e.tx||"未开始"):"?";
+  $("tx-hint").textContent=visible?"模型当前事务":"切换业务真值查看";
+  $("tx-value").classList.toggle("unknown",!visible);
+  for(const id of ["order-value","outbox-value"]){
+    $(id).textContent=visible?String(e.order??0):"?";
+    $(id).classList.toggle("unknown",!visible);
+  }
+  $("question-title").textContent=e.gate?"此刻，订单已经存在吗？":"先做一个预测";
+  $("question-text").textContent=e.gate?"仅凭客户端收到 504，你能断定数据库的已提交状态吗？":"如果客户端收到 504，数据库里是否已经存在订单？";
+  let feedback="";
+  if(disclosed){
+    feedback=state.answer==="unknown"?"判断正确。入口超时只能确定响应状态。用业务查询与事务终态确定订单。":state.answer?"这个判断存在反例。对照提交前与提交后的故障，客户端都可能收到 504。":"入口结果和提交状态必须分别核对。";
+  }else if(state.answer){
+    feedback="预测已记录。继续推进，揭晓业务证据。";
+  }
+  $("answer-feedback").textContent=feedback;
+  renderTimeline();renderComparison();
+}
+document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>{
+  if(state.scene===b.dataset.scene)return;
+  state.scene=b.dataset.scene;reset("已切换为「"+sceneNames[state.scene]+"」，时间线已复位。");
+}));
+$("timeout").addEventListener("input",event=>{
+  state.timeout=Number(event.target.value);reset("预算 "+state.timeout+" ms，已复位。故障位置固定，实际响应随预算变化。");
+});
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{
+  state.view=b.dataset.view;render();
+  setNotice(state.view==="truth"?"当前显示模拟中的内部状态。独立查询事件会提供业务对账结果。":"当前以入口观测为主，内部事件已折叠。");
+}));
+document.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>{
+  state.answer=b.dataset.answer;render();
+}));
+$("prev").addEventListener("click",backward);
+$("next").addEventListener("click",()=>{stop();forward()});
+$("reset").addEventListener("click",()=>{state.timeout=600;$("timeout").value="600";reset("已复位为默认 600 ms；保留已完成的对照记录。")});
+$("play").addEventListener("click",()=>{
+  if(state.timer!==null){stop();render();return;}
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced){forward();setNotice("已按减少动态效果偏好执行手动步进。");return;}
+  if(events[state.index].gate){forward();if(state.index===events.length-1)return;}
+  state.timer=setInterval(forward,900);render();
+});
+document.querySelectorAll("[data-recall]").forEach(b=>b.addEventListener("click",()=>{
+  const answer=$(b.dataset.recall);answer.hidden=!answer.hidden;
+  b.setAttribute("aria-expanded",String(!answer.hidden));b.textContent=answer.hidden?"揭晓答案":"收起答案";
+  $("review-count").textContent=document.querySelectorAll(".review-answer:not([hidden])").length+" / 3 已揭晓";
+}));
+render();
+setNotice("选择场景后点击「下一步」，逐步观察请求。");
+</script>
+</body>
+</html>

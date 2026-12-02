@@ -876,24 +876,6 @@ main {
   font-size:19px;
 }
 
-.warmup {
-  padding:20px 24px;
-  margin-top:20px;
-  display:flex;
-  gap:16px;
-  align-items:flex-start;
-}
-
-.warmup h2 {
-  font-size:17px;
-  min-width:112px;
-}
-
-.warmup p {
-  color:var(--muted);
-  font-size:14px;
-}
-
 .inline-notes {
   display:grid;
   gap:9px;
@@ -1240,13 +1222,6 @@ pre {
   .below,.two-col,.review-grid {
     grid-template-columns:1fr;
   }
-  .warmup {
-    padding:16px;
-    display:block;
-  }
-  .warmup h2 {
-    margin-bottom:8px;
-  }
   .config {
     padding:8px 9px;
     gap:8px;
@@ -1390,13 +1365,212 @@ pre {
     transition:none!important;
   }
 }
+.lesson-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 24px;
+  padding: 18px 24px;
+  margin-bottom: 16px;
+}
+.guide-goals h2, .guide-route h2 {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.guide-goals ul {
+  margin: 6px 0 0;
+  padding-left: 1.3em;
+  font-size: 15px;
+}
+.guide-goals li {
+  margin: 3px 0;
+}
+.guide-route h2 .small {
+  font-weight: 500;
+  margin-left: 6px;
+}
+.route-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 8px 0 10px;
+  padding: 0;
+}
+.route-steps a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-decoration: none;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  border-radius: 8px;
+  min-height: 44px;
+  color: var(--text);
+  line-height: 1.4;
+}
+.route-steps a:hover {
+  border-color: var(--accent);
+  background: var(--blue-bg);
+}
+.route-steps b {
+  color: var(--accent);
+  font-size: 14px;
+}
+.route-steps span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.guide-output {
+  color: var(--muted);
+  font-size: 14px;
+}
+.guide-output b {
+  color: var(--text);
+}
+.guide-warmup {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.guide-warmup h3 {
+  flex: none;
+  font-size: 15px;
+}
+.guide-warmup p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: none;
+}
+.demo-task {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.demo-task b, .mechanism-evidence b {
+  color: var(--text);
+}
+.step-text p {
+  font-size: 15px;
+}
+.mechanism-intro {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.mechanism p, .tradeoff p {
+  font-size: 15px;
+}
+.mechanism-evidence {
+  font-size: 14px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border-left: 3px solid #d8dfe8;
+  color: var(--muted);
+  border-radius: 4px;
+}
+.causal-window {
+  margin: 14px 0;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.causal-window h3 {
+  margin-bottom: 12px;
+}
+.causal-case {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.case-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.case-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.case-flow > span:not([aria-hidden]), .case-flow > strong {
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: white;
+  border: 1px solid var(--border);
+}
+.case-flow .negative-result {
+  color: var(--warning);
+  background: var(--amber-bg);
+}
+.case-flow .positive-result {
+  color: var(--success);
+  background: var(--green-bg);
+}
+.causal-window .assumptions p {
+  font-size: 15px;
+}
+.course-links > div {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.course-links > div b {
+  color: var(--text);
+  font-size: 14px;
+}
+.recall-instruction {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+#lesson-guide, #demo, #mechanisms, #review, #warmup-title {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 840px) {
+  .lesson-guide {
+    grid-template-columns: 1fr;
+  }
+  .guide-warmup {
+    grid-column: 1;
+    display: block;
+  }
+  .guide-warmup h3 {
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 430px) {
+  .lesson-guide {
+    padding: 16px;
+  }
+  .route-steps a {
+    padding: 8px 6px;
+  }
+  .causal-case {
+    grid-template-columns: 1fr;
+  }
+  .case-flow {
+    font-size: 13px;
+  }
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand"><span class="brand-icon" aria-hidden="true">M</span> <span>Modern Backend Infrastructure</span></div>
-    <nav class="topnav" aria-label="本课导航"><a href="#mechanisms">机制</a><a href="#review">复习</a><a href="#sources">资料</a></nav>
+    <nav class="topnav" aria-label="本课导航"><a href="#lesson-guide">导读</a><a href="#mechanisms">机制</a><a href="#review">复习</a><a href="#sources">资料</a></nav>
   </div>
 </header>
 <main>
@@ -1404,18 +1578,44 @@ pre {
     <div>
       <div class="lesson-info"><span>W01 / 01A</span><span>K01 · 截止时间与未知结果</span></div>
       <h1>超时以后，订单到底成功了吗？</h1>
-      <p>观察同一个请求的两条故障路径，判断什么证据才能确认事务结果。</p>
+      <p>订单创建涉及代理、应用与数据库。一次超时可能影响用户重试、数据完整性与后续事件发布。</p>
     </div>
     <div class="lesson-duration"><b>约 35 分钟</b>Envoy · MySQL / InnoDB</div>
   </header>
 
+  <section class="card lesson-guide" id="lesson-guide" aria-labelledby="guide-title">
+    <div class="guide-goals">
+      <h2 id="guide-title">学完你能</h2>
+      <ul>
+        <li>画出入口超时、应用取消与事务提交三个边界。</li>
+        <li>根据业务证据区分两种超时故障。</li>
+        <li>判断未知结果下可以怎样安全查询或重试。</li>
+      </ul>
+    </div>
+    <div class="guide-route">
+      <h2>学习路径 <span class="small muted">35 分钟 · 先预测再揭晓</span></h2>
+      <ol class="route-steps">
+        <li><a href="#warmup-title"><b>预测</b><span>5 分钟</span></a></li>
+        <li><a href="#demo"><b>观察</b><span>8 分钟</span></a></li>
+        <li><a href="#mechanisms"><b>理解</b><span>12 分钟</span></a></li>
+        <li><a href="#review"><b>复述</b><span>10 分钟</span></a></li>
+      </ol>
+      <p class="guide-output"><b>本课产出</b>　两种异常的对照记录、一条因果路径和 60–90 秒口述。</p>
+    </div>
+    <div class="guide-warmup">
+      <h3 id="warmup-title">先回想</h3>
+      <p>Go 请求返回 <code>context.DeadlineExceeded</code> 后，你能确定远端是否执行过 SQL 吗？先口头判断，再用下方演示检验。</p>
+    </div>
+  </section>
+
   <div class="workbench" id="demo">
     <section class="card card-pad main-card" aria-labelledby="demo-title">
-      <div class="card-head"><h2 id="demo-title">请求时间线</h2><span class="tag">简化模拟</span></div>
+      <div class="card-head"><h2 id="demo-title">观察 · 请求时间线</h2><span class="tag">简化模拟</span></div>
+      <p class="demo-task"><b>操作任务</b>　先走完正常请求，再依次运行提交前、提交后两个故障。在 504 出现时预测，随后切到业务真值核对。先保持 600 ms，最后再调整预算。</p>
       <div class="scenes" role="group" aria-label="选择故障场景">
-        <button type="button" data-scene="normal" aria-pressed="false">正常请求</button>
+        <button type="button" data-scene="normal" aria-pressed="true">正常请求</button>
         <button type="button" data-scene="before" aria-pressed="false">提交前超时</button>
-        <button type="button" data-scene="after" aria-pressed="true">提交后超时</button>
+        <button type="button" data-scene="after" aria-pressed="false">提交后超时</button>
       </div>
       <div class="config">
         <label for="timeout">Envoy 请求超时 <span class="muted small">默认 600 ms</span></label>
@@ -1484,24 +1684,49 @@ pre {
     </aside>
   </div>
 
-  <section class="card warmup" aria-labelledby="warmup-title">
-    <h2 id="warmup-title">开场回想</h2>
-    <p>你在 Go 中遇到 <code>context.DeadlineExceeded</code> 时，能根据这个错误断言远端没有执行吗？先口头回答，再依次跑两种超时，记录同样的客户端现象背后有什么不同。</p>
-  </section>
   <div class="below">
     <section class="card card-pad" id="mechanisms">
-      <div class="section-heading"><h2>三个独立边界</h2><span class="small muted">K01</span></div>
-      <div class="mechanism"><div class="bullet-icon">1</div><div><h3>入口超时 · Envoy</h3><p>路由超时限制上游响应完成的时间。入口耗尽预算时，请求可在上游已完成事务的情况下返回超时。</p></div></div>
-      <div class="mechanism"><div class="bullet-icon">2</div><div><h3>取消 · Go</h3><p>取消通知为协作停止提供信号。使用 <code>BeginTx(ctx, ...)</code> 时，事务上下文被取消会触发 <code>database/sql</code> 的回滚处理。如果 COMMIT 已经成功，后续取消无法撤销它。</p></div></div>
-      <div class="mechanism"><div class="bullet-icon">3</div><div><h3>事务边界 · MySQL</h3><p>同事务的订单与 outbox 一起提交或回滚。COMMIT 成功与 HTTP 响应送达是两个可分开的边界。实机持久性还取决于刷盘等配置。</p></div></div>
-      <div class="tradeoff"><b>工程取舍</b><p>对未知结果，用稳定的业务幂等键查询或重试。事务内唯一约束和意图摘要能去重，但需要保存、校验并返回原始结果。</p></div>
+      <div class="section-heading"><h2>理解 · 三个独立边界</h2><span class="small muted">K01</span></div>
+      <p class="mechanism-intro">完成两种 504 的对照后，再沿着「触发 → 状态变化 → 证据」解释结果。</p>
+      <div class="mechanism"><div class="bullet-icon">1</div><div><h3>入口超时 · Envoy</h3>
+        <p>路由超时从完整下游请求接收后开始计时。等待上游响应消耗预算；达到配置上限时，代理会终止等待。</p>
+        <div class="mechanism-evidence"><b>观察</b>　600 ms 时的客户端响应、Envoy attempt 和响应详情。它们描述代理侧结果。</div>
+      </div></div>
+      <div class="mechanism"><div class="bullet-icon">2</div><div><h3>应用取消 · Go</h3>
+        <p>代理终止请求后，取消通知可能传到应用。应用使用请求上下文调用 <code>BeginTx</code> 时，<code>database/sql</code> 会处理未结束事务的回滚。取消到达与 COMMIT 执行存在时间差。</p>
+        <div class="mechanism-evidence"><b>观察</b>　Go 的 request_id、取消到达、COMMIT 返回或 ROLLBACK 完成日志。</div>
+      </div></div>
+      <div class="mechanism"><div class="bullet-icon">3</div><div><h3>事务提交 · MySQL</h3>
+        <p>订单和 outbox 写在同一事务里。COMMIT 成功后，新开启的主库读取可以观察到两条记录。本课 Go API 约定提交成功后才写 HTTP 响应；后续请求取消无法撤销已经提交的事务。</p>
+        <div class="mechanism-evidence"><b>观察</b>　在已知事务终态后，用独立主库连接查询订单和 outbox。W05 再验证实际刷盘与确认配置。</div>
+      </div></div>
+      <div class="causal-window">
+        <h3>为什么取消不一定能阻止提交？</h3>
+        <div class="causal-case">
+          <span class="case-label">提交前</span><div class="case-flow"><span>取消已生效</span><span aria-hidden="true">→</span><span>回滚完成</span><span aria-hidden="true">→</span><strong class="negative-result">无已提交记录</strong></div>
+        </div>
+        <div class="causal-case">
+          <span class="case-label">提交后</span><div class="case-flow"><span>COMMIT 成功</span><span aria-hidden="true">→</span><span>响应超时</span><span aria-hidden="true">→</span><strong class="positive-result">订单已存在</strong></div>
+        </div>
+        <details class="assumptions">
+          <summary>进阶反例：COMMIT 正在执行时连接中断</summary>
+          <p>若提交命令已发出，应用却没收到数据库回复，就可能不知道提交是否完成。需要用新连接、业务键和终态核对；只看到 context 错误不足以确定结果。</p>
+          <p>本页模拟只覆盖取消先于提交和提交先于取消两个确定事件顺序。并发窗口留到真实实验扩展。</p>
+        </details>
+      </div>
+      <div class="tradeoff"><b>工程取舍 · 查询与幂等重试</b><p>先按稳定的 request_id 查询已有结果。若事务仍可能在途，需要等待或再次核对。允许同一业务意图重试时，用事务内唯一键、意图摘要和原结果保护副作用。它们增加状态存储与冲突处理的成本，但可以在响应丢失后复用已有订单。</p><p>同键换意图时返回冲突。新键提交会被当作新请求。</p></div>
     </section>
     <section class="card card-pad" aria-labelledby="compare-title">
       <div class="section-heading"><h2 id="compare-title">对照记录</h2><span class="tag">简化模拟</span></div>
       <p class="small muted" style="margin-bottom:12px">每个场景保留最近一次独立查询的模拟记录。调整 timeout，再比较结果。</p>
       <div class="compare-wrap"><table class="compare"><thead><tr><th scope="col">场景</th><th scope="col">预算</th><th scope="col">响应</th><th scope="col">订单 / 事件</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
       <p class="compare-info" id="comparison-hint">运行两个故障场景的默认预算，看看相同 504 是否对应相同行数。</p>
-      <div class="tradeoff"><b>下一站 · Kafka</b><p>outbox 的一行说明订单与待发布事件已一起提交。Kafka 发送及消费属于后续确认边界。W13 将用重复发布实验重新验证。</p></div>
+      <div class="tradeoff course-links">
+        <h3>知识如何继续关联</h3>
+        <div><b>W02 · 排队与预算</b><p>调用尚未执行时，队列也可能消耗入口时限。后续用尾延迟与等待时间定位原因。</p></div>
+        <div><b>W05 · 持久化确认</b><p>COMMIT 返回是本课观察点。继续研究它与日志刷盘、复制确认的关系。</p></div>
+        <div><b>W13 · Kafka 与副作用</b><p>一行 outbox 证明待发布事件已随订单提交。后续研究发布成功、记录发布状态和重复消费之间的窗口。</p></div>
+      </div>
     </section>
   </div>
 
@@ -1550,7 +1775,7 @@ GROUP BY o.order_id;</code></pre><p>没有行表示查询时未看到该订单�
 
   <section class="card card-pad review-area" id="review" aria-labelledby="review-title">
     <div class="section-heading"><h2 id="review-title">主动回忆</h2><span class="review-count" id="review-count">0 / 3 已揭晓</span></div>
-    <p class="small muted">先用自己的话回答，每张卡约 60 秒，再展开对照。</p>
+    <p class="recall-instruction">先用 60–90 秒串起客户端超时、Go 取消、MySQL 事务与业务查询。说明为什么结果会不确定，以及你会如何处理，再用下面三张卡检查遗漏。</p>
     <div class="review-grid">
       <article class="review">
         <span class="review-meta">K01 · 观察</span><h3>只看到 HTTP 504，第一条业务证据是什么？</h3>
@@ -1569,8 +1794,9 @@ GROUP BY o.order_id;</code></pre><p>没有行表示查询时未看到该订单�
       </article>
     </div>
     <div class="checks">
-      <label><input type="checkbox"> 能口述事务结束、响应发出和客户端观测之间的顺序。</label>
-      <label><input type="checkbox"> 能解释两种超时的差异，指出重试前必须检查的业务条件，并记录两个场景的模拟结果。</label>
+      <label><input type="checkbox"> 已完成两个 600 ms 故障场景的对照，并能解释它们为何有相同的客户端错误。</label>
+      <label><input type="checkbox"> 能口述取消与 COMMIT 的不同时间顺序，选出独立查询及事务终态的验证证据。</label>
+      <label><input type="checkbox"> 能说明同一业务意图何时可安全重试，并指出 outbox 仍需后续确认。</label>
     </div>
   </section>
 
@@ -1592,7 +1818,7 @@ GROUP BY o.order_id;</code></pre><p>没有行表示查询时未看到该订单�
 "use strict";
 const $=id=>document.getElementById(id);
 const sceneNames={normal:"正常请求",before:"提交前超时",after:"提交后超时"};
-const state={scene:"after",timeout:600,view:"edge",index:0,answer:null,timer:null,records:{}};
+const state={scene:"normal",timeout:600,view:"edge",index:0,answer:null,timer:null,records:{}};
 
 // This model is a deterministic teaching timeline, with no network or database.
 function buildTimeline(scene, budget){
@@ -1782,7 +2008,7 @@ document.querySelectorAll("[data-recall]").forEach(b=>b.addEventListener("click"
   $("review-count").textContent=document.querySelectorAll(".review-answer:not([hidden])").length+" / 3 已揭晓";
 }));
 render();
-setNotice("选择场景后点击「下一步」，逐步观察请求。");
+setNotice("从正常请求开始，点击「下一步」观察本轮执行。");
 </script>
 </body>
 </html>

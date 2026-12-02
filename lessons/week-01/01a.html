@@ -1564,13 +1564,69 @@ pre {
     font-size: 13px;
   }
 }
+.handout-article {
+  max-width: 36em;
+  margin: 0 auto;
+  padding: 4px 0 8px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.handout-article h3 {
+  font-size: 20px;
+  line-height: 1.45;
+  margin: 28px 0 12px;
+  font-weight: 700;
+}
+.handout-article h3:first-child {
+  margin-top: 4px;
+}
+.handout-article p {
+  max-width: none;
+  margin-bottom: 14px;
+}
+.handout-article p:last-child {
+  margin-bottom: 0;
+}
+.handout-article code {
+  font-size: .9em;
+  overflow-wrap: anywhere;
+}
+.handout-article .handout-reference {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--muted);
+}
+.handout-meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+#handout {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 700px) {
+  .handout-article {
+    font-size: 16px;
+  }
+  .handout-article h3 {
+    font-size: 18px;
+  }
+  .handout-meta {
+    font-size: 12px;
+  }
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand"><span class="brand-icon" aria-hidden="true">M</span> <span>Modern Backend Infrastructure</span></div>
-    <nav class="topnav" aria-label="本课导航"><a href="#lesson-guide">导读</a><a href="#mechanisms">机制</a><a href="#review">复习</a><a href="#sources">资料</a></nav>
+    <nav class="topnav" aria-label="本课导航"><a href="#lesson-guide">导读</a><a href="#mechanisms">机制</a><a href="#handout">讲义</a><a href="#review">复习</a><a href="#sources">资料</a></nav>
   </div>
 </header>
 <main>
@@ -1729,6 +1785,40 @@ pre {
       </div>
     </section>
   </div>
+
+  <details class="card expand-card" id="handout">
+    <summary>本课讲义 <span class="handout-meta">选读 · 约 5–10 分钟</span></summary>
+    <div class="expand-body">
+      <article class="handout-article" aria-label="请求失败与事务状态的文字版讲义">
+        <h3>从一次订单超时说起</h3>
+        <p>设想你负责一个订单服务。用户点击提交后等了一会儿，客户端收到 HTTP 504，于是他准备再次提交。此时服务端究竟有没有创建订单？如果订单已经存在，再处理一次请求就可能造成重复下单。</p>
+        <p>要回答这个问题，我们需要沿着请求走一遍。客户端首先把 HTTP 请求交给 Envoy，代理随后把请求转发给 Go 应用。应用将订单和一条待发布事件（outbox）写入同一个 MySQL 事务，等待 COMMIT 返回之后再写 HTTP 响应。这条链路中的每个组件都有自己能够确定的状态，客户端最后看到的响应只是其中一个观察点。</p>
+
+        <h3>两个超时背后的不同事务状态</h3>
+        <p>Envoy 的路由超时用于限制等待完整上游响应的时间，计时从完整下游请求接收后开始。本课将这个预算设为 600 ms，并关闭代理自动重试。为了让事件先后容易观察，模拟给定了确定的提交、取消和响应时间，以下毫秒数都属于教学参数。</p>
+        <p>正常情况下，应用在第 90 ms 将两条记录写入事务，第 160 ms 收到提交成功结果，第 240 ms 完成响应。客户端收到 200，从新开启的主库读取中也能看到一笔订单和一行 outbox。</p>
+        <p>第一种故障发生在 COMMIT 之前。应用完成写入后在第 100 ms 进入挂起状态，事务仍然处于进行中。第 600 ms，Envoy 耗尽预算并返回 504。本模型假设取消及时生效，事务在第 640 ms 回滚，等回滚完成再查询，两张表都没有这个请求的已提交记录。</p>
+        <p>第二种故障发生在 COMMIT 之后。数据库在第 160 ms 已经完成提交，但应用从第 170 ms 开始延迟写响应头。入口仍然在第 600 ms 超时。这一次独立查询能够找到订单及其 outbox，因为故障发生时事务已经结束。</p>
+        <p>两种请求的客户端响应完全相同，业务状态却不同。入口的计时器负责管理请求等待，而数据库通过事务控制业务状态。因此，诊断超时需要沿请求路径同时检查这两个边界。</p>
+
+        <h3>取消信号与提交之间的竞争</h3>
+        <p>在 Go 开发中，我们通常使用 <code>context.Context</code> 传递请求的截止时间和取消通知。如果事务使用 <code>BeginTx(ctx, ...)</code> 创建，<code>database/sql</code> 会在上下文取消时处理尚未结束的事务。应用收到取消通知、SQL 结束执行和事务真正回滚都有各自发生的时间。</p>
+        <p>真实系统中，取消也可能与 COMMIT 并发发生。例如应用已经向 MySQL 发送提交命令，此时连接断开，应用无法收到数据库关于提交是否成功的答复。由此产生了一个结果未知的窗口，应用需要进一步寻找证据才能确定业务状态。对于已经提交的事务，随后到达的取消无法撤销它。</p>
+        <p>交互演示刻意选取了提交前取消和提交后超时两条确定路径，帮助我们形成基本判断。涉及网络中断、连接驱动和事务实际执行顺序的竞争窗口，需要通过真实环境中的日志、故障注入与业务对账继续确认。</p>
+
+        <h3>怎样处理结果未知的请求？</h3>
+        <p>创建订单时，可以由调用方提供稳定的 <code>request_id</code>。超时发生之后，应用或调用方能够使用相同的标识查询原请求结果。通过新事务或独立连接从主库读取，找到订单时可以返回既有结果。暂时查询不到订单时，还要确认原事务是否结束，因为它可能仍然在执行。</p>
+        <p>为了允许客户端安全地重试同一业务意图，订单表应对 <code>request_id</code> 建立唯一约束，同时保存规范化后的请求意图和订单结果。遇到重复键时，本次事务先回滚，然后通过独立读取取得原请求的结果。请求内容一致时返回原订单，内容不同则返回冲突。这一设计让并发请求的去重判断由数据库的约束来保护。</p>
+        <p>这种幂等设计需要付出额外的状态存储、冲突处理和查询成本，但可以让同一业务请求在响应丢失后继续推进。相比盲目创建新订单，客户端有了可追踪的业务标识，也能在不确定的情况下使用查单接口确认结果。</p>
+
+        <h3>把同样的问题带到异步事件</h3>
+        <p>为了让后续服务知道订单已经创建，本课在同一事务内保存了一行 outbox。它记录了需要发布的事件。事务提交以后，事件发布器再将这条记录发送给 Kafka，并将它标记为已发布。</p>
+        <p>这里也存在相似的时间差。如果 Kafka 已经接受消息，发布器却在标记状态前退出，恢复后可能再次发送同一个事件。因此，从订单到缓存投影往往还需要稳定的 <code>event_id</code> 和消费者副作用的去重机制。W13 会结合 Kafka 和 MySQL 深入研究这一问题。</p>
+        <p>今天我们建立的判断方法，是顺着业务链路找出请求、状态和确认之间的关系。W02 会继续分析排队如何消耗请求预算，W05 将研究 COMMIT 的确认与日志持久化之间的关系。面对新的故障场景，先明确观察到的是哪个组件的状态，再选择能够证明业务结果的证据。</p>
+        <p class="handout-reference">本课技术依据与进一步阅读见 <a href="#sources">一手资料与后续研究</a>。真实组件对照实验安排在 01B。</p>
+      </article>
+    </div>
+  </details>
 
   <details class="card expand-card" id="implementation">
     <summary>实现切片与源码入口 <span class="small muted" style="font-weight:500;margin-left:auto">按需展开</span></summary>

@@ -21,9 +21,9 @@ const nodes = [
   {id:'kafka',name:'Kafka',x:548,y:225,w:190}, {id:'worker',name:'Go 投影 Worker',x:315,y:225,w:157},
 ];
 const edges = [
-  {id:'client-envoy',from:'client',to:'envoy',label:'HTTP',d:'M123 48 H157',x:140,y:36},
-  {id:'envoy-api',from:'envoy',to:'api',label:'代理',d:'M267 48 H311',x:289,y:36},
-  {id:'api-mysql',from:'api',to:'mysql',label:'写入 / 回源',d:'M453 48 H548',x:500,y:36},
+  {id:'client-envoy',from:'client',to:'envoy',label:'HTTP',d:'M123 48 H157',x:140,y:16},
+  {id:'envoy-api',from:'envoy',to:'api',label:'代理',d:'M267 48 H311',x:289,y:16},
+  {id:'api-mysql',from:'api',to:'mysql',label:'写入 / 回源',d:'M453 48 H548',x:500,y:16},
   {id:'api-cache',from:'api',to:'cache',label:'缓存读取',d:'M382 74 V120 H161 V225',x:270,y:112},
   {id:'mysql-publisher',from:'mysql',to:'publisher',label:'待发布',async:true,d:'M643 74 V130',x:685,y:107},
   {id:'publisher-kafka',from:'publisher',to:'kafka',label:'发送事件',async:true,d:'M643 182 V225',x:691,y:210},

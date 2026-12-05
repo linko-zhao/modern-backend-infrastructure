@@ -79,12 +79,12 @@ pre code {font-size:inherit}
 .system-svg {display:block;width:100%;height:auto;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-panel)}
 .system-svg .node rect {fill:var(--bg-subtle);stroke:var(--control-border);stroke-width:1.5;stroke-dasharray:5 3}
 .system-svg .node.active rect {fill:var(--architecture-bg);stroke:var(--action-bg);stroke-width:2.5;stroke-dasharray:none}
-.system-svg .node text {fill:var(--text-heading);font-size:15px;font-weight:500}
-.system-svg .node .node-status {fill:var(--text-primary);font-size:12px;font-weight:400}
+.system-svg .node text {fill:var(--text-heading);font-size:16px;font-weight:500}
+.system-svg .node .node-status {fill:var(--text-primary);font-size:14px;font-weight:400}
 .system-svg .edge {stroke:var(--graph-neutral);stroke-width:1.7;fill:none}
 .system-svg .edge.async {stroke-dasharray:6 4}
 .system-svg .edge.active {stroke:var(--action-bg);stroke-width:3}
-.system-svg .edge-label {fill:var(--text-primary);font-size:13px;paint-order:stroke;stroke:var(--bg-surface);stroke-width:4px;stroke-linejoin:round}
+.system-svg .edge-label {fill:var(--text-primary);font-size:14px;paint-order:stroke;stroke:var(--bg-surface);stroke-width:4px;stroke-linejoin:round}
 .map-summary {margin-top:var(--space-3);font-size:var(--font-support)}
 .map-summary li {margin-block:var(--space-2)}
 .flow {list-style:none;padding:0;display:flex;align-items:stretch;flex-wrap:wrap;gap:var(--space-3)}

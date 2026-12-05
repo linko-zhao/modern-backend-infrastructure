@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="mbi-lesson-builder-v2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}}</title>
+<style>
+{{TOKENS}}
+{{CSS}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-brand"><a href="{{INDEX_URL}}">课程目录</a><span class="meta">{{IDENTITY}}</span>{{PREVIEW}}</div>
+    <nav class="topbar-links" aria-label="快捷导航">
+      <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
+      <a href="#{{REVIEW_ID}}">理解验收</a>
+    </nav>
+  </div>
+</header>
+<div class="lesson-shell toc-open" data-shell>
+  <aside class="toc" aria-label="章节目录">
+    <details id="lesson-toc" open>
+      <summary>章节目录</summary>
+      <nav aria-label="本课章节">{{TOC}}</nav>
+    </details>
+  </aside>
+  <main id="main-content" class="lesson-main" tabindex="-1">
+    <div class="reading hero">
+      <div class="meta">{{IDENTITY}}</div>
+      <h1>{{HEADING}}</h1>
+      <p>{{INTRO}}</p>
+    </div>
+    {{SECTIONS}}
+    {{HANDOUT}}
+    <footer class="reading page-footer">
+      <p>{{FOOTER}}</p><a href="{{INDEX_URL}}">返回课程目录（仓库内）</a>
+    </footer>
+  </main>
+</div>
+<script>
+{{RUNTIME}}
+</script>
+<script>
+{{MODELS}}
+</script>
+<script>
+window.MBILesson.init();
+</script>
+</body>
+</html>

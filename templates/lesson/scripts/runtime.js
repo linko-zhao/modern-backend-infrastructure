@@ -1,0 +1,227 @@
+/* Offline common UI. Domain models are registered separately in lesson-specific files.
+ * Model build(config) returns a sequence of snapshots, not DOM. The optional
+ * render(host, snapshot) and judge(prediction, snapshot, config) only see the selected snapshot.
+ */
+(() => {
+  'use strict';
+  const models = new Map();
+  const playerStates = new WeakMap();
+  const $ = (root, selector) => root.querySelector(selector);
+  const all = (root, selector) => Array.from(root.querySelectorAll(selector));
+  const element = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  };
+  const labels = {unknown:'未开始',running:'执行中',wait:'等待',success:'完成',error:'异常'};
+  const fmt = (metric) => metric.value === null || metric.value === undefined ? '无记录' : String(metric.value) + (metric.unit ? ' ' + metric.unit : '');
+  function register(name, model) {
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || !model || typeof model.build !== 'function' || models.has(name)) {
+      throw new Error('Invalid or duplicate lesson model: ' + name);
+    }
+    models.set(name, model);
+  }
+  function validateSteps(steps) {
+    if (!Array.isArray(steps) || steps.length < 1 || steps.length > 10000) throw new Error('Model must return 1–10000 snapshots');
+    for (const s of steps) {
+      if (!s || typeof s.title !== 'string' || typeof s.description !== 'string' || !Object.hasOwn(labels, s.state) || !Array.isArray(s.metrics)) throw new Error('Invalid model snapshot');
+      for (const m of s.metrics) {
+        if (!m || typeof m.label !== 'string' || !(m.value === null || ['string','number'].includes(typeof m.value)) || (typeof m.value === 'number' && !Number.isFinite(m.value)) || (m.unit !== undefined && typeof m.unit !== 'string')) throw new Error('Invalid snapshot metric');
+      }
+    }
+    return steps;
+  }
+
+  function initPlayer(root) {
+    if (playerStates.has(root)) return playerStates.get(root);
+    const cfg = JSON.parse($(root,'[data-workbench-config]').textContent);
+    const model = models.get(cfg.model);
+    if (!model) throw new Error('Unregistered lesson model: ' + cfg.model);
+    const scenarioField = $(root,'[data-scenario]');
+    const predictionField = $(root,'[data-prediction]');
+    const advanced = $(root,'[data-advanced]');
+    const state = {mode:'guided',scenario:cfg.guideScenario,params:{},steps:[],index:0,timer:null,saved:null};
+    const getScene = () => cfg.scenarios.find(s=>s.id===state.scenario);
+    const snapshot = () => state.steps[state.index];
+    const last = () => state.index === state.steps.length-1;
+    const action = name => $(root,'[data-action="'+name+'"]');
+    const set = (selector,value) => {$(root,selector).textContent = String(value);};
+    function announce(message) {set('[data-status]',message);}
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function stop() {
+      if(state.timer !== null) clearInterval(state.timer);
+      state.timer = null;
+    }
+    function config() {return {scenario:state.scenario,params:{...state.params},mode:state.mode};}
+    function renderScenarioChoices() {
+      const options=cfg.scenarios.filter(s=>state.mode==='free'||s.guided);
+      scenarioField.replaceChildren(...options.map(s=>{const opt=element('option',s.label);opt.value=s.id;return opt;}));
+      scenarioField.value=state.scenario;
+      for(const field of all(root,'[data-param]')) field.value=String(state.params[field.dataset.param]);
+    }
+    function renderComparison() {
+      const node=$(root,'[data-comparison]');
+      const saved=state.saved;
+      if(!saved){node.textContent='尚未暂存对照。';return;}
+      const values=(c)=>cfg.parameters.map(p=>p.label+'='+String(c.params[p.id])+(p.unit?' '+p.unit:'')).join('；');
+      const savedScene=cfg.scenarios.find(s=>s.id===saved.config.scenario);
+      const summary=saved.snapshot.metrics.map(m=>m.label+'：'+fmt(m)).join('；');
+      const lines=[element('p','暂存 · L1 · '+savedScene.label+' · '+values(saved.config)),element('p',summary)];
+      if(last()){
+        const changed=cfg.parameters.filter(p=>saved.config.params[p.id]!==state.params[p.id]);
+        const compare=changed.length===1?'单参数变化：'+changed[0].label:changed.length===0?'参数未变':'多参数变化：不能单独归因';
+        lines.push(element('p','本轮 · '+getScene().label+' · '+values(config())+'；'+compare));
+        lines.push(element('p',snapshot().metrics.map(m=>m.label+'：'+fmt(m)).join('；')));
+      }else lines.push(element('p','本轮尚未结束；运行到最后一步后可对照。'));
+      node.replaceChildren(...lines);
+    }
+    function render() {
+      const s=snapshot(); const isLast=last();
+      for(const b of all(root,'[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
+      advanced.hidden=state.mode!=='free';
+      const scene=getScene();
+      const changed=cfg.parameters.filter(p=>scene.params[p.id]!==state.params[p.id]).map(p=>p.label);
+      set('[data-scene-description]',scene.description+(changed.length?' · 自定义参数：'+changed.join('、'):''));
+      set('[data-step-title]',s.title);
+      set('[data-step-description]',s.description);
+      const stateBadge=$(root,'[data-state]');
+      stateBadge.className='badge state-'+s.state;
+      stateBadge.textContent=labels[s.state];
+      const metrics=$(root,'[data-metrics]');
+      metrics.replaceChildren(...s.metrics.map(m=>{
+        const d=element('div');d.append(element('dt',m.label),element('dd',fmt(m),'numeric'));return d;
+      }));
+      set('[data-observation]',s.observation||'当前观测仅为教学模型。');
+      const host=$(root,'[data-canvas]');
+      host.replaceChildren();
+      if(typeof model.render==='function') model.render(host,structuredClone(s));
+      const feedback=$(root,'[data-prediction-feedback]');
+      feedback.hidden=!isLast;
+      if(isLast){
+        feedback.textContent=typeof model.judge==='function'
+          ? String(model.judge(predictionField.value, structuredClone(s), config()))
+          : '模型观察结束。将预测与当前证据对照，说明原因或反例。';
+      }else feedback.textContent='';
+      set('[data-position]',(state.index+1)+' / '+state.steps.length+' 步'+(s.modelTime!==undefined?' · '+String(s.modelTime):'')+' · '+(state.timer!==null?'播放中':'静止'));
+      action('prev').disabled=state.index===0;action('next').disabled=isLast;
+      action('play').disabled=isLast;action('play').textContent=state.timer!==null?'暂停':'播放';
+      action('play').setAttribute('aria-pressed',String(state.timer!==null));
+      action('save').disabled=!isLast;action('clear').disabled=!state.saved;
+      renderComparison();
+    }
+    function rebuild({clearPrediction=false,message}) {
+      stop(); if(clearPrediction) predictionField.value='';
+      // Domain model receives only config; UI keeps control state separately.
+      state.steps=validateSteps(model.build(config()));
+      state.index=0;renderScenarioChoices();render();announce(message);
+    }
+    function chooseScenario(id, message) {
+      const scene=cfg.scenarios.find(s=>s.id===id);
+      if(!scene|| (state.mode==='guided'&&!scene.guided)) return;
+      state.scenario=id;state.params={...scene.params};
+      rebuild({clearPrediction:true,message});
+    }
+    function step(delta, manual=true) {
+      if(manual) stop();
+      state.index=Math.min(state.steps.length-1,Math.max(0,state.index+delta));
+      if(last())stop();
+      render();
+      if(manual||last())announce(last()?'本轮已结算，可暂存并进行对照。':'已切换到第 '+(state.index+1)+' 步。');
+    }
+    // Setup each control exactly once, and leave the initial state static.
+    for(const b of all(root,'[data-mode]')) b.addEventListener('click',()=>{
+      const mode=b.dataset.mode;
+      if(mode===state.mode)return;
+      stop();state.mode=mode;
+      if(mode==='guided'){
+        advanced.open=false;
+        chooseScenario(cfg.guideScenario,'已回到引导预设并清空当前预测；保留暂存轮次。');
+      }else{
+        rebuild({message:'已进入自由实验；当前参数和预测保留，从初态开始。'});
+      }
+    });
+    scenarioField.addEventListener('change',()=>chooseScenario(scenarioField.value,'已切换场景并复位，重新预测；暂存轮次保留。'));
+    for(const field of all(root,'[data-param]'))field.addEventListener('change',()=>{
+      if(state.mode!=='free')return;
+      const p=cfg.parameters.find(x=>x.id===field.dataset.param);
+      const value=p.options.find(o=>String(o.value)===field.value);
+      if(!value)return;
+      state.params[p.id]=value.value;
+      rebuild({clearPrediction:true,message:'已改变 '+p.label+'，其他参数及暂存轮次保留；本轮重新开始。'});
+    });
+    action('prev').addEventListener('click',()=>step(-1));
+    action('next').addEventListener('click',()=>step(1));
+    action('reset').addEventListener('click',()=>rebuild({message:'已复位至当前参数的初态，预测和暂存轮次保留。'}));
+    action('play').addEventListener('click',()=>{
+      if(state.timer!==null){stop();render();announce('已暂停。');return;}
+      if(last())return;
+      if(reduced.matches){step(1);announce('减少动效：本次仅手动推进一步。');return;}
+      state.timer=setInterval(()=>step(1,false),cfg.intervalMs);
+      render();announce('播放中；可暂停或手动步进。');
+    });
+    action('save').addEventListener('click',()=>{
+      if(!last())return;
+      state.saved={config:config(),snapshot:structuredClone(snapshot())};
+      render();announce('已保存本轮模型对照；可改变一个参数进行验证。');
+    });
+    action('clear').addEventListener('click',()=>{state.saved=null;render();announce('已清除暂存轮次。');});
+    predictionField.addEventListener('change',()=>{if(last())render();});
+    function pauseIfPlaying(reason) {if(state.timer!==null){stop();render();announce(reason);}}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfPlaying('页面隐藏，已暂停。');});
+    window.addEventListener('pagehide',()=>stop());
+    reduced.addEventListener?.('change',()=>{if(reduced.matches)pauseIfPlaying('减少动效偏好，已暂停。');});
+    chooseScenario(cfg.guideScenario,'初始状态。先预测，再逐步观察。');
+    playerStates.set(root,state);
+    root.dataset.ready='true';
+    return state;
+  }
+
+  function initNavigation() {
+    const shell=$(document,'[data-shell]'),toc=$(document,'#lesson-toc');
+    const wide=window.matchMedia('(min-width: 75rem)');
+    const sync=()=>shell.classList.toggle('toc-open',toc.open);
+    toc.open=wide.matches;sync();
+    toc.addEventListener('toggle',sync);
+    wide.addEventListener?.('change',()=>{toc.open=wide.matches;sync();});
+    const links=all(toc,'nav a[href^="#"]');
+    const targets=links.map(a=>({a,node:document.getElementById(a.getAttribute('href').slice(1))})).filter(x=>x.node);
+    function mark(id) {
+      for(const {a,node} of targets) {
+        if(node.id===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+      }
+    }
+    function markScroll() {
+      let current=targets[0]?.node.id;
+      for(const {node} of targets) if(node.getBoundingClientRect().top<=140)current=node.id;
+      if(current)mark(current);
+    }
+    let raf=0;
+    window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;markScroll();});},{passive:true});
+    for(const {a,node} of targets)a.addEventListener('click',()=>{mark(node.id);if(!wide.matches)toc.open=false;});
+    for(const a of all(document,'[data-open-details]'))a.addEventListener('click',e=>{
+      const panel=document.getElementById(a.dataset.openDetails);
+      if(!panel)return;
+      e.preventDefault();panel.open=true;mark(panel.id);
+      panel.scrollIntoView({block:'start',behavior:'auto'});
+      panel.querySelector('summary')?.focus({preventScroll:true});
+      // No model reset: this is an independent reading path.
+    });
+    markScroll();
+  }
+  let initialized=false;
+  function init() {
+    if(initialized)return;
+    initialized=true;
+    initNavigation();
+    for(const root of all(document,'[data-workbench]')){
+      try {initPlayer(root);}catch(e){
+        root.dataset.ready='error';$(root,'[data-status]').textContent='交互不可用：'+e.message;
+        for(const c of all(root,'button,select,input,textarea'))c.disabled=true;
+        console.error(e);
+      }
+    }
+    document.documentElement.dataset.lessonReady='true';
+  }
+  window.MBILesson=Object.freeze({register,init});
+})();

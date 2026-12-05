@@ -1,0 +1,129 @@
+# V2 公共课件模板与构建
+
+本目录实现 [单课教学契约](../../lesson-spec.md) 与 [Design System](../../design.md) 的公共呈现层。它不是一套新的课程，也不包含 02A 专业机制。正式课件以及课程目录仍由经授权的发布流程维护。
+
+## 1. 职责边界
+
+```text
+design.md                  # 唯一 CSS tokens（构建期提取，不复制另一份表）
+lesson-spec.md             # 教学语义和证据契约
+templates/lesson/
+  layout.html              # 原生 HTML 壳、导航、目录、独立内容槽
+  styles/base.css          # 公共排版/布局/图/表/交互与响应式
+  components/render.mjs    # 纯构建期组件（HTML + SVG），不包含领域算法
+  scripts/runtime.js       # 公共 UI 生命周期（导航、步进、预测、对照）
+scripts/
+  build-lesson.mjs        # manifest + 本地内容 → 独立 HTML；原子写入前静态验证
+  validate-lesson.py      # 静态结构、引用、资源、tokens、JS、offline CSP
+  test-template.mjs       # 可重复的构建、负向验证、A/B/C 与合成模型测试
+  smoke-lesson.mjs        # 真实 Chromium file://、控制、窄屏与离线检查（可选测试依赖）
+samples/v2/template-demo/  # 非正式验证产物：输入及生成 index.html
+```
+
+Node.js 22+（建议）与 Python 3.9+ 即可运行构建和静态验证，无需安装 npm 包、运行服务器或使用前端框架。浏览器 smoke 使用单独的 Playwright 测试依赖；生成产物不包含它。只构建受信任的本仓课程源码（model.js 在构建期会于 VM 中核对注册，VM 不是不可信代码沙箱）。
+
+## 2. 从最小样例开始
+
+在仓库根目录运行：
+
+```sh
+node scripts/build-lesson.mjs \
+  --source samples/v2/template-demo/lesson.json \
+  --output samples/v2/template-demo/index.html
+
+python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
+node scripts/test-template.mjs
+node docs/v2/audit/verify-design-tokens.cjs
+```
+
+打开 `samples/v2/template-demo/index.html` 的 file:// 路径（无需网站服务器）。样例名称、标记和页脚均注明非正式课件，原业务系统与发布进度不变。独立下载 HTML 后所有教学及交互数据都在文件内；「课程目录」链接是仓库内导航，不是离线学习依赖。
+
+## 3. 内容输入契约
+
+每个 lesson 源目录含一个 UTF-8 `lesson.json`、正文/讲义静态 HTML 片段、可选领域模型 JS、源码或原始证据文件。全部引用必须位于源目录内；不能使用绝对路径或越界读取。内容片段不得包含 script/style、外部资源或事件属性。明确选择用户主动查阅的 HTTP(S) 来源链接，保留版本与证据元数据。代码文件以转义文本内嵌在默认关闭的源码区域。
+
+manifest：
+
+| 字段 | 含义 |
+|---|---|
+| schemaVersion | 当前为 1 |
+| meta.id, type, title, intro, preview | 课号、A/B/C、问题、简短导读与是否预览。正式课 ID 如 02B，必须与课型及路径对应 |
+| sections | 按实际教学阅读顺序提供任意数量章节，唯一 ASCII id、title、roles 数组、blocks 数组 |
+| models | 按需列出领域 JavaScript 相对文件路径 |
+| handout | 独立讲义的 file、实际 duration；始终默认关闭及独立导航 |
+
+`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
+
+### 可组合 block
+
+| type | 主要输入 | 公共呈现 |
+|---|---|---|
+| html | file | 连续阅读栏；作者用 h3/h4、p、ul、table 等语义 HTML（章节标题由壳生成；不要再写 h1） |
+| system-map | caption、activeNodes/activeEdges | 统一订单图、路径突出、同步/异步、当前/背景；窄屏和辅助技术有相同文字路径 |
+| flow | caption、nodes[{name, detail, status, relation?}] | 局部流程/对象状态；状态 idle/active/wait/error/success；手机顺序重排 |
+| note | tone、title、text | theory / architecture / practice / warning / extension 局部提示 |
+| source | title、evidenceId、status、location、file?、codeFile?、links? [{label,url}] | 默认关闭的源码及版本证据；核心对象/方法解释放 html 正文 |
+| evidence | level、status、evidenceId、summary、fields[{label,value}]、file? | L1/L2/L3 与状态、来源字段、可选内嵌原始说明；只负责展示，不能认证数据真实性 |
+| workbench | id、model、title、goal、assumptions、guideScenario、scenarios、parameters、prediction、predictionOptions?、intervalMs? | 默认引导，图解/证据、步进、播放/暂停、复位、自由实验、参数折叠、终态对照 |
+| review | questions[{question, answer 或 answerFile}] | 题干可见，答案默认关闭、键盘揭晓 |
+
+统一图节点 ID：`client,envoy,api,mysql,cache,publisher,kafka,worker`；边 ID：`client-envoy,envoy-api,api-mysql,api-cache,mysql-publisher,publisher-kafka,kafka-worker,worker-cache`。选中的边自动突出其端点，不表示实际部署。控制面与专题路径由相关课的局部图、文字说明提供，不能用此示意替代真实拓扑。必要的专业图可在静态 HTML 中内嵌 SVG，或由领域模型的可选 render 生成。
+
+### 领域模型接口
+
+```js
+window.MBILesson.register("my-model", {
+  build({scenario, params, mode}) {
+    // 纯领域函数：根据场景、参数产生 1–10000 个快照。
+    // 不依赖 DOM，mode 不应改变相同参数的领域语义。
+    return [{
+      title: "初始状态",
+      description: "先预测再观察",
+      state: "unknown", // unknown | running | wait | success | error
+      modelTime: "0 ms", // 可选，实际模型单位；不是播放时间
+      metrics: [{label:"在途",value:0,unit:"条"}],
+      observation: "示例观测",
+      // 可附领域专用 JSON 字段，传给当前绘制/预测函数。
+    }];
+  },
+  render(host, snapshot) {
+    // 可选：创建领域专用 SVG/DOM，只读取当前快照；host 已清空。
+    // 使用 textContent 与节点 API，不要在这里管理定时器/获取网络。
+  },
+  judge(prediction, snapshot, config) {
+    // 可选：仅在最后一步调用；返回自然语言证据、原因与反馈。
+    return "请对照本轮指标说明原因。";
+  }
+});
+```
+
+指标 value 为有限数字、字符串或 null（无记录）；必须带实际单位/口径。场景预设 `{id,label,description,guided,params}`；每个参数 `{id,label,unit,options:[{value,label}]}`；每个预设提供全部参数且值需与 option 相符；guideScenario 必须是 guided 场景。引导只暴露标记 guided 的场景；自由模式开放全部场景和折叠高级参数。切模式复位当前运行、回引导加载默认预设；参数或场景变更清预测并保留暂存组，普通复位保留参数/预测/暂存。说明明确可见。模型与 UI 的执行边界由此保持，不将特定队列算法、数据模式或 02A 业务统计封进共用运行时。
+
+## 4. 构建与发布安全边界
+
+- 构建器从 design.md 读取唯一 canonical :root，将 CSS、公共 JS、领域 JS 与必要图/数据/讲义内嵌；输出 CSP 禁止外部运行时资源及连接。无 JS 仍可读正文和原生折叠。
+- 构建前验证输入、输出课号与目标路径，写临时文件并静态验证后移到目标路径。预览可重复构建；拒绝替换非本构建器生成的文件。只有 meta.preview=false 且明确 --formal 时才可生成正式路径，已生成的正式文件须另有 --replace 才能覆盖。CLI 参数本身不代表获得发布授权。
+- 输出不得为仓库根 index.html，工具不更新 published-lessons、不推送/部署/开启自动化。只有经授权的新正式课发布才同步根索引。此轮 #8 样板路径仍为 samples/v2/week-02/02a.html，#9 才增加独立预览入口。
+
+## 5. 校验与实际浏览器
+
+静态验证器检查生成标记、UTF-8/zh-CN、单 h1/main、语义角色、统一定位图、闭合讲义/答案/源码/高级参数默认状态、ID/本地引用、资源与外部请求 API、嵌入 JSON、JavaScript 语法、CSP 和 canonical token block。它不是完整 HTML5 或可访问性合规测试；不判断业务技术结论或全部未来动态资源行为。
+
+本地真实浏览器 smoke（测试依赖可放临时目录，运行课件不要求 npm）：
+
+```sh
+PW_DIR="$(mktemp -d)"
+npm install --prefix "$PW_DIR" --no-audit --no-fund playwright-core@1.56.1
+export MBI_PLAYWRIGHT_MODULE="$PW_DIR/node_modules/playwright-core"
+export PLAYWRIGHT_BROWSERS_PATH="$PW_DIR/browsers"
+"$PW_DIR/node_modules/.bin/playwright-core" install chromium --only-shell
+node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
+```
+
+可用 `MBI_BROWSER_EXECUTABLE` 选择兼容 Chromium 浏览器路径，`MBI_SCREENSHOT_DIR` 保留桌面和手机截图。脚本在真实 Chromium context 中禁用网络、从 file:// 打开，检查无外部请求/页面错误、步进/播放/复位、模式与预测、参数/对照、目录和折叠、键盘、390/320px、200% 根字号、reduced motion、无 JS 阅读。--demo 执行本合成模型的具体对照流程；正式课/样板须额外按其真实数据与回归清单补验专业逻辑、交互、导入/导出、视觉及 AA 完整要求。
+
+GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构建/校验/验证样例文件变化或手动触发运行，不生成、发布正式课，也不是每日课程自动任务。浏览器截图是验证工件，不加入课程目录。
+
+## 6. 扩展
+
+先依 lesson-spec 研究专业机制与证据，再编写 manifest、内容片段和模型，使用系统图/flow/evidence/source/review 组件组合。不适用实时模型的 B/C 课可以使用静态证据和交互揭晓结构，不设置 models 或 workbench；保留七种语义职责并解释为何无播放。公共 UI 与域模型分别测试；需要新的通用能力时以明确后续课需求增量扩展，避免全能模型。不得把实际运行、源码确认或 L2/L3 证据从合成模板中推断出来。

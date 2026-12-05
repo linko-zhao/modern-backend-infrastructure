@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "id": "TEMPLATE-DEMO",
+    "type": "A",
+    "title": "公共课件模板验证 · 一次有界排队",
+    "intro": "这是非正式的合成教具，仅用于验证 V2 阅读布局、图解、通用工作台、折叠及离线构建能力。不是 02A 样板，也不提供真实组件性能结论。",
+    "preview": true
+  },
+  "models": ["model.js"],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "导读与系统定位",
+      "roles": ["guide", "system"],
+      "blocks": [
+        {"type": "html", "file": "overview.html"},
+        {
+          "type": "system-map",
+          "caption": "统一订单系统定位组件的模板演示；仅高亮假想入口到应用的路径",
+          "activeNodes": ["client", "envoy", "api"],
+          "activeEdges": ["client-envoy", "envoy-api"]
+        }
+      ]
+    },
+    {
+      "id": "mechanism",
+      "title": "核心机制与局部流程",
+      "roles": ["mechanism", "implementation"],
+      "blocks": [
+        {"type": "html", "file": "mechanism.html"},
+        {"type": "flow", "caption": "合成模型的资源与状态关系（非上游源码）", "nodes": [
+          {"name":"批量到达", "detail":"在一个步骤注入全部请求。", "status":"active", "relation":"分配可用槽"},
+          {"name":"等待队列", "detail":"最多保留两条等待请求。", "status":"wait", "relation":"有槽时继续"},
+          {"name":"执行与释放", "detail":"完成后释放槽并接纳队列请求。", "status":"idle"}
+        ]},
+        {"type":"note", "tone":"theory", "title":"理解要点", "text":"资源占用与等待是两个不同状态。只增加槽位并不能证明真实系统吞吐一定提升。"},
+        {
+          "type":"source",
+          "title":"本地合成模型",
+          "evidenceId":"DEMO-SOURCE",
+          "status":"教学抽象（非上游组件源码）",
+          "location":"samples/v2/template-demo/model.js · buildDemo",
+          "file":"source-explanation.html",
+          "codeFile":"model.js"
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "title":"交互研究",
+      "roles":["experiment"],
+      "blocks":[
+        {
+          "type":"workbench",
+          "id":"queue-demo",
+          "model":"queue-demo",
+          "title":"观察一个有限队列",
+          "goal":"预测有无等待，逐步查看分配和释放。在基线跑完后暂存，再切换池槽受限条件验证。",
+          "assumptions":"L1 合成模型：一次性到达；等待上限 2 条；每步释放全部当前运行槽，不模拟真实毫秒、取消、网络或业务事务。",
+          "guideScenario":"baseline",
+          "scenarios":[
+            {"id":"baseline","label":"A · 基线","description":"两条请求、两个槽","guided":true,"params":{"arrivals":2,"slots":2}},
+            {"id":"limited","label":"B · 槽受限","description":"仅将槽数从两个改为一个","guided":true,"params":{"arrivals":2,"slots":1}},
+            {"id":"overload","label":"C · 超载反例","description":"六条请求、一个槽","guided":false,"params":{"arrivals":6,"slots":1}}
+          ],
+          "parameters":[
+            {"id":"arrivals","label":"到达数","unit":"条","options":[{"value":2,"label":"2 条"},{"value":4,"label":"4 条"},{"value":6,"label":"6 条"}]},
+            {"id":"slots","label":"执行槽","unit":"个","options":[{"value":1,"label":"1 个"},{"value":2,"label":"2 个"}]}
+          ],
+          "prediction":"本轮是否会出现等待？",
+          "predictionOptions":["会等待","不会等待"],
+          "intervalMs":900
+        }
+      ]
+    },
+    {
+      "id":"verification",
+      "title":"证据展示与取舍",
+      "roles":["verification"],
+      "blocks":[
+        {"type":"evidence","level":"L1","status":"合成数据","evidenceId":"DEMO-L1","summary":"验证指标、来源和原始说明的展示。不代表 Envoy、Go 或缓存的真实实验。","fields":[{"label":"口径","value":"每步状态计数"},{"label":"单位","value":"条"},{"label":"来源","value":"本地 buildDemo 合成模型"},{"label":"实际运行","value":"未执行中间件实验"}],"file":"evidence.html"},
+        {"type":"evidence","level":"L2","status":"未取得","evidenceId":"DEMO-L2","summary":"本模板测试没有真实外部运行数据；不把 L1 结果标为实测。","fields":[{"label":"来源","value":"无"},{"label":"证据状态","value":"待后续课程研究"}]},
+        {"type":"evidence","level":"L3","status":"待复现","evidenceId":"DEMO-L3","summary":"本测试不启动任何中间件。","fields":[{"label":"run_id","value":"无"},{"label":"运行状态","value":"待复现"}]},
+        {"type":"note","tone":"warning","title":"反证","text":"若只看已接纳请求而忽略拒绝，可能误判整体处理效果。"}
+      ]
+    },
+    {
+      "id":"review",
+      "title":"理解验收",
+      "roles":["review"],
+      "blocks":[
+        {"type":"review","questions":[
+          {"question":"槽位不足时，未接纳请求首先去哪？","answer":"在本合成模型中进入有界等待队列；队列满时立即拒绝。"},
+          {"question":"两次运行同时改了到达数和槽位，能否归因给槽位？","answer":"不能。应恢复同一起点，只改变一个参数并比较。"},
+          {"question":"模型结果能否用作真实 Envoy 的容量结论？","answer":"不能。需要真实配置、运行版本、观测数据和受控实验。"}
+        ]}
+      ]
+    }
+  ],
+  "handout": {"file":"handout.html","duration":"约 2 分钟（模板示例）"}
+}

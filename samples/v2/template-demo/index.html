@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="mbi-lesson-builder-v2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>公共课件模板验证 · 一次有界排队 · Modern Backend Infrastructure Engineering</title>
+<style>
+:root {
+  /* Neutral surfaces — fixed */
+  --bg-page: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F4F4;
+  --bg-hover: #EEEEEE;
+
+  /* Typography colors — fixed */
+  --text-heading: #383838;
+  --text-primary: #525252;
+  --text-secondary: #737373;
+  --text-disabled: #A3A3A3;
+
+  /* Decorative boundaries — fixed */
+  --border-default: #E5E5E5;
+  --border-strong: #D4D4D4;
+
+  /* Theory — fixed */
+  --theory-bg: #EFF2EF;
+  --theory-border: #DCE3DC;
+  --theory-text: #536B58;
+
+  /* Architecture — fixed */
+  --architecture-bg: #EDF1F4;
+  --architecture-border: #DCE3E9;
+  --architecture-text: #536979;
+
+  /* Practice — fixed */
+  --practice-bg: #F3F0EB;
+  --practice-border: #E5DFD5;
+  --practice-text: #77674F;
+
+  /* Warning — fixed */
+  --warning-bg: #F4EEEC;
+  --warning-border: #E7DAD6;
+  --warning-text: #8B6159;
+
+  /* Extension — fixed */
+  --extension-bg: #F0EDF3;
+  --extension-border: #E2DCE8;
+  --extension-text: #71617F;
+
+  /* Accessible interaction / chart additions */
+  --text-secondary-tinted: #666666;
+  --action-bg: #454545;
+  --action-hover: var(--text-heading);
+  --action-active: #2F2F2F;
+  --action-text: var(--bg-surface);
+  --control-border: #777777;
+  --focus-ring: #495967;
+  --link-text: #405B70;
+  --graph-neutral: var(--text-secondary-tinted);
+
+  /* Semantic aliases — no new color swatches */
+  --state-success-bg: var(--theory-bg);
+  --state-success-text: var(--theory-text);
+  --state-wait-bg: var(--practice-bg);
+  --state-wait-text: var(--practice-text);
+  --state-error-bg: var(--warning-bg);
+  --state-error-text: var(--warning-text);
+  --state-unknown-bg: var(--bg-subtle);
+  --state-unknown-text: var(--text-primary);
+  --state-running-bg: var(--architecture-bg);
+  --state-running-text: var(--architecture-text);
+  --chart-1: var(--graph-neutral);
+  --chart-2: var(--architecture-text);
+  --chart-3: var(--practice-text);
+  --chart-4: var(--warning-text);
+  --chart-5: var(--extension-text);
+  --chart-6: var(--theory-text);
+
+  /* Type scale — root follows user browser preferences */
+  --font-text: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-code: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+  --font-page-title: 2rem;
+  --font-page-title-compact: 1.875rem;
+  --font-section: 1.5rem;
+  --font-section-compact: 1.375rem;
+  --font-subsection: 1.25rem;
+  --font-subsection-compact: 1.125rem;
+  --font-detail-heading: 1.0625rem;
+  --font-detail-heading-compact: 1rem;
+  --font-body: 1rem;
+  --font-article: 1.0625rem;
+  --font-support: 0.875rem;
+  --font-button: 0.875rem;
+  --font-meta: 0.8125rem;
+  --font-meta-compact: 0.75rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-detail: 550;
+  --weight-heading: 600;
+  --weight-page: 650;
+  --leading-body: 1.7;
+  --leading-article: 1.8;
+  --leading-heading: 1.4;
+  --leading-page: 1.3;
+  --leading-ui: 1.5;
+
+  /* Spacing, shape & controls */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-small: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --control-min: max(2.75rem, 44px);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* Layout bounds (see §4 for media query literals) */
+  --layout-max: 90rem;
+  --layout-reading: 42rem;
+  --layout-article: 40rem;
+  --layout-workbench: 66rem;
+  --layout-toc: 13rem;
+  --layout-evidence: 19rem;
+  --layout-gap: 1.5rem;
+  --layout-gutter: 2rem;
+  --layout-gutter-compact: 1rem;
+}
+/* Shared presentation. Color and size tokens come directly from design.md at build time. */
+html {font-size:100%;scroll-behavior:auto}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0;background:var(--bg-page);color:var(--text-primary);font:var(--weight-regular) var(--font-body)/var(--leading-body) var(--font-text);overflow-wrap:anywhere}
+[hidden] {display:none!important}
+h1,h2,h3,h4 {color:var(--text-heading);font-weight:var(--weight-heading);line-height:var(--leading-heading);margin:0 0 var(--space-3)}
+h1 {font-size:var(--font-page-title-compact);font-weight:var(--weight-page);line-height:var(--leading-page)}
+h2 {font-size:var(--font-section-compact)}
+h3 {font-size:var(--font-subsection-compact);margin-top:var(--space-6)}
+h4 {font-size:var(--font-detail-heading-compact);font-weight:var(--weight-detail);margin-top:var(--space-4)}
+p {margin:0 0 var(--space-3)}
+ul,ol {margin:0 0 var(--space-4);padding-inline-start:1.4em}
+li+li {margin-top:var(--space-1)}
+a {color:var(--link-text);text-decoration:underline;text-underline-offset:.2em}
+a:hover {text-decoration-thickness:2px}
+:focus-visible {outline:var(--focus-width) solid var(--focus-ring);outline-offset:var(--focus-offset)}
+button,input,select,textarea {font:var(--weight-medium) var(--font-button)/var(--leading-ui) var(--font-text);color:var(--text-primary)}
+button,select,summary {cursor:pointer}
+button,input,select,textarea {max-width:100%}
+button,.button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea {
+ min-height:var(--control-min);border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--bg-surface);padding:var(--space-2) var(--space-3)
+}
+button {min-width:var(--control-min);font-weight:var(--weight-medium)}
+button:hover:not(:disabled),select:hover:not(:disabled) {background:var(--bg-hover)}
+button:active:not(:disabled) {border-color:var(--text-heading)}
+button.primary {background:var(--action-bg);color:var(--action-text);border-color:var(--action-bg)}
+button.primary:hover:not(:disabled) {background:var(--action-hover);border-color:var(--action-hover)}
+button.primary:active:not(:disabled) {background:var(--action-active);border-color:var(--action-active)}
+button[aria-pressed=true] {background:var(--bg-hover);color:var(--text-heading);border:2px solid var(--text-heading);text-decoration:underline;text-underline-offset:.2em}
+button:disabled,select:disabled,input:disabled {background:var(--bg-subtle);color:var(--text-disabled);border:1px solid var(--border-strong);cursor:default}
+textarea {width:100%;resize:vertical}
+summary {color:var(--text-heading);font-weight:var(--weight-medium);min-height:var(--control-min);padding:var(--space-3);line-height:var(--leading-ui)}
+summary:hover {background:var(--bg-hover)}
+details {border:1px solid var(--border-default);border-radius:var(--radius-control);background:var(--bg-surface);margin:var(--space-3) 0}
+details[open]>summary {border-bottom:1px solid var(--border-default)}
+.details-content {padding:var(--space-4);min-inline-size:0}
+.meta,.support,figcaption {color:var(--text-secondary-tinted);line-height:var(--leading-ui)}
+.meta {font-size:var(--font-meta)}
+.support,figcaption {font-size:var(--font-support)}
+code,pre,.numeric {font-family:var(--font-code);font-variant-numeric:tabular-nums}
+code {font-size:0.9em}
+pre {padding:var(--space-3);margin:var(--space-3) 0;background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-small);font-size:var(--font-support);line-height:1.6;overflow:auto;white-space:pre;max-width:100%;overflow-wrap:normal}
+pre code {font-size:inherit}
+.skip-link {position:absolute;left:var(--space-4);top:var(--space-2);transform:translateY(-200%);background:var(--bg-surface);padding:var(--space-3);z-index:2}
+.skip-link:focus {transform:none}
+.topbar {background:var(--bg-surface);border-bottom:1px solid var(--border-default)}
+.topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-2) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.topbar a,.toc nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
+.lesson-shell {width:100%;max-width:var(--layout-max);padding:var(--space-4) var(--layout-gutter-compact) var(--space-16);margin:auto}
+.lesson-main,.reading,.workbench,.workbench-main,.workbench-evidence,.toc {min-inline-size:0}
+.reading {width:100%;max-width:var(--layout-reading);margin-inline:auto;overflow-wrap:anywhere}
+.hero {margin-top:var(--space-4);margin-bottom:var(--space-8)}
+.hero .meta {margin-bottom:var(--space-2)}
+.lesson-section {margin-block:var(--space-8);scroll-margin-top:var(--space-4)}
+.lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
+.toc details {margin:0 0 var(--space-4)}
+.toc nav {display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2)}
+.toc nav a {font-size:var(--font-support);line-height:1.4;color:var(--text-primary);text-decoration:none;border-left:2px solid transparent}
+.toc nav a[aria-current=location] {border-left-color:var(--text-heading);background:var(--bg-hover);font-weight:var(--weight-medium);text-decoration:underline}
+.toc nav a:hover {background:var(--bg-hover)}
+.page-footer {border-top:1px solid var(--border-default);padding-top:var(--space-4);margin-top:var(--space-12);font-size:var(--font-support)}
+.badge {display:inline-flex;align-items:center;max-width:100%;background:var(--bg-subtle);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-small);font-size:var(--font-meta);padding:var(--space-1) var(--space-2);line-height:var(--leading-ui)}
+.tone-theory {background:var(--theory-bg);border-color:var(--theory-border);color:var(--theory-text)}
+.tone-architecture {background:var(--architecture-bg);border-color:var(--architecture-border);color:var(--architecture-text)}
+.tone-practice {background:var(--practice-bg);border-color:var(--practice-border);color:var(--practice-text)}
+.tone-warning {background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}
+.tone-extension {background:var(--extension-bg);border-color:var(--extension-border);color:var(--extension-text)}
+.note {border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-4);margin:var(--space-4) 0}
+.note p:last-child,.details-content p:last-child {margin-bottom:0}
+.note.tone-theory {border-color:var(--theory-border)}
+.note.tone-architecture {border-color:var(--architecture-border)}
+.note.tone-practice {border-color:var(--practice-border)}
+.note.tone-warning {border-color:var(--warning-border)}
+.note.tone-extension {border-color:var(--extension-border)}
+.note p {color:var(--text-primary)}
+.figure {margin:var(--space-4) auto;min-inline-size:0}
+.figure figcaption {margin-top:var(--space-2)}
+.system-svg {display:block;width:100%;height:auto;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-panel)}
+.system-svg .node rect {fill:var(--bg-subtle);stroke:var(--control-border);stroke-width:1.5;stroke-dasharray:5 3}
+.system-svg .node.active rect {fill:var(--architecture-bg);stroke:var(--action-bg);stroke-width:2.5;stroke-dasharray:none}
+.system-svg .node text {fill:var(--text-heading);font-size:15px;font-weight:500}
+.system-svg .node .node-status {fill:var(--text-primary);font-size:12px;font-weight:400}
+.system-svg .edge {stroke:var(--graph-neutral);stroke-width:1.7;fill:none}
+.system-svg .edge.async {stroke-dasharray:6 4}
+.system-svg .edge.active {stroke:var(--action-bg);stroke-width:3}
+.system-svg .edge-label {fill:var(--text-primary);font-size:13px;paint-order:stroke;stroke:var(--bg-surface);stroke-width:4px;stroke-linejoin:round}
+.map-summary {margin-top:var(--space-3);font-size:var(--font-support)}
+.map-summary li {margin-block:var(--space-2)}
+.flow {list-style:none;padding:0;display:flex;align-items:stretch;flex-wrap:wrap;gap:var(--space-3)}
+.flow li {margin:0;flex:1 1 9rem;min-inline-size:0;background:var(--bg-surface);border:1px solid var(--control-border);border-radius:var(--radius-control);padding:var(--space-3)}
+.flow li strong {color:var(--text-heading)}
+.flow .relation {display:block;margin-top:var(--space-2);font-size:var(--font-support);color:var(--text-secondary-tinted)}
+.flow .relation::after {content:" →"}
+.flow li[data-status=active] {border:2px solid var(--action-bg);background:var(--architecture-bg)}
+.flow li[data-status=wait] {background:var(--practice-bg)}
+.flow li[data-status=error] {background:var(--warning-bg)}
+.flow li[data-status=success] {background:var(--theory-bg)}
+.evidence {border:1px solid var(--border-default);padding:var(--space-4);border-radius:var(--radius-control);background:var(--bg-surface);margin-block:var(--space-4)}
+.evidence-header,.actions,.workbench-top,.mode-switch {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
+.evidence-header {margin-bottom:var(--space-3)}
+.evidence dl,.metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-3);margin:var(--space-3) 0}
+.evidence dl div,.metrics div {min-inline-size:0;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
+dt {font-size:var(--font-support);color:var(--text-secondary-tinted)}
+dd {margin:0;color:var(--text-heading);font-size:var(--font-body)}
+.table-scroll {max-width:100%;overflow:auto;margin-block:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-small)}
+table {width:100%;border-collapse:collapse;font-size:var(--font-support)}
+caption {text-align:left;color:var(--text-primary);padding:var(--space-2)}
+th,td {padding:var(--space-2) var(--space-3);vertical-align:top;text-align:left;border-bottom:1px solid var(--border-default)}
+th {background:var(--bg-subtle);font-weight:600}
+.handout {margin-block:var(--space-8)}
+.handout-article {width:100%;max-width:var(--layout-article);margin-inline:auto;font-size:var(--font-body);line-height:var(--leading-article)}
+.handout-article h3 {margin-top:var(--space-8)}
+.workbench {width:100%;max-width:var(--layout-workbench);margin:var(--space-6) auto;container-type:inline-size;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-panel);padding:var(--space-3)}
+.workbench h3 {margin-top:0}
+.workbench-top {justify-content:space-between;align-items:start}
+.workbench-top h3 {margin-bottom:0}
+.workbench-layout {display:grid;gap:var(--layout-gap);margin-top:var(--space-4)}
+.workbench-evidence {border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
+.workbench-stage {background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
+.workbench-stage h4 {margin-top:0}
+.workbench-canvas {min-inline-size:0}
+.mode-switch {margin-block:var(--space-3)}
+.field {display:grid;gap:var(--space-1);min-inline-size:0;margin-block:var(--space-3);font-size:var(--font-body)}
+.field select {width:100%}
+.field span {font-size:var(--font-support)}
+.advanced-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--space-2)}
+.workbench-bottom {margin-top:var(--space-4);border-top:1px solid var(--border-default);padding-top:var(--space-3)}
+.actions {margin-block:var(--space-2)}
+.workbench-status {min-block-size:1.5em;color:var(--text-primary);font-size:var(--font-support)}
+.comparison {background:var(--bg-subtle);border-radius:var(--radius-control);padding:var(--space-3);margin-block:var(--space-3)}
+.comparison p {margin:0}
+.state-running {background:var(--state-running-bg);color:var(--state-running-text)}
+.state-wait {background:var(--state-wait-bg);color:var(--state-wait-text)}
+.state-success {background:var(--state-success-bg);color:var(--state-success-text)}
+.state-error {background:var(--state-error-bg);color:var(--state-error-text)}
+.state-unknown {background:var(--state-unknown-bg);color:var(--state-unknown-text)}
+.figure .map-wide {display:none}
+@container (min-width:56rem) {
+ .workbench-layout.has-evidence {grid-template-columns:minmax(0,1fr) minmax(0,var(--layout-evidence))}
+}
+@media (min-width:48rem) {
+ .lesson-shell {padding-inline:var(--space-6)}
+ .topbar-inner {padding-inline:var(--space-6)}
+ .workbench {padding:var(--space-4)}
+ .handout-article {font-size:var(--font-article)}
+ .figure .map-wide {display:block}
+}
+@media (min-width:75rem) {
+ h1 {font-size:var(--font-page-title)}
+ h2 {font-size:var(--font-section)}
+ h3 {font-size:var(--font-subsection)}
+ h4 {font-size:var(--font-detail-heading)}
+ .lesson-shell,.topbar-inner {padding-inline:var(--layout-gutter)}
+ .lesson-shell {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--layout-gap);align-items:start}
+ .lesson-shell.toc-open {grid-template-columns:var(--layout-toc) minmax(0,1fr)}
+ .lesson-main {grid-column:1/-1}
+ .lesson-shell.toc-open .lesson-main {grid-column:2}
+ .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
+ .toc {align-self:start}
+ .lesson-section {margin-block:var(--space-12)}
+ .workbench {padding:var(--space-6)}
+}
+@media (max-width:30rem) {
+ .flow {display:grid}
+ .flow .relation::after {content:" ↓"}
+ .metrics,.evidence dl {grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media (forced-colors:active) {
+ :focus-visible {outline:2px solid Highlight}
+ button[aria-pressed=true] {outline:2px solid Highlight}
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-brand"><a href="../../../index.html">课程目录</a><span class="meta">TEMPLATE-DEMO · A / 认识问题</span><span class="badge tone-extension">V2 预览 · 非正式课件</span></div>
+    <nav class="topbar-links" aria-label="快捷导航">
+      <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
+      <a href="#review">理解验收</a>
+    </nav>
+  </div>
+</header>
+<div class="lesson-shell toc-open" data-shell>
+  <aside class="toc" aria-label="章节目录">
+    <details id="lesson-toc" open>
+      <summary>章节目录</summary>
+      <nav aria-label="本课章节"><a href="#overview">导读与系统定位</a><a href="#mechanism">核心机制与局部流程</a><a href="#experiment">交互研究</a><a href="#verification">证据展示与取舍</a><a href="#review">理解验收</a><a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a></nav>
+    </details>
+  </aside>
+  <main id="main-content" class="lesson-main" tabindex="-1">
+    <div class="reading hero">
+      <div class="meta">TEMPLATE-DEMO · A / 认识问题</div>
+      <h1>公共课件模板验证 · 一次有界排队</h1>
+      <p>这是非正式的合成教具，仅用于验证 V2 阅读布局、图解、通用工作台、折叠及离线构建能力。不是 02A 样板，也不提供真实组件性能结论。</p>
+    </div>
+    <section class="lesson-section" id="overview" data-section-roles="guide system"><div class="reading"><h2>导读与系统定位</h2></div><div class="reading"><p>这个验证样例只检查公共组件，不算入课程 96 节进度。先阅读系统定位和局部机制，再验证引导实验、自由实验与对照。</p>
+<ul><li>辨认当前研究路径与系统背景。</li><li>观察简化的等待与拒绝状态，校验计数。</li><li>使用独立讲义和答案默认隐藏的理解题。</li></ul>
+<p class="support">本页无正式知识节点目标；定位图仅演示统一订单系统视觉契约。正式课程的 K 编号和因果链由课程内容提供。</p>
+</div>
+<div class="reading"><figure class="figure" data-system-map>
+    <div class="map-wide"><svg class="system-svg" viewBox="0 0 750 292" role="presentation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="overview-block-2-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="var(--graph-neutral)"/></marker></defs>
+    <path class="edge active" d="M123 48 H157" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="140" y="36" text-anchor="middle">HTTP</text><path class="edge active" d="M267 48 H311" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="289" y="36" text-anchor="middle">代理</text><path class="edge" d="M453 48 H548" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="500" y="36" text-anchor="middle">写入 / 回源</text><path class="edge" d="M382 74 V120 H161 V225" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="270" y="112" text-anchor="middle">缓存读取</text><path class="edge async" d="M643 74 V130" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="685" y="107" text-anchor="middle">待发布</text><path class="edge async" d="M643 182 V225" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="691" y="210" text-anchor="middle">发送事件</text><path class="edge async" d="M548 251 H472" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="510" y="240" text-anchor="middle">消费</text><path class="edge async" d="M315 251 H240" marker-end="url(#overview-block-2-arrow)"/><text class="edge-label" x="277" y="240" text-anchor="middle">投影</text>
+    <g class="node active"><rect x="12" y="22" width="111" height="52" rx="7"/><text x="67.5" y="43" text-anchor="middle">客户端</text><text class="node-status" x="67.5" y="62" text-anchor="middle">当前研究</text></g><g class="node active"><rect x="157" y="22" width="110" height="52" rx="7"/><text x="212" y="43" text-anchor="middle">Envoy</text><text class="node-status" x="212" y="62" text-anchor="middle">当前研究</text></g><g class="node active"><rect x="311" y="22" width="142" height="52" rx="7"/><text x="382" y="43" text-anchor="middle">Go 订单 API</text><text class="node-status" x="382" y="62" text-anchor="middle">当前研究</text></g><g class="node"><rect x="548" y="22" width="190" height="52" rx="7"/><text x="643" y="43" text-anchor="middle">MySQL 订单与 Outbox</text><text class="node-status" x="643" y="62" text-anchor="middle">系统背景</text></g><g class="node"><rect x="82" y="225" width="158" height="52" rx="7"/><text x="161" y="246" text-anchor="middle">Redis / Valkey</text><text class="node-status" x="161" y="265" text-anchor="middle">系统背景</text></g><g class="node"><rect x="548" y="130" width="190" height="52" rx="7"/><text x="643" y="151" text-anchor="middle">事件发布器</text><text class="node-status" x="643" y="170" text-anchor="middle">系统背景</text></g><g class="node"><rect x="548" y="225" width="190" height="52" rx="7"/><text x="643" y="246" text-anchor="middle">Kafka</text><text class="node-status" x="643" y="265" text-anchor="middle">系统背景</text></g><g class="node"><rect x="315" y="225" width="157" height="52" rx="7"/><text x="393.5" y="246" text-anchor="middle">Go 投影 Worker</text><text class="node-status" x="393.5" y="265" text-anchor="middle">系统背景</text></g>
+    </svg></div>
+    <figcaption>统一订单系统定位组件的模板演示；仅高亮假想入口到应用的路径。实线＝同步请求/数据访问；虚线＝异步事件；深线及「当前研究」为选择路径，未选为系统背景，不表示已部署。</figcaption>
+    <div class="map-summary">
+      <p><strong>当前节点：</strong>客户端、Envoy、Go 订单 API</p>
+      <details><summary>系统完整路径的文字说明</summary><div class="details-content"><ul>
+      <li><strong>当前 · </strong>客户端 → Envoy（HTTP；同步）</li><li><strong>当前 · </strong>Envoy → Go 订单 API（代理；同步）</li><li>背景 · Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）</li><li>背景 · Go 订单 API → Redis / Valkey（缓存读取；同步）</li><li>背景 · MySQL 订单与 Outbox → 事件发布器（待发布；异步）</li><li>背景 · 事件发布器 → Kafka（发送事件；异步）</li><li>背景 · Kafka → Go 投影 Worker（消费；异步）</li><li>背景 · Go 投影 Worker → Redis / Valkey（投影；异步）</li>
+      </ul></div></details>
+      <p><strong>当前路径：</strong>客户端 → Envoy（HTTP）；Envoy → Go 订单 API（代理）</p>
+    </div>
+  </figure></div></section>
+<section class="lesson-section" id="mechanism" data-section-roles="mechanism implementation"><div class="reading"><h2>核心机制与局部流程</h2></div><div class="reading"><p>一次到达的请求超过可用执行槽时，需要决定哪些立即进入执行、哪些等待以及哪些拒绝。有限的等待队列使资源上界明确。</p>
+<p>以下示意把执行和等待状态刻意分开。释放执行槽后可接纳等待请求。模型没有真实时钟或中间件资源，所有数值都来自确定性合成步骤。</p>
+</div>
+<div class="reading"><figure class="figure"><ol class="flow"><li data-status="active"><span class="meta">当前</span><br><strong>批量到达</strong><p>在一个步骤注入全部请求。</p><span class="relation">分配可用槽</span></li><li data-status="wait"><span class="meta">等待</span><br><strong>等待队列</strong><p>最多保留两条等待请求。</p><span class="relation">有槽时继续</span></li><li data-status="idle"><span class="meta">背景</span><br><strong>执行与释放</strong><p>完成后释放槽并接纳队列请求。</p></li></ol><figcaption>合成模型的资源与状态关系（非上游源码）</figcaption></figure></div>
+<div class="reading"><div class="note tone-theory"><strong>理解要点</strong><p>资源占用与等待是两个不同状态。只增加槽位并不能证明真实系统吞吐一定提升。</p></div></div>
+<div class="reading"><details id="mechanism-block-4" data-source><summary>源码与证据 · 本地合成模型 <span class="meta">DEMO-SOURCE</span></summary><div class="details-content"><p>教学抽象（非上游组件源码） · samples/v2/template-demo/model.js · buildDemo</p><p>领域函数 <code>buildDemo</code> 接收批量到达数和槽位数，生成状态快照。模型独立于通用 UI；后者只显示当前快照并管理步进、预测、对照和复位。</p>
+<pre tabindex="0" aria-label="源码片段"><code>// Standalone domain logic for the template smoke fixture.
+// Deliberately NOT the 02A model or a claim about real infrastructure.
+(() =&gt; {
+  &#39;use strict&#39;;
+  function buildDemo({params}) {
+    const total=Number(params.arrivals),slots=Number(params.slots);
+    if(![2,4,6].includes(total)||![1,2].includes(slots))throw Error(&#39;Unsupported demo parameters&#39;);
+    let arrived=0,active=0,waiting=0,completed=0,rejected=0,peakWait=0,t=0;
+    const steps=[];
+    function add(title,description,state,observation) {
+      steps.push({title,description,state,observation,modelTime:&#39;合成步 &#39;+t++,
+        active,waiting,completed,rejected,peakWait,
+        metrics:[
+          {label:&#39;已到达&#39;,value:arrived,unit:&#39;条&#39;},{label:&#39;运行中&#39;,value:active,unit:&#39;条&#39;},
+          {label:&#39;等待&#39;,value:waiting,unit:&#39;条&#39;},{label:&#39;已完成&#39;,value:completed,unit:&#39;条&#39;},
+          {label:&#39;拒绝&#39;,value:rejected,unit:&#39;条&#39;},{label:&#39;峰值等待&#39;,value:peakWait,unit:&#39;条&#39;}
+        ]});
+    }
+    add(&#39;等待开始&#39;,&#39;先预测，再注入请求。&#39;,&#39;unknown&#39;,&#39;尚未到达任何请求。&#39;);
+    arrived=total;active=Math.min(slots,total);waiting=Math.min(total-active,2);rejected=total-active-waiting;peakWait=waiting;
+    add(&#39;请求到达&#39;,&#39;先分配槽位，剩余请求进入有界队列，超出队列上限即拒绝。&#39;,rejected?&#39;error&#39;:waiting?&#39;wait&#39;:&#39;running&#39;,&#39;同时比较运行中、等待与拒绝的计数。&#39;);
+    while(active){
+      completed+=active;active=Math.min(waiting,slots);waiting-=active;
+      add(active?&#39;释放槽并接纳等待请求&#39;:&#39;结算完成&#39;,active?&#39;完成当前执行后继续分配。&#39;:&#39;全部接纳请求已完成，拒绝结果单独保留。&#39;,active?&#39;running&#39;:rejected?&#39;error&#39;:&#39;success&#39;,active?&#39;槽位已重新分配。&#39;:&#39;核对守恒并保存本轮对照。&#39;);
+    }
+    return steps;
+  }
+  function render(host,s) {
+    const list=document.createElement(&#39;ol&#39;);list.className=&#39;flow&#39;;
+    for(const [name,count,status] of [[&#39;执行槽&#39;,s.active,s.active?&#39;active&#39;:&#39;idle&#39;],[&#39;等待队列&#39;,s.waiting,s.waiting?&#39;wait&#39;:&#39;idle&#39;],[&#39;已完成&#39;,s.completed,&#39;idle&#39;]]){
+      const item=document.createElement(&#39;li&#39;);item.dataset.status=status;
+      const label=document.createElement(&#39;strong&#39;);label.textContent=name;
+      const value=document.createElement(&#39;p&#39;);value.textContent=count+&#39; 条&#39;;
+      item.append(label,value);list.append(item);
+    }
+    host.append(list);
+  }
+  function judge(prediction,s) {
+    const expected=s.peakWait&gt;0?&#39;会等待&#39;:&#39;不会等待&#39;;
+    return (prediction?prediction===expected?&#39;预测与模型一致。&#39;:&#39;预测与模型不同。&#39;:&#39;未填写预测。&#39;)+
+      &#39; 本轮&#39;+expected+&#39;；峰值等待 &#39;+s.peakWait+&#39; 条。这仅是教学模型。&#39;;
+  }
+  window.MBILesson.register(&#39;queue-demo&#39;,{build:buildDemo,render,judge});
+})();
+</code></pre></div></details></div></section>
+<section class="lesson-section" id="experiment" data-section-roles="experiment"><div class="reading"><h2>交互研究</h2></div><div class="workbench" id="queue-demo" data-workbench data-model="queue-demo">
+    <script type="application/json" data-workbench-config>{"key":"queue-demo","model":"queue-demo","scenarios":[{"id":"baseline","label":"A · 基线","description":"两条请求、两个槽","guided":true,"params":{"arrivals":2,"slots":2}},{"id":"limited","label":"B · 槽受限","description":"仅将槽数从两个改为一个","guided":true,"params":{"arrivals":2,"slots":1}},{"id":"overload","label":"C · 超载反例","description":"六条请求、一个槽","guided":false,"params":{"arrivals":6,"slots":1}}],"parameters":[{"id":"arrivals","label":"到达数","unit":"条","options":[{"value":2,"label":"2 条"},{"value":4,"label":"4 条"},{"value":6,"label":"6 条"}]},{"id":"slots","label":"执行槽","unit":"个","options":[{"value":1,"label":"1 个"},{"value":2,"label":"2 个"}]}],"guideScenario":"baseline","predictionOptions":["会等待","不会等待"],"intervalMs":900}</script>
+    <div class="workbench-top"><h3>观察一个有限队列</h3><span class="badge tone-architecture">L1 教学模拟</span></div>
+    <p>预测有无等待，逐步查看分配和释放。在基线跑完后暂存，再切换池槽受限条件验证。</p>
+    <p class="support">L1 合成模型：一次性到达；等待上限 2 条；每步释放全部当前运行槽，不模拟真实毫秒、取消、网络或业务事务。</p>
+    <div class="mode-switch" role="group" aria-label="实验模式">
+      <button type="button" data-mode="guided" aria-pressed="true">引导实验</button>
+      <button type="button" data-mode="free" aria-pressed="false">自由实验</button>
+    </div>
+    <label class="field"><span>场景</span><select data-scenario><option value="baseline" selected>A · 基线</option><option value="limited">B · 槽受限</option></select></label>
+    <p class="support" data-scene-description>两条请求、两个槽</p>
+    <div class="note tone-practice"><label class="field"><span>本轮是否会出现等待？</span><select data-prediction><option value="">暂不作答</option><option value="会等待">会等待</option><option value="不会等待">不会等待</option></select></label><p data-prediction-feedback hidden></p></div>
+    <div class="workbench-layout has-evidence">
+      <div class="workbench-main"><div class="workbench-stage"><h4 data-step-title>等待开始</h4><p data-step-description>点击下一步观察当前模型状态。</p><div class="workbench-canvas" data-canvas></div></div></div>
+      <aside class="workbench-evidence" aria-label="当前模型状态"><span class="badge state-unknown" data-state>未开始</span><dl class="metrics" data-metrics></dl><p data-observation>当前观测仅为简化模型。</p></aside>
+    </div>
+    <div class="workbench-bottom">
+      <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
+      <p class="support" data-position>初始状态</p>
+      <p class="workbench-status" data-status role="status" aria-live="polite"></p>
+      <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><p data-comparison>尚未暂存对照。</p></div>
+      <details id="queue-demo-advanced" data-advanced hidden><summary>进阶参数 · 自由实验</summary><div class="details-content"><div class="advanced-grid"><label class="field"><span>到达数（条）</span><select data-param="arrivals"><option value="2">2 条</option><option value="4">4 条</option><option value="6">6 条</option></select></label><label class="field"><span>执行槽（个）</span><select data-param="slots"><option value="1">1 个</option><option value="2">2 个</option></select></label></div></div></details>
+    </div>
+    <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
+  </div></section>
+<section class="lesson-section" id="verification" data-section-roles="verification"><div class="reading"><h2>证据展示与取舍</h2></div><div class="reading"><div class="evidence" data-evidence-level="L1"><div class="evidence-header"><span class="badge tone-architecture">L1 教学模拟</span><span class="badge">合成数据</span><span class="meta">DEMO-L1</span></div><p>验证指标、来源和原始说明的展示。不代表 Envoy、Go 或缓存的真实实验。</p><dl><div><dt>口径</dt><dd>每步状态计数</dd></div><div><dt>单位</dt><dd>条</dd></div><div><dt>来源</dt><dd>本地 buildDemo 合成模型</dd></div><div><dt>实际运行</dt><dd>未执行中间件实验</dd></div></dl><details id="verification-block-1-data" ><summary>原始记录 / 数据说明</summary><div class="details-content"><p>合成计数守恒：已到达 = 运行中 + 等待 + 已完成 + 拒绝。未到达的初态为 0。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="合成模型示例数据，可横向滚动">
+<table><caption>固定到达 2 条时的简化场景</caption><thead><tr><th scope="col">场景</th><th scope="col">槽位</th><th scope="col">峰值等待</th></tr></thead><tbody><tr><td>基线</td><td>2</td><td>0</td></tr><tr><td>槽受限</td><td>1</td><td>1</td></tr></tbody></table></div>
+</div></details></div></div>
+<div class="reading"><div class="evidence" data-evidence-level="L2"><div class="evidence-header"><span class="badge tone-extension">L2 真实证据</span><span class="badge">未取得</span><span class="meta">DEMO-L2</span></div><p>本模板测试没有真实外部运行数据；不把 L1 结果标为实测。</p><dl><div><dt>来源</dt><dd>无</dd></div><div><dt>证据状态</dt><dd>待后续课程研究</dd></div></dl></div></div>
+<div class="reading"><div class="evidence" data-evidence-level="L3"><div class="evidence-header"><span class="badge tone-practice">L3 本地复现</span><span class="badge">待复现</span><span class="meta">DEMO-L3</span></div><p>本测试不启动任何中间件。</p><dl><div><dt>run_id</dt><dd>无</dd></div><div><dt>运行状态</dt><dd>待复现</dd></div></dl></div></div>
+<div class="reading"><div class="note tone-warning"><strong>反证</strong><p>若只看已接纳请求而忽略拒绝，可能误判整体处理效果。</p></div></div></section>
+<section class="lesson-section" id="review" data-section-roles="review"><div class="reading"><h2>理解验收</h2></div><div class="reading"><div data-review><div class="review-question"><p><strong>1. 槽位不足时，未接纳请求首先去哪？</strong></p><details id="review-block-1-answer-1" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>在本合成模型中进入有界等待队列；队列满时立即拒绝。</p></div></details></div><div class="review-question"><p><strong>2. 两次运行同时改了到达数和槽位，能否归因给槽位？</strong></p><details id="review-block-1-answer-2" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。应恢复同一起点，只改变一个参数并比较。</p></div></details></div><div class="review-question"><p><strong>3. 模型结果能否用作真实 Envoy 的容量结论？</strong></p><details id="review-block-1-answer-3" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。需要真实配置、运行版本、观测数据和受控实验。</p></div></details></div></div></div></section>
+    <div class="reading handout"><details id="lesson-handout" data-handout><summary>本课讲义 <span class="meta">独立阅读 · 约 2 分钟（模板示例）</span></summary><div class="details-content"><article class="handout-article" aria-label="本课讲义"><h3>为什么引入等待状态</h3>
+<p>资源容量是系统的约束之一。如果请求无法立即获得执行槽，需要排队或拒绝。队列和槽位的数量是不同的口径。一次基线与单变量对照可以帮助我们理解两种状态之间的关系。</p>
+<h3>在有限的模型中检查结果</h3>
+<p>本模板把请求集中到达、等待队列上限设为两条，执行槽释放后重复处理，直到全部请求完成或拒绝。模型的守恒关系只描述这一抽象，不能用于预测真实系统性能。</p>
+<p>这是公共模板验证文本，不是 02A 正式教学内容。真实技术主张、源码与运行证据应在对应课件中提供。</p>
+</article></div></details></div>
+    <footer class="reading page-footer">
+      <p>V2 模板验证／预览，不计入正式课件发布进度。</p><a href="../../../index.html">返回课程目录（仓库内）</a>
+    </footer>
+  </main>
+</div>
+<script>
+/* Offline common UI. Domain models are registered separately in lesson-specific files.
+ * Model build(config) returns a sequence of snapshots, not DOM. The optional
+ * render(host, snapshot) and judge(prediction, snapshot, config) only see the selected snapshot.
+ */
+(() => {
+  'use strict';
+  const models = new Map();
+  const playerStates = new WeakMap();
+  const $ = (root, selector) => root.querySelector(selector);
+  const all = (root, selector) => Array.from(root.querySelectorAll(selector));
+  const element = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  };
+  const labels = {unknown:'未开始',running:'执行中',wait:'等待',success:'完成',error:'异常'};
+  const fmt = (metric) => metric.value === null || metric.value === undefined ? '无记录' : String(metric.value) + (metric.unit ? ' ' + metric.unit : '');
+  function register(name, model) {
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || !model || typeof model.build !== 'function' || models.has(name)) {
+      throw new Error('Invalid or duplicate lesson model: ' + name);
+    }
+    models.set(name, model);
+  }
+  function validateSteps(steps) {
+    if (!Array.isArray(steps) || steps.length < 1 || steps.length > 10000) throw new Error('Model must return 1–10000 snapshots');
+    for (const s of steps) {
+      if (!s || typeof s.title !== 'string' || typeof s.description !== 'string' || !Object.hasOwn(labels, s.state) || !Array.isArray(s.metrics)) throw new Error('Invalid model snapshot');
+      for (const m of s.metrics) {
+        if (!m || typeof m.label !== 'string' || !(m.value === null || ['string','number'].includes(typeof m.value)) || (typeof m.value === 'number' && !Number.isFinite(m.value)) || (m.unit !== undefined && typeof m.unit !== 'string')) throw new Error('Invalid snapshot metric');
+      }
+    }
+    return steps;
+  }
+
+  function initPlayer(root) {
+    if (playerStates.has(root)) return playerStates.get(root);
+    const cfg = JSON.parse($(root,'[data-workbench-config]').textContent);
+    const model = models.get(cfg.model);
+    if (!model) throw new Error('Unregistered lesson model: ' + cfg.model);
+    const scenarioField = $(root,'[data-scenario]');
+    const predictionField = $(root,'[data-prediction]');
+    const advanced = $(root,'[data-advanced]');
+    const state = {mode:'guided',scenario:cfg.guideScenario,params:{},steps:[],index:0,timer:null,saved:null};
+    const getScene = () => cfg.scenarios.find(s=>s.id===state.scenario);
+    const snapshot = () => state.steps[state.index];
+    const last = () => state.index === state.steps.length-1;
+    const action = name => $(root,'[data-action="'+name+'"]');
+    const set = (selector,value) => {$(root,selector).textContent = String(value);};
+    function announce(message) {set('[data-status]',message);}
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function stop() {
+      if(state.timer !== null) clearInterval(state.timer);
+      state.timer = null;
+    }
+    function config() {return {scenario:state.scenario,params:{...state.params},mode:state.mode};}
+    function renderScenarioChoices() {
+      const options=cfg.scenarios.filter(s=>state.mode==='free'||s.guided);
+      scenarioField.replaceChildren(...options.map(s=>{const opt=element('option',s.label);opt.value=s.id;return opt;}));
+      scenarioField.value=state.scenario;
+      for(const field of all(root,'[data-param]')) field.value=String(state.params[field.dataset.param]);
+    }
+    function renderComparison() {
+      const node=$(root,'[data-comparison]');
+      const saved=state.saved;
+      if(!saved){node.textContent='尚未暂存对照。';return;}
+      const values=(c)=>cfg.parameters.map(p=>p.label+'='+String(c.params[p.id])+(p.unit?' '+p.unit:'')).join('；');
+      const savedScene=cfg.scenarios.find(s=>s.id===saved.config.scenario);
+      const summary=saved.snapshot.metrics.map(m=>m.label+'：'+fmt(m)).join('；');
+      const lines=[element('p','暂存 · L1 · '+savedScene.label+' · '+values(saved.config)),element('p',summary)];
+      if(last()){
+        const changed=cfg.parameters.filter(p=>saved.config.params[p.id]!==state.params[p.id]);
+        const compare=changed.length===1?'单参数变化：'+changed[0].label:changed.length===0?'参数未变':'多参数变化：不能单独归因';
+        lines.push(element('p','本轮 · '+getScene().label+' · '+values(config())+'；'+compare));
+        lines.push(element('p',snapshot().metrics.map(m=>m.label+'：'+fmt(m)).join('；')));
+      }else lines.push(element('p','本轮尚未结束；运行到最后一步后可对照。'));
+      node.replaceChildren(...lines);
+    }
+    function render() {
+      const s=snapshot(); const isLast=last();
+      for(const b of all(root,'[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));
+      advanced.hidden=state.mode!=='free';
+      const scene=getScene();
+      const changed=cfg.parameters.filter(p=>scene.params[p.id]!==state.params[p.id]).map(p=>p.label);
+      set('[data-scene-description]',scene.description+(changed.length?' · 自定义参数：'+changed.join('、'):''));
+      set('[data-step-title]',s.title);
+      set('[data-step-description]',s.description);
+      const stateBadge=$(root,'[data-state]');
+      stateBadge.className='badge state-'+s.state;
+      stateBadge.textContent=labels[s.state];
+      const metrics=$(root,'[data-metrics]');
+      metrics.replaceChildren(...s.metrics.map(m=>{
+        const d=element('div');d.append(element('dt',m.label),element('dd',fmt(m),'numeric'));return d;
+      }));
+      set('[data-observation]',s.observation||'当前观测仅为教学模型。');
+      const host=$(root,'[data-canvas]');
+      host.replaceChildren();
+      if(typeof model.render==='function') model.render(host,structuredClone(s));
+      const feedback=$(root,'[data-prediction-feedback]');
+      feedback.hidden=!isLast;
+      if(isLast){
+        feedback.textContent=typeof model.judge==='function'
+          ? String(model.judge(predictionField.value, structuredClone(s), config()))
+          : '模型观察结束。将预测与当前证据对照，说明原因或反例。';
+      }else feedback.textContent='';
+      set('[data-position]',(state.index+1)+' / '+state.steps.length+' 步'+(s.modelTime!==undefined?' · '+String(s.modelTime):'')+' · '+(state.timer!==null?'播放中':'静止'));
+      action('prev').disabled=state.index===0;action('next').disabled=isLast;
+      action('play').disabled=isLast;action('play').textContent=state.timer!==null?'暂停':'播放';
+      action('play').setAttribute('aria-pressed',String(state.timer!==null));
+      action('save').disabled=!isLast;action('clear').disabled=!state.saved;
+      renderComparison();
+    }
+    function rebuild({clearPrediction=false,message}) {
+      stop(); if(clearPrediction) predictionField.value='';
+      // Domain model receives only config; UI keeps control state separately.
+      state.steps=validateSteps(model.build(config()));
+      state.index=0;renderScenarioChoices();render();announce(message);
+    }
+    function chooseScenario(id, message) {
+      const scene=cfg.scenarios.find(s=>s.id===id);
+      if(!scene|| (state.mode==='guided'&&!scene.guided)) return;
+      state.scenario=id;state.params={...scene.params};
+      rebuild({clearPrediction:true,message});
+    }
+    function step(delta, manual=true) {
+      if(manual) stop();
+      state.index=Math.min(state.steps.length-1,Math.max(0,state.index+delta));
+      if(last())stop();
+      render();
+      if(manual||last())announce(last()?'本轮已结算，可暂存并进行对照。':'已切换到第 '+(state.index+1)+' 步。');
+    }
+    // Setup each control exactly once, and leave the initial state static.
+    for(const b of all(root,'[data-mode]')) b.addEventListener('click',()=>{
+      const mode=b.dataset.mode;
+      if(mode===state.mode)return;
+      stop();state.mode=mode;
+      if(mode==='guided'){
+        advanced.open=false;
+        chooseScenario(cfg.guideScenario,'已回到引导预设并清空当前预测；保留暂存轮次。');
+      }else{
+        rebuild({message:'已进入自由实验；当前参数和预测保留，从初态开始。'});
+      }
+    });
+    scenarioField.addEventListener('change',()=>chooseScenario(scenarioField.value,'已切换场景并复位，重新预测；暂存轮次保留。'));
+    for(const field of all(root,'[data-param]'))field.addEventListener('change',()=>{
+      if(state.mode!=='free')return;
+      const p=cfg.parameters.find(x=>x.id===field.dataset.param);
+      const value=p.options.find(o=>String(o.value)===field.value);
+      if(!value)return;
+      state.params[p.id]=value.value;
+      rebuild({clearPrediction:true,message:'已改变 '+p.label+'，其他参数及暂存轮次保留；本轮重新开始。'});
+    });
+    action('prev').addEventListener('click',()=>step(-1));
+    action('next').addEventListener('click',()=>step(1));
+    action('reset').addEventListener('click',()=>rebuild({message:'已复位至当前参数的初态，预测和暂存轮次保留。'}));
+    action('play').addEventListener('click',()=>{
+      if(state.timer!==null){stop();render();announce('已暂停。');return;}
+      if(last())return;
+      if(reduced.matches){step(1);announce('减少动效：本次仅手动推进一步。');return;}
+      state.timer=setInterval(()=>step(1,false),cfg.intervalMs);
+      render();announce('播放中；可暂停或手动步进。');
+    });
+    action('save').addEventListener('click',()=>{
+      if(!last())return;
+      state.saved={config:config(),snapshot:structuredClone(snapshot())};
+      render();announce('已保存本轮模型对照；可改变一个参数进行验证。');
+    });
+    action('clear').addEventListener('click',()=>{state.saved=null;render();announce('已清除暂存轮次。');});
+    predictionField.addEventListener('change',()=>{if(last())render();});
+    function pauseIfPlaying(reason) {if(state.timer!==null){stop();render();announce(reason);}}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfPlaying('页面隐藏，已暂停。');});
+    window.addEventListener('pagehide',()=>stop());
+    reduced.addEventListener?.('change',()=>{if(reduced.matches)pauseIfPlaying('减少动效偏好，已暂停。');});
+    chooseScenario(cfg.guideScenario,'初始状态。先预测，再逐步观察。');
+    playerStates.set(root,state);
+    root.dataset.ready='true';
+    return state;
+  }
+
+  function initNavigation() {
+    const shell=$(document,'[data-shell]'),toc=$(document,'#lesson-toc');
+    const wide=window.matchMedia('(min-width: 75rem)');
+    const sync=()=>shell.classList.toggle('toc-open',toc.open);
+    toc.open=wide.matches;sync();
+    toc.addEventListener('toggle',sync);
+    wide.addEventListener?.('change',()=>{toc.open=wide.matches;sync();});
+    const links=all(toc,'nav a[href^="#"]');
+    const targets=links.map(a=>({a,node:document.getElementById(a.getAttribute('href').slice(1))})).filter(x=>x.node);
+    function mark(id) {
+      for(const {a,node} of targets) {
+        if(node.id===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+      }
+    }
+    function markScroll() {
+      let current=targets[0]?.node.id;
+      for(const {node} of targets) if(node.getBoundingClientRect().top<=140)current=node.id;
+      if(current)mark(current);
+    }
+    let raf=0;
+    window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;markScroll();});},{passive:true});
+    for(const {a,node} of targets)a.addEventListener('click',()=>{mark(node.id);if(!wide.matches)toc.open=false;});
+    for(const a of all(document,'[data-open-details]'))a.addEventListener('click',e=>{
+      const panel=document.getElementById(a.dataset.openDetails);
+      if(!panel)return;
+      e.preventDefault();panel.open=true;mark(panel.id);
+      panel.scrollIntoView({block:'start',behavior:'auto'});
+      panel.querySelector('summary')?.focus({preventScroll:true});
+      // No model reset: this is an independent reading path.
+    });
+    markScroll();
+  }
+  let initialized=false;
+  function init() {
+    if(initialized)return;
+    initialized=true;
+    initNavigation();
+    for(const root of all(document,'[data-workbench]')){
+      try {initPlayer(root);}catch(e){
+        root.dataset.ready='error';$(root,'[data-status]').textContent='交互不可用：'+e.message;
+        for(const c of all(root,'button,select,input,textarea'))c.disabled=true;
+        console.error(e);
+      }
+    }
+    document.documentElement.dataset.lessonReady='true';
+  }
+  window.MBILesson=Object.freeze({register,init});
+})();
+
+</script>
+<script>
+/* Lesson-specific model: model.js */
+// Standalone domain logic for the template smoke fixture.
+// Deliberately NOT the 02A model or a claim about real infrastructure.
+(() => {
+  'use strict';
+  function buildDemo({params}) {
+    const total=Number(params.arrivals),slots=Number(params.slots);
+    if(![2,4,6].includes(total)||![1,2].includes(slots))throw Error('Unsupported demo parameters');
+    let arrived=0,active=0,waiting=0,completed=0,rejected=0,peakWait=0,t=0;
+    const steps=[];
+    function add(title,description,state,observation) {
+      steps.push({title,description,state,observation,modelTime:'合成步 '+t++,
+        active,waiting,completed,rejected,peakWait,
+        metrics:[
+          {label:'已到达',value:arrived,unit:'条'},{label:'运行中',value:active,unit:'条'},
+          {label:'等待',value:waiting,unit:'条'},{label:'已完成',value:completed,unit:'条'},
+          {label:'拒绝',value:rejected,unit:'条'},{label:'峰值等待',value:peakWait,unit:'条'}
+        ]});
+    }
+    add('等待开始','先预测，再注入请求。','unknown','尚未到达任何请求。');
+    arrived=total;active=Math.min(slots,total);waiting=Math.min(total-active,2);rejected=total-active-waiting;peakWait=waiting;
+    add('请求到达','先分配槽位，剩余请求进入有界队列，超出队列上限即拒绝。',rejected?'error':waiting?'wait':'running','同时比较运行中、等待与拒绝的计数。');
+    while(active){
+      completed+=active;active=Math.min(waiting,slots);waiting-=active;
+      add(active?'释放槽并接纳等待请求':'结算完成',active?'完成当前执行后继续分配。':'全部接纳请求已完成，拒绝结果单独保留。',active?'running':rejected?'error':'success',active?'槽位已重新分配。':'核对守恒并保存本轮对照。');
+    }
+    return steps;
+  }
+  function render(host,s) {
+    const list=document.createElement('ol');list.className='flow';
+    for(const [name,count,status] of [['执行槽',s.active,s.active?'active':'idle'],['等待队列',s.waiting,s.waiting?'wait':'idle'],['已完成',s.completed,'idle']]){
+      const item=document.createElement('li');item.dataset.status=status;
+      const label=document.createElement('strong');label.textContent=name;
+      const value=document.createElement('p');value.textContent=count+' 条';
+      item.append(label,value);list.append(item);
+    }
+    host.append(list);
+  }
+  function judge(prediction,s) {
+    const expected=s.peakWait>0?'会等待':'不会等待';
+    return (prediction?prediction===expected?'预测与模型一致。':'预测与模型不同。':'未填写预测。')+
+      ' 本轮'+expected+'；峰值等待 '+s.peakWait+' 条。这仅是教学模型。';
+  }
+  window.MBILesson.register('queue-demo',{build:buildDemo,render,judge});
+})();
+
+</script>
+<script>
+window.MBILesson.init();
+</script>
+</body>
+</html>

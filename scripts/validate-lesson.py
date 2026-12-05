@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Static validation for builder-generated V2 standalone HTML (standard library only).
+
+This is not an HTML5 conformance checker or a browser accessibility test.
+Use smoke-lesson.mjs for real-browser interaction and offline checks.
+"""
+import argparse
+import collections
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import urlsplit, unquote
+from tempfile import TemporaryDirectory
+
+ROLES = {'guide', 'system', 'mechanism', 'experiment', 'implementation', 'verification', 'review'}
+FORBIDDEN = {'iframe', 'frame', 'frameset', 'object', 'embed', 'base', 'link', 'form'}
+NETWORK_JS = re.compile(
+    r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(|'
+    r'\b(?:navigator\s*\.\s*serviceWorker|importScripts)\b|\bimport\s*\('
+)
+CSS_URL = re.compile(r'url\(\s*([^)]+?)\s*\)', re.I)
+TOKEN = re.compile(r'^\s*--([\w-]+):\s*([^;]+);', re.M)
+CSP = {
+    'default-src': ["'none'"], 'script-src': ["'unsafe-inline'"],
+    'style-src': ["'unsafe-inline'"], 'img-src': ['data:', 'blob:'],
+    'connect-src': ["'none'"], 'font-src': ["'none'"], 'object-src': ["'none'"],
+    'base-uri': ["'none'"], 'form-action': ["'none'"],
+}
+
+class Lesson(HTMLParser):
+    def __init__(self, file):
+        super().__init__(convert_charrefs=True)
+        self.file = file
+        self.errors = []
+        self.ids = collections.Counter()
+        self.refs = []
+        self.css = []
+        self.scripts = []
+        self.configs = []
+        self.capture = None
+        self.raw = []
+        self.counts = collections.Counter()
+        self.roles = set()
+        self.workbenches = []
+        self.handout = False
+        self.lang = None
+        self.charset = None
+        self.csp = None
+        self.generator = None
+
+    def check(self, condition, message):
+        if not condition:
+            self.errors.append(f"L{self.getpos()[0]}: {message}")
+
+    def css_check(self, css):
+        self.check(not re.search(r'@import\b', css, re.I), 'CSS @import is not offline')
+        for raw in CSS_URL.findall(css):
+            target = raw.strip().strip('"\'')
+            self.check(target.startswith(('#', 'data:image/')), 'External CSS URL: ' + target)
+            if target.startswith('#'):
+                self.refs.append(target)
+
+    def handle_starttag(self, tag, attributes):
+        a = dict(attributes)
+        self.counts[tag] += 1
+        self.check(len(a) == len(attributes), 'Duplicate attribute')
+        self.check(tag not in FORBIDDEN, 'Disallowed element: ' + tag)
+        self.check(not any(k.startswith('on') for k in a), 'Inline event handler not allowed')
+        if 'id' in a:
+            self.ids[a['id']] += 1
+            self.check(bool(a['id']), 'Empty id')
+        if tag == 'html':
+            self.lang = a.get('lang')
+        if tag == 'meta':
+            if 'charset' in a:
+                self.charset = a['charset']
+            if a.get('name') == 'generator':
+                self.generator = a.get('content')
+            if a.get('http-equiv', '').lower() == 'content-security-policy':
+                self.csp = a.get('content')
+            self.check(a.get('http-equiv', '').lower() != 'refresh', 'Meta refresh disallowed')
+        for field in ('src', 'poster', 'data', 'srcset', 'action', 'formaction', 'ping', 'background'):
+            if field in a:
+                allowed = field == 'src' and tag == 'img' and (a[field] or '').startswith('data:image/')
+                self.check(allowed, f'Unembedded resource or navigation: {tag}.{field}')
+        if 'style' in a:
+            self.css_check(a['style'])
+        for k in ('marker-start','marker-mid','marker-end','clip-path','mask','fill','stroke','filter'):
+            if k in a:
+                self.css_check(a[k])
+        for k in ('aria-controls','aria-labelledby','aria-describedby','for','data-open-details'):
+            if k in a:
+                self.refs.extend('#'+x for x in a[k].split())
+        for attribute in ('href', 'xlink:href'):
+            if attribute not in a:
+                continue
+            href = a[attribute] or ''
+            if tag != 'a':
+                self.check(href.startswith('#'), 'Non-anchor href must reference an internal fragment')
+                self.refs.append(href)
+                continue
+            self.check(bool(href), 'Empty link')
+            uri = urlsplit(href)
+            if uri.scheme:
+                self.check(uri.scheme in ('http','https') and bool(uri.netloc) and not uri.username and not uri.password,
+                           'Only explicit HTTP(S) source links')
+            else:
+                self.check(not uri.netloc and not href.startswith('//'), 'Protocol-relative link disallowed')
+                if not uri.path:
+                    self.check(bool(uri.fragment), 'Empty fragment')
+                    self.refs.append('#'+unquote(uri.fragment))
+                else:
+                    target = self.file.parent / unquote(uri.path)
+                    self.check(target.exists() and target.is_file(), 'Missing local navigation target: '+href)
+                    # Builder emits same-document anchor references only; cross-page anchors are navigational.
+        if tag in ('script','style'):
+            self.check(self.capture is None, 'Nested raw text block')
+            self.capture = (tag, a)
+            self.raw = []
+        if tag == 'section' and 'data-section-roles' in a:
+            roles = set(a['data-section-roles'].split())
+            self.check(bool(roles) and roles <= ROLES, 'Unknown section semantic roles')
+            self.roles.update(roles)
+        if tag == 'details':
+            if a.get('id') == 'lesson-handout':
+                self.handout = True
+                self.check('data-handout' in a and 'open' not in a, 'Handout must default closed')
+            if 'data-review-answer' in a:
+                self.counts['review-answer'] += 1
+                self.check('open' not in a, 'Answer must default closed')
+            if 'data-source' in a:
+                self.counts['source-details'] += 1
+                self.check('open' not in a, 'Source must default closed')
+            if 'data-advanced' in a:
+                self.counts['advanced-details'] += 1
+                self.check('open' not in a and 'hidden' in a, 'Advanced controls must default hidden and closed')
+        if 'data-system-map' in a:
+            self.counts['system-map'] += 1
+        if 'data-workbench' in a:
+            self.workbenches.append(a.get('id'))
+            self.check(bool(a.get('id') and a.get('data-model')), 'Workbench ID/model missing')
+        if 'data-action' in a:
+            self.counts['action:'+a['data-action']] += 1
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_data(self, data):
+        if self.capture:
+            self.raw.append(data)
+
+    def handle_endtag(self, tag):
+        if self.capture and self.capture[0] == tag:
+            kind, attrs = self.capture
+            raw = ''.join(self.raw)
+            self.capture = None
+            if kind == 'style':
+                self.css.append(raw)
+                self.css_check(raw)
+            elif attrs.get('type') == 'application/json':
+                try:
+                    value = json.loads(raw)
+                    if 'data-workbench-config' in attrs:
+                        self.configs.append(value)
+                except ValueError as e:
+                    self.check(False, f'Invalid embedded JSON: {e}')
+            else:
+                self.check(attrs.get('type', '') in ('', 'text/javascript'), 'Unsupported script type')
+                self.check(not NETWORK_JS.search(raw), 'Network/dynamic import API in inline script')
+                self.scripts.append(raw)
+
+    def finish(self, design):
+        self.check(not self.capture, 'Unclosed script/style')
+        for ident, n in self.ids.items():
+            self.check(n == 1, 'Duplicate id: '+ident)
+        for ref in self.refs:
+            self.check(self.ids[ref[1:]] == 1, 'Missing/ambiguous internal reference: '+ref)
+        self.check(self.lang == 'zh-CN' and (self.charset or '').lower() == 'utf-8', 'UTF-8 zh-CN required')
+        self.check(self.generator == 'mbi-lesson-builder-v2', 'Wrong generator')
+        self.check(self.roles == ROLES, 'Semantic role coverage incomplete: '+str(ROLES-self.roles))
+        self.check(self.counts['h1'] == 1 and self.counts['main'] == 1, 'Expected one h1 and one main')
+        self.check(self.handout and self.counts['review-answer'] >= 1, 'Handout and hidden review answers required')
+        self.check(self.counts['system-map'] >= 1, 'Unified system map required')
+        directives = {}
+        for directive in (self.csp or '').split(';'):
+            parts = directive.split()
+            if parts:
+                directives[parts[0]] = parts[1:]
+        for directive, expected in CSP.items():
+            self.check(directives.get(directive) == expected, f'Offline CSP requirement {directive}')
+        self.check(len(self.configs) == len(self.workbenches), 'Workbench configuration count mismatch')
+        self.check({c.get('key') for c in self.configs} == set(self.workbenches), 'Workbench config keys mismatch')
+        for action in ('prev','next','play','reset','save','clear'):
+            self.check(self.counts['action:'+action] == len(self.workbenches), 'Missing/extra player action: '+action)
+        self.check(self.counts['advanced-details'] == len(self.workbenches), 'Advanced parameter fold count mismatch')
+        expected_root = re.search(r'```css\s*\n(:root\s*\{[^}]+\})\s*\n```', design)
+        self.check(expected_root is not None, 'No canonical token block')
+        if expected_root:
+            all_css = '\n'.join(self.css)
+            self.check(expected_root[1] in all_css, 'CSS token block differs from design.md')
+            expected = dict(TOKEN.findall(expected_root[1]))
+            declarations = collections.defaultdict(list)
+            for k,v in TOKEN.findall(all_css):
+                if k in expected:
+                    declarations[k].append(v)
+            for k,v in expected.items():
+                self.check(declarations[k] == [v], 'Duplicate/overridden canonical token: --'+k)
+        self.check(len(self.scripts) >= 2 and bool(self.css), 'Inline runtime/init/style required')
+        with TemporaryDirectory() as directory:
+            for i, code in enumerate(self.scripts):
+                js = Path(directory)/f'script-{i}.js'
+                js.write_text(code,encoding='utf8')
+                result = subprocess.run(['node','--check',str(js)],capture_output=True,text=True)
+                if result.returncode:
+                    self.errors.append('JavaScript syntax: '+result.stderr.strip())
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('file',type=Path)
+    args=cli.parse_args()
+    root=Path(__file__).resolve().parent.parent
+    file=args.file.resolve()
+    try:
+        data=file.read_text(encoding='utf8')
+        parser=Lesson(file)
+        parser.feed(data)
+        parser.close()
+        parser.finish((root/'design.md').read_text(encoding='utf8'))
+        if parser.errors:
+            print('\n'.join(parser.errors),file=sys.stderr)
+            return 1
+        print(f'Static PASS: {file.name}; {len(parser.ids)} ids; {len(parser.workbenches)} workbench(es); '
+              'references, structure, embedded resources, canonical tokens, JS syntax, offline CSP')
+        print('Not a real-browser interaction / visual / accessibility result.')
+        return 0
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        print(str(e),file=sys.stderr)
+        return 1
+
+if __name__ == '__main__':
+    sys.exit(main())

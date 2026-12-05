@@ -1,0 +1,54 @@
+name: V2 lesson template verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/lesson/**'
+      - 'scripts/build-lesson.mjs'
+      - 'scripts/validate-lesson.py'
+      - 'scripts/test-template.mjs'
+      - 'scripts/smoke-lesson.mjs'
+      - 'samples/v2/template-demo/**'
+      - 'design.md'
+      - 'docs/v2/audit/verify-design-tokens.cjs'
+      - '.github/workflows/lesson-template-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static checks, deterministic build and model regressions
+        run: |
+          node docs/v2/audit/verify-design-tokens.cjs
+          node docs/v2/audit/verify-models.cjs
+          node scripts/test-template.mjs
+          python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
+      - name: Install isolated browser test dependency
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/mbi-playwright/browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\nMBI_PLAYWRIGHT_MODULE=%s\nMBI_SCREENSHOT_DIR=%s\n' "$PLAYWRIGHT_BROWSERS_PATH" "$RUNNER_TEMP/mbi-playwright/node_modules/playwright-core" "$RUNNER_TEMP/mbi-lesson-shots" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/mbi-playwright" --no-audit --no-fund playwright-core@1.56.1
+          "$RUNNER_TEMP/mbi-playwright/node_modules/.bin/playwright-core" install --with-deps chromium --only-shell
+      - name: Real browser offline and interaction smoke
+        run: node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
+      - name: Save template smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-smoke-screenshots
+          path: ${{ env.MBI_SCREENSHOT_DIR }}
+          if-no-files-found: ignore
+          retention-days: 7

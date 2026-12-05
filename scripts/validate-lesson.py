@@ -22,7 +22,7 @@ NETWORK_JS = re.compile(
     r'\b(?:navigator\s*\.\s*serviceWorker|importScripts)\b|\bimport\s*\('
 )
 CSS_URL = re.compile(r'url\(\s*([^)]+?)\s*\)', re.I)
-TOKEN = re.compile(r'^\s*--([\w-]+):\s*([^;]+);', re.M)
+TOKEN = re.compile(r'(?<![\w-])--([\w-]+)\s*:\s*([^;{}]+)(?:;|(?=\})|$)', re.M)
 CSP = {
     'default-src': ["'none'"], 'script-src': ["'unsafe-inline'"],
     'style-src': ["'unsafe-inline'"], 'img-src': ['data:', 'blob:'],
@@ -38,6 +38,7 @@ class Lesson(HTMLParser):
         self.ids = collections.Counter()
         self.refs = []
         self.css = []
+        self.inline_styles = []
         self.scripts = []
         self.configs = []
         self.capture = None
@@ -87,6 +88,7 @@ class Lesson(HTMLParser):
                 allowed = field == 'src' and tag == 'img' and (a[field] or '').startswith('data:image/')
                 self.check(allowed, f'Unembedded resource or navigation: {tag}.{field}')
         if 'style' in a:
+            self.inline_styles.append(a['style'])
             self.css_check(a['style'])
         for k in ('marker-start','marker-mid','marker-end','clip-path','mask','fill','stroke','filter'):
             if k in a:
@@ -188,7 +190,9 @@ class Lesson(HTMLParser):
         for directive in (self.csp or '').split(';'):
             parts = directive.split()
             if parts:
+                self.check(parts[0] not in directives, 'Duplicated CSP directive: '+parts[0])
                 directives[parts[0]] = parts[1:]
+        self.check(set(directives) == set(CSP), 'Unexpected CSP directive (may override offline restrictions)')
         for directive, expected in CSP.items():
             self.check(directives.get(directive) == expected, f'Offline CSP requirement {directive}')
         self.check(len(self.configs) == len(self.workbenches), 'Workbench configuration count mismatch')
@@ -201,11 +205,14 @@ class Lesson(HTMLParser):
         if expected_root:
             all_css = '\n'.join(self.css)
             self.check(expected_root[1] in all_css, 'CSS token block differs from design.md')
-            expected = dict(TOKEN.findall(expected_root[1]))
+            def declarations_in(css):
+                return [(k,v.strip()) for k,v in TOKEN.findall(re.sub(r'/\*.*?\*/','',css,flags=re.S))]
+            expected = dict(declarations_in(expected_root[1]))
             declarations = collections.defaultdict(list)
-            for k,v in TOKEN.findall(all_css):
-                if k in expected:
-                    declarations[k].append(v)
+            for frag in [all_css, *self.inline_styles]:
+                for k,v in declarations_in(frag):
+                    if k in expected:
+                        declarations[k].append(v)
             for k,v in expected.items():
                 self.check(declarations[k] == [v], 'Duplicate/overridden canonical token: --'+k)
         self.check(len(self.scripts) >= 2 and bool(self.css), 'Inline runtime/init/style required')

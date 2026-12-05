@@ -61,6 +61,9 @@ try{
   s=>s.replace('</body>','<img src="./missing.png"></body>'),
   s=>s.replace('</body>','<script>fetch("https://example.invalid/test")</script></body>'),
   s=>s.replace('connect-src \'none\'','connect-src *'),
+  s=>s.replace('</style>','.reading{ --bg-page:#FFFFFF; }</style>'),
+  s=>s.replace('<body>','<body style="--bg-page:#FFFFFF">'),
+  s=>s.replace("connect-src 'none'","connect-src 'none'; script-src-elem *"),
  ];
  for(const mutate of mutations){
   const changed=mutate(valid);assert.notEqual(changed,valid,'negative fixture unchanged');
@@ -71,7 +74,7 @@ try{
  run('node',[build,'--source',input,'--output',path.join(work,'missing.html')],false);
  fs.writeFileSync(input,JSON.stringify(base));
  run('node',[build,'--source',input,'--output',path.join(root,'lessons/week-02/02a.html')],false);
- console.log('10 invalid HTML mutations + missing role + formal overwrite guard rejected PASS');
+ console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected PASS');
  // Pure model invariant: all 6 combinations.
  let module;
  const context=vm.createContext({window:{MBILesson:{register(name,model){assert.equal(name,'queue-demo');module=model;}}}});

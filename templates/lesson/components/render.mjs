@@ -121,7 +121,7 @@ function workbench(b,id) {
     <div class="workbench-bottom">
       <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
       <p class="support" data-position>初始状态</p>
-      <p class="workbench-status" data-status role="status" aria-live="polite"></p>
+      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
       <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><p data-comparison>尚未暂存对照。</p></div>
       ${details(key+'-advanced','进阶参数 · 自由实验',`<div class="advanced-grid">${controls||'<p>本模型无额外参数。</p>'}</div>`,'data-advanced hidden')}
     </div>

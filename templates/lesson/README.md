@@ -97,7 +97,7 @@ window.MBILesson.register("my-model", {
 });
 ```
 
-指标 value 为有限数字、字符串或 null（无记录）；必须带实际单位/口径。场景预设 `{id,label,description,guided,params}`；每个参数 `{id,label,unit,options:[{value,label}]}`；每个预设提供全部参数且值需与 option 相符；guideScenario 必须是 guided 场景。引导只暴露标记 guided 的场景；自由模式开放全部场景和折叠高级参数。切模式复位当前运行、回引导加载默认预设；参数或场景变更清预测并保留暂存组，普通复位保留参数/预测/暂存。说明明确可见。模型与 UI 的执行边界由此保持，不将特定队列算法、数据模式或 02A 业务统计封进共用运行时。
+指标 value 为有限数字、字符串或 null（无记录）；必须带实际单位/口径。场景预设 `{id,label,description,guided,params}`；每个参数 `{id,label,unit,options:[{value,label}]}`；每个预设提供全部参数且值需与 option 相符；guideScenario 必须是 guided 场景。引导只暴露标记 guided 的场景；自由模式开放全部场景和折叠高级参数。切模式复位当前运行、回引导加载默认预设；参数或场景变更清预测并保留暂存组，普通复位保留参数/预测/暂存。说明明确可见。领域 render 只写入传入的 canvas 容器；不得复用公共 UI 的 `data-player-status`、`data-action`、`data-mode`、`data-param` 等控制选择器。局部图可使用 `data-status`。模型与 UI 的执行边界由此保持，不将特定队列算法、数据模式或 02A 业务统计封进共用运行时。
 
 ## 4. 构建与发布安全边界
 

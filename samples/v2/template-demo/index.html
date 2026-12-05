@@ -424,7 +424,7 @@ th {background:var(--bg-subtle);font-weight:600}
     <div class="workbench-bottom">
       <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
       <p class="support" data-position>初始状态</p>
-      <p class="workbench-status" data-status role="status" aria-live="polite"></p>
+      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
       <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><p data-comparison>尚未暂存对照。</p></div>
       <details id="queue-demo-advanced" data-advanced hidden><summary>进阶参数 · 自由实验</summary><div class="details-content"><div class="advanced-grid"><label class="field"><span>到达数（条）</span><select data-param="arrivals"><option value="2">2 条</option><option value="4">4 条</option><option value="6">6 条</option></select></label><label class="field"><span>执行槽（个）</span><select data-param="slots"><option value="1">1 个</option><option value="2">2 个</option></select></label></div></div></details>
     </div>
@@ -499,7 +499,7 @@ th {background:var(--bg-subtle);font-weight:600}
     const last = () => state.index === state.steps.length-1;
     const action = name => $(root,'[data-action="'+name+'"]');
     const set = (selector,value) => {$(root,selector).textContent = String(value);};
-    function announce(message) {set('[data-status]',message);}
+    function announce(message) {set('[data-player-status]',message);}
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     function stop() {
       if(state.timer !== null) clearInterval(state.timer);
@@ -668,7 +668,7 @@ th {background:var(--bg-subtle);font-weight:600}
     initNavigation();
     for(const root of all(document,'[data-workbench]')){
       try {initPlayer(root);}catch(e){
-        root.dataset.ready='error';$(root,'[data-status]').textContent='交互不可用：'+e.message;
+        root.dataset.ready='error';$(root,'[data-player-status]').textContent='交互不可用：'+e.message;
         for(const c of all(root,'button,select,input,textarea'))c.disabled=true;
         console.error(e);
       }

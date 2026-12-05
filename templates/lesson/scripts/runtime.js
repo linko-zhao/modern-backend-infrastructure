@@ -47,7 +47,7 @@
     const last = () => state.index === state.steps.length-1;
     const action = name => $(root,'[data-action="'+name+'"]');
     const set = (selector,value) => {$(root,selector).textContent = String(value);};
-    function announce(message) {set('[data-status]',message);}
+    function announce(message) {set('[data-player-status]',message);}
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     function stop() {
       if(state.timer !== null) clearInterval(state.timer);
@@ -216,7 +216,7 @@
     initNavigation();
     for(const root of all(document,'[data-workbench]')){
       try {initPlayer(root);}catch(e){
-        root.dataset.ready='error';$(root,'[data-status]').textContent='交互不可用：'+e.message;
+        root.dataset.ready='error';$(root,'[data-player-status]').textContent='交互不可用：'+e.message;
         for(const c of all(root,'button,select,input,textarea'))c.disabled=true;
         console.error(e);
       }

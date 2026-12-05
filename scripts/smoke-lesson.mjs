@@ -64,6 +64,10 @@ try{
     const text=s=>loc(s).textContent();
     exact(await action('prev').isDisabled(),true,'initial previous disabled');
     const initial=await text('[data-position]');
+    const status=loc('[data-player-status]');
+    assert((await status.textContent()).includes('初始状态'),'player feedback uses its own live region');
+    if(demo)assert((await loc('[data-canvas] strong').allTextContents()).includes('执行槽'),'status feedback must not overwrite domain graph');
+
     await action('next').focus();await page.keyboard.press('Enter');
     assert.notEqual(await text('[data-position]'),initial,'keyboard next changes state');
     await action('prev').click();exact(await text('[data-position]'),initial,'previous restores state');
@@ -100,6 +104,8 @@ try{
       await page.waitForFunction(()=>!document.querySelector('[data-action="save"]').disabled,{},{timeout:6000});
       exact(await action('play').textContent(),'播放','automatic stop at final');
       await action('reset').click();
+      assert((await status.textContent()).includes('已复位'),'reset feedback stays in live region');
+      assert((await loc('[data-canvas] strong').allTextContents()).includes('执行槽'),'reset feedback does not overwrite domain graph');
       console.log('Guided/free, predictions, complete/save, compare, parameter change, playback and reset PASS');
     }
     const before=await text('[data-position]');
@@ -112,8 +118,9 @@ try{
   const answer=page.locator('[data-review-answer]').first();
   await answer.locator('summary').focus();await page.keyboard.press('Enter');
   exact(await answer.evaluate(e=>e.open),true,'keyboard reveal answer');
+  await answer.locator('summary').click();
   const source=page.locator('[data-source]').first();
-  if(await source.count()){await source.locator('summary').click();exact(await source.evaluate(e=>e.open),true,'source details');}
+  if(await source.count()){await source.locator('summary').click();exact(await source.evaluate(e=>e.open),true,'source details');await source.locator('summary').click();}
   await page.locator('#lesson-toc summary').click();
   exact(await page.locator('#lesson-toc').evaluate(e=>e.open),false,'TOC collapse');
   await page.locator('#lesson-toc summary').click();

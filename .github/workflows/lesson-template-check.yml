@@ -23,6 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - name: Match repository Git object format
+        shell: bash
+        run: |
+          case "${#GITHUB_SHA}" in
+            64) echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV" ;;
+            40) echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV" ;;
+            *) echo "Unsupported triggering commit format" >&2; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}

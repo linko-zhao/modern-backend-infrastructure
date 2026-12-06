@@ -136,7 +136,7 @@ questions=[]
 review=content[content.index('## 7. 理解验收'):]
 # Separate lines and explicit answer content; each answer is natural prose without code fences.
 for m in re.finditer(r'^\*\*(.+?)\*\*：([^\n]+)\n<details><summary>参考答案</summary>\n\n(.+?)\n\n</details>',review,re.M|re.S):
-    title, question, answer=m.groups();questions.append({'question':title+'：'+question,'answer':answer.replace('`','')})
+    title, question, answer=m.groups();questions.append({'question':title+'：'+question.replace('`',''),'answer':answer.replace('`','')})
 assert len(questions)==4,len(questions)
 questions += [{'question':'反例：所有 GET 执行都很快，p99 为什么仍然高？','answer':'GET 执行不包含入执行位前的等待；其他慢命令、I/O 或入口池都可能拉长 RTT。联合端到端耗时与 slowlog；阻塞命令挂起等待条件不等于持续占用主执行位。'},
               {'question':'实测辨别：第 2 轮 Redis 注入 max 明显升高，为何 recovery p99 反而更高？','answer':'单个尖峰低于样本的 1%，nearest rank p99 不包含最大这一点；本实验是闭环单实例局部探针，不能证明固定发压 p99。需要完整链路开环与业务对账作验证。'}]

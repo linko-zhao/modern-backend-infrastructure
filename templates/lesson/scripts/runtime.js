@@ -104,6 +104,7 @@
       host.replaceChildren();
       if(typeof model.render==='function') model.render(host,structuredClone(s));
       if(domainDetails?.open)renderDomainDetail();
+      else if(domainDetails)$(domainDetails,'[data-domain-detail]').textContent='展开查看当前快照。';
       const feedback=$(root,'[data-prediction-feedback]');
       feedback.hidden=!isLast;
       if(isLast){
@@ -181,7 +182,10 @@
       if(typeof model.renderDetails==='function')model.renderDetails(host,structuredClone(snapshot()));
       else host.textContent='本模型没有详细记录。';
     }
-    domainDetails?.addEventListener('toggle',()=>{if(domainDetails.open)renderDomainDetail();});
+    // Native details toggles asynchronously. Populate *before* its click default action
+    // opens the panel, so a previous scenario's rows never flash into view.
+    domainDetails?.querySelector('summary')?.addEventListener('click',()=>{if(!domainDetails.open)renderDomainDetail();});
+    domainDetails?.addEventListener('toggle',()=>{if(domainDetails.open)renderDomainDetail();else $(domainDetails,'[data-domain-detail]').textContent='展开查看当前快照。';});
     state.review=()=>({config:config(),snapshot:structuredClone(snapshot()),complete:last(),prediction:readPrediction(),saved:state.saved?structuredClone(state.saved):null});
     state.model=model;
     function pauseIfPlaying(reason) {if(state.timer!==null){stop();render();announce(reason);}}

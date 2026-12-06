@@ -564,7 +564,7 @@
               "answer": "C 的 I/O=1 是首个限制，可通过提高 I/O 并行缓解；D 主线程的额外执行时间仍在，D/I/O=2 和 D/I/O=4 完全相同。B 慢命令反例显示成功分母变化，必须联合失败、吞吐及业务真值；见 L1 回归表。"
             },
             {
-              "question": "证据选择：Envoy pending 上升、CPU 25%、缓存 RTT 上升、SLOWLOG 正常，先查什么？Valkey `blocked_clients` 是否足以证明普通命令积压？",
+              "question": "证据选择：Envoy pending 上升、CPU 25%、缓存 RTT 上升、SLOWLOG 正常，先查什么？Valkey blocked_clients 是否足以证明普通命令积压？",
               "answer": "先对齐请求与时间窗口、每 worker/cluster 池资源、cache RTT 的读/写/等待与主线程/I/O 指标；SLOWLOG 不覆盖执行前等待，也不是纯 CPU；用单变量探针和 counter 增量反证。blocked_clients 是等待条件的客户端，不能证明这种排队。"
             },
             {

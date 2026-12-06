@@ -137,6 +137,7 @@ try{
       };
       await pair('baseline-200','pool');await pair('io','io-four');await pair('slow','slow-off');await pair('slow-io-two','slow');
       await details.locator('summary').click();
+      await page.waitForFunction(()=>document.querySelectorAll('[data-domain-detail] tbody tr').length===100);
       exact(await details.locator('tbody tr').count(),100,'final complete rows');
       const row13=details.locator('tbody tr').nth(12);
       assert.deepEqual(await row13.locator('td').allTextContents(),['request-13','24','0','0','38','45','成功'],'sentinel slow');

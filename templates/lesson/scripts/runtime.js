@@ -40,6 +40,12 @@
     if (!model) throw new Error('Unregistered lesson model: ' + cfg.model);
     const scenarioField = $(root,'[data-scenario]');
     const predictionField = $(root,'[data-prediction]');
+    const predictionFields=all(root,'[data-prediction-key]');
+    const readPrediction=()=>predictionFields.length
+      ? Object.fromEntries(predictionFields.map(f=>[f.dataset.predictionKey,f.value]))
+      : predictionField.value;
+    const clearPredictions=()=>{for(const f of [...predictionFields,...(predictionField?[predictionField]:[])])f.value='';};
+    const domainDetails=$(root,'[data-domain-details]');
     const advanced = $(root,'[data-advanced]');
     const state = {mode:'guided',scenario:cfg.guideScenario,params:{},steps:[],index:0,timer:null,saved:null};
     const getScene = () => cfg.scenarios.find(s=>s.id===state.scenario);
@@ -73,6 +79,7 @@
         const compare=changed.length===1?'单参数变化：'+changed[0].label:changed.length===0?'参数未变':'多参数变化：不能单独归因';
         lines.push(element('p','本轮 · '+getScene().label+' · '+values(config())+'；'+compare));
         lines.push(element('p',snapshot().metrics.map(m=>m.label+'：'+fmt(m)).join('；')));
+        if(typeof model.compare==='function')lines.push(element('p',model.compare(structuredClone(saved),{config:config(),snapshot:structuredClone(snapshot())})));
       }else lines.push(element('p','本轮尚未结束；运行到最后一步后可对照。'));
       node.replaceChildren(...lines);
     }
@@ -96,11 +103,12 @@
       const host=$(root,'[data-canvas]');
       host.replaceChildren();
       if(typeof model.render==='function') model.render(host,structuredClone(s));
+      if(domainDetails?.open)renderDomainDetail();
       const feedback=$(root,'[data-prediction-feedback]');
       feedback.hidden=!isLast;
       if(isLast){
         feedback.textContent=typeof model.judge==='function'
-          ? String(model.judge(predictionField.value, structuredClone(s), config()))
+          ? String(model.judge(readPrediction(), structuredClone(s), config(),state.saved?structuredClone(state.saved):null))
           : '模型观察结束。将预测与当前证据对照，说明原因或反例。';
       }else feedback.textContent='';
       set('[data-position]',(state.index+1)+' / '+state.steps.length+' 步'+(s.modelTime!==undefined?' · '+String(s.modelTime):'')+' · '+(state.timer!==null?'播放中':'静止'));
@@ -111,7 +119,7 @@
       renderComparison();
     }
     function rebuild({clearPrediction=false,message}) {
-      stop(); if(clearPrediction) predictionField.value='';
+      stop(); if(clearPrediction) clearPredictions();
       // Domain model receives only config; UI keeps control state separately.
       state.steps=validateSteps(model.build(config()));
       state.index=0;renderScenarioChoices();render();announce(message);
@@ -162,11 +170,20 @@
     });
     action('save').addEventListener('click',()=>{
       if(!last())return;
-      state.saved={config:config(),snapshot:structuredClone(snapshot())};
+      state.saved={config:config(),snapshot:structuredClone(snapshot()),prediction:readPrediction()};
       render();announce('已保存本轮模型对照；可改变一个参数进行验证。');
     });
     action('clear').addEventListener('click',()=>{state.saved=null;render();announce('已清除暂存轮次。');});
-    predictionField.addEventListener('change',()=>{if(last())render();});
+    for(const f of [...predictionFields,...(predictionField?[predictionField]:[])])f.addEventListener('change',()=>{if(last())render();});
+    function renderDomainDetail(){
+      const host=$(domainDetails,'[data-domain-detail]');
+      host.replaceChildren();
+      if(typeof model.renderDetails==='function')model.renderDetails(host,structuredClone(snapshot()));
+      else host.textContent='本模型没有详细记录。';
+    }
+    domainDetails?.addEventListener('toggle',()=>{if(domainDetails.open)renderDomainDetail();});
+    state.review=()=>({config:config(),snapshot:structuredClone(snapshot()),complete:last(),prediction:readPrediction(),saved:state.saved?structuredClone(state.saved):null});
+    state.model=model;
     function pauseIfPlaying(reason) {if(state.timer!==null){stop();render();announce(reason);}}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfPlaying('页面隐藏，已暂停。');});
     window.addEventListener('pagehide',()=>stop());
@@ -209,6 +226,24 @@
     });
     markScroll();
   }
+  function initReflection(root){
+    const player=document.getElementById(root.dataset.reflectionPlayer);
+    const state=player&&playerStates.get(player);
+    const status=$(root,'[data-export-status]');
+    const button=$(root,'[data-export-review]');
+    if(!state||typeof state.model.reviewText!=='function'){button.disabled=true;status.textContent='暂无可导出的模型记录。';return;}
+    button.addEventListener('click',()=>{
+      try{
+        const data={...state.review(),checks:all(root,'[data-reflection-check]').map(c=>({text:c.value,checked:c.checked})),note:$(root,'[data-reflection-note]').value,run:$(root,'[data-reflection-run]').value};
+        const blob=new Blob([state.model.reviewText(data)],{type:'text/markdown;charset=utf-8'});
+        const url=URL.createObjectURL(blob),a=element('a');
+        a.href=url;a.download=root.dataset.reflectionFilename;document.body.append(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        status.textContent='已发起复习卡下载（仅 L1 与个人笔记，运行引用非认证）。';
+      }catch(e){status.textContent='无法导出：'+e.message;console.error(e);}
+    });
+  }
+
   let initialized=false;
   function init() {
     if(initialized)return;
@@ -221,6 +256,7 @@
         console.error(e);
       }
     }
+    for(const root of all(document,'[data-reflection]'))initReflection(root);
     document.documentElement.dataset.lessonReady='true';
   }
   window.MBILesson=Object.freeze({register,init});

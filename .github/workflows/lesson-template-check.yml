@@ -9,8 +9,11 @@ on:
       - 'scripts/build-lesson.mjs'
       - 'scripts/validate-lesson.py'
       - 'scripts/test-template.mjs'
+      - 'scripts/test-02a.mjs'
       - 'scripts/smoke-lesson.mjs'
       - 'samples/v2/template-demo/**'
+      - 'samples/v2/week-02/**'
+      - 'docs/v2/02a/**'
       - 'design.md'
       - 'docs/v2/audit/verify-design-tokens.cjs'
       - '.github/workflows/lesson-template-check.yml'
@@ -49,6 +52,8 @@ jobs:
           node docs/v2/audit/verify-models.cjs
           node scripts/test-template.mjs
           python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
+          python3 -B docs/v2/02a/evidence/test-evidence.py
+          node scripts/test-02a.mjs
       - name: Install isolated browser test dependency
         run: |
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/mbi-playwright/browsers"
@@ -57,7 +62,9 @@ jobs:
           "$RUNNER_TEMP/mbi-playwright/node_modules/.bin/playwright-core" install --with-deps chromium --only-shell
       - name: Real browser offline and interaction smoke
         id: browser
-        run: node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
+        run: |
+          node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
       - name: Save template smoke screenshots
         if: always() && steps.browser.outcome != 'skipped'
         uses: actions/upload-artifact@v4

@@ -173,3 +173,32 @@ th {background:var(--bg-subtle);font-weight:600}
  :focus-visible {outline:2px solid Highlight}
  button[aria-pressed=true] {outline:2px solid Highlight}
 }
+
+/* Reusable structured mechanism diagrams and bounded resource snapshots. */
+.lane-grid,.prediction-grid,.resource-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--space-3);min-inline-size:0}
+.lane {border:1px dashed var(--control-border);border-radius:var(--radius-control);padding:var(--space-3);min-inline-size:0;background:var(--bg-surface);overflow-wrap:anywhere}
+.lane h4 {margin:0 0 var(--space-3)}
+.path-step,.resource-node {border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:var(--space-3);min-inline-size:0;overflow-wrap:anywhere;background:var(--bg-surface)}
+.path-step p,.resource-node p {margin:var(--space-1) 0}
+.path-step strong,.resource-node strong {display:block;color:var(--text-heading)}
+.path-step[data-status=active],.resource-node[data-status=active] {border:2px solid var(--action-bg);background:var(--architecture-bg)}
+.path-step[data-status=wait],.resource-node[data-status=wait] {border:2px dashed var(--practice-text);background:var(--practice-bg)}
+.path-step[data-status=error],.resource-node[data-status=error] {border:2px solid var(--warning-text);background:var(--warning-bg)}
+.path-step[data-status=success],.resource-node[data-status=success] {border:2px solid var(--theory-text);background:var(--theory-bg)}
+.path-arrow {text-align:center;margin:var(--space-2) 0;color:var(--text-secondary-tinted);font-size:var(--font-support)}
+.slot-row {display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0}
+.slot-row span {display:inline-flex;align-items:center;min-height:2.25rem;border:1px solid var(--control-border);border-radius:var(--radius-small);padding:var(--space-1) var(--space-2);font-size:var(--font-meta);background:var(--bg-surface)}
+.slot-row [data-occupied=true] {background:var(--architecture-bg);border:2px solid var(--architecture-text)}
+.resource-grid {margin-block:var(--space-3)}
+.workbench-canvas progress,.meter-row meter {width:100%;min-inline-size:0;accent-color:var(--chart-2)}
+.meter-list {display:grid;gap:var(--space-2)}
+.meter-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--space-2);align-items:center;font-size:var(--font-support)}
+.meter-row span {overflow-wrap:anywhere}
+.checklist {display:grid;gap:var(--space-2);margin-block:var(--space-3)}
+.checklist label {display:flex;gap:var(--space-2);align-items:flex-start;min-inline-size:0;min-height:var(--control-min);padding:var(--space-2);border:1px solid var(--border-default);border-radius:var(--radius-small)}
+.checklist input {flex:none;margin-top:.3em}
+.checklist span {min-inline-size:0}
+[data-domain-detail] table {min-width:36rem}
+[data-reflection] textarea,[data-reflection] input[type=text] {max-width:100%;min-inline-size:0}
+@media (max-width:30rem) {.meter-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .meter-row span:last-child {grid-column:1/-1}}
+.meter-row meter::-webkit-meter-optimum-value {background:var(--chart-2)}

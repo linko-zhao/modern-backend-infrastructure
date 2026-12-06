@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "id": "02A",
+    "type": "A",
+    "title": "CPU 还没满，为什么 p99 先失控？",
+    "intro": "一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。",
+    "preview": true
+  },
+  "models": [
+    "model.js"
+  ],
+  "sections": [
+    {
+      "id": "guide",
+      "title": "导读 · 从现象到三个假设",
+      "roles": [
+        "guide"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "guide.html"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "系统定位 · 等待如何传播",
+      "roles": [
+        "system"
+      ],
+      "blocks": [
+        {
+          "type": "system-map",
+          "caption": "D1 · 同步缓存命中读路径，MySQL 为权威真值，事件链为背景",
+          "activeNodes": [
+            "client",
+            "envoy",
+            "api",
+            "cache"
+          ],
+          "activeEdges": [
+            "client-envoy",
+            "envoy-api",
+            "api-cache"
+          ]
+        },
+        {
+          "type": "html",
+          "file": "system.html"
+        }
+      ]
+    },
+    {
+      "id": "envoy",
+      "title": "机制一 · 连接池不是全局连接表",
+      "roles": [
+        "mechanism",
+        "implementation"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "envoy-intro.html"
+        },
+        {
+          "type": "html",
+          "file": "envoy-graph.html"
+        },
+        {
+          "type": "html",
+          "file": "envoy-implementation.html"
+        },
+        {
+          "type": "source",
+          "title": "Worker 本地池 / H1-H2 与 breaker",
+          "evidenceId": "E01–E09",
+          "status": "固定版本文件及测试断言已读（未执行上游测试）",
+          "location": "Envoy v1.40.2 / v1.39.6",
+          "file": "envoy-sources.html"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "机制二 · 网络并行与命令串行",
+      "roles": [
+        "mechanism"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "cache-intro.html"
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "title": "Redis · client 所有权交接",
+      "roles": [
+        "implementation"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "redis-graph.html"
+        },
+        {
+          "type": "html",
+          "file": "redis.html"
+        },
+        {
+          "type": "source",
+          "title": "client / IOThread 与主线程",
+          "evidenceId": "RE01–RE09",
+          "status": "固定版本文件及测试断言已读（未执行上游测试）",
+          "location": "Redis 8.12.1 / 8.10.0",
+          "file": "redis-sources.html"
+        }
+      ]
+    },
+    {
+      "id": "valkey",
+      "title": "Valkey · I/O job 与结果队列",
+      "roles": [
+        "implementation"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "valkey-graph.html"
+        },
+        {
+          "type": "html",
+          "file": "valkey.html"
+        },
+        {
+          "type": "source",
+          "title": "共享 inbox/outbox 与普通命令",
+          "evidenceId": "V01–V08",
+          "status": "固定版本文件及测试断言已读（未执行上游测试）",
+          "location": "Valkey 9.2.1 / 8.1.0",
+          "file": "valkey-sources.html"
+        },
+        {
+          "type": "html",
+          "file": "cache-tradeoffs.html"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "title": "机制三 · 容量、余量与尾延迟",
+      "roles": [
+        "mechanism"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "queue-graph.html"
+        },
+        {
+          "type": "html",
+          "file": "queue.html"
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "title": "机制工作台 · 预测、观察、对照",
+      "roles": [
+        "experiment"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "experiment.html"
+        },
+        {
+          "type": "workbench",
+          "id": "queue-02a",
+          "model": "queue-02a",
+          "title": "追踪 100 条订单命中请求",
+          "goal": "先预测，再步进到哨兵与终态；暂存、切换一项因素并复核失败分母。",
+          "assumptions": "L1 确定性抽象：100 条、等间隔；单 H1 池 FIFO 24、槽占到返回；独立 I/O 道每次 4 ms，串行执行 2/6/40 ms，回复 1 ms。60 ms 客户端截止；不传播取消、不重试，省略真实 CPU、TLS、建连、网络/调度、磁盘、脚本中断。先释放再处理到达，同刻等待上游优先。真实单 I/O 可能与执行共享线程。各数值仅模型。",
+          "guideScenario": "baseline",
+          "scenarios": [
+            {
+              "id": "baseline",
+              "label": "A · 默认基线",
+              "description": "100/s、8 槽、1 道、2 ms：建立低负载直觉。随后与 A@200 区分。",
+              "guided": true,
+              "params": {
+                "rate": 100,
+                "slots": 8,
+                "io": 1,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "baseline-200",
+              "label": "① A@200 · 同速率基线",
+              "description": "200/s、8 槽；先完成并暂存，再选择 B。",
+              "guided": true,
+              "params": {
+                "rate": 200,
+                "slots": 8,
+                "io": 1,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "pool",
+              "label": "① B · 池受限",
+              "description": "同 A@200，仅槽 8→1；不要与 A 默认直接归因。",
+              "guided": true,
+              "params": {
+                "rate": 200,
+                "slots": 1,
+                "io": 1,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "io",
+              "label": "② C · I/O 受限",
+              "description": "500/s、32 槽、1 道；完成暂存后对照 C/4。",
+              "guided": true,
+              "params": {
+                "rate": 500,
+                "slots": 32,
+                "io": 1,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "io-four",
+              "label": "② C/4 · 提升 I/O",
+              "description": "同 C，仅 I/O 道 1→4。",
+              "guided": true,
+              "params": {
+                "rate": 500,
+                "slots": 32,
+                "io": 4,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "slow",
+              "label": "③ D · 慢命令",
+              "description": "500/s、32 槽、4 道；仅 #12 为 40ms。暂存后移除慢命令。",
+              "guided": true,
+              "params": {
+                "rate": 500,
+                "slots": 32,
+                "io": 4,
+                "longcmd": 1
+              }
+            },
+            {
+              "id": "slow-off",
+              "label": "③ D/无慢命令",
+              "description": "同 D，仅命令模式改为全部 2ms。",
+              "guided": true,
+              "params": {
+                "rate": 500,
+                "slots": 32,
+                "io": 4,
+                "longcmd": 0
+              }
+            },
+            {
+              "id": "slow-io-two",
+              "label": "④ D/2 · I/O 反例",
+              "description": "同 D，仅 I/O 从 4 改 2；与 D 对照，不先猜数字。",
+              "guided": true,
+              "params": {
+                "rate": 500,
+                "slots": 32,
+                "io": 2,
+                "longcmd": 1
+              }
+            },
+            {
+              "id": "pool-slow",
+              "label": "⑤ B/慢命令 · 分母反例",
+              "description": "同 B，仅 #12 改慢；对照 B 的成功分位与失败数。",
+              "guided": true,
+              "params": {
+                "rate": 200,
+                "slots": 1,
+                "io": 1,
+                "longcmd": 1
+              }
+            }
+          ],
+          "parameters": [
+            {
+              "id": "rate",
+              "label": "到达率",
+              "unit": "请求/s",
+              "options": [
+                {
+                  "value": 100,
+                  "label": "100"
+                },
+                {
+                  "value": 200,
+                  "label": "200"
+                },
+                {
+                  "value": 250,
+                  "label": "250"
+                },
+                {
+                  "value": 500,
+                  "label": "500"
+                }
+              ]
+            },
+            {
+              "id": "slots",
+              "label": "H1 槽",
+              "unit": "个",
+              "options": [
+                {
+                  "value": 1,
+                  "label": "1"
+                },
+                {
+                  "value": 2,
+                  "label": "2"
+                },
+                {
+                  "value": 8,
+                  "label": "8"
+                },
+                {
+                  "value": 32,
+                  "label": "32"
+                }
+              ]
+            },
+            {
+              "id": "io",
+              "label": "I/O 道",
+              "unit": "条",
+              "options": [
+                {
+                  "value": 1,
+                  "label": "1"
+                },
+                {
+                  "value": 2,
+                  "label": "2"
+                },
+                {
+                  "value": 4,
+                  "label": "4"
+                }
+              ]
+            },
+            {
+              "id": "longcmd",
+              "label": "命令模式",
+              "unit": "",
+              "options": [
+                {
+                  "value": 0,
+                  "label": "全部 2 ms"
+                },
+                {
+                  "value": 1,
+                  "label": "#12 40 ms"
+                },
+                {
+                  "value": 2,
+                  "label": "全部 6 ms"
+                }
+              ]
+            }
+          ],
+          "prediction": "先做预测：不需要猜具体数值（终态才揭晓）",
+          "predictions": [
+            {
+              "id": "first",
+              "question": "哪一处最先等待？",
+              "options": [
+                "无等待",
+                "连接池",
+                "缓存 I/O",
+                "命令执行"
+              ],
+              "optional": false
+            },
+            {
+              "id": "deadline",
+              "question": "会有调用超过 60 ms 吗？",
+              "options": [
+                "没有",
+                "有"
+              ],
+              "optional": false
+            },
+            {
+              "id": "peak",
+              "question": "历史最大等待队列在哪里？",
+              "options": [
+                "无等待",
+                "连接池",
+                "缓存 I/O",
+                "命令执行"
+              ],
+              "optional": true
+            },
+            {
+              "id": "effect",
+              "question": "相对暂存轮，失败数会怎么变？",
+              "options": [
+                "减少",
+                "增多",
+                "不变"
+              ],
+              "optional": true
+            }
+          ],
+          "detailTitle": "全部已到达请求 · 当前模型快照",
+          "intervalMs": 750
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "工程证据与设计取舍",
+      "roles": [
+        "verification"
+      ],
+      "blocks": [
+        {
+          "type": "html",
+          "file": "verification.html"
+        },
+        {
+          "type": "evidence",
+          "level": "L1",
+          "status": "教学模拟",
+          "evidenceId": "L1-02A",
+          "summary": "先用模型证伪资源假设：p99 只含按时成功，截止/拒绝和成功样本数另计。",
+          "fields": [
+            {
+              "label": "状态",
+              "value": "144 组合及 9 关键场景回归；不是实测"
+            },
+            {
+              "label": "单位",
+              "value": "ms / 条；等间隔开环教学抽象"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "file": "probe-summary.html"
+        },
+        {
+          "type": "evidence",
+          "level": "L2",
+          "status": "CI 原始观测（局部）",
+          "evidenceId": "L2-CI-REDIS-SLOW",
+          "summary": "已取得真实 Redis 探针；闭环 PING，不代表完整订单链路。",
+          "fields": [
+            {
+              "label": "来源",
+              "value": "GitHub Actions 47611386275 · attempt 1 · 2026-12-06"
+            },
+            {
+              "label": "run_id",
+              "value": "mbi-02a-d3599daed45b025a"
+            },
+            {
+              "label": "版本",
+              "value": "Redis 8.12.1 / io-threads=1"
+            },
+            {
+              "label": "隔离",
+              "value": "4 逻辑核 runner / 2 CPU quota / 512 MiB 容器"
+            },
+            {
+              "label": "原始记录",
+              "value": "6 窗口；3544 次 PING；与原始 artifact 字节一致"
+            }
+          ],
+          "file": "probe-details.html"
+        },
+        {
+          "type": "html",
+          "file": "public-summary.html"
+        },
+        {
+          "type": "evidence",
+          "level": "L2",
+          "status": "公开作者报告（不完整）",
+          "evidenceId": "L2-PUBLIC-VALKEY-CM4",
+          "summary": "Valkey 官方博客作者的基准输出；不是本仓 CI 或本机实测。",
+          "fields": [
+            {
+              "label": "作者 / 日期",
+              "value": "David Tippett · 2024-11-21"
+            },
+            {
+              "label": "环境",
+              "value": "两台 CM4；server 四核、8GB；镜像 latest"
+            },
+            {
+              "label": "未公开",
+              "value": "精确版本/digest、run_id、p99、失败数、重复波动"
+            }
+          ],
+          "file": "public-details.html"
+        },
+        {
+          "type": "evidence",
+          "level": "L3",
+          "status": "已执行局部 / 全链路待复现",
+          "evidenceId": "L3-CI-REDIS-SLOW",
+          "summary": "课程 CI 执行过同一探针，不能替代学习者复现。完整 GET/cache 链路尚未实现，W01 只写入与 healthz。",
+          "fields": [
+            {
+              "label": "局部",
+              "value": "Redis 空实例，DBSIZE 0 → 0；容器确认移除"
+            },
+            {
+              "label": "学员",
+              "value": "待复现：独立环境运行 probe.py，保留 manifest 与原始记录"
+            },
+            {
+              "label": "全链路",
+              "value": "待 W02B：POOL / IO / SLOW / SLOW-IO；10s 预热 + 30s 窗口；至少 2 轮"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "file": "repro.html"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "理解验收 · 先复述，再核对",
+      "roles": [
+        "review"
+      ],
+      "blocks": [
+        {
+          "type": "review",
+          "questions": [
+            {
+              "question": "机制复述：不看图，说出 H1/H2 从 ready→attach 或 pending→ready 的差别，为什么全机有闲置连接也可能等待？",
+              "answer": "worker 本地池与匹配 key 限定可分配范围；H1 同时一个请求、H2 取 stream 余量而非 TCP 数；active breaker 仍需单独允许。没有可用槽走 pending 与连接建立，满则拒绝；stream 结束才可能恢复容量。E01–E08。"
+            },
+            {
+              "question": "预测反例：C 从 I/O=1 加到 4、D 从 I/O=2 加到 4，哪种更可能改善？若成功 p99 降了、timeout/reject 变多，能否判为改善？",
+              "answer": "C 的 I/O=1 是首个限制，可通过提高 I/O 并行缓解；D 主线程的额外执行时间仍在，D/I/O=2 和 D/I/O=4 完全相同。B 慢命令反例显示成功分母变化，必须联合失败、吞吐及业务真值；见 L1 回归表。"
+            },
+            {
+              "question": "证据选择：Envoy pending 上升、CPU 25%、缓存 RTT 上升、SLOWLOG 正常，先查什么？Valkey `blocked_clients` 是否足以证明普通命令积压？",
+              "answer": "先对齐请求与时间窗口、每 worker/cluster 池资源、cache RTT 的读/写/等待与主线程/I/O 指标；SLOWLOG 不覆盖执行前等待，也不是纯 CPU；用单变量探针和 counter 增量反证。blocked_clients 是等待条件的客户端，不能证明这种排队。"
+            },
+            {
+              "question": "跨组件迁移：缓存超时后允许直接回源并提高 H2 stream 上限，会怎样？Kafka lag 又能证明什么？",
+              "answer": "超时不是 miss（K01），提高入口槽可能让更多 Go goroutine 同时回源、推高 MySQL 资源争用（K03）并延长占用时间；需要辨识失败、限制回源并发（K04）和确认 MySQL 真值。Kafka lag 是异步进度信号，可能影响投影新鲜度，不能替代同步连接池证据。W03、W04、W19、W21、W30 回访。"
+            },
+            {
+              "question": "反例：所有 GET 执行都很快，p99 为什么仍然高？",
+              "answer": "GET 执行不包含入执行位前的等待；其他慢命令、I/O 或入口池都可能拉长 RTT。联合端到端耗时与 slowlog；阻塞命令挂起等待条件不等于持续占用主执行位。"
+            },
+            {
+              "question": "实测辨别：第 2 轮 Redis 注入 max 明显升高，为何 recovery p99 反而更高？",
+              "answer": "单个尖峰低于样本的 1%，nearest rank p99 不包含最大这一点；本实验是闭环单实例局部探针，不能证明固定发压 p99。需要完整链路开环与业务对账作验证。"
+            }
+          ]
+        },
+        {
+          "type": "reflection",
+          "workbench": "queue-02a",
+          "filename": "w02-02a-review.md",
+          "checks": [
+            "我能说出三处等待及所有者，并选择能区分它们的真实指标。",
+            "我能完成三组单变量，并预测增加 I/O 仍不能解决慢命令的反例。",
+            "我能解释 p99、成功样本、超时、拒绝的统计口径及如何对账。"
+          ]
+        }
+      ]
+    }
+  ],
+  "handout": {
+    "file": "handout.html",
+    "duration": "约 12–18 分钟（估计）"
+  }
+}

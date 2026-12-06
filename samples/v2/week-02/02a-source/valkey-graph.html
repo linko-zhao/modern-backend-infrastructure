@@ -1,0 +1,9 @@
+<figure class="figure" data-mechanism-figure="d5">
+<h4>图 D5 · Valkey 9.2.1：I/O 任务与结果队列</h4>
+<div class="lane"><h4>main · trySendReadToIOThreads</h4><div class="path-step" data-status="active"><strong>IDLE → PENDING_IO</strong><p>查资格与当前读写状态；延迟 transport 更新。</p></div><div class="path-step" data-status="error"><strong>不适用 / inbox 满</strong><p>恢复状态，回 main 读；已有在途 I/O 不重复读取。</p></div></div>
+<p class="path-arrow">↓ 合格：按 job priority 投入共享 SPMC inbox</p>
+<div class="lane-grid"><div class="lane"><h4>worker A</h4><div class="path-step" data-status="active"><strong>读 / 解析 / 准备</strong><p>ioThreadReadQueryFromClient</p></div></div><div class="lane"><h4>worker B</h4><div class="path-step" data-status="active"><strong>读 / 解析 / 准备</strong><p>指定线程另有 private inbox。</p></div></div></div>
+<p class="path-arrow">↓ COMPLETED_IO · sendToMainThread · MPSC outbox（满则暂存）</p>
+<div class="lane"><h4>main · 消费完成任务</h4><div class="path-step" data-status="wait"><strong>handleReadJobs → processClientIOReadsDone</strong><p>转回 IDLE；完整命令入 batch 或立即处理，残缺继续等待、错误独立清理。</p></div><p class="path-arrow">↓ processClientsCommandsBatch / processPendingCommandAndInputBuffer</p><div class="path-step" data-status="success"><strong>main: call → 普通命令 / 数据集 / 回写调度</strong><p>读完成不是命令执行完成。io_read_state 与 io_write_state 独立。</p></div></div>
+<figcaption>SPMC：一生产者、多消费者；MPSC：多生产者、一消费者。结构为 V01–V06 的源码简图。与 Redis 的 client list 所有权移交不同。</figcaption>
+</figure>

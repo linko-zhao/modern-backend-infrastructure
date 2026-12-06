@@ -127,3 +127,14 @@ GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构�
 ## 6. 扩展
 
 先依 lesson-spec 研究专业机制与证据，再编写 manifest、内容片段和模型，使用系统图/flow/evidence/source/review 组件组合。不适用实时模型的 B/C 课可以使用静态证据和交互揭晓结构，不设置 models 或 workbench；保留七种语义职责并解释为何无播放。公共 UI 与域模型分别测试；需要新的通用能力时以明确后续课需求增量扩展，避免全能模型。不得把实际运行、源码确认或 L2/L3 证据从合成模板中推断出来。
+
+### 02A 扩展的可选通用接口（#8）
+
+为保留旧模型的多预测、当前请求明细、单变量差值及 Markdown 复习卡，模板增加非强制能力，不改变旧 manifest 的单问题契约：
+
+- workbench 的 `predictions:[{id, question, options:string[], optional?:boolean}]`：有数组时 `judge` 收到 ID→选择值对象（无则仍为原字符串）；可选问题默认折叠。场景/参数变化清空全部预测。终态揭晓可只依赖当前快照，第四个可选参数为已暂存轮次。
+- `detailTitle` 启用默认收起的当前记录面板；`renderDetails(host,snapshot)` 只读当前快照、只在展开时绘制，组件保留展开状态，不改变播放。
+- `compare(saved,current)` 可补充领域口径的差值及反例，只有两轮均结算才调用。结构为 `{config,snapshot,prediction?}`，不修改模型。
+- `reflection` block：`{workbench,filename,checks}`，三个控件区为自检、个人反证和真实运行引用；模型 `reviewText({config,snapshot,complete,prediction,saved,checks,note,run})` 返回 Markdown 字符串，用户点击后本地下载、无网络，不认证手填引用。领域格式由模型负责，不将订单统计写入公共运行时。
+
+样板专用的构建和回归命令见 [02A source README](../../samples/v2/week-02/02a-source/README.md)，浏览器 smoke 使用 `--02a`。结构化 lane、resource、slot 和 meter 图示使用共同 token，不复制配色表。

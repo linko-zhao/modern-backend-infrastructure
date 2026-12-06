@@ -1,0 +1,2 @@
+<p><strong>约束。</strong> 如果所有网络连接共享全局可变状态，每次事件处理都可能跨 worker 协调。Envoy 把下游连接绑定到一个 worker，并让上游连接池在 worker 内按 host、协议、优先级与连接选项等键匹配（E01、E02）。这样正常 request/response 处理留在本线程，降低协调成本；代价是空闲槽不一定能被另一个 worker 立即使用。</p>
+<p>请求到达时需要的不是任意 TCP 连接，而是能分配这次请求的 stream 容量。HTTP/1.1 不使用 pipelining，一条上游连接同一时刻承载一个活动请求；HTTP/2 可以复用一条连接，但还受并发 stream、生命周期总 stream 数、对端 SETTINGS 和 active request breaker 限制。若可用连接没有空位，需要等待或新建连接；请求排队也必须有上限，否则延迟、内存和超时都会增长。D2 将本地池与共享 breaker 分层画出，D3 跟踪一次分配。</p>

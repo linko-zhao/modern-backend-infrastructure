@@ -1,0 +1,11 @@
+<figure class="figure" data-mechanism-figure="d6">
+<h4>图 D6 · 下游等待是否反过来占住入口？</h4>
+<div class="resource-grid">
+<div class="resource-node" data-status="wait"><strong>① 池</strong><p>等待 FIFO（上限 24）</p><p>取得 H1 槽才接纳；满 → 拒绝。</p></div>
+<div class="resource-node" data-status="active"><strong>② 网络 I/O</strong><p>等待队列 / 并行道</p><p>每道 4 ms；完成才进入执行队列。</p></div>
+<div class="resource-node" data-status="wait"><strong>③ 命令执行</strong><p>等待队列 / 单执行位</p><p>默认 2 ms；D 的第 12 条为 40 ms。</p></div>
+<div class="resource-node" data-status="success"><strong>④ 返回</strong><p>返回服务 1 ms</p><p>完成后释放最初 H1 槽，不重试。</p></div></div>
+<p class="path-arrow">均匀到达 → ① → ② → ③ → ④；④ 释放资源 → ①</p>
+<p>60 ms 截止是覆盖全链的客户端观测轴。超时不提前回收模型资源。新增 38 ms 执行占用时，即使命令恢复 2 ms，后续可能继续等，直到停止发压后排空。</p>
+<figcaption>L1 抽象，不是真实 CPU 或 Redis/Envoy 的内部状态机。工作台按当前采样点展示排队与正在服务，图中数字为模型假设。</figcaption>
+</figure>

@@ -8,11 +8,12 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const args=process.argv.slice(2);
 if(!args.length||args.includes('--help')){
-  console.log('Usage: node scripts/smoke-lesson.mjs <generated.html> [--demo]\nInstall playwright-core and its chromium headless shell, or set MBI_PLAYWRIGHT_MODULE to its absolute package path. Optional MBI_BROWSER_EXECUTABLE, MBI_SCREENSHOT_DIR.');
+  console.log('Usage: node scripts/smoke-lesson.mjs <generated.html> [--demo | --02a]\nInstall playwright-core and its chromium headless shell, or set MBI_PLAYWRIGHT_MODULE to its absolute package path. Optional MBI_BROWSER_EXECUTABLE, MBI_SCREENSHOT_DIR.');
   process.exit(args.includes('--help')?0:1);
 }
 const file=path.resolve(args[0]);
 const demo=args.includes('--demo');
+const lesson02a=args.includes('--02a');
 const {chromium}=require(process.env.MBI_PLAYWRIGHT_MODULE||'playwright-core');
 const launch={headless:true};
 if(process.env.MBI_BROWSER_EXECUTABLE)launch.executablePath=process.env.MBI_BROWSER_EXECUTABLE;
@@ -108,6 +109,74 @@ try{
       assert((await loc('[data-canvas] strong').allTextContents()).includes('执行槽'),'reset feedback does not overwrite domain graph');
       console.log('Guided/free, predictions, complete/save, compare, parameter change, playback and reset PASS');
     }
+    if(lesson02a){
+      const scene=loc('[data-scenario]'),firstGuess=loc('[data-prediction-key="first"]'),late=loc('[data-prediction-key="deadline"]');
+      const details=loc('[data-domain-details]');
+      const currentMetrics=async()=>await loc('[data-metrics] div').evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent])));
+      const finish=async()=>{let steps=0;while(await action('next').isEnabled()){await action('next').click();assert(++steps<30,'bounded sample steps');}assert(await action('save').isEnabled());};
+      const choose=async id=>{await scene.selectOption(id);exact(await firstGuess.inputValue(),'','scene clears prediction');assert(await loc('[data-prediction-feedback]').isHidden(),'prediction hidden before end');};
+      const expected={baseline:[100,0,0,7],'baseline-200':[100,0,0,7],pool:[27,68,5,59],io:[27,73,0,59],'io-four':[100,0,0,7],slow:[100,0,0,45],'slow-off':[100,0,0,7],'slow-io-two':[100,0,0,45],'pool-slow':[11,79,10,27]};
+      const assertFinal=async id=>{
+        const m=await currentMetrics(),r=expected[id];exact(m['已到达'],'100 / 100',id);
+        exact(m['按时成功（样本 n）'],r[0]+' 条',id);exact(m['客户端超时'],r[1]+' 条',id);exact(m['入队拒绝'],r[2]+' 条',id);
+        exact(m['未截止且在途'],'0 条',id);exact(m['成功 p99'],r[3]+' ms',id);
+      };
+      assert(await loc('[data-canvas]').innerText().then(x=>x.includes('未到达')));
+      exact((await currentMetrics())['成功 p99'],'无样本','initial p99 missing');
+      await details.locator('summary').click();assert((await details.innerText()).includes('尚无记录'));
+      await action('next').click();exact(await details.locator('tbody tr').count(),1,'current-only row after t=0');
+      await action('reset').click();assert((await details.innerText()).includes('尚无记录'));await details.locator('summary').click();
+      await firstGuess.selectOption('无等待');await late.selectOption('没有');
+      await action('reset').click();exact(await firstGuess.inputValue(),'无等待','ordinary reset keeps prediction');
+      await finish();await assertFinal('baseline');
+      assert((await text('[data-prediction-feedback]')).includes('与模型相符'),'feedback correct');
+      const pair=async(a,b)=>{
+        await choose(a);await finish();await assertFinal(a);await action('save').click();
+        await choose(b);assert((await text('[data-comparison]')).includes('本轮尚未结束'));await finish();await assertFinal(b);
+        assert((await text('[data-comparison]')).includes('单参数变化'));assert((await text('[data-comparison]')).includes('失败数'));
+      };
+      await pair('baseline-200','pool');await pair('io','io-four');await pair('slow','slow-off');await pair('slow-io-two','slow');
+      await details.locator('summary').click();
+      exact(await details.locator('tbody tr').count(),100,'final complete rows');
+      const row13=details.locator('tbody tr').nth(12);
+      assert.deepEqual(await row13.locator('td').allTextContents(),['request-13','24','0','0','38','45','成功'],'sentinel slow');
+      await details.locator('summary').click();
+      await pair('pool','pool-slow');
+      assert((await text('[data-comparison]')).includes('-32 ms'));assert((await text('[data-comparison]')).includes('+16'));assert((await text('[data-comparison]')).includes('不能称优化'));
+      const evidence=await page.locator('[data-evidence-level="L2"]').allTextContents();
+      const reflection=page.locator('[data-reflection]');
+      await reflection.locator('[data-reflection-check]').first().check();
+      await reflection.locator('[data-reflection-note]').fill('对照失败分母');
+      await reflection.locator('[data-reflection-run]').fill('learner-manual');
+      const downloaded=page.waitForEvent('download');
+      await reflection.locator('[data-export-review]').click();
+      const download=await downloaded;
+      exact(download.suggestedFilename(),'w02-02a-review.md','download filename');
+      const data=fs.readFileSync(await download.path(),'utf8');
+      for(const v of ['-32 ms','+16','[x]','手填引用（未认证）：learner-manual','对照失败分母','L2-CI-REDIS-SLOW'])assert(data.includes(v),'export '+v);
+      await loc('[data-mode="free"]').click();assert(await loc('[data-advanced]').isVisible());
+      exact(await loc('[data-advanced]').evaluate(e=>e.open),false,'advanced collapsed by default');
+      await loc('[data-advanced] summary').click();await loc('[data-param="rate"]').selectOption('250');
+      exact(await loc('[data-param="slots"]').inputValue(),'1','single config maintains other params');
+      assert(await action('save').isDisabled());assert((await text('[data-comparison]')).includes('暂存'));
+      const partialDownload=page.waitForEvent('download');await reflection.locator('[data-export-review]').click();
+      const partial=fs.readFileSync(await (await partialDownload).path(),'utf8');assert(partial.includes('尚未完成'));
+      await loc('[data-mode="guided"]').click();exact(await scene.inputValue(),'baseline','guide default returns');
+      await action('clear').click();exact(await text('[data-comparison]'),'尚未暂存对照。');
+      exact(JSON.stringify(await page.locator('[data-evidence-level="L2"]').allTextContents()),JSON.stringify(evidence),'L2 immutable through L1');
+      await action('play').click();await page.waitForFunction(()=>document.querySelector('[data-position]').textContent.includes('2 /'));
+      await action('play').click();const paused=await text('[data-position]');await page.waitForTimeout(900);exact(await text('[data-position]'),paused,'paused');
+      await action('play').click();
+      // Exercise the real browser event handler with a controlled hidden-state simulation.
+      await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;});
+      assert((await status.textContent()).includes('页面隐藏'));exact(await action('play').textContent(),'播放','visibility pause');
+      await action('reset').click();await action('play').click();await page.waitForFunction(()=>!document.querySelector('[data-action="save"]').disabled,{},{timeout:20000});
+      exact(await action('play').textContent(),'播放','autoplay stops at final');
+      if(shotDir){await first.screenshot({path:path.join(shotDir,'workbench-final.png')});}
+      await choose('slow');await action('next').click();if(shotDir){await first.screenshot({path:path.join(shotDir,'workbench-current.png')});}
+      await action('reset').click();
+      console.log('02A actual guide (9 presets), comparisons, sentinel / all records, immutable L2, free parameters, export both final/partial, visibility event and timer PASS');
+    }
     const before=await text('[data-position]');
     await page.locator('.topbar [data-open-details]').click();
     exact(await page.locator('#lesson-handout').evaluate(e=>e.open),true,'dedicated handout opens');
@@ -126,6 +195,14 @@ try{
   await page.locator('#lesson-toc summary').click();
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>!document.querySelector('#lesson-toc').open);
   await noOverflow(page,'390px');
+  if(lesson02a){
+    await first.locator('[data-action="next"]').click();
+    await first.locator('[data-domain-details] summary').click();
+    await page.locator('[data-source]').first().locator('summary').click();
+    await noOverflow(page,'390px with raw details and source');
+    if(shotDir)await first.screenshot({path:path.join(shotDir,'mobile-workbench.png')});
+    await first.locator('[data-domain-details] summary').click();await page.locator('[data-source]').first().locator('summary').click();
+  }
   if(shotDir)await page.screenshot({path:path.join(shotDir,'mobile-390.png'),fullPage:true});
   await page.setViewportSize({width:320,height:720});await noOverflow(page,'320px');
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});

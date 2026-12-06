@@ -1,0 +1,40 @@
+<figure class="figure" data-mechanism-figure="d2">
+<h4>图 D2 · 空闲槽为什么不能直接借用？</h4>
+<div class="lane-grid">
+  <div class="lane"><h4>Worker 1 · 当前下游连接 A</h4>
+    <div class="path-step" data-status="active"><strong>本地 host + pool key</strong><p>连接生命周期绑定此 worker；所有者为本线程。</p></div>
+    <p class="path-arrow">↓ 两种协议对照（不是同一个普通池）</p>
+    <div class="path-step" data-status="wait"><strong>H1 连接 x · 当前忙</strong><div class="slot-row"><span data-occupied="true">已占 1/1</span></div><p>新请求需要另一可用连接或进入 pending。</p></div>
+    <div class="path-step" data-status="wait"><strong>H2 连接 y · 当前忙</strong><div class="slot-row"><span data-occupied="true">stream 1</span><span data-occupied="true">stream 2</span><span data-occupied="true">stream 3</span></div><p>示意 3/3，不是默认限额；容量取生命周期和并发余量的最小值。</p></div>
+  </div>
+  <div class="lane"><h4>Worker 2 · 下游连接 B</h4>
+    <div class="path-step"><strong>另一份本地池</strong><p>即使 host/key 相同，也没有跨 worker 借槽箭头。</p></div>
+    <p class="path-arrow">↓</p>
+    <div class="path-step"><strong>空闲连接</strong><div class="slot-row"><span>可用槽</span></div><p>不代表 Worker 1 可以使用。</p></div>
+  </div>
+</div>
+<p class="path-arrow">两个 worker 均检查 ↓</p>
+<div class="path-step"><strong>cluster / priority 共享资源限额 · 非 worker 本地池</strong><p>连接、pending、active 是不同预算；并发计数最终一致。即使本地 ready 也可能被 active breaker 拒绝。</p></div>
+<figcaption>虚线框＝线程所有权；实线突出当前对象；有等待的槽为虚线粗框且有文字标记。示意正常 H1/H2 路径，证据 E01–E03、E06、E08。</figcaption>
+</figure>
+<figure class="figure" data-mechanism-figure="d3">
+<h4>图 D3 · newStreamImpl 的分配、等待和拒绝</h4>
+<div class="path-step" data-status="active"><strong>新请求：有 ready client 吗？</strong><p>HttpConnPoolImplBase 进入 newStreamImpl，先查本地 ready 列表。</p></div>
+<p class="path-arrow">↓ 两种分支</p>
+<div class="lane-grid">
+  <div class="lane"><h4>有 · ready</h4><div class="path-step"><strong>直接选连接</strong><p>进入 attachStreamToClient，仍须检查 active breaker。</p></div></div>
+  <div class="lane"><h4>无 · 先查 pending breaker</h4>
+    <div class="path-step" data-status="error"><strong>否 → Overflow / pending</strong><p>立即拒绝，不创建待分配流。</p></div>
+    <div class="path-step" data-status="wait"><strong>是 → 等候 / 尝试连接</strong><p>创建 pending stream；连接 breaker denial 不必然拒绝，可能等待。</p></div>
+    <div class="path-step" data-status="error"><strong>建连失败或 load shed</strong><p>取消 pending，回调 failure。</p></div>
+    <p class="path-arrow">↓ 连接 ready / stream 释放</p>
+    <div class="path-step"><strong>onUpstreamReady</strong><p>pending policy 取候选，重新进入 attach。</p></div>
+  </div>
+</div>
+<p class="path-arrow">成功选择或重新分配 ↓</p>
+<div class="path-step"><strong>attachStreamToClient · active breaker 允许？</strong><p>先检查活动请求预算，即使有 ready。</p></div>
+<div class="lane-grid"><div class="path-step" data-status="error"><strong>否 → Overflow / active</strong><p>v1.40.2 默认计数与 pending overflow 分开；runtime flag 影响兼容行为。</p></div><div class="path-step" data-status="success"><strong>是 → onPoolReady</strong><p>扣容量、增加 active、发请求；onStreamClosed 释放。</p></div></div>
+<p class="path-arrow">↓ 活动 stream 结束</p>
+<div class="path-step"><strong>连接状态：Connecting → Ready → Busy → Ready / Draining</strong><p>可再用且有 pending：回 onUpstreamReady；无 pending：留 Ready；Draining 且无活动：关闭。H2 SETTINGS 更新容量债务；H1 延迟复用防止关闭竞态。</p></div>
+<figcaption>图中红棕的异常框、等待虚线和分支文字共同标识状态。未画 preconnect、early data 与全部协议/取消路径；证据 E03–E08。</figcaption>
+</figure>

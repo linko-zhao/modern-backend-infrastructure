@@ -100,8 +100,20 @@ function workbench(b,id) {
   const prediction=txt(b.prediction,'prediction prompt');
   const options=b.predictionOptions||[];
   assert(Array.isArray(options),'predictionOptions must be an array');
+  // Optional multi-question prediction contract; old single-question manifests stay unchanged.
+  const predictions=b.predictions||[];
+  assert(Array.isArray(predictions),'predictions must be an array');
+  const predictionIds=new Set();
+  for(const q of predictions){
+    identifier(q.id,'prediction ID');assert(!predictionIds.has(q.id),'Duplicate prediction ID');predictionIds.add(q.id);
+    txt(q.question,'prediction question');list(q.options,'prediction options').forEach(o=>txt(o,'prediction option'));
+  }
+  function predictionControl(q){
+    return `<label class="field"><span>${esc(q.question)}</span><select data-prediction-key="${q.id}"><option value="">暂不作答</option>${q.options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`;
+  }
+  const multiple=predictions.length?`<div class="prediction-grid">${predictions.filter(q=>!q.optional).map(predictionControl).join('')}</div>${predictions.some(q=>q.optional)?details(key+'-more-predictions','补充预测（可选）',predictions.filter(q=>q.optional).map(predictionControl).join('')):''}`:'';
   const controls=params.map(p=>`<label class="field"><span>${esc(p.label)}${p.unit?'（'+esc(p.unit)+'）':''}</span><select data-param="${p.id}">${p.options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select></label>`).join('');
-  const config={key,model:b.model,scenarios,parameters:params,guideScenario:b.guideScenario,predictionOptions:options,intervalMs:Math.max(100,Math.min(5000,Number(b.intervalMs)||900))};
+  const config={key,model:b.model,scenarios,parameters:params,guideScenario:b.guideScenario,predictionOptions:options,predictions,detailTitle:b.detailTitle||null,intervalMs:Math.max(100,Math.min(5000,Number(b.intervalMs)||900))};
   return `<div class="workbench" id="${key}" data-workbench data-model="${esc(b.model)}">
     <script type="application/json" data-workbench-config>${json(config)}</script>
     <div class="workbench-top"><h3>${txt(b.title,'workbench title')}</h3><span class="badge tone-architecture">L1 教学模拟</span></div>
@@ -113,7 +125,7 @@ function workbench(b,id) {
     </div>
     <label class="field"><span>场景</span><select data-scenario>${scenarios.filter(s=>s.guided).map(s=>`<option value="${s.id}"${s.id===guide.id?' selected':''}>${esc(s.label)}</option>`).join('')}</select></label>
     <p class="support" data-scene-description>${esc(guide.description)}</p>
-    <div class="note tone-practice"><label class="field"><span>${prediction}</span>${options.length?`<select data-prediction><option value="">暂不作答</option>${options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:'<input type="text" data-prediction placeholder="写下你的预测（可选）">'}</label><p data-prediction-feedback hidden></p></div>
+    <div class="note tone-practice">${multiple?`<p><strong>${prediction}</strong></p>`: ''}${multiple||`<label class="field"><span>${prediction}</span>${options.length?`<select data-prediction><option value="">暂不作答</option>${options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:'<input type="text" data-prediction placeholder="写下你的预测（可选）">'}</label>`}<p data-prediction-feedback hidden></p></div>
     <div class="workbench-layout has-evidence">
       <div class="workbench-main"><div class="workbench-stage"><h4 data-step-title>等待开始</h4><p data-step-description>${txt(b.initialText||'点击下一步观察当前模型状态。','initial text')}</p><div class="workbench-canvas" data-canvas></div></div></div>
       <aside class="workbench-evidence" aria-label="当前模型状态"><span class="badge state-unknown" data-state>未开始</span><dl class="metrics" data-metrics></dl><p data-observation>当前观测仅为简化模型。</p></aside>
@@ -122,10 +134,24 @@ function workbench(b,id) {
       <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
       <p class="support" data-position>初始状态</p>
       <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
-      <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><p data-comparison>尚未暂存对照。</p></div>
+      <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><div data-comparison>尚未暂存对照。</div></div>
+${b.detailTitle?details(key+'-domain-details',txt(b.detailTitle,'detail title'),'<div data-domain-detail>尚无记录。</div>','data-domain-details'):''}
       ${details(key+'-advanced','进阶参数 · 自由实验',`<div class="advanced-grid">${controls||'<p>本模型无额外参数。</p>'}</div>`,'data-advanced hidden')}
     </div>
     <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
+  </div>`;
+}
+
+function reflection(b,id){
+  const key=identifier(b.workbench,'reflection workbench ID');
+  assert(/^[a-z0-9-]+\.md$/.test(b.filename),'Invalid reflection filename');
+  const checks=list(b.checks,'reflection checks');
+  return `<div class="reading" data-reflection data-reflection-player="${key}" data-reflection-filename="${esc(b.filename)}">
+    <h3>整理自己的诊断卡</h3><p>自检是学习记录，不代表真实系统已复现。导出只保存本地文本；手填 run_id 不认证来源。</p>
+    <div class="checklist">${checks.map((v,i)=>`<label><input type="checkbox" data-reflection-check value="${esc(v)}"><span>${txt(v,'check text')}</span></label>`).join('')}</div>
+    <label class="field">我的因果路径与反证<textarea rows="4" data-reflection-note placeholder="现象 → 等待位置 → 拟检查指标 → 单变量干预 → 反例"></textarea></label>
+    <label class="field">真实实验引用（可空，学习者本人运行待补）<input type="text" data-reflection-run placeholder="run_id / 证据路径"></label>
+    <button type="button" class="primary" data-export-review>导出复习卡（Markdown）</button><p class="support" role="status" data-export-status></p>
   </div>`;
 }
 
@@ -142,6 +168,7 @@ export function renderSection(s,read) {
     if(b.type==='source')return `<div class="reading">${source(b,id,read)}</div>`;
     if(b.type==='review')return `<div class="reading">${review(b,id,read)}</div>`;
     if(b.type==='workbench')return workbench(b,id);
+    if(b.type==='reflection')return reflection(b,id);
     throw Error('Unknown component: '+b.type);
   }).join('\n');
   return `<section class="lesson-section" id="${s.id}" data-section-roles="${esc(roles)}"><div class="reading"><h2>${esc(s.title)}</h2></div>${blocks}</section>`;

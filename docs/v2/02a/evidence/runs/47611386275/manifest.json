@@ -1,0 +1,162 @@
+{
+  "schema": "mbi-02a-probe/v1",
+  "run_id": "mbi-02a-d3599daed45b025a",
+  "kind": "isolated_real_probe",
+  "started_at_utc": "2026-12-06T05:06:05.222263+00:00",
+  "status": "observed",
+  "image_requested": "redis:8.12.1",
+  "expected_version": "8.12.1",
+  "host": {
+    "os": "Linux",
+    "version": "7.0.0-1020-azure",
+    "machine": "x86_64",
+    "logical_cpu": 4,
+    "mem_total_kib": 16367500,
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor"
+  },
+  "resource_limits": {
+    "cpus": 2,
+    "memory_bytes": 536870912,
+    "pids_limit": 128
+  },
+  "profile": {
+    "io_threads": 1,
+    "save": "",
+    "appendonly": "no",
+    "slowlog_log_slower_than_us": 1000,
+    "slowlog_max_len": 128
+  },
+  "protocol": {
+    "name": "RESP2",
+    "load": "closed_loop_ping",
+    "duration_s": 6,
+    "interval_after_response_s": 0.01,
+    "injection_s": 1,
+    "socket_timeout_s": 3,
+    "script": "local x=0; for i=1,5000000 do x=x+i end; return x",
+    "expected_reply": 12500002500000,
+    "repeats": 2,
+    "phases": [
+      "baseline",
+      "slow",
+      "recovery"
+    ]
+  },
+  "source_commit": "c4235e2285126036fcba0ec16b65d25a1de0eafaf3bb6b459f82529afcd453d0",
+  "github_run_id": "47611386275",
+  "github_run_attempt": "1",
+  "cleanup": {
+    "attempted": true,
+    "confirmed_absent": true
+  },
+  "docker_version": {
+    "Client": {
+      "Platform": {
+        "Name": "Docker Engine - Community"
+      },
+      "Version": "28.0.4",
+      "ApiVersion": "1.48",
+      "DefaultAPIVersion": "1.48",
+      "GitCommit": "b8034c0",
+      "GoVersion": "go1.23.7",
+      "Os": "linux",
+      "Arch": "amd64",
+      "BuildTime": "Tue Mar 25 15:07:16 2025",
+      "Context": "default"
+    },
+    "Server": {
+      "Platform": {
+        "Name": "Docker Engine - Community"
+      },
+      "Components": [
+        {
+          "Name": "Engine",
+          "Version": "28.0.4",
+          "Details": {
+            "ApiVersion": "1.48",
+            "Arch": "amd64",
+            "BuildTime": "Tue Mar 25 15:07:16 2025",
+            "Experimental": "false",
+            "GitCommit": "6430e49",
+            "GoVersion": "go1.23.7",
+            "KernelVersion": "7.0.0-1020-azure",
+            "MinAPIVersion": "1.24",
+            "Os": "linux"
+          }
+        },
+        {
+          "Name": "containerd",
+          "Version": "v2.4.2",
+          "Details": {
+            "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+          }
+        },
+        {
+          "Name": "runc",
+          "Version": "1.5.3",
+          "Details": {
+            "GitCommit": "v1.5.3-0-g46365c62"
+          }
+        },
+        {
+          "Name": "docker-init",
+          "Version": "0.19.0",
+          "Details": {
+            "GitCommit": "de40ad0"
+          }
+        }
+      ],
+      "Version": "28.0.4",
+      "ApiVersion": "1.48",
+      "MinAPIVersion": "1.24",
+      "GitCommit": "6430e49",
+      "GoVersion": "go1.23.7",
+      "Os": "linux",
+      "Arch": "amd64",
+      "KernelVersion": "7.0.0-1020-azure",
+      "BuildTime": "2025-03-25T15:07:16.000000000+00:00"
+    }
+  },
+  "image": {
+    "Id": "sha256:e59656e23f07f7d1326902626a6851094b10283e2e4235dd4e93fdc11588d3c9",
+    "RepoDigests": [
+      "redis@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96"
+    ],
+    "Architecture": "amd64",
+    "Os": "linux"
+  },
+  "container_id": "72bcda4be4605f5e33a880ca0957b43c3cb720d44feb7964335ea7e14ee879db",
+  "host_port_binding": {
+    "HostIp": "127.0.0.1",
+    "HostPort": "32768"
+  },
+  "actual_resource_limits": {
+    "NanoCpus": 2000000000,
+    "Memory": 536870912,
+    "PidsLimit": 128
+  },
+  "server": {
+    "redis_version": "8.12.1",
+    "redis_git_sha1": "00000000",
+    "os": "Linux 7.0.0-1020-azure x86_64",
+    "arch_bits": "64",
+    "multiplexing_api": "epoll"
+  },
+  "config": {
+    "slowlog-log-slower-than": "1000",
+    "save": "",
+    "appendonly": "no",
+    "io-threads": "1",
+    "slowlog-max-len": "128"
+  },
+  "ended_at_utc": "2026-12-06T05:06:49.770540+00:00",
+  "files_sha256": {
+    "r1-baseline.json": "9567624039226320f99427109bc029faaed037efce657f46f711731e4ca544e7",
+    "r1-recovery.json": "c9d19cb1334deeb5ca2043931282147be9c5b80cbfa47ba8eab27e67379ac1ed",
+    "r1-slow.json": "12bf73b24a0b71afa75bc0500366a1239be79eb85d5e6d79014216ae070f8e43",
+    "r2-baseline.json": "af69da24506bd8fc9d0e67ca94d0936faac0060a07e7c3eb21791d4c10b3c9da",
+    "r2-recovery.json": "032c2651d235e4794f0a90b89d470462e4710cac095446317521029c6dad7866",
+    "r2-slow.json": "8333aecef4ac83a2e2224b29aa83a28e00d1a0d2b57d37d7f7be0bb775ce4924",
+    "summary.json": "6fa6173a668d78b0e2ec3b1e9e89c3229f0e36b72c3bc9e6923971676d0f70a1"
+  }
+}

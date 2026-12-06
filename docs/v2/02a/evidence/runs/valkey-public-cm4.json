@@ -1,0 +1,72 @@
+{
+  "schema": "mbi-02a-public-case/v1",
+  "evidence_id": "L2-PUBLIC-VALKEY-CM4",
+  "level": "L2",
+  "kind": "public_case",
+  "status": "author_reported",
+  "source_url": "https://valkey.io/blog/testing-the-limits/",
+  "title": "Pushing the limits of Valkey on a Raspberry Pi",
+  "author": "David Tippett",
+  "published_date": "2024-11-21",
+  "source_sections": ["The test environment", "Setting up our environment", "Adding IO Threading"],
+  "run_id": null,
+  "environment": {
+    "server": "Raspberry Pi Compute Module 4, 4 cores, 8 GB system memory; reported clock 2.2 GHz after preceding CPU-clock experiment",
+    "client": "separate CM4, redis-benchmark",
+    "os": "64-bit Raspbian",
+    "deployment": "Docker Compose, host networking in author's lab",
+    "image_tag_as_reported": "valkey/valkey:latest",
+    "actual_valkey_version": null,
+    "source_commit": null,
+    "registry_digest": null
+  },
+  "workload_as_reported": {
+    "commands": ["SET", "GET"],
+    "requested_operations_per_command": 10000000,
+    "pipeline_depth": 16,
+    "benchmark_client_threads": 5,
+    "fixed_arrival_rate": null,
+    "measurement_window_seconds": null,
+    "successful_sample_count": null,
+    "failure_count": null,
+    "repetitions": null
+  },
+  "rows": [
+    {
+      "io_threads_config": 5,
+      "command": "SET",
+      "reported_requests_per_second": 345494.75,
+      "reported_p50_ms": 0.911,
+      "p99_ms": null
+    },
+    {
+      "io_threads_config": 5,
+      "command": "GET",
+      "reported_requests_per_second": 327858.09,
+      "reported_p50_ms": 0.879,
+      "p99_ms": null
+    },
+    {
+      "io_threads_config": 2,
+      "command": "SET",
+      "reported_requests_per_second": 609050.44,
+      "reported_p50_ms": 0.831,
+      "p99_ms": null
+    },
+    {
+      "io_threads_config": 2,
+      "command": "GET",
+      "reported_requests_per_second": 521186.22,
+      "reported_p50_ms": 0.719,
+      "p99_ms": null
+    }
+  ],
+  "limitations": [
+    "Author's published benchmark result rows only; no per-request samples or raw runner manifest.",
+    "Same listed command parameters in the 5 vs 2 configuration, but no independent verification or repeat variability.",
+    "No exact image digest, binary version, p99, success/failure counts or time window; do not infer them from -n.",
+    "Preceding one-thread run used a different operation count; do not use it as a strict single-variable baseline.",
+    "Author attributed the performance drop with more threads to oversubscription; evidence does not isolate causation or prove modern Valkey 9.2.1 behavior.",
+    "Not a local or course CI run; not a recommendation to overclock or expose a server."
+  ]
+}

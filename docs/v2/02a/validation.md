@@ -26,6 +26,8 @@
 
 ## 2. 原课 R01–R09 保留对照
 
+> 本文件记录 #6 设计时的验收状态，不改写历史。#7 已取得局部 CI 实测与公开 L2 案例；最新真实证据与未验证项见 [evidence/run-record.md](evidence/run-record.md)。完整链路仍待复现。
+
 | ID | 设计对应位置 | 检查结果 |
 |---|---|---|
 | R01 | content §1–2、D1、handout 前两段 | 保留 cache hit、同步/异步、MySQL 真值、K01→K02 |

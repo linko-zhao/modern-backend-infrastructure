@@ -34,12 +34,12 @@ async function align(selector){await page.locator(selector).first().evaluate(e=>
 async function geometry(){
   return page.evaluate(()=>{
     const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,right:b.right,y:b.y,width:b.width,height:b.height};};
-    const main=document.querySelector('main'),aside=document.querySelector('.toc'),readings=[...main.querySelectorAll(':scope > .reading,:scope > .lesson-section > .reading')];
+    const main=document.querySelector('main'),aside=document.querySelector('.toc'),shell=document.querySelector('.lesson-shell'),nav=aside.querySelector('nav'),items=[...nav.querySelectorAll('a')],first=items[0],navStyle=getComputedStyle(nav),itemStyle=getComputedStyle(first),readings=[...main.querySelectorAll(':scope > .reading,:scope > .lesson-section > .reading')];
     const wideTables=[...main.querySelectorAll('.reading > .table-scroll:has(> table > thead > tr > th:nth-child(5))')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
     const figures=[...main.querySelectorAll('.reading > .figure')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
     const headings=[...main.querySelectorAll('h1,h2,h3,h4')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
     return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize),
-      main:r(main),aside:r(aside),tocOpen:document.querySelector('#lesson-toc').open,gridGap:parseFloat(getComputedStyle(document.querySelector('.lesson-shell')).columnGap)||0,
+      main:r(main),aside:r(aside),shellRight:r(shell).right-parseFloat(getComputedStyle(shell).paddingRight),nav:{gap:parseFloat(navStyle.rowGap),pad:parseFloat(itemStyle.paddingBlockStart),lineHeight:parseFloat(itemStyle.lineHeight),font:parseFloat(itemStyle.fontSize),minHeight:parseFloat(itemStyle.minHeight),decorations:items.map(a=>getComputedStyle(a).textDecorationLine),active:items.filter(a=>a.hasAttribute('aria-current')).map(a=>({underline:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderLeftColor,background:getComputedStyle(a).backgroundColor}))},tocOpen:document.querySelector('#lesson-toc').open,gridGap:parseFloat(getComputedStyle(document.querySelector('.lesson-shell')).columnGap)||0,
       hero:r(document.querySelector('.hero')),reading:readings.map(r),workbench:r(main.querySelector('.workbench')),
       figures:figures.map(r),wideTables:wideTables.map(r),headings:headings.map(e=>({title:e.textContent.slice(0,60),width:e.clientWidth,scrollWidth:e.scrollWidth})),
       tocCount:document.querySelectorAll('#lesson-toc nav a').length,semanticHeadings:document.querySelectorAll('h3.mechanism-heading').length,graphHeadings:[...main.querySelectorAll('h3')].filter(e=>/^图 D/.test(e.textContent)).length};
@@ -55,12 +55,17 @@ function common(g){
 const closeTo=(a,b,what,eps=1.1)=>assert(Math.abs(a-b)<=eps,what+' '+a+' vs '+b);
 function desktop(g){
   common(g);
-  closeTo(g.main.x-g.aside.right,g.gridGap,'directory gap');
-  closeTo(g.aside.width,13*g.font,'directory width');
+  closeTo(g.gridGap,2*g.font,'directory grid gap');
+  closeTo(g.aside.width,15*g.font,'directory width');
   assert(g.main.width<=66*g.font+1);
-  for(const x of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(x.x,g.main.x,'shared left edge');
-  assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table extends toward the right');
-  for(const t of g.wideTables)assert(t.right<=g.main.right+1);
+  const center=(g.aside.right+g.gridGap+g.shellRight)/2;
+  closeTo(g.main.x+g.main.width/2,center,'main centered in available column');
+  for(const x of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(x.x+x.width/2,center,'shared center axis');
+  assert(g.hero.x-g.aside.right>=5*g.font,'comfortable reading gap');
+  assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table expands symmetrically');
+  for(const t of g.wideTables)assert(t.x>=g.main.x-1&&t.right<=g.main.right+1);
+  assert(g.nav.gap>=8&&g.nav.pad>=12&&g.nav.lineHeight>=1.6*g.nav.font&&g.nav.minHeight>=44,'relaxed directory rhythm');
+  assert(g.nav.decorations.every(d=>d==='none')&&g.nav.active.length===1&&g.nav.active[0].underline==='none'&&g.nav.active[0].border!=='rgba(0, 0, 0, 0)'&&g.nav.active[0].background!=='rgba(0, 0, 0, 0)','TOC selection without underline');
 }
 function centered(g){
   common(g);
@@ -92,12 +97,13 @@ try{
   for(const width of [1440,1200]){
     await open(width);
     let g=await geometry();desktop(g);
+    const current=toc.locator('nav a[aria-current=location]');await current.hover();assert.equal(await current.evaluate(e=>getComputedStyle(e).textDecorationLine),'none','hovered current directory item has no underline');await page.mouse.move(width-5,450);
     assert(g.semanticHeadings>=9&&g.graphHeadings>=5,'existing lead labels and graph titles are real H3');
     await page.locator('#lesson-handout summary').click();await settle();
     const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left};});
     assert(h.width<=40*g.font+1&&h.inset>=0&&h.inset<=26,'handout width/inset '+JSON.stringify(h));
     await page.locator('#lesson-handout summary').click();
-    report.desktop.push({width,aside:g.aside.width,gap:g.gridGap,mainX:g.main.x,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,handout:h});
+    report.desktop.push({width,aside:g.aside.width,gap:g.gridGap,mainX:g.main.x,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav});
     if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
     await toggle.click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);
     if(width===1440){await align('#envoy');await shot('desktop-collapsed');}

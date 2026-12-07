@@ -127,7 +127,7 @@
   --layout-reading: 42rem;
   --layout-article: 40rem;
   --layout-workbench: 66rem;
-  --layout-toc: 13rem;
+  --layout-toc: 15rem;
   --layout-evidence: 19rem;
   --layout-gap: 1.5rem;
   --layout-gutter: 2rem;
@@ -202,11 +202,11 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
 .mechanism-heading {margin-block:var(--space-8) var(--space-2)}
 .toc details {margin:0 0 var(--space-4)}
-.toc nav {display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2)}
+.toc nav {display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) var(--space-2)}
 .toc {scrollbar-gutter:stable;overflow-wrap:anywhere}
 .toc summary {margin:0 var(--space-2)}
-.toc nav a {font-size:var(--font-support);line-height:1.4;color:var(--text-primary);text-decoration:none;border-left:2px solid transparent}
-.toc nav a[aria-current=location] {border-left-color:var(--text-heading);background:var(--bg-hover);font-weight:var(--weight-medium);text-decoration:underline}
+.toc nav a {font-size:var(--font-support);line-height:1.65;padding-block:var(--space-3);color:var(--text-primary);text-decoration:none;border-left:2px solid transparent;border-radius:var(--radius-small)}
+.toc nav a[aria-current=location] {border-left-color:var(--text-heading);background:var(--bg-hover);font-weight:var(--weight-medium);text-decoration:none}
 .toc nav a:hover {background:var(--bg-hover)}
 .page-footer {border-top:1px solid var(--border-default);padding-top:var(--space-4);margin-top:var(--space-12);font-size:var(--font-support)}
 .badge {display:inline-flex;align-items:center;max-width:100%;background:var(--bg-subtle);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-small);font-size:var(--font-meta);padding:var(--space-1) var(--space-2);line-height:var(--leading-ui)}
@@ -307,15 +307,14 @@ th {background:var(--bg-subtle);font-weight:600}
  h4 {font-size:var(--font-detail-heading)}
  .lesson-shell,.topbar-inner {padding-inline:var(--layout-gutter)}
  .lesson-shell {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--layout-gap);align-items:start}
- .lesson-shell.toc-open {grid-template-columns:var(--layout-toc) minmax(0,1fr)}
+ .lesson-shell.toc-open {grid-template-columns:var(--layout-toc) minmax(0,1fr);column-gap:var(--space-8)}
  .lesson-main {grid-column:1/-1}
- .lesson-shell.toc-open .lesson-main {grid-column:2;width:100%;max-width:var(--layout-workbench);margin-inline:0}
- .lesson-shell.toc-open :is(.reading,.workbench,.handout-article) {margin-inline:0}
- /* Only a direct wide table may extend rightwards to the main-column capacity.
+ .lesson-shell.toc-open .lesson-main {grid-column:2;width:100%;max-width:var(--layout-workbench);margin-inline:auto}
+ /* Only a direct wide table may extend symmetrically to the main-column capacity.
     Nested disclosures/evidence/workbench tables stay in their own containers. */
  @supports (width:1cqi) and selector(:has(*)) {
   .lesson-shell.toc-open .lesson-main {container-type:inline-size}
-  .lesson-shell.toc-open .reading > .table-scroll:has(> table > thead > tr > th:nth-child(5)) {inline-size:min(100cqi,var(--layout-workbench));max-inline-size:none}
+  .lesson-shell.toc-open .reading > .table-scroll:has(> table > thead > tr > th:nth-child(5)) {inline-size:min(100cqi,var(--layout-workbench));max-inline-size:none;margin-inline-start:calc((100% - min(100cqi,var(--layout-workbench)))/2);margin-inline-end:0}
  }
  .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
  .toc {align-self:start}

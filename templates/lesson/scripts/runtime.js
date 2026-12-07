@@ -334,6 +334,8 @@
     measure();sync();
     toc.addEventListener('toggle',sync);
     $(toc,'summary').addEventListener('click',e=>{e.preventDefault();setOpen(!toc.open);});
+    // Pointer focus on the sticky control must not ask the page to scroll.
+    toggle.addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();toggle.focus({preventScroll:true});}});
     toggle.addEventListener('click',()=>{
       setOpen(!toc.open);
       if(toc.open&&!sticky&&!wide.matches){

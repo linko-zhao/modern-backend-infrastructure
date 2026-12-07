@@ -1,5 +1,5 @@
 /* Shared presentation. Color and size tokens come directly from design.md at build time. */
-html {font-size:100%;scroll-behavior:auto;scroll-padding-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
+html {font-size:100%;scroll-behavior:auto}
 *,*::before,*::after {box-sizing:border-box}
 body {margin:0;background:var(--bg-page);color:var(--text-primary);font:var(--weight-regular) var(--font-body)/var(--leading-body) var(--font-text);overflow-wrap:anywhere}
 [hidden] {display:none!important}
@@ -52,7 +52,8 @@ pre code {font-size:inherit}
 [data-current-title] {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-heading);font-size:var(--font-support);font-weight:var(--weight-medium)}
 [data-toc-toggle] {flex:none;white-space:nowrap}
 html[data-nav-sticky=true] .topbar {position:sticky;inset-block-start:0;z-index:20}
-html[data-nav-ready=true] .lesson-section,html[data-nav-ready=true] h3[data-toc],html[data-nav-ready=true] #lesson-handout {scroll-margin-block-start:0}
+/* Offset the content targets, not the independent sticky toolbar or TOC. */
+html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :is([id],a,button,input,select,textarea,summary,[tabindex]) {scroll-margin-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
 .toc nav a[data-toc-parent] {padding-inline-start:var(--space-6);font-weight:var(--weight-regular)}
 .toc nav a[data-current-parent] {font-weight:var(--weight-medium);border-inline-start-color:var(--control-border)}
 .toc nav a[data-toc-parent][aria-current=location] {font-weight:var(--weight-medium)}

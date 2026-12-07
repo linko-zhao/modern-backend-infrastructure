@@ -133,7 +133,7 @@ try{
       await toggle.click();await settle();
       m=await geom();
       assert(m.tocOpen&&m.tocTop>=m.headerBottom-1&&m.tocBottom<=m.height+1,'compact TOC bounded '+JSON.stringify(m));
-      assert(Math.abs(m.scroll-y)<=2,'opening menu must not jump document');
+      assert(Math.abs(m.scroll-y)<=2,'opening menu must not jump document '+JSON.stringify({before:y,after:m.scroll}));
       assert(m.currentTop>=m.tocTop-1&&m.currentBottom<=m.tocBottom+1,'current item visible on open');
       if(width===390)await screenshot('mobile-directory-open');
       await link('verification-redis-probe').click();await settle();

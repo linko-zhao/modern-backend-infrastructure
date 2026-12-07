@@ -13,6 +13,8 @@
 
 远端触发提交 [`a5c50c931f95c46f0d4c929daddf098c6d03cead4bcc18a87d88f69170c21317`](https://github.com/linko-zhao/modern-backend-infrastructure/commit/a5c50c931f95c46f0d4c929daddf098c6d03cead4bcc18a87d88f69170c21317) 的 [CI 47774698178](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47774698178) / job `146479072904` 结论 **success**（2026-12-07 07:48 UTC 完成）。runner 核对 checkout 等于触发 SHA；Ubuntu 24.04、Node 22、Python 3.12、Playwright-core 1.56.1、Chromium 141.0.7390.37，全部静态、模型及五组浏览器步骤通过。[截图 artifact 16039827197](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47774698178/artifacts/16039827197)，11,979,978 bytes，保留至 2026-12-14 07:48 UTC。GitHub 仅附 Node 20 actions 弃用提示，不影响结论；本任务未改自动化。
 
+审查修正及 design.md 状态提交 `c6cb5c5d994aab11006e681b60976c34db58a921fcd7f1c658181a031bccf97e` 已核对为当时 `origin/main`；最终 [CI 47775295816](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47775295816) / job `146481008675` 同样 **success**，[artifact 16039268380](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47775295816/artifacts/16039268380)。实际访问 [在线目录](https://linko-zhao.github.io/modern-backend-infrastructure/) 和 [02A V2](https://linko-zhao.github.io/modern-backend-infrastructure/samples/v2/week-02/02a.html)，二者均与本地文件字节一致；02A 为 196117 bytes，SHA256 `94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423`。原始远端结果见 [remote-check.json](remote-check.json)。
+
 ## 2. D01–D10 实际结果
 
 | ID | 结果 | 实际依据 |
@@ -37,7 +39,7 @@
 | N03 响应式与键盘 | **通过**。断点两侧及 390/320 的中部目录入口、选择后收纳、Esc 焦点返回、原生键盘、reduced-motion、无重复可聚焦菜单均通过。另以 CDP `Emulation.setDeviceMetricsOverride` 实测 1440×900 物理像素、DPR 2 对应 **720×450 CSS px**，页面 `scrollWidth=720`，步进可操作；这是 Chromium 缩放等效，不声称操作了浏览器 UI 缩放手势。 |
 | N04 阅读版式 | **通过**。目录 14.5rem/232px，最小安全间距 40px；正文最大 48rem/768px，讲义 40rem/640px，宽幅 70rem/1120px。中心轴见下表；普通图、D3/D4 宽图、五列以上宽表、Hero、讲义及工作台同轴。目录 14/22/38px、4px 间隔、12px 横 padding、6px 圆角，当前项无下划线，灰底/边线/焦点可辨。 |
 | N05 实验操作 | **通过**。1440 展开时工作台 832px 单栏，1600 展开 992px 双栏，1920/2560 为 1120px 双栏；390/320 单栏。步进/播放/参数反馈几何稳定，长详情可返回同一控制区。模型与真实证据边界、统计分母、导出内容和原场景数值均回归。 |
-| N06 产物与发布边界 | **通过（本地及本地 HTTP）**。demo/02A 由公共构建器确定性重建；指定七类静态/模型脚本及五组真实浏览器脚本通过。正式基线字节对比、4/96、预览与同源下载见 §6；远端结果按实际 URL 追加，不预记通过。 |
+| N06 产物与发布边界 | **通过（本地、GitHub Actions 与 Pages）**。demo/02A 由公共构建器确定性重建；指定七类静态/模型脚本及五组真实浏览器脚本通过。正式基线字节对比、4/96、预览与同源下载见 §6；两次实际 CI、最终 main 和在线字节证据见 §1 及 `remote-check.json`。 |
 
 ### 宽屏共同中心轴
 

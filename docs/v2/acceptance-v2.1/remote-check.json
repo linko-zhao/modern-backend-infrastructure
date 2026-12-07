@@ -1,0 +1,154 @@
+{
+  "verifiedAt": "2026-12-07T07:54:19.012631+00:00",
+  "remoteMain": "c6cb5c5d994aab11006e681b60976c34db58a921fcd7f1c658181a031bccf97e",
+  "ci": {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T07:51:43Z",
+    "headSha": "c6cb5c5d994aab11006e681b60976c34db58a921fcd7f1c658181a031bccf97e",
+    "jobs": [
+      {
+        "completedAt": "2026-12-07T07:53:37Z",
+        "conclusion": "success",
+        "databaseId": 146481008675,
+        "name": "validate",
+        "startedAt": "2026-12-07T07:51:46Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-07T07:51:49Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-07T07:51:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:51:50Z",
+            "conclusion": "success",
+            "name": "Match repository Git object format",
+            "number": 2,
+            "startedAt": "2026-12-07T07:51:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:51:54Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 3,
+            "startedAt": "2026-12-07T07:51:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:51:54Z",
+            "conclusion": "success",
+            "name": "Verify checkout matches triggering commit",
+            "number": 4,
+            "startedAt": "2026-12-07T07:51:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:51:57Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 5,
+            "startedAt": "2026-12-07T07:51:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:51:57Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-python@v5",
+            "number": 6,
+            "startedAt": "2026-12-07T07:51:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:52:07Z",
+            "conclusion": "success",
+            "name": "Static checks, deterministic build and model regressions",
+            "number": 7,
+            "startedAt": "2026-12-07T07:51:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:52:42Z",
+            "conclusion": "success",
+            "name": "Install isolated browser test dependency",
+            "number": 8,
+            "startedAt": "2026-12-07T07:52:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:31Z",
+            "conclusion": "success",
+            "name": "Real browser offline and interaction smoke",
+            "number": 9,
+            "startedAt": "2026-12-07T07:52:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:34Z",
+            "conclusion": "success",
+            "name": "Save template smoke screenshots",
+            "number": 10,
+            "startedAt": "2026-12-07T07:53:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@v5",
+            "number": 18,
+            "startedAt": "2026-12-07T07:53:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 19,
+            "startedAt": "2026-12-07T07:53:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 20,
+            "startedAt": "2026-12-07T07:53:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-07T07:53:34Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 21,
+            "startedAt": "2026-12-07T07:53:34Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47775295816/job/146481008675"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-07T07:53:38Z",
+    "url": "https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47775295816"
+  },
+  "artifacts": [
+    {
+      "id": 16039268380,
+      "name": "template-smoke-screenshots",
+      "bytes": 11979972,
+      "expiresAt": "2026-12-14T07:53:31Z",
+      "expired": false
+    }
+  ],
+  "pages": {
+    "index": "https://linko-zhao.github.io/modern-backend-infrastructure/",
+    "sample": "https://linko-zhao.github.io/modern-backend-infrastructure/samples/v2/week-02/02a.html",
+    "sampleBytes": 196117,
+    "sampleSha256": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+    "sampleByteIdentical": true,
+    "indexByteIdentical": true
+  }
+}

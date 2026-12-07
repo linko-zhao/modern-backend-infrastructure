@@ -113,11 +113,15 @@ try{
     assert(p.name&&p.role==='region'&&p.tabIndex===0&&p.hint.includes('横向滚动'));
     if(width<=390){
       assert(p.scrollWidth>p.width&&t.scrollWidth>t.width,'narrow table must scroll locally');
-      const key=await keyboardScroll(probe);
-      await probe.evaluate(e=>{e.scrollLeft=0;});await settle();
+      await probe.evaluate(e=>{e.scrollIntoView({block:'start',behavior:'auto'});e.scrollTo({left:0,behavior:'instant'});});
+      await settle();
+      assert.equal(await probe.evaluate(e=>e.scrollLeft),0,'left edge initially visible');
       if(width===390)await shot('mobile-evidence-table');
-      await probe.evaluate(e=>{e.scrollLeft=e.scrollWidth;});await settle();
+      await probe.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));
+      await settle();
+      assert(await probe.evaluate(e=>Math.abs(e.scrollLeft-(e.scrollWidth-e.clientWidth))<=1),'right edge reachable');
       if(width===390)await shot('mobile-evidence-table-right');
+      const key=await keyboardScroll(probe);
       await keyboardScroll(prose);
       report.tables.push({width,numeric:p,prose:t,keyboard:key});
     }

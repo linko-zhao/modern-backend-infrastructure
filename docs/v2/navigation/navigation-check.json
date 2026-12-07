@@ -1,0 +1,206 @@
+{
+  "browser": "141.0.7390.37",
+  "targets": [
+    {
+      "id": "guide",
+      "top": 77.46875,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "guide-learning-path",
+      "top": 77.375,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "system",
+      "top": 77.125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "envoy",
+      "top": 77.453125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "cache",
+      "top": 77.109375,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "redis",
+      "top": 77.453125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "valkey",
+      "top": 77.03125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "queue",
+      "top": 76.78125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "experiment",
+      "top": 77.28125,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "verification",
+      "top": 77.234375,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "verification-redis-probe",
+      "top": 76.5625,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "verification-valkey-case",
+      "top": 77.296875,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "review",
+      "top": 76.90625,
+      "headerBottom": 61,
+      "focus": true
+    },
+    {
+      "id": "lesson-handout",
+      "top": 76.5,
+      "headerBottom": 61,
+      "focus": true
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1600,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 61,
+      "tocOverflow": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 61,
+      "tocOverflow": true
+    },
+    {
+      "width": 1200,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 61,
+      "tocOverflow": true
+    },
+    {
+      "width": 1199,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 109,
+      "tocOverflow": false
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 109,
+      "tocOverflow": false
+    },
+    {
+      "width": 767,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 109,
+      "tocOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 157,
+      "tocOverflow": true
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 194.5,
+      "tocOverflow": true
+    }
+  ],
+  "history": {
+    "entries": 18,
+    "hashPreserved": true,
+    "backForward": true,
+    "reverseScroll": true,
+    "bottom": true
+  },
+  "keyboard": {
+    "skip": true,
+    "tab": true,
+    "shiftTab": true,
+    "summary": true,
+    "escape": true,
+    "focus": true
+  },
+  "limitations": [
+    "Chromium only; no complete WCAG certification."
+  ],
+  "zoom": {
+    "width": 320,
+    "font": "32px",
+    "height": 720,
+    "scroll": 9334,
+    "scrollWidth": 320,
+    "sticky": false,
+    "headerTop": -9334,
+    "headerBottom": -8686.40625,
+    "tocOpen": false,
+    "tocTop": 0,
+    "tocBottom": 0,
+    "tocHeight": 0,
+    "tocScroll": 0,
+    "tocOverflow": false,
+    "current": "envoy",
+    "currentTop": 0,
+    "currentBottom": 0,
+    "history": 44,
+    "hash": "#envoy"
+  },
+  "short": {
+    "width": 1440,
+    "height": 260,
+    "scroll": 8965,
+    "scrollWidth": 1440,
+    "sticky": false,
+    "headerTop": -8965,
+    "headerBottom": -8904,
+    "tocOpen": true,
+    "tocTop": -8888,
+    "tocBottom": -8107.4375,
+    "tocHeight": 780.5625,
+    "tocScroll": 0,
+    "tocOverflow": false,
+    "current": "queue",
+    "currentTop": -8494,
+    "currentBottom": -8450,
+    "history": 47,
+    "hash": "#queue"
+  }
+}

@@ -355,6 +355,8 @@ th {background:var(--bg-subtle);font-weight:600}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc details {margin:0}
 }
 @media (max-width:30rem) {
+ /* Reserve, never cap: concise step and feedback text fit three lines at 320px/200% text. */
+ .workbench-status,.workbench-current p {min-block-size:3lh}
  .flow {display:grid}
  .flow .relation::after {content:" ↓"}
  .metrics,.evidence dl {grid-template-columns:minmax(0,1fr)}
@@ -861,23 +863,23 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
       stop();state.mode=mode;
       if(mode==='guided'){
         advanced.open=false;
-        chooseScenario(cfg.guideScenario,'已回到引导预设并清空当前预测；保留暂存轮次。');
+        chooseScenario(cfg.guideScenario,'回到引导；清空预测，保留暂存。');
       }else{
-        rebuild({message:'已进入自由实验；当前参数和预测保留，从初态开始。'});
+        rebuild({message:'自由实验；当前参数和预测保留。'});
       }
     });
-    scenarioField.addEventListener('change',()=>chooseScenario(scenarioField.value,'已切换场景并复位，重新预测；暂存轮次保留。'));
+    scenarioField.addEventListener('change',()=>chooseScenario(scenarioField.value,'场景复位；清空预测，保留暂存。'));
     for(const field of all(root,'[data-param]'))field.addEventListener('change',()=>{
       if(state.mode!=='free')return;
       const p=cfg.parameters.find(x=>x.id===field.dataset.param);
       const value=p.options.find(o=>String(o.value)===field.value);
       if(!value)return;
       state.params[p.id]=value.value;
-      rebuild({clearPrediction:true,message:'已改变 '+p.label+'，其他参数及暂存轮次保留；本轮重新开始。'});
+      rebuild({clearPrediction:true,message:'参数复位；清空预测，保留暂存。'});
     });
     action('prev').addEventListener('click',()=>step(-1));
     action('next').addEventListener('click',()=>step(1));
-    action('reset').addEventListener('click',()=>rebuild({message:'已复位至当前参数的初态，预测和暂存轮次保留。'}));
+    action('reset').addEventListener('click',()=>rebuild({message:'已复位；预测和暂存保留。'}));
     action('play').addEventListener('click',()=>{
       if(state.timer!==null){stop();render();announce('已暂停。');return;}
       if(last())return;
@@ -888,7 +890,7 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
     action('save').addEventListener('click',()=>{
       if(!last())return;
       state.saved={config:config(),snapshot:structuredClone(snapshot()),prediction:readPrediction()};
-      render();announce('已保存本轮模型对照；可改变一个参数进行验证。');
+      render();announce('已暂存；可改变一个参数验证。');
     });
     action('clear').addEventListener('click',()=>{state.saved=null;render();announce('已清除暂存轮次。');});
     for(const f of [...predictionFields,...(predictionField?[predictionField]:[])])f.addEventListener('change',()=>{if(last())render();});

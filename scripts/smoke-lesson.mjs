@@ -50,6 +50,12 @@ async function noOverflow(page, label) {
   const sizes=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert(sizes.scroll<=sizes.width+1,`${label}: page overflows horizontally: ${sizes.scroll}/${sizes.width}`);
 }
+async function controlGeometry(root) {
+  return root.evaluate(element=>{
+    const r=element.getBoundingClientRect(),c=element.querySelector('.workbench-controls').getBoundingClientRect(),a=element.querySelector('[data-action="next"]').getBoundingClientRect(),stage=element.querySelector('.workbench-stage').getBoundingClientRect();
+    return {top:c.top-r.top,left:c.left-r.left,width:c.width,nextTop:a.top-r.top,nextLeft:a.left-r.left,stageTop:stage.top-r.top,stageGap:stage.top-c.bottom};
+  });
+}
 const desktop=await browser.newContext({offline:true,viewport:{width:1440,height:900}});
 try{
   const {page,done}=await watch(desktop);
@@ -77,17 +83,13 @@ try{
     assert((await status.textContent()).includes('初始状态'),'player feedback uses its own live region');
     if(demo)assert((await loc('[data-canvas] strong').allTextContents()).includes('执行槽'),'status feedback must not overwrite domain graph');
 
-    const controlGeometry=()=>first.evaluate(root=>{
-      const r=root.getBoundingClientRect(),c=root.querySelector('.workbench-controls').getBoundingClientRect(),a=root.querySelector('[data-action="next"]').getBoundingClientRect(),stage=root.querySelector('.workbench-stage').getBoundingClientRect();
-      return {top:c.top-r.top,left:c.left-r.left,width:c.width,nextTop:a.top-r.top,nextLeft:a.left-r.left,stageTop:stage.top-r.top,stageGap:stage.top-c.bottom};
-    });
-    const initialGeometry=await controlGeometry();
+    const initialGeometry=await controlGeometry(first);
     assert(initialGeometry.top>=0&&initialGeometry.stageGap>=0,'controls immediately precede canvas without overlap');
     await action('next').focus();await page.keyboard.press('Enter');
     assert.notEqual(await text('[data-position]'),initial,'keyboard next changes state');
     const focused=await action('next').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {active:e===document.activeElement,visible:e.matches(':focus-visible'),outline:parseFloat(s.outlineWidth),left:r.left,right:r.right,viewport:innerWidth};});
     assert(focused.active&&focused.visible&&focused.outline>=2&&focused.left>=0&&focused.right<=focused.viewport,'step keyboard focus remains visible');
-    assert.deepEqual(await controlGeometry(),initialGeometry,'stepping does not move controls or canvas origin');
+    assert.deepEqual(await controlGeometry(first),initialGeometry,'stepping does not move controls or canvas origin');
     await action('prev').click();exact(await text('[data-position]'),initial,'previous restores state');
     await action('play').click();exact(await action('play').textContent(),'暂停','explicit play');
     await action('play').click();exact(await action('play').textContent(),'播放','pause');
@@ -234,7 +236,49 @@ try{
   await page.setViewportSize({width:320,height:720});await noOverflow(page,'320px');
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
   await noOverflow(page,'320px + 200% root font');
-  if(await first.count())assert(await first.locator('[data-action="reset"]').isVisible(),'controls still visible');
+  if(await first.count()){
+    const zoomAction=n=>first.locator('[data-action="'+n+'"]');
+    assert(await zoomAction('reset').isVisible(),'controls still visible');
+    await zoomAction('reset').click();
+    const zoomGeometry=await controlGeometry(first);
+    await zoomAction('play').click();
+    assert.deepEqual(await controlGeometry(first),zoomGeometry,'200% play feedback keeps controls and canvas origin stable');
+    await zoomAction('play').click();
+    assert.deepEqual(await controlGeometry(first),zoomGeometry,'200% pause feedback keeps controls and canvas origin stable');
+    await zoomAction('next').click();
+    assert.deepEqual(await controlGeometry(first),zoomGeometry,'200% next keeps controls and canvas origin stable');
+    await zoomAction('prev').click();
+    assert.deepEqual(await controlGeometry(first),zoomGeometry,'200% previous keeps controls and canvas origin stable');
+    await zoomAction('reset').click();
+    assert.deepEqual(await controlGeometry(first),zoomGeometry,'200% reset feedback keeps controls and canvas origin stable');
+    const scene=first.locator('[data-scenario]');
+    const alternateScene=await scene.locator('option').evaluateAll((options,value)=>options.find(o=>o.value!==value)?.value,await scene.inputValue());
+    if(alternateScene){
+      const beforeScene=await controlGeometry(first);
+      await scene.selectOption(alternateScene);
+      const afterScene=await controlGeometry(first);
+      assert.equal(afterScene.stageTop-afterScene.top,beforeScene.stageTop-beforeScene.top,'200% scene feedback keeps canvas stable within controls');
+    }
+    const beforeFree=await controlGeometry(first);
+    await first.locator('[data-mode="free"]').click();
+    const afterFree=await controlGeometry(first);
+    assert.equal(afterFree.stageTop-afterFree.top,beforeFree.stageTop-beforeFree.top,'200% free-mode feedback keeps canvas stable within controls');
+    const param=first.locator('[data-param]').first();
+    if(await param.count()){
+      await first.locator('[data-advanced] summary').click();
+      const alternate=await param.locator('option').evaluateAll((options,value)=>options.find(o=>o.value!==value)?.value,await param.inputValue());
+      const beforeParameter=await controlGeometry(first);
+      await param.selectOption(alternate);
+      const afterParameter=await controlGeometry(first);
+      // The visible custom-parameter summary above may grow; feedback itself must not move the canvas.
+      assert.equal(afterParameter.nextTop-afterParameter.top,beforeParameter.nextTop-beforeParameter.top,'200% parameter feedback keeps buttons stable within controls');
+      assert.equal(afterParameter.stageTop-afterParameter.top,beforeParameter.stageTop-beforeParameter.top,'200% parameter feedback keeps canvas stable within controls');
+    }
+    const beforeGuided=await controlGeometry(first);
+    await first.locator('[data-mode="guided"]').click();
+    const afterGuided=await controlGeometry(first);
+    assert.equal(afterGuided.stageTop-afterGuided.top,beforeGuided.stageTop-beforeGuided.top,'200% guided-mode feedback keeps canvas stable within controls');
+  }
   console.log('390/320px, root font 200%, keyboard/folds and TOC PASS');
   done();
   const reduced=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:390,height:844}});

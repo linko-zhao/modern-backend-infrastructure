@@ -606,10 +606,10 @@
         "hint": "\"表格 · 如需查看更多列，可横向滚动\""
       },
       "keyboard": {
-        "scroll": 7,
+        "scroll": 12,
         "focus": true,
         "outline": "2px",
-        "top": 68.71875,
+        "top": 68.8125,
         "left": 16,
         "right": 374,
         "header": 53,
@@ -663,10 +663,10 @@
         "hint": "\"表格 · 如需查看更多列，可横向滚动\""
       },
       "keyboard": {
-        "scroll": 3,
+        "scroll": 2,
         "focus": true,
         "outline": "2px",
-        "top": 68.65625,
+        "top": 68.75,
         "left": 16,
         "right": 304,
         "header": 53,

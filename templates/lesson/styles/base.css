@@ -219,6 +219,8 @@ th {background:var(--bg-subtle);font-weight:600}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc details {margin:0}
 }
 @media (max-width:30rem) {
+ /* Reserve, never cap: concise step and feedback text fit three lines at 320px/200% text. */
+ .workbench-status,.workbench-current p {min-block-size:3lh}
  .flow {display:grid}
  .flow .relation::after {content:" ↓"}
  .metrics,.evidence dl {grid-template-columns:minmax(0,1fr)}

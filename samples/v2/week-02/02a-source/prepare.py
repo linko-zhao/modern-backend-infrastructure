@@ -33,8 +33,9 @@ def inline(s, origin=DOC):
     result.append(esc(s[end:]))
     return ''.join(result)
 
-def table(headers,rows,origin=DOC):
-    return '<div class="table-scroll" role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr>'+''.join('<th scope="col">'+inline(x,origin)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+inline(x,origin)+'</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table></div>'
+def table(headers,rows,origin=DOC,prose=False):
+    kind=' data-table-kind="prose"' if prose else ''
+    return '<div class="table-scroll"'+kind+' role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr>'+''.join('<th scope="col">'+inline(x,origin)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+inline(x,origin)+'</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table></div>'
 
 def md(raw, origin=DOC):
     lines=raw.strip().splitlines(); out=[]; i=0
@@ -49,7 +50,7 @@ def md(raw, origin=DOC):
             while i<len(lines) and lines[i].strip().startswith('|'):
                 group.append([x.strip() for x in lines[i].strip().strip('|').split('|')]);i+=1
             assert len(group)>=2 and all(len(x)==len(group[0]) for x in group),group
-            out.append(table(group[0],group[2:],origin));continue
+            out.append(table(group[0],group[2:],origin,prose=True));continue
         if re.match(r'(?:- |\d+\. )',line):
             ordered=bool(re.match(r'\d+\. ',line));tag='ol' if ordered else 'ul';items=[]
             while i<len(lines) and re.match(r'\d+\. ' if ordered else r'- ',lines[i].strip()):
@@ -68,6 +69,9 @@ def md(raw, origin=DOC):
     return '\n'.join(out)+'\n'
 
 def write(name,s):
+    if name in {'envoy-intro.html','envoy-implementation.html','cache-intro.html','cache-tradeoffs.html','queue.html'}:
+        labels='约束。|正常执行。|异常执行。|取舍和验证。|异常与反例。|固定版本差异。|推导。|反证。'
+        s=re.sub(r'<p><strong>('+labels+r')</strong>\s*',r'<h3 class="mechanism-heading">\1</h3>\n<p>',s)
     (HERE/name).write_text(s,encoding='utf-8')
 def htmlblock(file):return {'type':'html','file':file}
 def section(id,title,roles,blocks):return dict(id=id,title=title,roles=roles,blocks=blocks)

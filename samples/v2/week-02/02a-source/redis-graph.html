@@ -1,5 +1,5 @@
 <figure class="figure" data-mechanism-figure="d4">
-<h4>图 D4 · Redis 8.12.1：client 运行所有权移交</h4>
+<h3>图 D4 · Redis 8.12.1：client 运行所有权移交</h3>
 <div class="lane-grid">
   <div class="lane"><h4>IOThread · 当前运行者</h4><div class="path-step" data-status="active"><strong>读 / processInputBuffer</strong><p>连接、querybuf、解析状态归当前 owner；残缺包继续接收。</p></div><p class="path-arrow">↓ CLIENT_IO_PENDING_COMMAND</p><div class="path-step" data-status="wait"><strong>enqueuePendingClientsToMainThread</strong><p>禁用读写；摘本地 list，加入待返回名单。</p></div></div>
   <div class="lane"><h4>main · 接回运行权</h4><div class="path-step" data-status="active"><strong>processClientsFromIOThread</strong><p>mutex / list join / notifier 移交；校验禁用状态，running_tid = main。</p></div><p class="path-arrow">↓</p><div class="path-step"><strong>processPendingCommandAndInputBuffer</strong><p>processCommandAndResetClient → processCommand → call → c-&gt;cmd-&gt;proc(c)。</p></div><p class="path-arrow">↓</p><div class="path-step" data-status="success"><strong>执行普通命令 / 数据集</strong><p>按资格调度响应交回 I/O，或继续留 main。</p></div></div>

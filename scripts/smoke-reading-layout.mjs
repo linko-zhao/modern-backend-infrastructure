@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/* V2.1 #11: real Chromium geometry, table readability, keyboard and offline checks. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.MBI_PLAYWRIGHT_MODULE||'playwright-core');
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const url=pathToFileURL(path.join(root,'samples/v2/week-02/02a.html')).href;
+const browser=await chromium.launch({headless:true,...(process.env.MBI_BROWSER_EXECUTABLE?{executablePath:process.env.MBI_BROWSER_EXECUTABLE}:{})});
+const shots=process.env.MBI_SCREENSHOT_DIR;if(shots)fs.mkdirSync(shots,{recursive:true});
+const report={browser:browser.version(),desktop:[],viewports:[],tables:[],limitations:['Chromium only; root font 200%, not comprehensive WCAG certification.']};
+const errors=[],external=[],failed=[];
+function watch(context,page){
+  context.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
+  context.on('requestfailed',r=>failed.push(r.url()));
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+}
+const ctx=await browser.newContext({offline:true,viewport:{width:1440,height:900}});
+const page=await ctx.newPage();watch(ctx,page);
+const toc=page.locator('#lesson-toc'),toggle=page.locator('[data-toc-toggle]');
+const probe=page.locator('#verification-redis-probe').locator('..').locator('.table-scroll').first();
+const prose=page.locator('#envoy .table-scroll[data-table-kind=prose]').first();
+async function settle(){await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));}
+async function open(width,height=900){
+  await page.setViewportSize({width,height});await page.goto('about:blank');await page.goto(url);
+  await page.locator('html[data-lesson-ready=true]').waitFor();await settle();
+}
+async function shot(name){if(shots)await page.screenshot({path:path.join(shots,name+'.png')});}
+async function align(selector){await page.locator(selector).first().evaluate(e=>e.scrollIntoView({block:'start',behavior:'auto'}));await settle();}
+async function geometry(){
+  return page.evaluate(()=>{
+    const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,right:b.right,y:b.y,width:b.width,height:b.height};};
+    const main=document.querySelector('main'),aside=document.querySelector('.toc'),readings=[...main.querySelectorAll(':scope > .reading,:scope > .lesson-section > .reading')];
+    const wideTables=[...main.querySelectorAll('.reading > .table-scroll:has(> table > thead > tr > th:nth-child(5))')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
+    const figures=[...main.querySelectorAll('.reading > .figure')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
+    const headings=[...main.querySelectorAll('h1,h2,h3,h4')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
+    return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize),
+      main:r(main),aside:r(aside),tocOpen:document.querySelector('#lesson-toc').open,gridGap:parseFloat(getComputedStyle(document.querySelector('.lesson-shell')).columnGap)||0,
+      hero:r(document.querySelector('.hero')),reading:readings.map(r),workbench:r(main.querySelector('.workbench')),
+      figures:figures.map(r),wideTables:wideTables.map(r),headings:headings.map(e=>({title:e.textContent.slice(0,60),width:e.clientWidth,scrollWidth:e.scrollWidth})),
+      tocCount:document.querySelectorAll('#lesson-toc nav a').length,semanticHeadings:document.querySelectorAll('h3.mechanism-heading').length,graphHeadings:[...main.querySelectorAll('h3')].filter(e=>/^图 D/.test(e.textContent)).length};
+  });
+}
+function common(g){
+  assert(g.scrollWidth<=g.width+1,'whole-page overflow '+JSON.stringify({width:g.width,scroll:g.scrollWidth,font:g.font}));
+  assert(g.reading.every(r=>r.width<=42*g.font+1),'42rem reading cap');
+  assert(g.workbench.width<=66*g.font+1,'66rem workbench cap');
+  assert(g.headings.every(h=>h.scrollWidth<=h.width+1),'heading overflow '+JSON.stringify(g.headings.filter(h=>h.scrollWidth>h.width+1)));
+  assert.equal(g.tocCount,14,'unchanged navigation ID count');
+}
+const closeTo=(a,b,what,eps=1.1)=>assert(Math.abs(a-b)<=eps,what+' '+a+' vs '+b);
+function desktop(g){
+  common(g);
+  closeTo(g.main.x-g.aside.right,g.gridGap,'directory gap');
+  closeTo(g.aside.width,13*g.font,'directory width');
+  assert(g.main.width<=66*g.font+1);
+  for(const x of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(x.x,g.main.x,'shared left edge');
+  assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table extends toward the right');
+  for(const t of g.wideTables)assert(t.right<=g.main.right+1);
+}
+function centered(g){
+  common(g);
+  const center=g.main.x+g.main.width/2;
+  for(const r of [...g.reading,g.workbench])closeTo(r.x+r.width/2,center,'centered reading/workbench');
+}
+async function tableGeometry(locator){
+ return locator.evaluate(e=>{
+   const t=e.querySelector('table'),headers=[...t.querySelectorAll('thead th')],row=t.querySelector('tbody tr'),cells=[...row.querySelectorAll('td')];
+   const cell=cells[4]||cells[0],range=document.createRange();range.selectNodeContents(cell);
+   const rects=[...range.getClientRects()].filter(x=>x.width&&x.height);
+   return {width:e.clientWidth,scrollWidth:e.scrollWidth,tableWidth:t.getBoundingClientRect().width,minHeader:Math.min(...headers.map(h=>h.getBoundingClientRect().width)),
+     colCount:headers.length,headerWidths:headers.map(h=>h.getBoundingClientRect().width),sample:cell.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size,
+     name:e.getAttribute('aria-label'),role:e.getAttribute('role'),tabIndex:e.tabIndex,hint:getComputedStyle(e,'::before').content};
+ });
+}
+async function keyboardScroll(locator){
+  await locator.evaluate(e=>{e.scrollIntoView({block:'start',behavior:'auto'});e.scrollLeft=0;});await settle();
+  await locator.evaluate(e=>e.focus({preventScroll:true}));await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(()=>document.activeElement.scrollLeft>0,null,{timeout:5000});
+  const m=await locator.evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),header=document.documentElement.dataset.navSticky==='true'?document.querySelector('.topbar').getBoundingClientRect().bottom:0;
+    return {scroll:e.scrollLeft,focus:e.matches(':focus-visible'),outline:s.outlineWidth,top:r.top,left:r.left,right:r.right,header,bodyScroll:document.documentElement.scrollWidth,viewport:innerWidth,scrollX};
+  });
+  assert(m.focus&&parseFloat(m.outline)>=2&&m.left>=5&&m.right<=m.viewport-5&&m.top>=m.header-1,'keyboard focus visible '+JSON.stringify(m));
+  assert(m.bodyScroll<=m.viewport+1&&m.scrollX===0);
+  return m;
+}
+try{
+  for(const width of [1440,1200]){
+    await open(width);
+    let g=await geometry();desktop(g);
+    assert(g.semanticHeadings>=9&&g.graphHeadings>=5,'existing lead labels and graph titles are real H3');
+    await page.locator('#lesson-handout summary').click();await settle();
+    const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left};});
+    assert(h.width<=40*g.font+1&&h.inset>=0&&h.inset<=26,'handout width/inset '+JSON.stringify(h));
+    await page.locator('#lesson-handout summary').click();
+    report.desktop.push({width,aside:g.aside.width,gap:g.gridGap,mainX:g.main.x,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,handout:h});
+    if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
+    await toggle.click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);
+    if(width===1440){await align('#envoy');await shot('desktop-collapsed');}
+    await toggle.click();await settle();desktop(await geometry());
+  }
+  for(const width of [1199,768,767,390,320]){
+    await open(width,width<768?844:900);
+    let g=await geometry();assert(!g.tocOpen);centered(g);
+    // Large evidence/prose tables are readable inside their own scrollport.
+    const p=await tableGeometry(probe),t=await tableGeometry(prose);
+    assert(p.colCount===9&&p.minHeader>=6*g.font-1&&p.lines===1,'numeric cell squeezed '+JSON.stringify(p));
+    assert(t.minHeader>=10*g.font-1,'prose columns too narrow '+JSON.stringify(t));
+    assert(p.name&&p.role==='region'&&p.tabIndex===0&&p.hint.includes('横向滚动'));
+    if(width<=390){
+      assert(p.scrollWidth>p.width&&t.scrollWidth>t.width,'narrow table must scroll locally');
+      const key=await keyboardScroll(probe);
+      await probe.evaluate(e=>{e.scrollLeft=0;});await settle();
+      if(width===390)await shot('mobile-evidence-table');
+      await probe.evaluate(e=>{e.scrollLeft=e.scrollWidth;});await settle();
+      if(width===390)await shot('mobile-evidence-table-right');
+      await keyboardScroll(prose);
+      report.tables.push({width,numeric:p,prose:t,keyboard:key});
+    }
+    report.viewports.push({width,scrollWidth:g.scrollWidth,reading:g.hero.width,workbench:g.workbench.width});
+  }
+  await open(320,720);await page.evaluate(()=>document.documentElement.style.fontSize='200%');await settle();
+  let g=await geometry();common(g);assert.equal(g.font,32);
+  const p=await tableGeometry(probe);assert(p.scrollWidth>p.width&&p.minHeader>=192-1&&p.lines===1);
+  await keyboardScroll(probe);await probe.evaluate(e=>{e.scrollLeft=0;});await settle();await shot('font-200-evidence');
+  // Code remains scrollable and named in the existing disclosures without
+  // altering the original prose, evidence, or model.
+  const pre=page.locator('main pre').first();
+  assert(await pre.count()>0,'expected code/command sample');
+  await pre.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+  await settle();
+  const code=await pre.evaluate(e=>({width:e.clientWidth,scrollWidth:e.scrollWidth,name:e.getAttribute('aria-label'),tabIndex:e.tabIndex}));
+  assert(code.name&&code.tabIndex===0&&code.scrollWidth>code.width,'named local code scroll '+JSON.stringify(code));
+  await keyboardScroll(pre);common(await geometry());
+  report.zoom={width:320,rootFont:32,table:p,code};
+  // No-JS fallback uses the same semantic source, local table and visible hint.
+  const noJS=await browser.newContext({offline:true,javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const np=await noJS.newPage();watch(noJS,np);await np.goto(url+'#verification-redis-probe');
+  const local=np.locator('#verification-redis-probe').locator('..').locator('.table-scroll').first();
+  const ng=await tableGeometry(local);assert(ng.scrollWidth>ng.width&&ng.tabIndex===0&&ng.lines===1);
+  await noJS.close();
+  assert.deepEqual(errors,[],'runtime/console errors');assert.deepEqual(external,[],'external requests');assert.deepEqual(failed,[],'failed resources');
+  console.log('READING LAYOUT REAL BROWSER PASS',JSON.stringify(report));
+  if(shots)fs.writeFileSync(path.join(shots,'reading-layout-check.json'),JSON.stringify(report,null,2)+'\n');
+}catch(e){if(shots){await shot('reading-layout-failure').catch(()=>{});fs.writeFileSync(path.join(shots,'reading-layout-failure.json'),JSON.stringify({message:String(e),geometry:await geometry().catch(()=>null),report},null,2));}throw e;}finally{await browser.close();}

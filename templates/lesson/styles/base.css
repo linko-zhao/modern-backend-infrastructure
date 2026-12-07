@@ -65,6 +65,7 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .hero .meta {margin-bottom:var(--space-2)}
 .lesson-section {margin-block:var(--space-8);scroll-margin-top:var(--space-4)}
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
+.mechanism-heading {margin-block:var(--space-8) var(--space-2)}
 .toc details {margin:0 0 var(--space-4)}
 .toc nav {display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2)}
 .toc {scrollbar-gutter:stable;overflow-wrap:anywhere}
@@ -116,7 +117,12 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .evidence dl div,.metrics div {min-inline-size:0;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
 dt {font-size:var(--font-support);color:var(--text-secondary-tinted)}
 dd {margin:0;color:var(--text-heading);font-size:var(--font-body)}
-.table-scroll {max-width:100%;overflow:auto;margin-block:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-small)}
+.table-scroll {min-inline-size:0;max-inline-size:100%;overflow:auto;margin-block:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-small);overscroll-behavior-inline:contain}
+.table-scroll::before {content:"表格 · 如需查看更多列，可横向滚动";display:block;position:sticky;inset-inline-start:0;padding:var(--space-2) var(--space-3);background:var(--bg-surface);color:var(--text-secondary-tinted);font-size:var(--font-support);border-bottom:1px solid var(--border-default)}
+/* Maintain useful column widths instead of squeezing text into one-character columns.
+   Long symbols can wrap within a column; the table, not the page, may overflow. */
+.table-scroll :is(th,td) {min-inline-size:6rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.table-scroll[data-table-kind=prose] :is(th,td) {min-inline-size:10rem}
 table {width:100%;border-collapse:collapse;font-size:var(--font-support)}
 caption {text-align:left;color:var(--text-primary);padding:var(--space-2)}
 th,td {padding:var(--space-2) var(--space-3);vertical-align:top;text-align:left;border-bottom:1px solid var(--border-default)}
@@ -168,7 +174,14 @@ th {background:var(--bg-subtle);font-weight:600}
  .lesson-shell {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--layout-gap);align-items:start}
  .lesson-shell.toc-open {grid-template-columns:var(--layout-toc) minmax(0,1fr)}
  .lesson-main {grid-column:1/-1}
- .lesson-shell.toc-open .lesson-main {grid-column:2}
+ .lesson-shell.toc-open .lesson-main {grid-column:2;width:100%;max-width:var(--layout-workbench);margin-inline:0}
+ .lesson-shell.toc-open :is(.reading,.workbench,.handout-article) {margin-inline:0}
+ /* Only a direct wide table may extend rightwards to the main-column capacity.
+    Nested disclosures/evidence/workbench tables stay in their own containers. */
+ @supports (width:1cqi) and selector(:has(*)) {
+  .lesson-shell.toc-open .lesson-main {container-type:inline-size}
+  .lesson-shell.toc-open .reading > .table-scroll:has(> table > thead > tr > th:nth-child(5)) {inline-size:min(100cqi,var(--layout-workbench));max-inline-size:none}
+ }
  .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
  .toc {align-self:start}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:sticky;inset-block-start:calc(var(--topbar-height,0px) + var(--space-4));max-block-size:calc(100dvh - var(--topbar-height,0px) - var(--space-4) - var(--space-16));overflow-y:auto;overscroll-behavior-y:contain;padding:var(--space-1)}

@@ -1,5 +1,5 @@
 <figure class="figure" data-mechanism-figure="d5">
-<h4>图 D5 · Valkey 9.2.1：I/O 任务与结果队列</h4>
+<h3>图 D5 · Valkey 9.2.1：I/O 任务与结果队列</h3>
 <div class="lane"><h4>main · trySendReadToIOThreads</h4><div class="path-step" data-status="active"><strong>IDLE → PENDING_IO</strong><p>查资格与当前读写状态；延迟 transport 更新。</p></div><div class="path-step" data-status="error"><strong>不适用 / inbox 满</strong><p>恢复状态，回 main 读；已有在途 I/O 不重复读取。</p></div></div>
 <p class="path-arrow">↓ 合格：按 job priority 投入共享 SPMC inbox</p>
 <div class="lane-grid"><div class="lane"><h4>worker A</h4><div class="path-step" data-status="active"><strong>读 / 解析 / 准备</strong><p>ioThreadReadQueryFromClient</p></div></div><div class="lane"><h4>worker B</h4><div class="path-step" data-status="active"><strong>读 / 解析 / 准备</strong><p>指定线程另有 private inbox。</p></div></div></div>

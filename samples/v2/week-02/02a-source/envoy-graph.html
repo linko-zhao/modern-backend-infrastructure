@@ -1,5 +1,5 @@
 <figure class="figure" data-mechanism-figure="d2">
-<h4>图 D2 · 空闲槽为什么不能直接借用？</h4>
+<h3>图 D2 · 空闲槽为什么不能直接借用？</h3>
 <div class="lane-grid">
   <div class="lane"><h4>Worker 1 · 当前下游连接 A</h4>
     <div class="path-step" data-status="active"><strong>本地 host + pool key</strong><p>连接生命周期绑定此 worker；所有者为本线程。</p></div>
@@ -18,7 +18,7 @@
 <figcaption>虚线框＝线程所有权；实线突出当前对象；有等待的槽为虚线粗框且有文字标记。示意正常 H1/H2 路径，证据 E01–E03、E06、E08。</figcaption>
 </figure>
 <figure class="figure" data-mechanism-figure="d3">
-<h4>图 D3 · newStreamImpl 的分配、等待和拒绝</h4>
+<h3>图 D3 · newStreamImpl 的分配、等待和拒绝</h3>
 <div class="path-step" data-status="active"><strong>新请求：有 ready client 吗？</strong><p>HttpConnPoolImplBase 进入 newStreamImpl，先查本地 ready 列表。</p></div>
 <p class="path-arrow">↓ 两种分支</p>
 <div class="lane-grid">

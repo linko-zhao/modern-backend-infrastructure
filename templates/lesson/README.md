@@ -138,3 +138,7 @@ GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构�
 - `reflection` block：`{workbench,filename,checks}`，三个控件区为自检、个人反证和真实运行引用；模型 `reviewText({config,snapshot,complete,prediction,saved,checks,note,run})` 返回 Markdown 字符串，用户点击后本地下载、无网络，不认证手填引用。领域格式由模型负责，不将订单统计写入公共运行时。
 
 样板专用的构建和回归命令见 [02A source README](../../samples/v2/week-02/02a-source/README.md)，浏览器 smoke 使用 `--02a`。结构化 lane、resource、slot 和 meter 图示使用共同 token，不复制配色表。
+
+### 阅读版式与宽表（#11）
+
+宽屏目录展开时公共阅读栏、工作台与必要宽表共享左轴，收起/窄屏居中。保留 42rem 阅读、40rem 讲义、66rem 宽幅上限；普通正文不强制卡片化。表格放入 `<div class="table-scroll" role="region" tabindex="0" aria-label="具体表名，可横向滚动">`，使用原生表头和单元格；可为长解释表设置 `data-table-kind="prose"`，列宽与可见横向滚动提示由公共 CSS 提供。代码使用带可访问名称与 tabindex 的 pre。无需修改领域模型或额外运行时，禁止把内容压成逐字换行或让整个页面横向滚动。

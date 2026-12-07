@@ -12,6 +12,7 @@ on:
       - 'scripts/test-02a.mjs'
       - 'scripts/smoke-lesson.mjs'
       - 'scripts/smoke-navigation.mjs'
+      - 'scripts/smoke-reading-layout.mjs'
       - 'scripts/smoke-v2-release.mjs'
       - 'scripts/test-release-index.py'
       - 'index.html'
@@ -69,6 +70,7 @@ jobs:
       - name: Real browser offline and interaction smoke
         id: browser
         run: |
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/reading-layout" node scripts/smoke-reading-layout.mjs
           MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/navigation" node scripts/smoke-navigation.mjs
           MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
           node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo

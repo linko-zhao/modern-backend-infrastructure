@@ -330,7 +330,7 @@ body {
 
 - 场景单选用原生 radio 或 button + `aria-pressed`，带可见组选项名；当前用浅底 + 深边/勾/文本，其他状态仍可辨。组项多时换行或使用带 label 的 select，不能压缩字号。
 - 「引导 / 自由实验」切换采用清晰双选模式；需要展示不同面板的 Tab 使用正确的 tablist/tab/tabpanel、aria-selected 与标签关联，支持方向键/Home/End 和 Tab 离开；简单二选优先原生 radio 或可访问按钮。面板隐藏时其控件不进入焦点顺序。所有选中信息不依赖颜色。
-- 目录、普通折叠及章节导航用原生 links/details/button；箭头或展开符号＋真实文本，以 aria-expanded/aria-controls 或原生语义表达状态，点击/Enter/Space（适用原生控件）有效。常驻导航、当前锚点及响应式降级按 §4.3，不额外复制一套菜单。
+- 目录、普通折叠及章节导航用原生 links/details/button；箭头或展开符号＋真实文本，以 aria-expanded/aria-controls 或原生语义表达状态，点击/Enter/Space（适用原生控件）有效。常驻导航、当前锚点及响应式降级按 §4.3，不额外复制一套菜单。必要 H3 由作者显式使用稳定唯一 ID 与 `data-toc` 标记（见 [模板说明](templates/lesson/README.md)），构建时生成原生链接，不从折叠内容提取。
 - 模式或章节跳转不无故重置模型；有状态改变必须即时说明影响。切换模式后焦点可继续操作新面板，不跳到页首。
 
 ### 5.3 折叠、文字版讲义、源码与自测

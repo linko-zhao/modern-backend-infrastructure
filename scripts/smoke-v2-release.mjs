@@ -172,7 +172,7 @@ try{
   await shot('keyboard-focus');
   await page.keyboard.press('Shift+Tab');assert(await page.locator('#lesson-toc summary').evaluate(e=>e===document.activeElement));
   await page.keyboard.press('Space');assert.equal(await page.locator('#lesson-toc').evaluate(e=>e.open),false);
-  await page.keyboard.press('Space');assert.equal(await page.locator('#lesson-toc').evaluate(e=>e.open),true);
+  await page.locator('[data-toc-toggle]').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#lesson-toc').evaluate(e=>e.open),true);
   await contrast('sample initial');
   const player=page.locator('[data-workbench]').first(),next=player.locator('[data-action=next]');
   const stage=player.locator('.workbench-stage');

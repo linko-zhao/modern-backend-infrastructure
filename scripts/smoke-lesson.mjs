@@ -193,7 +193,7 @@ try{
   if(await source.count()){await source.locator('summary').click();exact(await source.evaluate(e=>e.open),true,'source details');await source.locator('summary').click();}
   await page.locator('#lesson-toc summary').click();
   exact(await page.locator('#lesson-toc').evaluate(e=>e.open),false,'TOC collapse');
-  await page.locator('#lesson-toc summary').click();
+  await page.locator('[data-toc-toggle]').click();
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>!document.querySelector('#lesson-toc').open);
   await noOverflow(page,'390px');
   if(lesson02a){

@@ -47,6 +47,9 @@ class Lesson(HTMLParser):
         self.roles = set()
         self.workbenches = []
         self.handout = False
+        self.details_depth = 0
+        self.toc_headings = collections.Counter()
+        self.toc_children = collections.Counter()
         self.lang = None
         self.charset = None
         self.csp = None
@@ -126,7 +129,16 @@ class Lesson(HTMLParser):
             roles = set(a['data-section-roles'].split())
             self.check(bool(roles) and roles <= ROLES, 'Unknown section semantic roles')
             self.roles.update(roles)
+        if 'data-toc' in a:
+            self.check(tag == 'h3' and re.fullmatch(r'[a-z][a-z0-9-]*', a.get('id', '')) and self.details_depth == 0,
+                       'TOC H3 needs a stable ID and must be outside disclosures')
+            self.toc_headings[a.get('id')] += 1
+        if 'data-toc-parent' in a:
+            self.check(tag == 'a' and (a.get('href') or '').startswith('#'), 'TOC child needs a same-file anchor')
+            self.refs.append('#' + a['data-toc-parent'])
+            self.toc_children[(a.get('href') or '')[1:]] += 1
         if tag == 'details':
+            self.details_depth += 1
             if a.get('id') == 'lesson-handout':
                 self.handout = True
                 self.check('data-handout' in a and 'open' not in a, 'Handout must default closed')
@@ -155,6 +167,8 @@ class Lesson(HTMLParser):
             self.raw.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "details":
+            self.details_depth -= 1
         if self.capture and self.capture[0] == tag:
             kind, attrs = self.capture
             raw = ''.join(self.raw)
@@ -176,6 +190,8 @@ class Lesson(HTMLParser):
 
     def finish(self, design):
         self.check(not self.capture, 'Unclosed script/style')
+        self.check(self.toc_headings == self.toc_children, 'TOC H3 entries must match marked headings exactly')
+        self.check(all(n == 1 for n in self.toc_children.values()), 'Duplicate TOC child entry')
         for ident, n in self.ids.items():
             self.check(n == 1, 'Duplicate id: '+ident)
         for ref in self.refs:

@@ -134,7 +134,7 @@
   --layout-gutter-compact: 1rem;
 }
 /* Shared presentation. Color and size tokens come directly from design.md at build time. */
-html {font-size:100%;scroll-behavior:auto}
+html {font-size:100%;scroll-behavior:auto;scroll-padding-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
 *,*::before,*::after {box-sizing:border-box}
 body {margin:0;background:var(--bg-page);color:var(--text-primary);font:var(--weight-regular) var(--font-body)/var(--leading-body) var(--font-text);overflow-wrap:anywhere}
 [hidden] {display:none!important}
@@ -177,10 +177,20 @@ code {font-size:0.9em}
 pre {padding:var(--space-3);margin:var(--space-3) 0;background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-small);font-size:var(--font-support);line-height:1.6;overflow:auto;white-space:pre;max-width:100%;overflow-wrap:normal}
 pre code {font-size:inherit}
 .skip-link {position:absolute;left:var(--space-4);top:var(--space-2);transform:translateY(-200%);background:var(--bg-surface);padding:var(--space-3);z-index:2}
-.skip-link:focus {transform:none}
+.skip-link:focus {position:fixed;transform:none;z-index:30}
 .topbar {background:var(--bg-surface);border-bottom:1px solid var(--border-default)}
 .topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-2) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2)}
-.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;min-inline-size:0;max-inline-size:100%}
+.topbar-current {display:flex;flex-wrap:wrap;flex:1 1 20rem;min-inline-size:0;align-items:center;gap:var(--space-2)}
+.current-location {display:flex;align-items:baseline;gap:var(--space-2);min-inline-size:0;flex:1 1 9rem}
+.current-location .support {flex:none}
+[data-current-title] {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-heading);font-size:var(--font-support);font-weight:var(--weight-medium)}
+[data-toc-toggle] {flex:none;white-space:nowrap}
+html[data-nav-sticky=true] .topbar {position:sticky;inset-block-start:0;z-index:20}
+html[data-nav-ready=true] .lesson-section,html[data-nav-ready=true] h3[data-toc],html[data-nav-ready=true] #lesson-handout {scroll-margin-block-start:0}
+.toc nav a[data-toc-parent] {padding-inline-start:var(--space-6);font-weight:var(--weight-regular)}
+.toc nav a[data-current-parent] {font-weight:var(--weight-medium);border-inline-start-color:var(--control-border)}
+.toc nav a[data-toc-parent][aria-current=location] {font-weight:var(--weight-medium)}
 .topbar a,.toc nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
 .lesson-shell {width:100%;max-width:var(--layout-max);padding:var(--space-4) var(--layout-gutter-compact) var(--space-16);margin:auto}
 .lesson-main,.reading,.workbench,.workbench-main,.workbench-evidence,.toc {min-inline-size:0}
@@ -191,6 +201,8 @@ pre code {font-size:inherit}
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
 .toc details {margin:0 0 var(--space-4)}
 .toc nav {display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2)}
+.toc {scrollbar-gutter:stable;overflow-wrap:anywhere}
+.toc summary {margin:0 var(--space-2)}
 .toc nav a {font-size:var(--font-support);line-height:1.4;color:var(--text-primary);text-decoration:none;border-left:2px solid transparent}
 .toc nav a[aria-current=location] {border-left-color:var(--text-heading);background:var(--bg-hover);font-weight:var(--weight-medium);text-decoration:underline}
 .toc nav a:hover {background:var(--bg-hover)}
@@ -293,8 +305,18 @@ th {background:var(--bg-subtle);font-weight:600}
  .lesson-shell.toc-open .lesson-main {grid-column:2}
  .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
  .toc {align-self:start}
+ html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:sticky;inset-block-start:calc(var(--topbar-height,0px) + var(--space-4));max-block-size:calc(100dvh - var(--topbar-height,0px) - 2 * var(--space-4));overflow-y:auto;overscroll-behavior-y:contain;padding:var(--space-1)}
+ html[data-nav-ready=true] .lesson-shell:not(.toc-open) .toc {display:none}
  .lesson-section {margin-block:var(--space-12)}
  .workbench {padding:var(--space-6)}
+}
+@media (width < 75rem) {
+ .topbar-inner {gap:var(--space-1) var(--space-2)}
+ .topbar-current {flex-basis:100%}
+ .topbar-brand,.topbar-links {gap:var(--space-2)}
+ html[data-nav-ready=true] .lesson-shell:not(.toc-open) .toc {display:none}
+ html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:fixed;inset-block-start:var(--topbar-height);inset-inline:var(--layout-gutter-compact);z-index:21;max-block-size:calc(100dvh - var(--topbar-height) - var(--space-4));overflow-y:auto;overscroll-behavior-y:contain;background:var(--bg-page);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-1)}
+ html[data-nav-sticky=true] .lesson-shell.toc-open .toc details {margin:0}
 }
 @media (max-width:30rem) {
  .flow {display:grid}
@@ -350,13 +372,17 @@ th {background:var(--bg-subtle);font-weight:600}
       <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
       <a href="#review">理解验收</a>
     </nav>
+    <div class="topbar-current" data-current-row hidden>
+      <span class="current-location"><span class="support">当前章节</span> <span data-current-title></span></span>
+      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true">章节目录</button>
+    </div>
   </div>
 </header>
 <div class="lesson-shell toc-open" data-shell>
   <aside class="toc" aria-label="章节目录">
     <details id="lesson-toc" open>
       <summary>章节目录</summary>
-      <nav aria-label="本课章节"><a href="#guide">导读 · 从现象到三个假设</a><a href="#system">系统定位 · 等待如何传播</a><a href="#envoy">机制一 · 连接池不是全局连接表</a><a href="#cache">机制二 · 网络并行与命令串行</a><a href="#redis">Redis · client 所有权交接</a><a href="#valkey">Valkey · I/O job 与结果队列</a><a href="#queue">机制三 · 容量、余量与尾延迟</a><a href="#experiment">机制工作台 · 预测、观察、对照</a><a href="#verification">工程证据与设计取舍</a><a href="#review">理解验收 · 先复述，再核对</a><a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a></nav>
+      <nav aria-label="本课章节"><a href="#guide">导读 · 从现象到三个假设</a><a href="#guide-learning-path" data-toc-parent="guide">学习路径与产出 · 约 50–65 分钟</a><a href="#system">系统定位 · 等待如何传播</a><a href="#envoy">机制一 · 连接池不是全局连接表</a><a href="#cache">机制二 · 网络并行与命令串行</a><a href="#redis">Redis · client 所有权交接</a><a href="#valkey">Valkey · I/O job 与结果队列</a><a href="#queue">机制三 · 容量、余量与尾延迟</a><a href="#experiment">机制工作台 · 预测、观察、对照</a><a href="#verification">工程证据与设计取舍</a><a href="#verification-redis-probe" data-toc-parent="verification">真实证据一 · Redis：一个慢命令会影响另一个连接吗？</a><a href="#verification-valkey-case" data-toc-parent="verification">真实证据二 · 公开 Valkey 案例：线程越多一定越快吗？</a><a href="#review">理解验收 · 先复述，再核对</a><a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a></nav>
     </details>
   </aside>
   <main id="main-content" class="lesson-main" tabindex="-1">
@@ -367,7 +393,7 @@ th {background:var(--bg-subtle);font-weight:600}
     </div>
     <section class="lesson-section" id="guide" data-section-roles="guide"><div class="reading"><h2>导读 · 从现象到三个假设</h2></div><div class="reading"><p>同样查询已缓存的订单，不同客户端时快时慢；CPU 总利用率仍不高。第一反应可能是加机器、提高连接数，或让缓存开启更多 I/O 线程。但请求必须依次取得资源，每个阶段有不同的所有者、容量和排队规则。<strong>只要必经的一个局部资源没有余量，端到端尾延迟就可以失控。</strong></p>
 <p>回想 01A：超时只是客户端到截止时间还没收到可接受响应，不能证明服务端没有执行（K01）。今天不讨论写入和重试算法，而是追踪正常 cache hit 的读路径，找到等待从何而来（K02）。最终要能把“CPU 不高但 p99 高”拆成三个可证伪的假设，而不是凭一张 CPU 图决定扩容。</p>
-<h3>学习路径与产出 · 约 50–65 分钟</h3>
+<h3 id="guide-learning-path" data-toc>学习路径与产出 · 约 50–65 分钟</h3>
 <ol><li>读懂三层资源归属与容量，复述正常、等待及拒绝路径（约 25 分钟）。</li><li>用相同到达率、单变量完成三组模型对照（约 15–20 分钟）。</li><li>读真实探针与公开实验，选择一个指标与可推翻结论的反证；完成诊断卡（约 10–20 分钟）。</li></ol>
 <p class="support">前置 K01 截止时间 / 结果未知；本课 K02 排队与饱和；承接 K03 资源争用、K04 背压。无需先操作高级参数。可直接阅读 <a href="#lesson-handout" data-open-details="lesson-handout">独立讲义</a>。</p></div></section>
 <section class="lesson-section" id="system" data-section-roles="system"><div class="reading"><h2>系统定位 · 等待如何传播</h2></div><div class="reading"><figure class="figure" data-system-map>
@@ -559,11 +585,11 @@ th {background:var(--bg-subtle);font-weight:600}
 <p>#7 已细化可运行的证据方案；现有 W01 labs 不是 02B cache-read 服务，不假装已有 GET/cache 接口。建议固定版本、镜像 digest、worker/CPU quota、连接与 payload/key 分布、命中率、deadline；预热 10s、测量 30s、排空，重复至少 2 次。保持 open-loop 计划发压，记录实际到达与客户端调度落后；按基线容量阶梯 50/80/100/120% 独立测量，静态启动对照；补充隔离环境的有限 Lua/PING 探针（闭环只说明干扰窗口）。按请求 ID 对账响应及 MySQL 真值、回源数，确认读实验不发生业务写入，恢复配置与数据。未执行时只标为待验证。</p>
 <p>以下真实资料呈现与模型独立。先看数据，再展开解释；不能把改变模型参数当作重新执行真实实验。</p></div>
 <div class="reading"><div class="evidence" data-evidence-level="L1"><div class="evidence-header"><span class="badge tone-architecture">L1 教学模拟</span><span class="badge">教学模拟</span><span class="meta">L1-02A</span></div><p>先用模型证伪资源假设：p99 只含按时成功，截止/拒绝和成功样本数另计。</p><dl><div><dt>状态</dt><dd>144 组合及 9 关键场景回归；不是实测</dd></div><div><dt>单位</dt><dd>ms / 条；等间隔开环教学抽象</dd></div></dl></div></div>
-<div class="reading"><h3>真实证据一 · Redis：一个慢命令会影响另一个连接吗？</h3><p>先预测：单个短暂干扰是否足以让整轮 p99 明显变化？比较三类窗口，先看最大值与重叠样本，再看 p99、成功样本和失败。</p><div class="table-scroll" role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr><th scope="col">重复</th><th scope="col">窗口</th><th scope="col">成功 / 尝试</th><th scope="col">超时 / 其他错误</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th><th scope="col">max ms</th><th scope="col">EVAL μs</th><th scope="col">相交数 / max ms</th></tr></thead><tbody><tr><td>1</td><td>基线</td><td>591 / 591</td><td>0 / 0</td><td>0.107</td><td>0.131</td><td>0.412</td><td>—</td><td>0 / —</td></tr><tr><td>1</td><td>注入</td><td>590 / 590</td><td>0 / 0</td><td>0.113</td><td>0.138</td><td>8.467</td><td>14929</td><td>1 / 8.467</td></tr><tr><td>1</td><td>恢复</td><td>591 / 591</td><td>0 / 0</td><td>0.101</td><td>0.115</td><td>0.129</td><td>—</td><td>0 / —</td></tr><tr><td>2</td><td>基线</td><td>591 / 591</td><td>0 / 0</td><td>0.102</td><td>0.115</td><td>0.157</td><td>—</td><td>0 / —</td></tr><tr><td>2</td><td>注入</td><td>590 / 590</td><td>0 / 0</td><td>0.101</td><td>0.117</td><td>9.866</td><td>14878</td><td>1 / 9.866</td></tr><tr><td>2</td><td>恢复</td><td>591 / 591</td><td>0 / 0</td><td>0.104</td><td>0.133</td><td>0.160</td><td>—</td><td>0 / —</td></tr></tbody></table></div><details><summary>揭示诊断与结论边界</summary><div class="details-content"><p>两个注入窗口都只有一个相交 PING，且刚好是本轮最大 RTT；恢复后下降，支持局部干扰。第 2 轮 recovery p99 反而高于 slow；1 个尖峰占 590 样本不到 1%，nearest rank p99 不一定反映。这不是端到端订单 p99，也不是证明固定负载吞吐或普通命令队列长度。</p><p>全部 3,544 次成功，0 超时、0 其他错误。没有 HTTP 请求或真实订单，因此拒绝与业务真值不适用，不能填为零。EVAL SLOWLOG 是执行范围，PING 相交是客户端区间，不证明精确跨进程时序。</p></div></details></div>
+<div class="reading"><h3 id="verification-redis-probe" data-toc>真实证据一 · Redis：一个慢命令会影响另一个连接吗？</h3><p>先预测：单个短暂干扰是否足以让整轮 p99 明显变化？比较三类窗口，先看最大值与重叠样本，再看 p99、成功样本和失败。</p><div class="table-scroll" role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr><th scope="col">重复</th><th scope="col">窗口</th><th scope="col">成功 / 尝试</th><th scope="col">超时 / 其他错误</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th><th scope="col">max ms</th><th scope="col">EVAL μs</th><th scope="col">相交数 / max ms</th></tr></thead><tbody><tr><td>1</td><td>基线</td><td>591 / 591</td><td>0 / 0</td><td>0.107</td><td>0.131</td><td>0.412</td><td>—</td><td>0 / —</td></tr><tr><td>1</td><td>注入</td><td>590 / 590</td><td>0 / 0</td><td>0.113</td><td>0.138</td><td>8.467</td><td>14929</td><td>1 / 8.467</td></tr><tr><td>1</td><td>恢复</td><td>591 / 591</td><td>0 / 0</td><td>0.101</td><td>0.115</td><td>0.129</td><td>—</td><td>0 / —</td></tr><tr><td>2</td><td>基线</td><td>591 / 591</td><td>0 / 0</td><td>0.102</td><td>0.115</td><td>0.157</td><td>—</td><td>0 / —</td></tr><tr><td>2</td><td>注入</td><td>590 / 590</td><td>0 / 0</td><td>0.101</td><td>0.117</td><td>9.866</td><td>14878</td><td>1 / 9.866</td></tr><tr><td>2</td><td>恢复</td><td>591 / 591</td><td>0 / 0</td><td>0.104</td><td>0.133</td><td>0.160</td><td>—</td><td>0 / —</td></tr></tbody></table></div><details><summary>揭示诊断与结论边界</summary><div class="details-content"><p>两个注入窗口都只有一个相交 PING，且刚好是本轮最大 RTT；恢复后下降，支持局部干扰。第 2 轮 recovery p99 反而高于 slow；1 个尖峰占 590 样本不到 1%，nearest rank p99 不一定反映。这不是端到端订单 p99，也不是证明固定负载吞吐或普通命令队列长度。</p><p>全部 3,544 次成功，0 超时、0 其他错误。没有 HTTP 请求或真实订单，因此拒绝与业务真值不适用，不能填为零。EVAL SLOWLOG 是执行范围，PING 相交是客户端区间，不证明精确跨进程时序。</p></div></details></div>
 <div class="reading"><div class="evidence" data-evidence-level="L2"><div class="evidence-header"><span class="badge tone-extension">L2 真实证据</span><span class="badge">CI 原始观测（局部）</span><span class="meta">L2-CI-REDIS-SLOW</span></div><p>已取得真实 Redis 探针；闭环 PING，不代表完整订单链路。</p><dl><div><dt>来源</dt><dd>GitHub Actions 47611386275 · attempt 1 · 2026-12-06</dd></div><div><dt>run_id</dt><dd>mbi-02a-d3599daed45b025a</dd></div><div><dt>版本</dt><dd>Redis 8.12.1 / io-threads=1</dd></div><div><dt>隔离</dt><dd>4 逻辑核 runner / 2 CPU quota / 512 MiB 容器</dd></div><div><dt>原始记录</dt><dd>6 窗口；3544 次 PING；与原始 artifact 字节一致</dd></div></dl><details id="verification-block-4-data" ><summary>原始记录 / 数据说明</summary><div class="details-content"><p><strong>证据 ID：L2-CI-REDIS-SLOW；L3-CI-REDIS-SLOW。</strong> 同一真实运行，L3 为执行活动，L2 为随后离线诊断，不重复计作两次实验。</p>
 <ul><li><a href="https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47611386275" rel="noopener noreferrer">GitHub Actions 原运行</a>，workflow 结果 success；attempt 1，触发 SHA <a href="https://github.com/linko-zhao/modern-backend-infrastructure/commit/c4235e2285126036fcba0ec16b65d25a1de0eafaf3bb6b459f82529afcd453d0" rel="noopener noreferrer">c4235e2</a>，run_id <code>mbi-02a-d3599daed45b025a</code>。GitHub Actions 是 CI 隔离 Linux 实例，不是用户 Mac 本机或生产。</li><li><a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/manifest.json" rel="noopener noreferrer">原始 manifest</a> 记录开始/结束 UTC 05:06:05.222263 / 05:06:49.770540，对应北京时间 13:06:05–13:06:49；Ubuntu runner Linux x86_64，4 个逻辑核、AMD EPYC 9V45，16,367,500 KiB 主机内存；容器实际 2 CPU quota / 512 MiB / pids-limit 128。</li><li>实际 Redis 8.12.1、epoll、linux/amd64。repo digest <code>redis@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96</code>；本地 image ID <code>sha256:e59656e23f07f7d1326902626a6851094b10283e2e4235dd4e93fdc11588d3c9</code>。Redis reported git SHA <code>00000000</code>，不能证明镜像从 #6 源码 commit 构建。配置实际读取 io-threads=1、save=&quot;&quot;、appendonly=no、slowlog threshold=1000 μs、max len=128。</li><li>6s 闭环 PING，每次回包后间隔 10ms、3s socket timeout，slow 在 ~1s 从独立连接有限 EVAL。基线/故障/恢复两组独立观察窗口、同一空实例；不是六台机器/六次重新部署，也不是恒定到达率。脚本回包必须是 12500002500000。无业务 API/订单数据库。不运行生产数据。</li><li>从该运行 artifact 下载 <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/summary.json" rel="noopener noreferrer">summary.json</a> 与六个逐请求、EVAL、SLOWLOG、INFO CPU/COMMANDSTATS/stats、DBSIZE 原始文件：第 1 轮 <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r1-baseline.json" rel="noopener noreferrer">baseline</a> / <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r1-slow.json" rel="noopener noreferrer">slow</a> / <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r1-recovery.json" rel="noopener noreferrer">recovery</a>；第 2 轮 <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r2-baseline.json" rel="noopener noreferrer">baseline</a> / <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r2-slow.json" rel="noopener noreferrer">slow</a> / <a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/47611386275/r2-recovery.json" rel="noopener noreferrer">recovery</a>。下载原始字节未修改，manifest 哈希独立核对。短期 CI artifact 可能过期，保留完整文件在仓库。</li><li>清理：manifest 记录 attempted=true 与 confirmed_absent=true，验证本轮随机名称容器已不存在；空 keyspace 前后均为 0，有限 EVAL 不写 key、PING 均 PONG。镜像不删除；runner 生命周期结束。不是订单真值对账。</li></ul>
 <p>7 个文件哈希和统计复算已核对，但哈希非来源认证。实际工作流状态、触发 SHA 与 artifact 另有核对。</p></div></details></div></div>
-<div class="reading"><h3>真实证据二 · 公开 Valkey 案例：线程越多一定越快吗？</h3><p>四核 CM4 服务端，另一 CM4 生成负载。固定列出的请求参数：SET/GET 各计划 1000 万次、pipeline 16、benchmark 线程 5；作者展示两种 I/O 线程数的结果。</p><div class="table-scroll" role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr><th scope="col">配置 io-threads</th><th scope="col">命令</th><th scope="col">作者报告 req/s</th><th scope="col">作者报告 p50 ms</th><th scope="col">p99</th></tr></thead><tbody><tr><td>5</td><td>SET</td><td>345494.75</td><td>0.911</td><td>未公开</td></tr><tr><td>5</td><td>GET</td><td>327858.09</td><td>0.879</td><td>未公开</td></tr><tr><td>2</td><td>SET</td><td>609050.44</td><td>0.831</td><td>未公开</td></tr><tr><td>2</td><td>GET</td><td>521186.22</td><td>0.719</td><td>未公开</td></tr></tbody></table></div><details><summary>揭示反证与缺口</summary><div class="details-content"><p>5→2 的报告吞吐更高，与作者关于线程超额竞争的解释一致，但没有独立复现、重复波动、真实二进制版本、镜像 digest、样本和失败数。前一组单线程请求数不同，不能作严格单变量。不是本课 9.2.1 或本机实测；缺失 p99 不从 p50 推算。用它构造你自己的反证，而不是为生产设置线程数。</p></div></details></div>
+<div class="reading"><h3 id="verification-valkey-case" data-toc>真实证据二 · 公开 Valkey 案例：线程越多一定越快吗？</h3><p>四核 CM4 服务端，另一 CM4 生成负载。固定列出的请求参数：SET/GET 各计划 1000 万次、pipeline 16、benchmark 线程 5；作者展示两种 I/O 线程数的结果。</p><div class="table-scroll" role="region" tabindex="0" aria-label="数据或对象对照表，可横向滚动"><table><thead><tr><th scope="col">配置 io-threads</th><th scope="col">命令</th><th scope="col">作者报告 req/s</th><th scope="col">作者报告 p50 ms</th><th scope="col">p99</th></tr></thead><tbody><tr><td>5</td><td>SET</td><td>345494.75</td><td>0.911</td><td>未公开</td></tr><tr><td>5</td><td>GET</td><td>327858.09</td><td>0.879</td><td>未公开</td></tr><tr><td>2</td><td>SET</td><td>609050.44</td><td>0.831</td><td>未公开</td></tr><tr><td>2</td><td>GET</td><td>521186.22</td><td>0.719</td><td>未公开</td></tr></tbody></table></div><details><summary>揭示反证与缺口</summary><div class="details-content"><p>5→2 的报告吞吐更高，与作者关于线程超额竞争的解释一致，但没有独立复现、重复波动、真实二进制版本、镜像 digest、样本和失败数。前一组单线程请求数不同，不能作严格单变量。不是本课 9.2.1 或本机实测；缺失 p99 不从 p50 推算。用它构造你自己的反证，而不是为生产设置线程数。</p></div></details></div>
 <div class="reading"><div class="evidence" data-evidence-level="L2"><div class="evidence-header"><span class="badge tone-extension">L2 真实证据</span><span class="badge">公开作者报告（不完整）</span><span class="meta">L2-PUBLIC-VALKEY-CM4</span></div><p>Valkey 官方博客作者的基准输出；不是本仓 CI 或本机实测。</p><dl><div><dt>作者 / 日期</dt><dd>David Tippett · 2024-11-21</dd></div><div><dt>环境</dt><dd>两台 CM4；server 四核、8GB；镜像 latest</dd></div><div><dt>未公开</dt><dd>精确版本/digest、run_id、p99、失败数、重复波动</dd></div></dl><details id="verification-block-6-data" ><summary>原始记录 / 数据说明</summary><div class="details-content"><ul><li><a href="https://valkey.io/blog/testing-the-limits/" rel="noopener noreferrer">Pushing the limits of Valkey on a Raspberry Pi</a> · David Tippett · 2024-11-21</li><li>原文章节：The test environment / Setting up our environment / Adding IO Threading。镜像 tag 为 valkey/valkey:latest，实际版本不详；作者的设备及实验不构成本地复现。</li><li><a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/f6002f7785d8cf6b18aba45ea8954e2df62f491f7e5db27ae3e5ca9af33f2b45/docs/v2/02a/evidence/runs/valkey-public-cm4.json" rel="noopener noreferrer">课内归档公开案例元数据</a></li></ul>
 </div></details></div></div>
 <div class="reading"><div class="evidence" data-evidence-level="L3"><div class="evidence-header"><span class="badge tone-practice">L3 本地复现</span><span class="badge">已执行局部 / 全链路待复现</span><span class="meta">L3-CI-REDIS-SLOW</span></div><p>课程 CI 执行过同一探针，不能替代学习者复现。完整 GET/cache 链路尚未实现，W01 只写入与 healthz。</p><dl><div><dt>局部</dt><dd>Redis 空实例，DBSIZE 0 → 0；容器确认移除</dd></div><div><dt>学员</dt><dd>待复现：独立环境运行 probe.py，保留 manifest 与原始记录</dd></div><div><dt>全链路</dt><dd>待 W02B：POOL / IO / SLOW / SLOW-IO；10s 预热 + 30s 窗口；至少 2 轮</dd></div></dl></div></div>
@@ -840,36 +866,183 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
   }
 
   function initNavigation() {
-    const shell=$(document,'[data-shell]'),toc=$(document,'#lesson-toc');
+    const html=document.documentElement, shell=$(document,'[data-shell]'), toc=$(document,'#lesson-toc');
+    const topbar=$(document,'.topbar'), aside=$(shell,'.toc'), toggle=$(topbar,'[data-toc-toggle]');
+    const row=$(topbar,'[data-current-row]'), currentTitle=$(row,'[data-current-title]');
     const wide=window.matchMedia('(min-width: 75rem)');
-    const sync=()=>shell.classList.toggle('toc-open',toc.open);
-    toc.open=wide.matches;sync();
-    toc.addEventListener('toggle',sync);
-    wide.addEventListener?.('change',()=>{toc.open=wide.matches;sync();});
-    const links=all(toc,'nav a[href^="#"]');
-    const targets=links.map(a=>({a,node:document.getElementById(a.getAttribute('href').slice(1))})).filter(x=>x.node);
-    function mark(id) {
-      for(const {a,node} of targets) {
-        if(node.id===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+    const targets=all(toc,'nav a[href^="#"]').map(a=>({a,node:document.getElementById(a.hash.slice(1))})).filter(x=>x.node);
+    const byId=new Map(targets.map(t=>[t.node.id,t]));
+    let sticky=false, topHeight=0, readingLine=0, frame=0, selected=null, requested=null, interacting=false;
+    let hashFrame=0;
+    function visible(node) {
+      return !node.closest('[hidden]') && !node.parentElement?.closest('details:not([open])') && node.getClientRects().length>0;
+    }
+    function revealCurrent(force=false) {
+      if(!toc.open||!selected||(!force&&(interacting||aside.contains(document.activeElement))))return;
+      const a=selected.a, r=a.getBoundingClientRect(), b=aside.getBoundingClientRect(), pad=6;
+      // Move ONLY the scrollable directory, never use scrollIntoView on its links.
+      if(aside.scrollHeight>aside.clientHeight+1){
+        if(r.top<b.top+pad)aside.scrollTop+=r.top-b.top-pad;
+        else if(r.bottom>b.bottom-pad)aside.scrollTop+=r.bottom-b.bottom+pad;
       }
     }
-    function markScroll() {
-      let current=targets[0]?.node.id;
-      for(const {node} of targets) if(node.getBoundingClientRect().top<=140)current=node.id;
-      if(current)mark(current);
+    function mark(target) {
+      if(!target)return;
+      if(selected!==target){
+        selected=target;
+        for(const {a,node} of targets){
+          if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+          if(node.id===target.a.dataset.tocParent)a.setAttribute('data-current-parent','');else a.removeAttribute('data-current-parent');
+        }
+        const label=target.a.textContent.trim();
+        currentTitle.textContent=label;
+        currentTitle.title=label; // full label also always exists in the directory
+      }
+      revealCurrent();
     }
-    let raf=0;
-    window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;markScroll();});},{passive:true});
-    for(const {a,node} of targets)a.addEventListener('click',()=>{mark(node.id);if(!wide.matches)toc.open=false;});
-    for(const a of all(document,'[data-open-details]'))a.addEventListener('click',e=>{
-      const panel=document.getElementById(a.dataset.openDetails);
-      if(!panel)return;
-      e.preventDefault();panel.open=true;mark(panel.id);
-      panel.scrollIntoView({block:'start',behavior:'auto'});
-      panel.querySelector('summary')?.focus({preventScroll:true});
-      // No model reset: this is an independent reading path.
+    function measure() {
+      const h=Math.ceil(topbar.getBoundingClientRect().height);
+      // Preserve reading space on very short displays or exceptionally large type.
+      sticky=innerHeight-h>=240;
+      topHeight=sticky?h:0;
+      html.dataset.navSticky=String(sticky);
+      html.style.setProperty('--topbar-height',topHeight+'px');
+      readingLine=topHeight+parseFloat(getComputedStyle(html).fontSize);
+    }
+    function markScroll() {
+      const candidates=targets.filter(t=>visible(t.node));
+      if(!candidates.length)return;
+      if(requested&&Math.abs(scrollY-requested.y)<=2&&visible(requested.target.node)){
+        mark(requested.target);return;
+      }
+      requested=null;
+      let current=candidates[0];
+      for(const t of candidates){
+        if(t.node.getBoundingClientRect().top<=readingLine+2)current=t;
+        else break;
+      }
+      // At the very end, short final sections may never cross the reading line.
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-2){
+        const last=candidates[candidates.length-1];
+        if(last.node.getBoundingClientRect().top<innerHeight)current=last;
+      }
+      mark(current);
+    }
+    function schedule(){
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure();markScroll();});
+    }
+    function sync() {
+      shell.classList.toggle('toc-open',toc.open);
+      toggle.setAttribute('aria-expanded',String(toc.open));
+      if(!toc.open&&aside.contains(document.activeElement))toggle.focus({preventScroll:true});
+      if(toc.open){measure();revealCurrent(true);}
+      schedule();
+    }
+    function setOpen(open) {
+      const hadFocus=aside.contains(document.activeElement);
+      toc.open=open;sync();
+      if(!open&&hadFocus)toggle.focus({preventScroll:true});
+    }
+    function openTarget(node) {
+      // An explicit same-file link can disclose a closed ancestor. This is
+      // navigation only: it does not alter the experiment or reveal answers.
+      const parents=[];
+      for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')parents.unshift(p);
+      for(const d of parents)d.open=true;
+      if(node.tagName==='DETAILS')node.open=true;
+    }
+    function focusTarget(node) {
+      const dest=node.tagName==='DETAILS'?$(node,':scope > summary'):
+        (node.matches('.lesson-section')?$(node,'h2')||node:node);
+      if(!dest.matches('summary, a, button, input, select, textarea, [tabindex]'))dest.tabIndex=-1;
+      dest.focus({preventScroll:true});
+    }
+    function go(node,{focus=false,record=false}={}) {
+      if(!node)return;
+      openTarget(node);
+      if(!wide.matches&&toc.open)setOpen(false);
+      measure();
+      const target=byId.get(node.id);
+      if(record&&location.hash!=='#'+node.id){
+        // Native same-document history semantics, including offline file://.
+        // Do not add entries while scrolling. Fallback if a browser restricts file history.
+        try{history.pushState(null,'','#'+encodeURIComponent(node.id));}
+        catch{location.hash=encodeURIComponent(node.id);}
+      }
+      node.scrollIntoView({block:'start',behavior:'auto'});
+      if(focus)focusTarget(node);
+      if(target){requested={target,y:scrollY};mark(target);}
+      else {requested=null;markScroll();}
+      schedule();
+    }
+    function hashTarget(){
+      try{return document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch{return null;}
+    }
+    function followHistory(){
+      if(hashFrame)cancelAnimationFrame(hashFrame);
+      // Wait for native fragment/history scroll restoration and layout to settle.
+      hashFrame=requestAnimationFrame(()=>{hashFrame=requestAnimationFrame(()=>{
+        hashFrame=0;
+        const node=hashTarget();
+        if(node&&node.id!=='main-content')go(node);
+        else schedule();
+      });});
+    }
+    function navigationClick(e) {
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const a=e.currentTarget;
+      const node=document.getElementById(a.dataset.openDetails||a.hash.slice(1));
+      if(!node)return;
+      e.preventDefault();go(node,{focus:true,record:true});
+    }
+    toc.open=wide.matches;
+    row.hidden=false;
+    html.dataset.navReady='true';
+    measure();sync();
+    toc.addEventListener('toggle',sync);
+    $(toc,'summary').addEventListener('click',e=>{e.preventDefault();setOpen(!toc.open);});
+    toggle.addEventListener('click',()=>{
+      setOpen(!toc.open);
+      if(toc.open&&!sticky&&!wide.matches){
+        toc.scrollIntoView({block:'start',behavior:'auto'});
+        $(toc,'summary').focus({preventScroll:true});
+      }
     });
+    wide.addEventListener?.('change',()=>{setOpen(wide.matches);requested=null;schedule();});
+    aside.addEventListener('pointerenter',()=>{interacting=true;});
+    aside.addEventListener('pointerleave',()=>{interacting=false;revealCurrent();});
+    aside.addEventListener('focusout',()=>requestAnimationFrame(()=>revealCurrent()));
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!wide.matches&&toc.open){
+        e.preventDefault();setOpen(false);toggle.focus({preventScroll:true});
+      }
+    });
+    document.addEventListener('pointerdown',e=>{
+      if(!wide.matches&&toc.open&&sticky&&!aside.contains(e.target)&&!toggle.contains(e.target))setOpen(false);
+    });
+    document.addEventListener('focusin',e=>{
+      if(!wide.matches&&toc.open&&sticky&&!aside.contains(e.target)&&!topbar.contains(e.target))setOpen(false);
+      if(sticky&&!topbar.contains(e.target)&&!aside.contains(e.target)&&!e.target.matches('.skip-link')){
+        const r=e.target.getBoundingClientRect();
+        if(r.top<topHeight&&r.bottom>0)e.target.scrollIntoView({block:'start',behavior:'auto'});
+      }
+    });
+    for(const a of new Set([...targets.map(t=>t.a),...all(topbar,'a[href^="#"]'),...all(document,'a[data-open-details]')]))a.addEventListener('click',navigationClick);
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('hashchange',followHistory);
+    window.addEventListener('popstate',followHistory);
+    document.addEventListener('toggle',e=>{if(!toc.contains(e.target))schedule();},true);
+    if(typeof ResizeObserver==='function'){
+      const observer=new ResizeObserver(schedule);
+      observer.observe(topbar);observer.observe($(shell,'main'));
+    }
     markScroll();
+    // Init runs before the player is rendered; the load/RAF pass aligns a deep link against final layout.
+    if(location.hash){
+      if(document.readyState==='complete')followHistory();
+      else window.addEventListener('load',followHistory,{once:true});
+    }
   }
   function initReflection(root){
     const player=document.getElementById(root.dataset.reflectionPlayer);

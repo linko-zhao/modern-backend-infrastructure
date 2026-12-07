@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+/* Real Chromium, no network. Exercise long-document navigation, not a DOM mock. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.MBI_PLAYWRIGHT_MODULE||'playwright-core');
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const url=pathToFileURL(path.join(root,'samples/v2/week-02/02a.html')).href;
+const launch={headless:true};
+if(process.env.MBI_BROWSER_EXECUTABLE)launch.executablePath=process.env.MBI_BROWSER_EXECUTABLE;
+const browser=await chromium.launch(launch);
+const shotDir=process.env.MBI_SCREENSHOT_DIR;
+if(shotDir)fs.mkdirSync(shotDir,{recursive:true});
+const report={browser:browser.version(),targets:[],viewports:[],history:{},keyboard:{},limitations:['Chromium only; no complete WCAG certification.']};
+const errors=[],external=[],failed=[];
+const ctx=await browser.newContext({offline:true,viewport:{width:1440,height:900}});
+function watch(context,page){
+  context.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url());});
+  context.on('requestfailed',r=>failed.push([r.url(),r.failure()?.errorText]));
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+}
+const page=await ctx.newPage();watch(ctx,page);
+const toc=page.locator('#lesson-toc'),toggle=page.locator('[data-toc-toggle]');
+const link=id=>toc.locator('nav a[href="#'+id+'"]');
+async function settle(){
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+}
+async function open(hash=''){
+  await page.goto('about:blank');await page.goto(url+hash);await page.locator('html[data-lesson-ready=true]').waitFor();await settle();
+}
+async function current(id){
+  await page.waitForFunction(id=>{
+    const a=document.querySelectorAll('#lesson-toc nav a[aria-current="location"]');
+    return a.length===1&&a[0].hash==='#'+id&&document.querySelector('[data-current-title]').textContent===a[0].textContent.trim();
+  },id,{timeout:5000});
+}
+async function geom(){
+  return page.evaluate(()=>{
+    const header=document.querySelector('.topbar'),aside=document.querySelector('.toc');
+    const cur=document.querySelector('#lesson-toc nav a[aria-current="location"]');
+    const as=aside.getBoundingClientRect(),a=cur?.getBoundingClientRect(),h=header.getBoundingClientRect();
+    return {width:innerWidth,height:innerHeight,scroll:scrollY,scrollWidth:document.documentElement.scrollWidth,
+      sticky:document.documentElement.dataset.navSticky==='true',headerTop:h.top,headerBottom:h.bottom,
+      tocOpen:document.querySelector('#lesson-toc').open,tocTop:as.top,tocBottom:as.bottom,tocHeight:as.height,
+      tocScroll:aside.scrollTop,tocOverflow:aside.scrollHeight>aside.clientHeight+1,
+      current:cur?.hash.slice(1),currentTop:a?.top,currentBottom:a?.bottom,history:history.length,hash:location.hash};
+  });
+}
+async function assertAnchor(id){
+  await current(id);
+  const m=await page.evaluate(id=>{
+    const node=document.getElementById(id),r=node.getBoundingClientRect();
+    const active=document.activeElement;
+    return {top:r.top,bottom:r.bottom,visibleBottom:innerHeight,headerBottom:document.documentElement.dataset.navSticky==='true'?document.querySelector('.topbar').getBoundingClientRect().bottom:0,
+      focus:active===node||node.contains(active),hash:location.hash};
+  },id);
+  assert(m.top>=m.headerBottom-2&&m.top<m.visibleBottom,'anchor unobscured '+id+' '+JSON.stringify(m));
+  assert.equal(m.hash,'#'+id,'URL fragment '+id);
+  return m;
+}
+async function assertAside(){
+  const m=await geom();
+  assert(m.sticky&&m.tocOpen&&m.headerTop>=-1&&m.headerTop<=1,'desktop header '+JSON.stringify(m));
+  assert(m.tocTop>=m.headerBottom-1&&m.tocBottom<=m.height+1,'bounded sticky TOC '+JSON.stringify(m));
+  assert(m.currentTop>=m.tocTop-1&&m.currentBottom<=m.tocBottom+1,'current entry visible '+JSON.stringify(m));
+  return m;
+}
+async function scrollToId(id){
+  await page.evaluate(id=>{
+    const n=document.getElementById(id),h=document.querySelector('.topbar').getBoundingClientRect().height;
+    window.scrollTo(0,Math.max(0,scrollY+n.getBoundingClientRect().top-h-10));
+  },id);
+  await settle();await current(id);
+}
+async function screenshot(name){if(shotDir)await page.screenshot({path:path.join(shotDir,name+'.png')});}
+try{
+  await open();
+  const ids=await toc.locator('nav a').evaluateAll(a=>a.map(x=>x.hash.slice(1)));
+  const sub=await toc.locator('nav a[data-toc-parent]').evaluateAll(a=>a.map(x=>({id:x.hash.slice(1),parent:x.dataset.tocParent})));
+  assert.equal(ids.length,new Set(ids).size);
+  assert(sub.length>=3);assert(sub.every(x=>ids.includes(x.parent)));
+  assert.equal(await page.locator('h3[data-toc]').count(),sub.length);
+  assert.equal(await toc.evaluate(e=>e.open),true);
+  const initialHistory=(await geom()).history;
+  // Traverse ALL H2, opt-in H3 and independent reading anchor.
+  for(const id of ids){
+    await link(id).click();await settle();
+    const m=await assertAnchor(id);
+    assert(m.focus,'focus target '+id);
+    report.targets.push({id,top:m.top,headerBottom:m.headerBottom,focus:m.focus});
+  }
+  assert.equal(await page.locator('#lesson-handout').evaluate(e=>e.open),true);
+  assert.equal((await geom()).history,initialHistory+ids.length);
+  await page.locator('#lesson-handout summary').focus();await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#lesson-handout').evaluate(e=>e.open),false);
+  // Two transitions and actual native history traversal.
+  await link('envoy').click();await assertAnchor('envoy');
+  await link('verification-redis-probe').click();await assertAnchor('verification-redis-probe');
+  const historyBefore=(await geom()).history;
+  await page.evaluate(()=>history.back());await page.waitForFunction(()=>location.hash==='#envoy');await settle();await assertAnchor('envoy');
+  await page.evaluate(()=>history.forward());await page.waitForFunction(()=>location.hash==='#verification-redis-probe');await settle();await assertAnchor('verification-redis-probe');
+  // Normal scrolling must not rewrite hash/history or scroll the body when revealing the current link.
+  await page.mouse.move(1100,500);
+  for(const id of ['guide','envoy','queue','verification-valkey-case','review','cache']){
+    await scrollToId(id);await assertAside();
+    assert.equal((await geom()).history,historyBefore);
+    assert.equal((await geom()).hash,'#verification-redis-probe');
+  }
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await settle();await current('lesson-handout');await assertAside();
+  report.history={entries:historyBefore,hashPreserved:true,backForward:true,reverseScroll:true,bottom:true};
+  // Fresh deep-link plus explicit directory collapse/reopen while reading.
+  await open('#verification-valkey-case');await assertAnchor('verification-valkey-case');await assertAside();
+  await screenshot('desktop-deep-link');
+  await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),false);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),true);await assertAside();
+  await scrollToId('queue');await screenshot('desktop-reading-middle');
+  // Test all breakpoint-adjacent viewports; on smaller widths topbar opens same list from mid-document.
+  for(const width of [1600,1440,1200,1199,768,767,390,320]){
+    await page.setViewportSize({width,height:width<768?844:900});await open();
+    await scrollToId('redis');
+    let m=await geom();
+    assert(m.scrollWidth<=width+1,'page overflow '+JSON.stringify(m));
+    if(width>=1200)await assertAside();
+    else {
+      assert(!m.tocOpen&&m.headerTop>=-1&&m.headerTop<=1&&m.sticky,'compact navigation '+JSON.stringify(m));
+      const y=m.scroll;
+      await toggle.click();await settle();
+      m=await geom();
+      assert(m.tocOpen&&m.tocTop>=m.headerBottom-1&&m.tocBottom<=m.height+1,'compact TOC bounded '+JSON.stringify(m));
+      assert(Math.abs(m.scroll-y)<=2,'opening menu must not jump document');
+      assert(m.currentTop>=m.tocTop-1&&m.currentBottom<=m.tocBottom+1,'current item visible on open');
+      if(width===390)await screenshot('mobile-directory-open');
+      await link('verification-redis-probe').click();await settle();
+      const anchor=await assertAnchor('verification-redis-probe');
+      assert(anchor.focus&&!(await toc.evaluate(e=>e.open)),'compact selection focuses and closes');
+      if(width===390)await screenshot('mobile-anchor');
+      await toggle.focus();await page.keyboard.press('Space');await settle();
+      await page.keyboard.press('Escape');await settle();assert(!(await toc.evaluate(e=>e.open))&&await toggle.evaluate(e=>e===document.activeElement));
+    }
+    report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow});
+  }
+  // 200% root size, 320px and short screen degradation; no unreachable or clipped controls.
+  await page.setViewportSize({width:320,height:720});await open();
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');await settle();
+  let m=await geom();assert(m.scrollWidth<=320+1,'200% overflow '+JSON.stringify(m));
+  await page.evaluate(()=>scrollTo(0,0));await settle();await toggle.click();await settle();
+  assert(await toc.evaluate(e=>e.open));await link('envoy').click();await settle();await assertAnchor('envoy');
+  report.zoom={width:320,font:await page.locator('html').evaluate(e=>getComputedStyle(e).fontSize),...await geom()};
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await page.setViewportSize({width:1440,height:260});await open();
+  m=await geom();assert(!m.sticky,'short viewport must remove sticky header');
+  await link('queue').click();await settle();await assertAnchor('queue');report.short=await geom();
+  // Keyboard: skip link and native menu summary/child, and focus path on mobile.
+  await page.setViewportSize({width:1440,height:900});await open();
+  await page.keyboard.press('Tab');assert(await page.locator('.skip-link').evaluate(e=>e===document.activeElement));
+  await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content');
+  await toc.locator('summary').focus();await page.keyboard.press('Tab');
+  assert(await toc.locator('nav a').first().evaluate(e=>e===document.activeElement&&e.matches(':focus-visible')));
+  await page.keyboard.press('Shift+Tab');assert(await toc.locator('summary').evaluate(e=>e===document.activeElement));
+  await page.keyboard.press('Space');await settle();assert(!await toc.evaluate(e=>e.open));
+  assert(await toggle.evaluate(e=>e===document.activeElement),'collapsing focused summary returns focus to topbar toggle');
+  await page.keyboard.press('Space');await settle();assert(await toc.evaluate(e=>e.open));
+  report.keyboard={skip:true,tab:true,shiftTab:true,summary:true,escape:true,focus:true};
+  // Reduced motion and no JavaScript, same real HTML and local anchor links.
+  const reduced=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:390,height:844}});
+  const rp=await reduced.newPage();watch(reduced,rp);await rp.goto(url+'#verification-valkey-case');
+  await rp.waitForFunction(()=>document.querySelector('#lesson-toc nav a[aria-current="location"]')?.hash==='#verification-valkey-case');
+  assert.equal(await rp.locator('html').evaluate(e=>getComputedStyle(e).scrollBehavior),'auto');
+  await reduced.close();
+  const noJS=await browser.newContext({offline:true,javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const np=await noJS.newPage();watch(noJS,np);await np.goto(url);
+  assert(await np.locator('#lesson-toc').evaluate(e=>e.open));
+  assert(await np.locator('[data-toc-toggle]').isHidden());
+  await np.locator('#lesson-toc a[href="#verification-redis-probe"]').click();
+  assert.equal(new URL(np.url()).hash,'#verification-redis-probe');
+  await np.locator('#lesson-handout summary').click();assert(await np.locator('.handout-article').isVisible());
+  await noJS.close();
+  assert.deepEqual(errors,[],'runtime/console errors');assert.deepEqual(external,[],'external requests');assert.deepEqual(failed,[],'failed resources');
+  console.log('NAVIGATION REAL BROWSER PASS',JSON.stringify(report));
+  if(shotDir)fs.writeFileSync(path.join(shotDir,'navigation-check.json'),JSON.stringify(report,null,2)+'\n');
+}finally{await browser.close();}

@@ -52,7 +52,7 @@ manifest：
 | models | 按需列出领域 JavaScript 相对文件路径 |
 | handout | 独立讲义的 file、实际 duration；始终默认关闭及独立导航 |
 
-`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
+`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；目录主条目由章节 ID/标题生成。仅对重要、正文可见、非折叠内的 H3 可显式标记 `<h3 id="stable-id" data-toc>纯文本标题</h3>`，由构建器按原文序生成同一套二级目录；ID 唯一、稳定，不自动加入源码、讲义内部或工作台明细。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
 
 ### 可组合 block
 

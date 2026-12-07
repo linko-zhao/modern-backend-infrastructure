@@ -119,14 +119,29 @@ const css=fs.readFileSync(path.join(TEMPLATES,'styles/base.css'),'utf8');
 const type={A:'认识问题',B:'取证与验证',C:'比较与迁移'}[meta.type];
 const indexUrl=path.relative(path.dirname(output),path.join(ROOT,'index.html')).split(path.sep).map(encodeURIComponent).join('/');
 const identity=meta.id+' · '+meta.type+' / '+type;
+// H2 section targets retain their established IDs. Authors opt in only useful,
+ // visible H3s with a stable ASCII ID and a plain-text label; no generated
+ // order-dependent slugs and no directory entries for source/details internals.
+const renderedSections=data.sections.map(s=>({s,html:renderSection(s,read)}));
+const toc=renderedSections.map(({s,html})=>{
+  const declared=[...html.matchAll(/<h3\b[^>]*\bdata-toc\b[^>]*>/gi)];
+  const sub=[...html.matchAll(/<h3 id="([a-z][a-z0-9-]*)" data-toc>([^<]+)<\/h3>/g)];
+  assert.equal(declared.length,sub.length,'TOC H3 must use <h3 id="stable-id" data-toc>plain label</h3>');
+  for(const [,id,label] of sub){
+    assert(!ids.has(id)&&label.trim(),'Duplicate or empty TOC heading: '+id);
+    ids.add(id);
+  }
+  return '<a href="#'+esc(s.id)+'">'+esc(s.title)+'</a>'+
+    sub.map(([,id,label])=>'<a href="#'+esc(id)+'" data-toc-parent="'+esc(s.id)+'">'+label+'</a>').join('');
+}).join('')+'<a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>';
 const fields={
   TITLE:esc(meta.title+' · Modern Backend Infrastructure Engineering'),
   HEADING:esc(meta.title), INTRO:esc(meta.intro), IDENTITY:esc(identity), INDEX_URL:esc(indexUrl),
   PREVIEW:meta.preview?'<span class="badge tone-extension">V2 预览 · 非正式课件</span>':'',
   FOOTER:esc(meta.preview?'V2 模板验证／预览，不计入正式课件发布进度。':'Modern Backend Infrastructure Engineering · 独立离线课件'),
   REVIEW_ID:esc(reviewSection.id),
-  TOC:data.sections.map(s=>`<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('')+'<a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>',
-  SECTIONS:data.sections.map(s=>renderSection(s,read)).join('\n'),
+  TOC:toc,
+  SECTIONS:renderedSections.map(({html})=>html).join('\n'),
   HANDOUT:renderHandout(data.handout,read), TOKENS:tokens, CSS:css,RUNTIME:runtime, MODELS:models
 };
 const template=fs.readFileSync(path.join(TEMPLATES,'layout.html'),'utf8');

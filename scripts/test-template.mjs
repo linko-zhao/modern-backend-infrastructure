@@ -75,6 +75,20 @@ try{
  fs.writeFileSync(input,JSON.stringify(base));
  run('node',[build,'--source',input,'--output',path.join(root,'lessons/week-02/02a.html')],false);
  console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected PASS');
+ // Opt-in headings come from their visible source and retain stable IDs.
+ const prose=path.join(fixture,'mechanism.html'),originalProse=fs.readFileSync(prose,'utf8');
+ const sub='<h3 id="mechanism-constraints" data-toc>容量约束 &amp; 选择</h3>';
+ const nested=path.join(work,'toc-sub.html');
+ fs.writeFileSync(prose,sub+originalProse);
+ run('node',[build,'--source',input,'--output',nested]);
+ const subOutput=fs.readFileSync(nested,'utf8');
+ assert(subOutput.includes('<a href="#mechanism-constraints" data-toc-parent="mechanism">容量约束 &amp; 选择</a>'));
+ fs.writeFileSync(prose,'<details><summary>隐藏信息</summary>'+sub+'</details>'+originalProse);
+ run('node',[build,'--source',input,'--output',path.join(work,'toc-hidden.html')],false);
+ fs.writeFileSync(prose,sub+sub+originalProse);
+ run('node',[build,'--source',input,'--output',path.join(work,'toc-duplicate.html')],false);
+ fs.writeFileSync(prose,originalProse);
+ console.log('Opt-in H3 stable label/parent; hidden or duplicate target rejected PASS');
  // Pure model invariant: all 6 combinations.
  let module;
  const context=vm.createContext({window:{MBILesson:{register(name,model){assert.equal(name,'queue-demo');module=model;}}}});

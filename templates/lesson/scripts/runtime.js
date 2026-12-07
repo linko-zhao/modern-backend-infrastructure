@@ -199,36 +199,183 @@
   }
 
   function initNavigation() {
-    const shell=$(document,'[data-shell]'),toc=$(document,'#lesson-toc');
+    const html=document.documentElement, shell=$(document,'[data-shell]'), toc=$(document,'#lesson-toc');
+    const topbar=$(document,'.topbar'), aside=$(shell,'.toc'), toggle=$(topbar,'[data-toc-toggle]');
+    const row=$(topbar,'[data-current-row]'), currentTitle=$(row,'[data-current-title]');
     const wide=window.matchMedia('(min-width: 75rem)');
-    const sync=()=>shell.classList.toggle('toc-open',toc.open);
-    toc.open=wide.matches;sync();
-    toc.addEventListener('toggle',sync);
-    wide.addEventListener?.('change',()=>{toc.open=wide.matches;sync();});
-    const links=all(toc,'nav a[href^="#"]');
-    const targets=links.map(a=>({a,node:document.getElementById(a.getAttribute('href').slice(1))})).filter(x=>x.node);
-    function mark(id) {
-      for(const {a,node} of targets) {
-        if(node.id===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+    const targets=all(toc,'nav a[href^="#"]').map(a=>({a,node:document.getElementById(a.hash.slice(1))})).filter(x=>x.node);
+    const byId=new Map(targets.map(t=>[t.node.id,t]));
+    let sticky=false, topHeight=0, readingLine=0, frame=0, selected=null, requested=null, interacting=false;
+    let hashFrame=0;
+    function visible(node) {
+      return !node.closest('[hidden]') && !node.parentElement?.closest('details:not([open])') && node.getClientRects().length>0;
+    }
+    function revealCurrent(force=false) {
+      if(!toc.open||!selected||(!force&&(interacting||aside.contains(document.activeElement))))return;
+      const a=selected.a, r=a.getBoundingClientRect(), b=aside.getBoundingClientRect(), pad=6;
+      // Move ONLY the scrollable directory, never use scrollIntoView on its links.
+      if(aside.scrollHeight>aside.clientHeight+1){
+        if(r.top<b.top+pad)aside.scrollTop+=r.top-b.top-pad;
+        else if(r.bottom>b.bottom-pad)aside.scrollTop+=r.bottom-b.bottom+pad;
       }
     }
-    function markScroll() {
-      let current=targets[0]?.node.id;
-      for(const {node} of targets) if(node.getBoundingClientRect().top<=140)current=node.id;
-      if(current)mark(current);
+    function mark(target) {
+      if(!target)return;
+      if(selected!==target){
+        selected=target;
+        for(const {a,node} of targets){
+          if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+          if(node.id===target.a.dataset.tocParent)a.setAttribute('data-current-parent','');else a.removeAttribute('data-current-parent');
+        }
+        const label=target.a.textContent.trim();
+        currentTitle.textContent=label;
+        currentTitle.title=label; // full label also always exists in the directory
+      }
+      revealCurrent();
     }
-    let raf=0;
-    window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;markScroll();});},{passive:true});
-    for(const {a,node} of targets)a.addEventListener('click',()=>{mark(node.id);if(!wide.matches)toc.open=false;});
-    for(const a of all(document,'[data-open-details]'))a.addEventListener('click',e=>{
-      const panel=document.getElementById(a.dataset.openDetails);
-      if(!panel)return;
-      e.preventDefault();panel.open=true;mark(panel.id);
-      panel.scrollIntoView({block:'start',behavior:'auto'});
-      panel.querySelector('summary')?.focus({preventScroll:true});
-      // No model reset: this is an independent reading path.
+    function measure() {
+      const h=Math.ceil(topbar.getBoundingClientRect().height);
+      // Preserve reading space on very short displays or exceptionally large type.
+      sticky=innerHeight-h>=240;
+      topHeight=sticky?h:0;
+      html.dataset.navSticky=String(sticky);
+      html.style.setProperty('--topbar-height',topHeight+'px');
+      readingLine=topHeight+parseFloat(getComputedStyle(html).fontSize);
+    }
+    function markScroll() {
+      const candidates=targets.filter(t=>visible(t.node));
+      if(!candidates.length)return;
+      if(requested&&Math.abs(scrollY-requested.y)<=2&&visible(requested.target.node)){
+        mark(requested.target);return;
+      }
+      requested=null;
+      let current=candidates[0];
+      for(const t of candidates){
+        if(t.node.getBoundingClientRect().top<=readingLine+2)current=t;
+        else break;
+      }
+      // At the very end, short final sections may never cross the reading line.
+      if(scrollY+innerHeight>=document.documentElement.scrollHeight-2){
+        const last=candidates[candidates.length-1];
+        if(last.node.getBoundingClientRect().top<innerHeight)current=last;
+      }
+      mark(current);
+    }
+    function schedule(){
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure();markScroll();});
+    }
+    function sync() {
+      shell.classList.toggle('toc-open',toc.open);
+      toggle.setAttribute('aria-expanded',String(toc.open));
+      if(!toc.open&&aside.contains(document.activeElement))toggle.focus({preventScroll:true});
+      if(toc.open){measure();revealCurrent(true);}
+      schedule();
+    }
+    function setOpen(open) {
+      const hadFocus=aside.contains(document.activeElement);
+      toc.open=open;sync();
+      if(!open&&hadFocus)toggle.focus({preventScroll:true});
+    }
+    function openTarget(node) {
+      // An explicit same-file link can disclose a closed ancestor. This is
+      // navigation only: it does not alter the experiment or reveal answers.
+      const parents=[];
+      for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')parents.unshift(p);
+      for(const d of parents)d.open=true;
+      if(node.tagName==='DETAILS')node.open=true;
+    }
+    function focusTarget(node) {
+      const dest=node.tagName==='DETAILS'?$(node,':scope > summary'):
+        (node.matches('.lesson-section')?$(node,'h2')||node:node);
+      if(!dest.matches('summary, a, button, input, select, textarea, [tabindex]'))dest.tabIndex=-1;
+      dest.focus({preventScroll:true});
+    }
+    function go(node,{focus=false,record=false}={}) {
+      if(!node)return;
+      openTarget(node);
+      if(!wide.matches&&toc.open)setOpen(false);
+      measure();
+      const target=byId.get(node.id);
+      if(record&&location.hash!=='#'+node.id){
+        // Native same-document history semantics, including offline file://.
+        // Do not add entries while scrolling. Fallback if a browser restricts file history.
+        try{history.pushState(null,'','#'+encodeURIComponent(node.id));}
+        catch{location.hash=encodeURIComponent(node.id);}
+      }
+      node.scrollIntoView({block:'start',behavior:'auto'});
+      if(focus)focusTarget(node);
+      if(target){requested={target,y:scrollY};mark(target);}
+      else {requested=null;markScroll();}
+      schedule();
+    }
+    function hashTarget(){
+      try{return document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch{return null;}
+    }
+    function followHistory(){
+      if(hashFrame)cancelAnimationFrame(hashFrame);
+      // Wait for native fragment/history scroll restoration and layout to settle.
+      hashFrame=requestAnimationFrame(()=>{hashFrame=requestAnimationFrame(()=>{
+        hashFrame=0;
+        const node=hashTarget();
+        if(node&&node.id!=='main-content')go(node);
+        else schedule();
+      });});
+    }
+    function navigationClick(e) {
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const a=e.currentTarget;
+      const node=document.getElementById(a.dataset.openDetails||a.hash.slice(1));
+      if(!node)return;
+      e.preventDefault();go(node,{focus:true,record:true});
+    }
+    toc.open=wide.matches;
+    row.hidden=false;
+    html.dataset.navReady='true';
+    measure();sync();
+    toc.addEventListener('toggle',sync);
+    $(toc,'summary').addEventListener('click',e=>{e.preventDefault();setOpen(!toc.open);});
+    toggle.addEventListener('click',()=>{
+      setOpen(!toc.open);
+      if(toc.open&&!sticky&&!wide.matches){
+        toc.scrollIntoView({block:'start',behavior:'auto'});
+        $(toc,'summary').focus({preventScroll:true});
+      }
     });
+    wide.addEventListener?.('change',()=>{setOpen(wide.matches);requested=null;schedule();});
+    aside.addEventListener('pointerenter',()=>{interacting=true;});
+    aside.addEventListener('pointerleave',()=>{interacting=false;revealCurrent();});
+    aside.addEventListener('focusout',()=>requestAnimationFrame(()=>revealCurrent()));
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!wide.matches&&toc.open){
+        e.preventDefault();setOpen(false);toggle.focus({preventScroll:true});
+      }
+    });
+    document.addEventListener('pointerdown',e=>{
+      if(!wide.matches&&toc.open&&sticky&&!aside.contains(e.target)&&!toggle.contains(e.target))setOpen(false);
+    });
+    document.addEventListener('focusin',e=>{
+      if(!wide.matches&&toc.open&&sticky&&!aside.contains(e.target)&&!topbar.contains(e.target))setOpen(false);
+      if(sticky&&!topbar.contains(e.target)&&!aside.contains(e.target)&&!e.target.matches('.skip-link')){
+        const r=e.target.getBoundingClientRect();
+        if(r.top<topHeight&&r.bottom>0)e.target.scrollIntoView({block:'start',behavior:'auto'});
+      }
+    });
+    for(const a of new Set([...targets.map(t=>t.a),...all(topbar,'a[href^="#"]'),...all(document,'a[data-open-details]')]))a.addEventListener('click',navigationClick);
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('hashchange',followHistory);
+    window.addEventListener('popstate',followHistory);
+    document.addEventListener('toggle',e=>{if(!toc.contains(e.target))schedule();},true);
+    if(typeof ResizeObserver==='function'){
+      const observer=new ResizeObserver(schedule);
+      observer.observe(topbar);observer.observe($(shell,'main'));
+    }
     markScroll();
+    // Init runs before the player is rendered; the load/RAF pass aligns a deep link against final layout.
+    if(location.hash){
+      if(document.readyState==='complete')followHistory();
+      else window.addEventListener('load',followHistory,{once:true});
+    }
   }
   function initReflection(root){
     const player=document.getElementById(root.dataset.reflectionPlayer);

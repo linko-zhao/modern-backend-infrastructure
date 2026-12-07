@@ -127,7 +127,7 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .flow li[data-status=error] {background:var(--warning-bg)}
 .flow li[data-status=success] {background:var(--theory-bg)}
 .evidence {border:1px solid var(--border-default);padding:var(--space-4);border-radius:var(--radius-control);background:var(--bg-surface);margin-block:var(--space-4)}
-.evidence-header,.actions,.workbench-top,.mode-switch {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
+.evidence-header,.actions,.workbench-top,.mode-switch,.workbench-current {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
 .evidence-header {margin-bottom:var(--space-3)}
 .evidence dl,.metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-3);margin:var(--space-3) 0}
 .evidence dl div,.metrics div {min-inline-size:0;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
@@ -150,6 +150,15 @@ th {background:var(--bg-subtle);font-weight:600}
 .workbench h3 {margin-top:0}
 .workbench-top {justify-content:space-between;align-items:start}
 .workbench-top h3 {margin-bottom:0}
+.workbench-controls {padding:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-control);background:var(--bg-subtle)}
+.workbench-controls .actions {margin-block:0}
+.workbench-controls .workbench-status {margin:var(--space-2) 0 0}
+.workbench-current {margin-top:var(--space-2)}
+.workbench-current p {margin:0}
+.workbench-explanation {margin-top:var(--space-4)}
+.workbench-explanation h4,.workbench-evidence h4 {margin-top:0}
+.workbench-explanation p:last-child {margin-bottom:0}
+.workbench-return {margin:var(--space-3) 0 0;text-align:end}
 .workbench-layout {display:grid;gap:var(--layout-gap);margin-top:var(--space-4)}
 .workbench-evidence {border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
 .workbench-stage {background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}

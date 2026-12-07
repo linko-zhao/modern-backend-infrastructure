@@ -63,18 +63,40 @@ try{
     const loc=s=>first.locator(s);
     const action=n=>loc('[data-action="'+n+'"]');
     const text=s=>loc(s).textContent();
+    const readingOrder=await first.evaluate(root=>{
+      const nodes=['[data-prediction],[data-prediction-key]','.workbench-controls','[data-canvas]','[data-metrics]','[data-observation]','[data-comparison]','[data-advanced]'].map(s=>root.querySelector(s));
+      return nodes.every(Boolean)&&nodes.every((node,i)=>i===0||nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    assert(readingOrder,'actual DOM follows prediction → controls → snapshot → explanation → comparison');
+    exact(await first.locator('[data-action="prev"]').count(),1,'one focusable previous control');
+    exact(await first.locator('[data-action="next"]').count(),1,'one focusable next control');
+    exact(await first.locator('.workbench-controls [data-state]').count(),1,'state lives in step controls');
     exact(await action('prev').isDisabled(),true,'initial previous disabled');
     const initial=await text('[data-position]');
     const status=loc('[data-player-status]');
     assert((await status.textContent()).includes('初始状态'),'player feedback uses its own live region');
     if(demo)assert((await loc('[data-canvas] strong').allTextContents()).includes('执行槽'),'status feedback must not overwrite domain graph');
 
+    const controlGeometry=()=>first.evaluate(root=>{
+      const r=root.getBoundingClientRect(),c=root.querySelector('.workbench-controls').getBoundingClientRect(),a=root.querySelector('[data-action="next"]').getBoundingClientRect(),stage=root.querySelector('.workbench-stage').getBoundingClientRect();
+      return {top:c.top-r.top,left:c.left-r.left,width:c.width,nextTop:a.top-r.top,nextLeft:a.left-r.left,stageTop:stage.top-r.top,stageGap:stage.top-c.bottom};
+    });
+    const initialGeometry=await controlGeometry();
+    assert(initialGeometry.top>=0&&initialGeometry.stageGap>=0,'controls immediately precede canvas without overlap');
     await action('next').focus();await page.keyboard.press('Enter');
     assert.notEqual(await text('[data-position]'),initial,'keyboard next changes state');
+    const focused=await action('next').evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {active:e===document.activeElement,visible:e.matches(':focus-visible'),outline:parseFloat(s.outlineWidth),left:r.left,right:r.right,viewport:innerWidth};});
+    assert(focused.active&&focused.visible&&focused.outline>=2&&focused.left>=0&&focused.right<=focused.viewport,'step keyboard focus remains visible');
+    assert.deepEqual(await controlGeometry(),initialGeometry,'stepping does not move controls or canvas origin');
     await action('prev').click();exact(await text('[data-position]'),initial,'previous restores state');
     await action('play').click();exact(await action('play').textContent(),'暂停','explicit play');
     await action('play').click();exact(await action('play').textContent(),'播放','pause');
     await action('reset').click();exact(await text('[data-position]'),initial,'reset initial');
+    const returnLink=loc('.workbench-return a');
+    await returnLink.focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('.workbench-controls'));
+    const returned=await loc('.workbench-controls').evaluate(e=>{const r=e.getBoundingClientRect(),header=document.querySelector('.topbar').getBoundingClientRect();return {focused:e===document.activeElement,top:r.top,bottom:r.bottom,header:document.documentElement.dataset.navSticky==='true'?header.bottom:0,viewport:innerHeight,outline:parseFloat(getComputedStyle(e).outlineWidth)};});
+    assert(returned.focused&&returned.top>=returned.header-1&&returned.bottom>returned.header&&returned.top<returned.viewport&&returned.outline>=2,'return link focuses visible step controls');
     if(demo){
       await loc('[data-prediction]').selectOption('会等待');
       assert(await loc('[data-prediction-feedback]').isHidden(),'prediction answer hidden');
@@ -123,6 +145,10 @@ try{
       };
       assert(await loc('[data-canvas]').innerText().then(x=>x.includes('未到达')));
       exact((await currentMetrics())['成功 p99'],'无样本','initial p99 missing');
+      if(shotDir)await first.screenshot({path:path.join(shotDir,'workbench-step-before.png')});
+      await action('next').click();
+      if(shotDir)await first.screenshot({path:path.join(shotDir,'workbench-step-after.png')});
+      await action('prev').click();exact(await text('[data-position]'),initial,'step before/after return to identical initial position');
       await details.locator('summary').click();assert((await details.innerText()).includes('尚无记录'));
       await action('next').click();exact(await details.locator('tbody tr').count(),1,'current-only row after t=0');
       await action('reset').click();assert((await details.innerText()).includes('尚无记录'));await details.locator('summary').click();

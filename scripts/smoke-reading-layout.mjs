@@ -80,6 +80,23 @@ function centered(g){
   for(const r of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(r.x+r.width/2,center,'centered reading/workbench');
   for(const x of [...g.wideTables,...g.figures])assert(x.x>=g.main.x-1&&x.right<=g.main.right+1);
 }
+async function workbenchGeometry(){
+  return page.locator('[data-workbench]').first().evaluate(root=>{
+    const layout=root.querySelector('.workbench-layout'),controls=root.querySelector('.workbench-controls'),stage=root.querySelector('.workbench-stage'),evidence=root.querySelector('.workbench-evidence');
+    const l=layout.getBoundingClientRect(),c=controls.getBoundingClientRect(),s=stage.getBoundingClientRect(),e=evidence.getBoundingClientRect();
+    return {width:l.width,controlsBottom:c.bottom,stageTop:s.top,stageBottom:s.bottom,evidenceTop:e.top,dual:Math.abs(s.top-e.top)<=1,
+      naturalHeight:[stage,evidence].every(node=>{const style=getComputedStyle(node);return style.maxHeight==='none'&&!['hidden','clip'].includes(style.overflowY);}),
+      stepControls:controls.querySelectorAll('[data-action="prev"],[data-action="next"],[data-action="play"],[data-action="reset"]').length,
+      allStepControls:root.querySelectorAll('[data-action="prev"],[data-action="next"],[data-action="play"],[data-action="reset"]').length};
+  });
+}
+function checkWorkbench(w,font){
+  assert(w.stepControls===4&&w.allStepControls===4,'exactly one four-button step control set');
+  assert(w.controlsBottom<=w.stageTop+1,'controls precede the current canvas '+JSON.stringify(w));
+  assert(w.naturalHeight,'snapshot content is not clipped by fixed height');
+  if(w.width>=56*font-1)assert(w.dual,'wide enough workbench uses two columns '+JSON.stringify(w));
+  else assert(!w.dual&&w.evidenceTop>=w.stageBottom-1,'narrow workbench stacks snapshot after canvas '+JSON.stringify(w));
+}
 async function tableGeometry(locator){
  return locator.evaluate(e=>{
    const t=e.querySelector('table'),headers=[...t.querySelectorAll('thead th')],row=t.querySelector('tbody tr'),cells=[...row.querySelectorAll('td')];
@@ -105,21 +122,24 @@ try{
   for(const width of [1200,1280,1440,1600,1920,2560]){
     await open(width);
     let g=await geometry();desktop(g);
+    const wb=await workbenchGeometry();checkWorkbench(wb,g.font);
     const current=toc.locator('nav a[aria-current=location]');await current.hover();assert.equal(await current.evaluate(e=>getComputedStyle(e).textDecorationLine),'none','hovered current directory item has no underline');await page.mouse.move(width-5,450);
     assert(g.semanticHeadings>=9&&g.graphHeadings>=5,'existing lead labels and graph titles are real H3');
     await page.locator('#lesson-handout summary').click();await settle();
     const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left,center:a.left+a.width/2,outerCenter:w.left+w.width/2};});
     assert(h.width<=40*g.font+1&&h.inset>=0,'handout width/inset '+JSON.stringify(h));closeTo(h.center,g.width/2,'handout article viewport center');closeTo(h.outerCenter,g.width/2,'handout fold viewport center');
     await page.locator('#lesson-handout summary').click();
-    report.desktop.push({width,aside:g.aside.width,gap:g.main.x-g.aside.right,mainX:g.main.x,mainCenter:g.main.x+g.main.width/2,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,wideFigures:g.wideFigures,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav,bodyStyle:g.bodyStyle});
+    report.desktop.push({width,aside:g.aside.width,gap:g.main.x-g.aside.right,mainX:g.main.x,mainCenter:g.main.x+g.main.width/2,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1,wideTables:g.wideTables,wideFigures:g.wideFigures,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav,bodyStyle:g.bodyStyle});
     if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('[data-mechanism-figure=d4]');await shot('desktop-wide-figure');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
-    await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);report.desktop.at(-1).collapsed={readingWidth:g.hero.width,mainCenter:g.main.x+g.main.width/2};
-    if(width===1440){await align('#envoy');await shot('desktop-collapsed');}
+    await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);const collapsedWb=await workbenchGeometry();checkWorkbench(collapsedWb,g.font);report.desktop.at(-1).collapsed={readingWidth:g.hero.width,mainCenter:g.main.x+g.main.width/2,workbenchColumns:collapsedWb.dual?2:1};
+    if(width===1440){await align('.workbench-controls');await shot('desktop-workbench-dual');await align('#envoy');await shot('desktop-collapsed');}
     await toggle.click();await settle();desktop(await geometry());
   }
   for(const width of [1199,768,767,390,320]){
     await open(width,width<768?844:900);
     let g=await geometry();assert(!g.tocOpen);centered(g);
+    const wb=await workbenchGeometry();checkWorkbench(wb,g.font);
+    if(width===390){await align('.workbench-controls');await shot('mobile-workbench-controls');}
     // Large evidence/prose tables are readable inside their own scrollport.
     const p=await tableGeometry(probe),t=await tableGeometry(prose);
     assert(p.colCount===9&&p.minHeader>=6*g.font-1&&p.lines===1,'numeric cell squeezed '+JSON.stringify(p));
@@ -139,10 +159,11 @@ try{
       await keyboardScroll(prose);
       report.tables.push({width,numeric:p,prose:t,keyboard:key});
     }
-    report.viewports.push({width,scrollWidth:g.scrollWidth,reading:g.hero.width,workbench:g.workbench.width});
+    report.viewports.push({width,scrollWidth:g.scrollWidth,reading:g.hero.width,workbench:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1});
   }
   await open(320,720);await page.evaluate(()=>document.documentElement.style.fontSize='200%');await settle();
   let g=await geometry();common(g);assert.equal(g.font,32);
+  checkWorkbench(await workbenchGeometry(),g.font);await align('.workbench-controls');await shot('workbench-font-200');
   const p=await tableGeometry(probe);assert(p.scrollWidth>p.width&&p.minHeader>=192-1&&p.lines===1);
   await keyboardScroll(probe);await probe.evaluate(e=>{e.scrollLeft=0;});await settle();await shot('font-200-evidence');
   // Code remains scrollable and named in the existing disclosures without

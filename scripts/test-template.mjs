@@ -32,6 +32,17 @@ try{
   exactFiles(one,two);assert.equal(fs.readFileSync(one,'utf8'),saved,'generated demo out of date');
   run('python3',[validate,one]);
   console.log('Deterministic build, committed artifact and static validator PASS');
+  // Public generated DOM: one prediction → controls → snapshot → explanation → secondary data path.
+  const workbenchStart=saved.indexOf('<div class="workbench" id="queue-demo"');
+  const workbench=saved.slice(workbenchStart,saved.indexOf('<noscript>',workbenchStart));
+  const control=workbench.match(/<section class="workbench-controls"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert(control,'single semantic step control section');
+  for(const token of ['data-action="prev"','data-action="next"','data-action="play"','data-action="reset"','data-position','data-state','data-player-status'])assert(control.includes(token),'control section includes '+token);
+  const order=['data-prediction','class="workbench-controls"','data-canvas','data-metrics','data-observation','data-prediction-feedback','data-comparison','data-advanced','href="#queue-demo-controls"'];
+  const positions=order.map(token=>workbench.indexOf(token));
+  assert(positions.every(index=>index>=0)&&positions.every((index,i)=>i===0||index>positions[i-1]),'workbench reading/focus order '+order.map((token,i)=>token+':'+positions[i]).join(', '));
+  assert(/<section class="workbench-controls" id="queue-demo-controls"[^>]*tabindex="-1"/.test(workbench),'return link has a programmatically focusable target');
+  console.log('Workbench single-control reading and focus order PASS');
  }finally{for(const f of [one,two])if(fs.existsSync(f))fs.unlinkSync(f);}
  // Flexible semantic sections: preserve seven roles but merge/split by A/B/C.
  const fixture=path.join(work,'input');fs.cpSync(dir,fixture,{recursive:true,filter:p=>path.basename(p)!=='index.html'});

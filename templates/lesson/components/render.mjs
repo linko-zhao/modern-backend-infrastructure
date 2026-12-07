@@ -125,18 +125,22 @@ function workbench(b,id) {
     </div>
     <label class="field"><span>场景</span><select data-scenario>${scenarios.filter(s=>s.guided).map(s=>`<option value="${s.id}"${s.id===guide.id?' selected':''}>${esc(s.label)}</option>`).join('')}</select></label>
     <p class="support" data-scene-description>${esc(guide.description)}</p>
-    <div class="note tone-practice">${multiple?`<p><strong>${prediction}</strong></p>`: ''}${multiple||`<label class="field"><span>${prediction}</span>${options.length?`<select data-prediction><option value="">暂不作答</option>${options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:'<input type="text" data-prediction placeholder="写下你的预测（可选）">'}</label>`}<p data-prediction-feedback hidden></p></div>
+    <div class="note tone-practice">${multiple?`<p><strong>${prediction}</strong></p>`: ''}${multiple||`<label class="field"><span>${prediction}</span>${options.length?`<select data-prediction><option value="">暂不作答</option>${options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:'<input type="text" data-prediction placeholder="写下你的预测（可选）">'}</label>`}</div>
+    <section class="workbench-controls" id="${key}-controls" aria-label="步进控制" tabindex="-1">
+      <div class="actions"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
+      <div class="workbench-current"><span class="badge state-unknown" data-state>未开始</span><p class="support" data-position>初始状态</p></div>
+      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
+    </section>
     <div class="workbench-layout has-evidence">
       <div class="workbench-main"><div class="workbench-stage"><h4 data-step-title>等待开始</h4><p data-step-description>${txt(b.initialText||'点击下一步观察当前模型状态。','initial text')}</p><div class="workbench-canvas" data-canvas></div></div></div>
-      <aside class="workbench-evidence" aria-label="当前模型状态"><span class="badge state-unknown" data-state>未开始</span><dl class="metrics" data-metrics></dl><p data-observation>当前观测仅为简化模型。</p></aside>
+      <aside class="workbench-evidence" aria-label="当前模型状态"><h4>关键快照</h4><dl class="metrics" data-metrics></dl></aside>
     </div>
+    <div class="workbench-explanation"><h4>本步解释</h4><p data-observation>当前观测仅为简化模型。</p><p data-prediction-feedback hidden></p></div>
     <div class="workbench-bottom">
-      <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
-      <p class="support" data-position>初始状态</p>
-      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
       <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><div data-comparison>尚未暂存对照。</div></div>
 ${b.detailTitle?details(key+'-domain-details',txt(b.detailTitle,'detail title'),'<div data-domain-detail>尚无记录。</div>','data-domain-details'):''}
       ${details(key+'-advanced','进阶参数 · 自由实验',`<div class="advanced-grid">${controls||'<p>本模型无额外参数。</p>'}</div>`,'data-advanced hidden')}
+      <p class="workbench-return"><a href="#${key}-controls">返回步进控制</a></p>
     </div>
     <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
   </div>`;

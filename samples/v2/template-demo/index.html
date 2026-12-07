@@ -263,7 +263,7 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .flow li[data-status=error] {background:var(--warning-bg)}
 .flow li[data-status=success] {background:var(--theory-bg)}
 .evidence {border:1px solid var(--border-default);padding:var(--space-4);border-radius:var(--radius-control);background:var(--bg-surface);margin-block:var(--space-4)}
-.evidence-header,.actions,.workbench-top,.mode-switch {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
+.evidence-header,.actions,.workbench-top,.mode-switch,.workbench-current {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
 .evidence-header {margin-bottom:var(--space-3)}
 .evidence dl,.metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-3);margin:var(--space-3) 0}
 .evidence dl div,.metrics div {min-inline-size:0;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
@@ -286,6 +286,15 @@ th {background:var(--bg-subtle);font-weight:600}
 .workbench h3 {margin-top:0}
 .workbench-top {justify-content:space-between;align-items:start}
 .workbench-top h3 {margin-bottom:0}
+.workbench-controls {padding:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-control);background:var(--bg-subtle)}
+.workbench-controls .actions {margin-block:0}
+.workbench-controls .workbench-status {margin:var(--space-2) 0 0}
+.workbench-current {margin-top:var(--space-2)}
+.workbench-current p {margin:0}
+.workbench-explanation {margin-top:var(--space-4)}
+.workbench-explanation h4,.workbench-evidence h4 {margin-top:0}
+.workbench-explanation p:last-child {margin-bottom:0}
+.workbench-return {margin:var(--space-3) 0 0;text-align:end}
 .workbench-layout {display:grid;gap:var(--layout-gap);margin-top:var(--space-4)}
 .workbench-evidence {border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
 .workbench-stage {background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
@@ -497,18 +506,22 @@ th {background:var(--bg-subtle);font-weight:600}
     </div>
     <label class="field"><span>场景</span><select data-scenario><option value="baseline" selected>A · 基线</option><option value="limited">B · 槽受限</option></select></label>
     <p class="support" data-scene-description>两条请求、两个槽</p>
-    <div class="note tone-practice"><label class="field"><span>本轮是否会出现等待？</span><select data-prediction><option value="">暂不作答</option><option value="会等待">会等待</option><option value="不会等待">不会等待</option></select></label><p data-prediction-feedback hidden></p></div>
+    <div class="note tone-practice"><label class="field"><span>本轮是否会出现等待？</span><select data-prediction><option value="">暂不作答</option><option value="会等待">会等待</option><option value="不会等待">不会等待</option></select></label></div>
+    <section class="workbench-controls" id="queue-demo-controls" aria-label="步进控制" tabindex="-1">
+      <div class="actions"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
+      <div class="workbench-current"><span class="badge state-unknown" data-state>未开始</span><p class="support" data-position>初始状态</p></div>
+      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
+    </section>
     <div class="workbench-layout has-evidence">
       <div class="workbench-main"><div class="workbench-stage"><h4 data-step-title>等待开始</h4><p data-step-description>点击下一步观察当前模型状态。</p><div class="workbench-canvas" data-canvas></div></div></div>
-      <aside class="workbench-evidence" aria-label="当前模型状态"><span class="badge state-unknown" data-state>未开始</span><dl class="metrics" data-metrics></dl><p data-observation>当前观测仅为简化模型。</p></aside>
+      <aside class="workbench-evidence" aria-label="当前模型状态"><h4>关键快照</h4><dl class="metrics" data-metrics></dl></aside>
     </div>
+    <div class="workbench-explanation"><h4>本步解释</h4><p data-observation>当前观测仅为简化模型。</p><p data-prediction-feedback hidden></p></div>
     <div class="workbench-bottom">
-      <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
-      <p class="support" data-position>初始状态</p>
-      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
       <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><div data-comparison>尚未暂存对照。</div></div>
 
       <details id="queue-demo-advanced" data-advanced hidden><summary>进阶参数 · 自由实验</summary><div class="details-content"><div class="advanced-grid"><label class="field"><span>到达数（条）</span><select data-param="arrivals"><option value="2">2 条</option><option value="4">4 条</option><option value="6">6 条</option></select></label><label class="field"><span>执行槽（个）</span><select data-param="slots"><option value="1">1 个</option><option value="2">2 个</option></select></label></div></div></details>
+      <p class="workbench-return"><a href="#queue-demo-controls">返回步进控制</a></p>
     </div>
     <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
   </div></section>

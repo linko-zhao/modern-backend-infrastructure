@@ -263,7 +263,7 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .flow li[data-status=error] {background:var(--warning-bg)}
 .flow li[data-status=success] {background:var(--theory-bg)}
 .evidence {border:1px solid var(--border-default);padding:var(--space-4);border-radius:var(--radius-control);background:var(--bg-surface);margin-block:var(--space-4)}
-.evidence-header,.actions,.workbench-top,.mode-switch {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
+.evidence-header,.actions,.workbench-top,.mode-switch,.workbench-current {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-inline-size:0}
 .evidence-header {margin-bottom:var(--space-3)}
 .evidence dl,.metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-3);margin:var(--space-3) 0}
 .evidence dl div,.metrics div {min-inline-size:0;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
@@ -286,6 +286,15 @@ th {background:var(--bg-subtle);font-weight:600}
 .workbench h3 {margin-top:0}
 .workbench-top {justify-content:space-between;align-items:start}
 .workbench-top h3 {margin-bottom:0}
+.workbench-controls {padding:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-control);background:var(--bg-subtle)}
+.workbench-controls .actions {margin-block:0}
+.workbench-controls .workbench-status {margin:var(--space-2) 0 0}
+.workbench-current {margin-top:var(--space-2)}
+.workbench-current p {margin:0}
+.workbench-explanation {margin-top:var(--space-4)}
+.workbench-explanation h4,.workbench-evidence h4 {margin-top:0}
+.workbench-explanation p:last-child {margin-bottom:0}
+.workbench-return {margin:var(--space-3) 0 0;text-align:end}
 .workbench-layout {display:grid;gap:var(--layout-gap);margin-top:var(--space-4)}
 .workbench-evidence {border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
 .workbench-stage {background:var(--bg-subtle);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-3);min-height:8rem}
@@ -601,18 +610,22 @@ th {background:var(--bg-subtle);font-weight:600}
     </div>
     <label class="field"><span>场景</span><select data-scenario><option value="baseline" selected>A · 默认基线</option><option value="baseline-200">① A@200 · 同速率基线</option><option value="pool">① B · 池受限</option><option value="io">② C · I/O 受限</option><option value="io-four">② C/4 · 提升 I/O</option><option value="slow">③ D · 慢命令</option><option value="slow-off">③ D/无慢命令</option><option value="slow-io-two">④ D/2 · I/O 反例</option><option value="pool-slow">⑤ B/慢命令 · 分母反例</option></select></label>
     <p class="support" data-scene-description>100/s、8 槽、1 道、2 ms：建立低负载直觉。随后与 A@200 区分。</p>
-    <div class="note tone-practice"><p><strong>先做预测：不需要猜具体数值（终态才揭晓）</strong></p><div class="prediction-grid"><label class="field"><span>哪一处最先等待？</span><select data-prediction-key="first"><option value="">暂不作答</option><option value="无等待">无等待</option><option value="连接池">连接池</option><option value="缓存 I/O">缓存 I/O</option><option value="命令执行">命令执行</option></select></label><label class="field"><span>会有调用超过 60 ms 吗？</span><select data-prediction-key="deadline"><option value="">暂不作答</option><option value="没有">没有</option><option value="有">有</option></select></label></div><details id="queue-02a-more-predictions" ><summary>补充预测（可选）</summary><div class="details-content"><label class="field"><span>历史最大等待队列在哪里？</span><select data-prediction-key="peak"><option value="">暂不作答</option><option value="无等待">无等待</option><option value="连接池">连接池</option><option value="缓存 I/O">缓存 I/O</option><option value="命令执行">命令执行</option></select></label><label class="field"><span>相对暂存轮，失败数会怎么变？</span><select data-prediction-key="effect"><option value="">暂不作答</option><option value="减少">减少</option><option value="增多">增多</option><option value="不变">不变</option></select></label></div></details><p data-prediction-feedback hidden></p></div>
+    <div class="note tone-practice"><p><strong>先做预测：不需要猜具体数值（终态才揭晓）</strong></p><div class="prediction-grid"><label class="field"><span>哪一处最先等待？</span><select data-prediction-key="first"><option value="">暂不作答</option><option value="无等待">无等待</option><option value="连接池">连接池</option><option value="缓存 I/O">缓存 I/O</option><option value="命令执行">命令执行</option></select></label><label class="field"><span>会有调用超过 60 ms 吗？</span><select data-prediction-key="deadline"><option value="">暂不作答</option><option value="没有">没有</option><option value="有">有</option></select></label></div><details id="queue-02a-more-predictions" ><summary>补充预测（可选）</summary><div class="details-content"><label class="field"><span>历史最大等待队列在哪里？</span><select data-prediction-key="peak"><option value="">暂不作答</option><option value="无等待">无等待</option><option value="连接池">连接池</option><option value="缓存 I/O">缓存 I/O</option><option value="命令执行">命令执行</option></select></label><label class="field"><span>相对暂存轮，失败数会怎么变？</span><select data-prediction-key="effect"><option value="">暂不作答</option><option value="减少">减少</option><option value="增多">增多</option><option value="不变">不变</option></select></label></div></details></div>
+    <section class="workbench-controls" id="queue-02a-controls" aria-label="步进控制" tabindex="-1">
+      <div class="actions"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
+      <div class="workbench-current"><span class="badge state-unknown" data-state>未开始</span><p class="support" data-position>初始状态</p></div>
+      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
+    </section>
     <div class="workbench-layout has-evidence">
       <div class="workbench-main"><div class="workbench-stage"><h4 data-step-title>等待开始</h4><p data-step-description>点击下一步观察当前模型状态。</p><div class="workbench-canvas" data-canvas></div></div></div>
-      <aside class="workbench-evidence" aria-label="当前模型状态"><span class="badge state-unknown" data-state>未开始</span><dl class="metrics" data-metrics></dl><p data-observation>当前观测仅为简化模型。</p></aside>
+      <aside class="workbench-evidence" aria-label="当前模型状态"><h4>关键快照</h4><dl class="metrics" data-metrics></dl></aside>
     </div>
+    <div class="workbench-explanation"><h4>本步解释</h4><p data-observation>当前观测仅为简化模型。</p><p data-prediction-feedback hidden></p></div>
     <div class="workbench-bottom">
-      <div class="actions" aria-label="步进控制"><button type="button" data-action="prev" disabled>上一步</button><button type="button" class="primary" data-action="next">下一步</button><button type="button" data-action="play">播放</button><button type="button" data-action="reset">复位</button></div>
-      <p class="support" data-position>初始状态</p>
-      <p class="workbench-status" data-player-status role="status" aria-live="polite"></p>
       <div class="comparison"><div class="actions"><button type="button" data-action="save" disabled>暂存本轮</button><button type="button" data-action="clear" disabled>清除暂存</button></div><div data-comparison>尚未暂存对照。</div></div>
 <details id="queue-02a-domain-details" data-domain-details><summary>全部已到达请求 · 当前模型快照</summary><div class="details-content"><div data-domain-detail>尚无记录。</div></div></details>
       <details id="queue-02a-advanced" data-advanced hidden><summary>进阶参数 · 自由实验</summary><div class="details-content"><div class="advanced-grid"><label class="field"><span>到达率（请求/s）</span><select data-param="rate"><option value="100">100</option><option value="200">200</option><option value="250">250</option><option value="500">500</option></select></label><label class="field"><span>H1 槽（个）</span><select data-param="slots"><option value="1">1</option><option value="2">2</option><option value="8">8</option><option value="32">32</option></select></label><label class="field"><span>I/O 道（条）</span><select data-param="io"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label><label class="field"><span>命令模式</span><select data-param="longcmd"><option value="0">全部 2 ms</option><option value="1">#12 40 ms</option><option value="2">全部 6 ms</option></select></label></div></div></details>
+      <p class="workbench-return"><a href="#queue-02a-controls">返回步进控制</a></p>
     </div>
     <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
   </div></section>

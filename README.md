@@ -17,7 +17,7 @@
 
 ## V2 样板预览（不计入正式进度）
 
-- [02A · CPU 还没满，为什么 p99 先失控？（V2 独立 HTML）](samples/v2/week-02/02a.html) — 可从课程目录打开或下载该 HTML，离线直接阅读与操作。
+- [02A · CPU 还没满，为什么 p99 先失控？（V2 独立 HTML）](samples/v2/week-02/02a.html) — [在线预览](https://linko-zhao.github.io/modern-backend-infrastructure/samples/v2/week-02/02a.html) · [在线目录与下载入口](https://linko-zhao.github.io/modern-backend-infrastructure/)。可下载该 HTML，离线直接阅读与操作。
 - [原 02A 正式课件](lessons/week-02/02a.html) 保持不变；不将样板当作新增正式课。
 - [V2 升级报告与验收记录](docs/v2/upgrade-report.md) — 教学、证据、页面、工程验证与后续迁移边界。
 

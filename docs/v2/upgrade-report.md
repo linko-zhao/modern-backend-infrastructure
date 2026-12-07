@@ -39,7 +39,7 @@
 
 ## 页面、工程与回归记录
 
-- 实际浏览器验收：待本轮 CI。#8 原运行 [47630699421](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47630699421) 已通过真实 Chromium smoke；#9 新增目录实际导航/下载、断点、计算后 DOM 颜色对比与键盘检查；不得用 #8 通过推断 #9 新检查通过。
+- 实际浏览器验收：待本轮 CI。#8 原运行 [47630699421](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47630699421) 已通过真实 Chromium smoke；#9 新增目录实际导航/下载、断点、计算后 DOM 颜色对比与键盘检查；不得用 #8 通过推断 #9 新检查通过。第一轮 #9 CI [47727345681](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47727345681) 的模板和 02A 实际 smoke 成功，新增入口测试因 Chromium file:// 原生下载未发出 download 事件而失败。分离 file:// 导航与同源 HTTP 下载，补充本地另存提示后重测；未跳过失败。
 - D01–D10、U01–U06 的实际验证状态待补全。
 - 工程复验：本地 Chromium 启动脚本存在但执行文件缺失，使用 GitHub Actions 的独立真实 Chromium；本地不标记浏览器通过。
 - 变动范围：README/index/AGENT（预览入口和流程）、发布目录核对脚本、真实浏览器发布检查脚本、现有 CI workflow、本文。原 01A/B/C/02A、labs、32 周路线/知识地图与原正式索引 JSON 冻结。此报告记录 CI 被测提交，最终报告提交由 #9 评论追踪。

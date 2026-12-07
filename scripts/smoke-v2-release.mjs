@@ -2,6 +2,7 @@
 /* Complement smoke-lesson: actual publication entry, breakpoints and computed contrast. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
@@ -100,14 +101,33 @@ try{
   await shot('index-desktop');
   await page.setViewportSize({width:390,height:844});await overflow('390px index');
   await preview.scrollIntoViewIfNeeded();await shot('index-mobile');
-  const dl=page.waitForEvent('download');await downloadLink.click();const downloaded=await dl;
-  assert.equal(downloaded.suggestedFilename(),'02a-v2.html');
-  assert.deepEqual(fs.readFileSync(await downloaded.path()),fs.readFileSync(sample),'downloaded HTML equals sample');
+  // file:// has no HTTP delivery: Chromium may navigate instead of emitting a
+  // download event. The file already exists locally. Check the native anchor
+  // against loopback HTTP (same-origin like Pages); keep the lesson test offline.
+  assert.equal(await downloadLink.getAttribute('download'),'02a-v2.html');
+  assert.equal(await downloadLink.evaluate(a=>a.href),pathToFileURL(sample).href);
+  const server=http.createServer((req,res)=>{
+    const f=req.url==='/'?index:req.url==='/samples/v2/week-02/02a.html'?sample:null;
+    if(!f){res.writeHead(404);res.end();return;}
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(fs.readFileSync(f));
+  });
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const httpContext=await browser.newContext({acceptDownloads:true});
+  try{
+    const origin='http://127.0.0.1:'+server.address().port;
+    await httpContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+    const httpPage=await httpContext.newPage();await httpPage.goto(origin+'/');
+    const dl=httpPage.waitForEvent('download',{timeout:10000});
+    await httpPage.locator('.sample-preview a[download]').click();
+    const downloaded=await dl;
+    assert.equal(downloaded.suggestedFilename(),'02a-v2.html');
+    assert.deepEqual(fs.readFileSync(await downloaded.path()),fs.readFileSync(sample),'downloaded HTML equals sample');
+  }finally{await httpContext.close();await new Promise(resolve=>server.close(resolve));}
   await preview.locator('a:not([download])').click();
   await page.locator('html[data-lesson-ready=true]').waitFor();
   assert.equal(page.url(),pathToFileURL(sample).href);
   assert((await page.locator('.topbar').innerText()).includes('非正式课件'));
-  console.log('INDEX BROWSER PASS',data.progress+'/'+data.max,'official, preview navigates, byte-identical HTML download');
+  console.log('INDEX BROWSER PASS',data.progress+'/'+data.max,'official, file:// preview navigates, same-origin HTTP byte-identical download');
   report.index={published:data.progress,total:data.max,latest:data.latest,downloadBytes:fs.statSync(sample).size};
   for(const width of [1440,1200,1199,768,767,390,320]){
     await page.setViewportSize({width,height:900});

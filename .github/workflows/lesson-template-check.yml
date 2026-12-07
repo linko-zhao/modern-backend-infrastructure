@@ -68,9 +68,9 @@ jobs:
       - name: Real browser offline and interaction smoke
         id: browser
         run: |
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
           node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
           MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
-          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
       - name: Save template smoke screenshots
         if: always() && steps.browser.outcome != 'skipped'
         uses: actions/upload-artifact@v4

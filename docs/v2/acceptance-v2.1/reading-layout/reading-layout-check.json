@@ -1,0 +1,1563 @@
+{
+  "browser": "159.0.8154.6",
+  "desktop": [
+    {
+      "width": 1200,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 304,
+      "mainCenter": 600,
+      "readingX": 304,
+      "readingWidth": 592,
+      "workbenchX": 304,
+      "workbenchWidth": 592,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 542,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 248,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 248,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 506,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 474,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 474,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 540,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 304,
+          "right": 896,
+          "y": 16080.578125,
+          "width": 592,
+          "height": 364.6875
+        },
+        {
+          "x": 304,
+          "right": 896,
+          "y": 17203.296875,
+          "width": 592,
+          "height": 280.3125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 304,
+          "right": 896,
+          "y": 3157.5625,
+          "width": 592,
+          "height": 1260.875
+        },
+        {
+          "x": 304,
+          "right": 896,
+          "y": 6389.6875,
+          "width": 592,
+          "height": 887.71875
+        }
+      ],
+      "handout": {
+        "width": 558,
+        "inset": 17,
+        "center": 600,
+        "outerCenter": 600
+      },
+      "readingGap": 40,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 600,
+        "workbenchColumns": 2
+      }
+    },
+    {
+      "width": 1280,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 304,
+      "mainCenter": 640,
+      "readingX": 304,
+      "readingWidth": 672,
+      "workbenchX": 304,
+      "workbenchWidth": 672,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 622,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 288,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 288,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 586,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 554,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 554,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 620,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 304,
+          "right": 976,
+          "y": 15089.09375,
+          "width": 672,
+          "height": 364.6875
+        },
+        {
+          "x": 304,
+          "right": 976,
+          "y": 16183.015625,
+          "width": 672,
+          "height": 255.125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 304,
+          "right": 976,
+          "y": 2975.921875,
+          "width": 672,
+          "height": 1203.28125
+        },
+        {
+          "x": 304,
+          "right": 976,
+          "y": 5988.5,
+          "width": 672,
+          "height": 801.328125
+        }
+      ],
+      "handout": {
+        "width": 638,
+        "inset": 17,
+        "center": 640,
+        "outerCenter": 640
+      },
+      "readingGap": 40,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 640,
+        "workbenchColumns": 2
+      }
+    },
+    {
+      "width": 1440,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 304,
+      "mainCenter": 720,
+      "readingX": 336,
+      "readingWidth": 768,
+      "workbenchX": 304,
+      "workbenchWidth": 832,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 782,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 368,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 368,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 746,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 714,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 714,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 780,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 304,
+          "right": 1136,
+          "y": 14394,
+          "width": 832,
+          "height": 364.6875
+        },
+        {
+          "x": 304,
+          "right": 1136,
+          "y": 15487.921875,
+          "width": 832,
+          "height": 255.125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 304,
+          "right": 1136,
+          "y": 2901.71875,
+          "width": 832,
+          "height": 1124.6875
+        },
+        {
+          "x": 304,
+          "right": 1136,
+          "y": 5727.734375,
+          "width": 832,
+          "height": 751.53125
+        }
+      ],
+      "handout": {
+        "width": 640,
+        "inset": 64,
+        "center": 720,
+        "outerCenter": 720
+      },
+      "readingGap": 72,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 720,
+        "workbenchColumns": 2
+      }
+    },
+    {
+      "width": 1600,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 304,
+      "mainCenter": 800,
+      "readingX": 416,
+      "readingWidth": 768,
+      "workbenchX": 304,
+      "workbenchWidth": 992,
+      "workbenchColumns": 2,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 942,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 448,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 448,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 906,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 874,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 874,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 940,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 304,
+          "right": 1296,
+          "y": 14018.65625,
+          "width": 992,
+          "height": 339.5
+        },
+        {
+          "x": 304,
+          "right": 1296,
+          "y": 15087.390625,
+          "width": 992,
+          "height": 255.125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 304,
+          "right": 1296,
+          "y": 2901.71875,
+          "width": 992,
+          "height": 1124.6875
+        },
+        {
+          "x": 304,
+          "right": 1296,
+          "y": 5727.734375,
+          "width": 992,
+          "height": 693.9375
+        }
+      ],
+      "handout": {
+        "width": 640,
+        "inset": 64,
+        "center": 800,
+        "outerCenter": 800
+      },
+      "readingGap": 152,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 800,
+        "workbenchColumns": 2
+      }
+    },
+    {
+      "width": 1920,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 400,
+      "mainCenter": 960,
+      "readingX": 576,
+      "readingWidth": 768,
+      "workbenchX": 400,
+      "workbenchWidth": 1120,
+      "workbenchColumns": 2,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 1070,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 512,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 512,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 1034,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 1002,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 1002,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 1068,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 400,
+          "right": 1520,
+          "y": 13997.65625,
+          "width": 1120,
+          "height": 339.5
+        },
+        {
+          "x": 400,
+          "right": 1520,
+          "y": 15066.390625,
+          "width": 1120,
+          "height": 255.125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 400,
+          "right": 1520,
+          "y": 2901.71875,
+          "width": 1120,
+          "height": 1124.6875
+        },
+        {
+          "x": 400,
+          "right": 1520,
+          "y": 5727.734375,
+          "width": 1120,
+          "height": 693.9375
+        }
+      ],
+      "handout": {
+        "width": 640,
+        "inset": 64,
+        "center": 960,
+        "outerCenter": 960
+      },
+      "readingGap": 216,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 960,
+        "workbenchColumns": 2
+      }
+    },
+    {
+      "width": 2560,
+      "aside": 232,
+      "gap": 40,
+      "mainX": 720,
+      "mainCenter": 1280,
+      "readingX": 896,
+      "readingWidth": 768,
+      "workbenchX": 720,
+      "workbenchWidth": 1120,
+      "workbenchColumns": 2,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 1070,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 512,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 512,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 1034,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 1002,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 1002,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 1068,
+          "height": 48
+        }
+      ],
+      "wideTables": [
+        {
+          "x": 720,
+          "right": 1840,
+          "y": 13997.65625,
+          "width": 1120,
+          "height": 339.5
+        },
+        {
+          "x": 720,
+          "right": 1840,
+          "y": 15066.390625,
+          "width": 1120,
+          "height": 255.125
+        }
+      ],
+      "wideFigures": [
+        {
+          "x": 720,
+          "right": 1840,
+          "y": 2901.71875,
+          "width": 1120,
+          "height": 1124.6875
+        },
+        {
+          "x": 720,
+          "right": 1840,
+          "y": 5727.734375,
+          "width": 1120,
+          "height": 693.9375
+        }
+      ],
+      "handout": {
+        "width": 640,
+        "inset": 64,
+        "center": 1280,
+        "outerCenter": 1280
+      },
+      "readingGap": 216,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      },
+      "bodyStyle": {
+        "fontSize": 16,
+        "lineHeight": 28.8,
+        "gap": 16
+      },
+      "collapsed": {
+        "readingWidth": 768,
+        "mainCenter": 1280,
+        "workbenchColumns": 2
+      }
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1199,
+      "scrollWidth": 1199,
+      "reading": 768,
+      "workbench": 1120,
+      "workbenchColumns": 2,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 1086,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 520,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 520,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 1050,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 1018,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 1018,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 1084,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "reading": 720,
+      "workbench": 720,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 686,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 320,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 320,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 650,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 618,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 618,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 684,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "width": 767,
+      "scrollWidth": 767,
+      "reading": 735,
+      "workbench": 735,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 709,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 331.5,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 331.5,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 673,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 641,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 641,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 707,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "reading": 358,
+      "workbench": 358,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 332,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 298,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 298,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 296,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 264,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 264,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 330,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reading": 288,
+      "workbench": 288,
+      "workbenchColumns": 1,
+      "workbenchControlsAboveCanvas": true,
+      "controlTargets": [
+        {
+          "label": "引导实验",
+          "width": 84,
+          "height": 44
+        },
+        {
+          "label": "自由实验",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "A · 默认基线① A@200 · 同速率基线① B · 池受限② C · I/",
+          "width": 262,
+          "height": 44
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 228,
+          "height": 44
+        },
+        {
+          "label": "暂不作答没有有",
+          "width": 228,
+          "height": 44
+        },
+        {
+          "label": "补充预测（可选）",
+          "width": 226,
+          "height": 48
+        },
+        {
+          "label": "暂不作答无等待连接池缓存 I/O命令执行",
+          "width": 194,
+          "height": 44
+        },
+        {
+          "label": "暂不作答减少增多不变",
+          "width": 194,
+          "height": 44
+        },
+        {
+          "label": "上一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "下一步",
+          "width": 68,
+          "height": 44
+        },
+        {
+          "label": "播放",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "复位",
+          "width": 54,
+          "height": 44
+        },
+        {
+          "label": "暂存本轮",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "清除暂存",
+          "width": 82,
+          "height": 44
+        },
+        {
+          "label": "全部已到达请求 · 当前模型快照",
+          "width": 260,
+          "height": 72
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "width": 390,
+      "numeric": {
+        "width": 356,
+        "scrollWidth": 864,
+        "tableWidth": 864,
+        "minHeader": 96,
+        "colCount": 9,
+        "headerWidths": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "sample": "0.107",
+        "lines": 1,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "prose": {
+        "width": 356,
+        "scrollWidth": 480,
+        "tableWidth": 480,
+        "minHeader": 160,
+        "colCount": 3,
+        "headerWidths": [
+          160,
+          160,
+          160
+        ],
+        "sample": "ClusterManagerImpl::ThreadLocalClusterManagerImpl",
+        "lines": 3,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "keyboard": {
+        "scroll": 7,
+        "focus": true,
+        "outline": "2px",
+        "top": 68.8125,
+        "left": 16,
+        "right": 374,
+        "header": 53,
+        "bodyScroll": 390,
+        "viewport": 390,
+        "scrollX": 0
+      }
+    },
+    {
+      "width": 320,
+      "numeric": {
+        "width": 286,
+        "scrollWidth": 864,
+        "tableWidth": 864,
+        "minHeader": 96,
+        "colCount": 9,
+        "headerWidths": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "sample": "0.107",
+        "lines": 1,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "prose": {
+        "width": 286,
+        "scrollWidth": 480,
+        "tableWidth": 480,
+        "minHeader": 160,
+        "colCount": 3,
+        "headerWidths": [
+          160,
+          160,
+          160
+        ],
+        "sample": "ClusterManagerImpl::ThreadLocalClusterManagerImpl",
+        "lines": 3,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "keyboard": {
+        "scroll": 7,
+        "focus": true,
+        "outline": "2px",
+        "top": 68.75,
+        "left": 16,
+        "right": 304,
+        "header": 53,
+        "bodyScroll": 320,
+        "viewport": 320,
+        "scrollX": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Chromium only; root font 200%, not comprehensive WCAG certification."
+  ],
+  "zoom": {
+    "width": 320,
+    "rootFont": 32,
+    "table": {
+      "width": 254,
+      "scrollWidth": 1728,
+      "tableWidth": 1728,
+      "minHeader": 192,
+      "colCount": 9,
+      "headerWidths": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+      ],
+      "sample": "0.107",
+      "lines": 1,
+      "name": "数据或对象对照表，可横向滚动",
+      "role": "region",
+      "tabIndex": 0,
+      "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+    },
+    "code": {
+      "width": 188,
+      "scrollWidth": 1346,
+      "name": "复现命令",
+      "tabIndex": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+
+>>> node docs/v2/audit/verify-design-tokens.cjs
+Fixed tokens: 25 PASS
+text-heading: min 10.11:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+text-primary: min 6.73:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+text-secondary-tinted: min 4.95:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+link-text: min 6.14:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+text-secondary: min 4.54:1 on bg-page (threshold 4.5:1, 2 pair(s))
+theory-text: min 5.15:1 on theory-bg (threshold 4.5:1, 1 pair(s))
+architecture-text: min 5.05:1 on architecture-bg (threshold 4.5:1, 1 pair(s))
+practice-text: min 4.81:1 on practice-bg (threshold 4.5:1, 1 pair(s))
+warning-text: min 4.63:1 on warning-bg (threshold 4.5:1, 1 pair(s))
+extension-text: min 4.87:1 on extension-bg (threshold 4.5:1, 1 pair(s))
+primary action text (all states): min 9.59:1 on action-bg (threshold 4.5:1, 3 pair(s))
+action-bg: min 8.26:1 on bg-hover (threshold 3:1, 9 pair(s))
+action-hover: min 10.11:1 on bg-hover (threshold 3:1, 9 pair(s))
+action-active: min 11.54:1 on bg-hover (threshold 3:1, 9 pair(s))
+control-border: min 3.86:1 on bg-hover (threshold 3:1, 9 pair(s))
+focus-ring: min 6.22:1 on bg-hover (threshold 3:1, 9 pair(s))
+state-success-text: min 5.15:1 on state-success-bg (threshold 4.5:1, 1 pair(s))
+state-wait-text: min 4.81:1 on state-wait-bg (threshold 4.5:1, 1 pair(s))
+state-error-text: min 4.63:1 on state-error-bg (threshold 4.5:1, 1 pair(s))
+state-unknown-text: min 7.10:1 on state-unknown-bg (threshold 4.5:1, 1 pair(s))
+state-running-text: min 5.05:1 on state-running-bg (threshold 4.5:1, 1 pair(s))
+chart-1: min 4.95:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+chart-2: min 4.94:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+chart-3: min 4.72:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+chart-4: min 4.58:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+chart-5: min 4.87:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+chart-6: min 5.01:1 on bg-hover (threshold 4.5:1, 9 pair(s))
+graph-neutral: min 4.95:1 on bg-hover (threshold 3:1, 9 pair(s))
+Required contrast pair checks: 159 PASS
+RESTRICTED text-secondary / bg-subtle: 4.31:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / bg-hover: 4.09:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / theory-bg: 4.20:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / architecture-bg: 4.17:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / practice-bg: 4.17:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / warning-bg: 4.13:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-secondary / extension-bg: 4.09:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED text-disabled / bg-surface: 2.52:1 < 4.5:1; not an allowed meaningful contrast pair
+RESTRICTED border-default / bg-surface: 1.26:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED border-strong / bg-surface: 1.48:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED theory-border / theory-bg: 1.16:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED architecture-border / architecture-bg: 1.14:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED practice-border / practice-bg: 1.17:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED warning-border / warning-bg: 1.19:1 < 3:1; not an allowed meaningful contrast pair
+RESTRICTED extension-border / extension-bg: 1.16:1 < 3:1; not an allowed meaningful contrast pair
+Documented restricted pairs: 15 PASS (use restrictions, not AA passes)
+Specification-level check only. Actual browser visual/keyboard/zoom/reflow checks remain required.

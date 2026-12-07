@@ -1,0 +1,18 @@
+{
+  "baseline": "ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d",
+  "protectedDiff": [],
+  "progress": "4/96",
+  "hashes": {
+    "published-lessons": "51a82ffde649c49b3e1bd9c0e5e0469260a89e7084279fea6f701847f7b6157d",
+    "course-catalog": "ae13f2cf43f733d1f72a2d2d43191ec6c7266744b2967731cbef2a98bfe7216f",
+    "samples/v2/template-demo/index.html": {
+      "sha256": "bc09d0fc664085343803003000ce318be01e43d417f5684a04f0361172be67ff",
+      "bytes": 74965
+    },
+    "samples/v2/week-02/02a.html": {
+      "sha256": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+      "bytes": 196117
+    }
+  },
+  "automationChangedThisIssue": false
+}

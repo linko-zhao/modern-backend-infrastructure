@@ -809,6 +809,14 @@ th {background:var(--bg-subtle);font-weight:600}
     function schedule(){
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure();markScroll();});
     }
+    function resize(){
+      const node=hashTarget(),section=node?.closest('.lesson-section');
+      const target=section&&byId.get(section.dataset.navParent||section.id);
+      // Re-anchor only while the reader is still at the explicit hash. A stale
+      // hash after ordinary scrolling must never pull the document back.
+      if(node&&target&&requested?.target===target)followHistory();
+      else schedule();
+    }
     function sync() {
       shell.classList.toggle('toc-open',toc.open);
       toggle.setAttribute('aria-expanded',String(toc.open));
@@ -894,7 +902,7 @@ th {background:var(--bg-subtle);font-weight:600}
         $(toc,'summary').focus({preventScroll:true});
       }
     });
-    wide.addEventListener?.('change',()=>{setOpen(wide.matches);requested=null;schedule();});
+    wide.addEventListener?.('change',()=>{setOpen(wide.matches);schedule();});
     aside.addEventListener('pointerenter',()=>{interacting=true;});
     aside.addEventListener('pointerleave',()=>{interacting=false;revealCurrent();});
     aside.addEventListener('focusout',()=>requestAnimationFrame(()=>revealCurrent()));
@@ -915,7 +923,7 @@ th {background:var(--bg-subtle);font-weight:600}
     });
     for(const a of new Set([...targets.map(t=>t.a),...all(topbar,'a[href^="#"]'),...all(document,'a[data-open-details]')]))a.addEventListener('click',navigationClick);
     window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('resize',resize,{passive:true});
     window.addEventListener('hashchange',followHistory);
     window.addEventListener('popstate',followHistory);
     document.addEventListener('toggle',e=>{if(!toc.contains(e.target))schedule();},true);

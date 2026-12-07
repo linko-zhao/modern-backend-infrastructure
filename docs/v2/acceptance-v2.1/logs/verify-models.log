@@ -1,0 +1,28 @@
+
+>>> node docs/v2/audit/verify-models.cjs
+01A normal HTTP 200 1
+01A before HTTP 504 0
+01A after HTTP 504 1
+01A 51 monotonic & final 1/1 PASS
+01C retry 324 monotonic, deadline, orders & attempts PASS
+01C async new false 2 2 2
+01C async new true 2 3 3
+01C async same false 1 1 1
+01C async same true 1 2 2
+01C async atomic false 1 1 1
+01C async atomic true 1 2 1
+02A 144 configs: snapshot conservation, bounds, completion, p99 PASS
+baseline {"config":{"rate":100,"slots":8,"io":1,"longcmd":0},"first":null,"ok":100,"timeout":0,"reject":0,"p99":7,"peak":{"pool":0,"io":0,"exec":0},"drain":997,"sentinel":{"arrival":120,"pool":0,"io":0,"exec":0,"total":7}}
+pool {"config":{"rate":200,"slots":1,"io":1,"longcmd":0},"first":"pool","ok":27,"timeout":68,"reject":5,"p99":59,"peak":{"pool":24,"io":0,"exec":0},"drain":665,"sentinel":{"arrival":60,"pool":24,"io":0,"exec":0,"total":31}}
+io {"config":{"rate":500,"slots":32,"io":1,"longcmd":0},"first":"io","ok":27,"timeout":73,"reject":0,"p99":59,"peak":{"pool":20,"io":31,"exec":0},"drain":403,"sentinel":{"arrival":24,"pool":0,"io":24,"exec":0,"total":31}}
+slow {"config":{"rate":500,"slots":32,"io":4,"longcmd":1},"first":"exec","ok":100,"timeout":0,"reject":0,"p99":45,"peak":{"pool":0,"io":0,"exec":19},"drain":243,"sentinel":{"arrival":24,"pool":0,"io":0,"exec":38,"total":45}}
+A adjusted to 200/s {"config":{"rate":200,"slots":8,"io":1,"longcmd":0},"first":null,"ok":100,"timeout":0,"reject":0,"p99":7,"peak":{"pool":0,"io":0,"exec":0},"drain":502,"sentinel":{"arrival":60,"pool":0,"io":0,"exec":0,"total":7}}
+C io 4 {"config":{"rate":500,"slots":32,"io":4,"longcmd":0},"first":null,"ok":100,"timeout":0,"reject":0,"p99":7,"peak":{"pool":0,"io":0,"exec":0},"drain":205,"sentinel":{"arrival":24,"pool":0,"io":0,"exec":0,"total":7}}
+D no slow {"config":{"rate":500,"slots":32,"io":4,"longcmd":0},"first":null,"ok":100,"timeout":0,"reject":0,"p99":7,"peak":{"pool":0,"io":0,"exec":0},"drain":205,"sentinel":{"arrival":24,"pool":0,"io":0,"exec":0,"total":7}}
+D io 2 {"config":{"rate":500,"slots":32,"io":2,"longcmd":1},"first":"exec","ok":100,"timeout":0,"reject":0,"p99":45,"peak":{"pool":0,"io":0,"exec":19},"drain":243,"sentinel":{"arrival":24,"pool":0,"io":0,"exec":38,"total":45}}
+B slow {"config":{"rate":200,"slots":1,"io":1,"longcmd":1},"first":"pool","ok":11,"timeout":79,"reject":10,"p99":27,"peak":{"pool":24,"io":0,"exec":0},"drain":668,"sentinel":{"arrival":60,"pool":62,"io":0,"exec":0,"total":69}}
+01B normal synthetic complete/incomplete/mismatch PASS; no versions/digests still labeled 符合预期
+01B before synthetic complete/incomplete/mismatch PASS; no versions/digests still labeled 符合预期
+01B after synthetic complete/incomplete/mismatch PASS; no versions/digests still labeled 符合预期
+01B conflict synthetic complete/incomplete/mismatch PASS; no versions/digests still labeled 符合预期
+01B recover synthetic complete/incomplete/mismatch PASS; no versions/digests still labeled 符合预期

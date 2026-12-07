@@ -1,0 +1,40 @@
+node:internal/modules/cjs/loader:1569
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module 'playwright-core'
+Require stack:
+- /home/linko/code/modern-backend-infrastructure/scripts/smoke-v2-release.mjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1569:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1123:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1147:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1174:12)
+    at Module._load (node:internal/modules/cjs/loader:1346:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1679:12)
+    at require (node:internal/modules/helpers:196:16)
+    at file:///home/linko/code/modern-backend-infrastructure/scripts/smoke-v2-release.mjs:13:18
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/linko/code/modern-backend-infrastructure/scripts/smoke-v2-release.mjs'
+  ]
+}
+
+Node.js v26.8.1
+DOM CONTRAST index preview {"text":5,"controls":0,"svg":0,"minText":7.122501460383074,"minNonText":null,"failures":[]}
+INDEX BROWSER PASS 4/96 official, file:// preview navigates, same-origin HTTP byte-identical download
+DOM CONTRAST sample initial {"text":579,"controls":11,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST sample step {"text":580,"controls":12,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST hovered controls {"text":87,"controls":9,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST free mode expanded {"text":95,"controls":12,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST sample disclosures {"text":1113,"controls":13,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+RELEASE BROWSER PASS (computed contrast checks, not full WCAG certification) {"browser":"159.0.8154.6","breakpoints":[{"width":1440,"tocOpen":true,"shellClass":"lesson-shell toc-open","mainWidth":832},{"width":1200,"tocOpen":true,"shellClass":"lesson-shell toc-open","mainWidth":592},{"width":1199,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":1120},{"width":768,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":720},{"width":767,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":735},{"width":390,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":358},{"width":320,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":288}],"contrast":[{"label":"index preview","text":5,"controls":0,"svg":0,"minText":7.122501460383074,"minNonText":null,"failures":[]},{"label":"sample initial","text":579,"controls":11,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"sample step","text":580,"controls":12,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"hovered controls","text":87,"controls":9,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"free mode expanded","text":95,"controls":12,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"sample disclosures","text":1113,"controls":13,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}],"keyboard":[{"control":"TOC first link","visible":true,"style":"solid","width":2,"color":"rgb(73, 89, 103)","offset":3,"inside":true}],"index":{"published":4,"total":96,"latest":"lessons/week-02/02a.html","downloadBytes":195712}}
+DOM CONTRAST index preview {"text":5,"controls":0,"svg":0,"minText":7.122501460383074,"minNonText":null,"failures":[]}
+INDEX BROWSER PASS 4/96 official, file:// preview navigates, same-origin HTTP byte-identical download
+DOM CONTRAST sample initial {"text":579,"controls":11,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST sample step {"text":580,"controls":12,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST hovered controls {"text":87,"controls":9,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST free mode expanded {"text":95,"controls":12,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+DOM CONTRAST sample disclosures {"text":1113,"controls":13,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}
+RELEASE BROWSER PASS (computed contrast checks, not full WCAG certification) {"browser":"159.0.8154.6","breakpoints":[{"width":1440,"tocOpen":true,"shellClass":"lesson-shell toc-open","mainWidth":832},{"width":1200,"tocOpen":true,"shellClass":"lesson-shell toc-open","mainWidth":592},{"width":1199,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":1120},{"width":768,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":720},{"width":767,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":735},{"width":390,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":358},{"width":320,"tocOpen":false,"shellClass":"lesson-shell","mainWidth":288}],"contrast":[{"label":"index preview","text":5,"controls":0,"svg":0,"minText":7.122501460383074,"minNonText":null,"failures":[]},{"label":"sample initial","text":579,"controls":11,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"sample step","text":580,"controls":12,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"hovered controls","text":87,"controls":9,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"free mode expanded","text":95,"controls":12,"svg":0,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]},{"label":"sample disclosures","text":1113,"controls":13,"svg":16,"minText":4.814367802109642,"minNonText":3.93956812004421,"failures":[]}],"keyboard":[{"control":"TOC first link","visible":true,"style":"solid","width":2,"color":"rgb(73, 89, 103)","offset":3,"inside":true}],"index":{"published":4,"total":96,"latest":"lessons/week-02/02a.html","downloadBytes":195712},"browserZoom":{"physicalWidth":1440,"physicalHeight":900,"cssWidth":720,"cssHeight":450,"devicePixelRatio":2,"scrollWidth":720}}

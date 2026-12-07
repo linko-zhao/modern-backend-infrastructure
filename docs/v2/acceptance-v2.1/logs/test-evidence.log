@@ -1,0 +1,12 @@
+
+>>> python3 -B docs/v2/02a/evidence/test-evidence.py
+test_actual_archive (__main__.EvidenceTests.test_actual_archive) ... ok
+test_public_case_scope (__main__.EvidenceTests.test_public_case_scope) ... ok
+test_quantile_no_sample_and_nearest_rank (__main__.EvidenceTests.test_quantile_no_sample_and_nearest_rank) ... ok
+test_resp_parser (__main__.EvidenceTests.test_resp_parser) ... ok
+test_synthetic_tampering_and_missing_metadata_rejected (__main__.EvidenceTests.test_synthetic_tampering_and_missing_metadata_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.047s
+
+OK

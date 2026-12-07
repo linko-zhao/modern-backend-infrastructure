@@ -114,7 +114,7 @@ try{
   await page.evaluate(()=>history.forward());await page.waitForFunction(()=>location.hash==='#verification-redis-probe');await settle();await assertAnchor('verification-redis-probe','verification');
   // Normal scrolling must not rewrite hash/history or scroll the body when revealing the current link.
   await page.mouse.move(1100,500);
-  for(const id of ['guide','envoy','queue','verification-valkey-case','review','cache']){
+  for(const id of ['guide','system','envoy','cache','queue','experiment','verification','verification-valkey-case','review','cache']){
     await scrollToId(id,id==='verification-valkey-case'?'verification':id);await assertAside();
     assert.equal((await geom()).history,historyBefore);
     assert.equal((await geom()).hash,'#verification-redis-probe');
@@ -132,6 +132,30 @@ try{
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),true);assert(await toggle.isHidden());await assertAside();
   await scrollToId('queue');await screenshot('desktop-reading-middle');
+  // A genuinely overflowing directory scrolls locally and reveals the current
+  // item without moving the document or stealing focus.
+  await page.setViewportSize({width:1440,height:500});await open('#review');await assertAnchor('review');await assertAside();
+  let longDirectory=await geom();assert(longDirectory.tocOverflow,'short desktop must overflow the directory');
+  const documentY=longDirectory.scroll;
+  await page.locator('.toc').evaluate(e=>{e.scrollTop=0;});await settle();
+  assert.equal((await geom()).scroll,documentY,'directory-only scrolling must not move the document');
+  await scrollToId('review');longDirectory=await geom();assertAside();assert(longDirectory.tocScroll>0,'current final chapter revealed inside directory');
+  report.longDirectory=longDirectory;
+  // Cross breakpoints without reloading or replacing the hash. The target and
+  // its single parent highlight must survive actual layout/viewport changes.
+  await page.setViewportSize({width:1440,height:900});await open('#redis');
+  const resizeHistory=(await geom()).history;
+  for(const width of [1199,768,767,390,320,1440]){
+    await page.setViewportSize({width,height:width<768?844:900});await settle();
+    await assertAnchor('redis','cache');const m=await geom();
+    assert.equal(m.history,resizeHistory);assert.equal(m.hash,'#redis');assert(m.scrollWidth<=width+1,'live resize overflow '+JSON.stringify(m));
+    report.liveResize=(report.liveResize||[]).concat({width,current:m.current,hash:m.hash,history:m.history,scrollWidth:m.scrollWidth});
+  }
+  await page.evaluate(()=>{scrollTo(0,0);scrollTo(0,document.documentElement.scrollHeight);const n=document.getElementById('experiment');scrollTo(0,scrollY+n.getBoundingClientRect().top-70);});
+  await settle();await current('experiment');assert.equal((await geom()).history,resizeHistory);report.fastScroll={current:'experiment',hash:(await geom()).hash,history:resizeHistory};
+  await page.setViewportSize({width:1600,height:900});await settle();await current('experiment');
+  assert.equal((await geom()).hash,'#redis','ordinary scrolling keeps the original hash');
+  report.fastScroll.staleHashResize={current:(await geom()).current,hash:(await geom()).hash,history:(await geom()).history};
   // Test all breakpoint-adjacent viewports; on smaller widths topbar opens same list from mid-document.
   for(const width of [1600,1440,1200,1199,768,767,390,320]){
     await page.setViewportSize({width,height:width<768?844:900});await open();

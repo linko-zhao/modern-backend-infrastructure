@@ -1,0 +1,9 @@
+
+>>> node scripts/test-template.mjs
+Deterministic build, committed artifact and static validator PASS
+Workbench single-control reading and focus order PASS
+A/B/C variants with 4/5/6 sections PASS
+13 invalid HTML mutations + missing role + formal overwrite guard rejected PASS
+Explicit primary labels, grouped child, stable H3 ID and invalid contract rejection PASS
+Header/Hero scope, real adjacent paths, missing and V1/cross-scope targets PASS
+Pure demo model 6 combinations PASS; synthetic, not a real middleware test

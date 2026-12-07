@@ -1,0 +1,124 @@
+{
+  "message": "AssertionError [ERR_ASSERTION]: anchor unobscured redis {\"top\":-220.59375,\"bottom\":1317.78125,\"visibleBottom\":844,\"headerBottom\":53,\"focus\":false,\"hash\":\"#redis\"}",
+  "state": {
+    "width": 767,
+    "height": 844,
+    "scroll": 5596,
+    "scrollWidth": 767,
+    "sticky": true,
+    "headerTop": 0,
+    "headerBottom": 53,
+    "tocOpen": false,
+    "tocTop": 0,
+    "tocBottom": 0,
+    "tocHeight": 0,
+    "tocScroll": 0,
+    "tocOverflow": false,
+    "current": "cache",
+    "currentTop": 0,
+    "currentBottom": 0,
+    "history": 29,
+    "hash": "#redis"
+  },
+  "report": {
+    "browser": "159.0.8154.6",
+    "targets": [
+      {
+        "id": "guide",
+        "top": 68.6875,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "system",
+        "top": 69.453125,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "envoy",
+        "top": 69.015625,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "cache",
+        "top": 69.15625,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "queue",
+        "top": 69.484375,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "experiment",
+        "top": 69.203125,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "verification",
+        "top": 69.265625,
+        "headerBottom": 53,
+        "focus": true
+      },
+      {
+        "id": "review",
+        "top": 68.765625,
+        "headerBottom": 53,
+        "focus": true
+      }
+    ],
+    "viewports": [],
+    "history": {
+      "entries": 13,
+      "hashPreserved": true,
+      "backForward": true,
+      "reverseScroll": true,
+      "bottom": true
+    },
+    "keyboard": {},
+    "limitations": [
+      "Chromium only; no complete WCAG certification."
+    ],
+    "longDirectory": {
+      "width": 1440,
+      "height": 500,
+      "scroll": 16684,
+      "scrollWidth": 1440,
+      "sticky": true,
+      "headerTop": 0,
+      "headerBottom": 53,
+      "tocOpen": true,
+      "tocTop": 69,
+      "tocBottom": 436,
+      "tocHeight": 367,
+      "tocScroll": 37,
+      "tocOverflow": true,
+      "current": "review",
+      "currentTop": 392,
+      "currentBottom": 430,
+      "history": 27,
+      "hash": "#review"
+    },
+    "liveResize": [
+      {
+        "width": 1199,
+        "current": "cache",
+        "hash": "#redis",
+        "history": 29,
+        "scrollWidth": 1199
+      },
+      {
+        "width": 768,
+        "current": "cache",
+        "hash": "#redis",
+        "history": 29,
+        "scrollWidth": 768
+      }
+    ]
+  }
+}

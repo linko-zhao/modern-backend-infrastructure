@@ -1,0 +1,5 @@
+
+>>> node scripts/build-lesson.mjs --source samples/v2/week-02/02a-source/lesson.json --output samples/v2/week-02/02a.html
+Static PASS: .02a.html.26690.tmp.html; 33 ids; 1 workbench(es); references, structure, embedded resources, canonical tokens, JS syntax, offline CSP
+Not a real-browser interaction / visual / accessibility result.
+Built: /home/linko/code/modern-backend-infrastructure/samples/v2/week-02/02a.html (195712 bytes); no index changes.

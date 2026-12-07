@@ -1,0 +1,4 @@
+
+>>> python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
+Static PASS: index.html; 17 ids; 1 workbench(es); references, structure, embedded resources, canonical tokens, JS syntax, offline CSP
+Not a real-browser interaction / visual / accessibility result.

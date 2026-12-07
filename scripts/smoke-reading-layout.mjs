@@ -87,13 +87,15 @@ async function workbenchGeometry(){
     return {width:l.width,controlsBottom:c.bottom,stageTop:s.top,stageBottom:s.bottom,evidenceTop:e.top,dual:Math.abs(s.top-e.top)<=1,
       naturalHeight:[stage,evidence].every(node=>{const style=getComputedStyle(node);return style.maxHeight==='none'&&!['hidden','clip'].includes(style.overflowY);}),
       stepControls:controls.querySelectorAll('[data-action="prev"],[data-action="next"],[data-action="play"],[data-action="reset"]').length,
-      allStepControls:root.querySelectorAll('[data-action="prev"],[data-action="next"],[data-action="play"],[data-action="reset"]').length};
+      allStepControls:root.querySelectorAll('[data-action="prev"],[data-action="next"],[data-action="play"],[data-action="reset"]').length,
+      targets:[...root.querySelectorAll('button,select,summary')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim().slice(0,40)||e.getAttribute('aria-label'),width:r.width,height:r.height};})};
   });
 }
 function checkWorkbench(w,font){
   assert(w.stepControls===4&&w.allStepControls===4,'exactly one four-button step control set');
   assert(w.controlsBottom<=w.stageTop+1,'controls precede the current canvas '+JSON.stringify(w));
   assert(w.naturalHeight,'snapshot content is not clipped by fixed height');
+  assert(w.targets.length>=8&&w.targets.every(t=>t.width>=44&&t.height>=44),'visible workbench targets must be at least 44px '+JSON.stringify(w.targets));
   if(w.width>=56*font-1)assert(w.dual,'wide enough workbench uses two columns '+JSON.stringify(w));
   else assert(!w.dual&&w.evidenceTop>=w.stageBottom-1,'narrow workbench stacks snapshot after canvas '+JSON.stringify(w));
 }
@@ -129,10 +131,12 @@ try{
     const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left,center:a.left+a.width/2,outerCenter:w.left+w.width/2};});
     assert(h.width<=40*g.font+1&&h.inset>=0,'handout width/inset '+JSON.stringify(h));closeTo(h.center,g.width/2,'handout article viewport center');closeTo(h.outerCenter,g.width/2,'handout fold viewport center');
     await page.locator('#lesson-handout summary').click();
-    report.desktop.push({width,aside:g.aside.width,gap:g.main.x-g.aside.right,mainX:g.main.x,mainCenter:g.main.x+g.main.width/2,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1,wideTables:g.wideTables,wideFigures:g.wideFigures,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav,bodyStyle:g.bodyStyle});
+    report.desktop.push({width,aside:g.aside.width,gap:g.main.x-g.aside.right,mainX:g.main.x,mainCenter:g.main.x+g.main.width/2,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1,controlTargets:wb.targets,wideTables:g.wideTables,wideFigures:g.wideFigures,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav,bodyStyle:g.bodyStyle});
     if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('[data-mechanism-figure=d4]');await shot('desktop-wide-figure');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
+    if(width===1920||width===2560){await align('#envoy');await shot('desktop-'+width);}
     await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);const collapsedWb=await workbenchGeometry();checkWorkbench(collapsedWb,g.font);report.desktop.at(-1).collapsed={readingWidth:g.hero.width,mainCenter:g.main.x+g.main.width/2,workbenchColumns:collapsedWb.dual?2:1};
     if(width===1440){await align('.workbench-controls');await shot('desktop-workbench-dual');await align('#envoy');await shot('desktop-collapsed');}
+    if(width===1920||width===2560){await align('#envoy');await shot('desktop-'+width+'-collapsed');}
     await toggle.click();await settle();desktop(await geometry());
   }
   for(const width of [1199,768,767,390,320]){
@@ -159,7 +163,7 @@ try{
       await keyboardScroll(prose);
       report.tables.push({width,numeric:p,prose:t,keyboard:key});
     }
-    report.viewports.push({width,scrollWidth:g.scrollWidth,reading:g.hero.width,workbench:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1});
+    report.viewports.push({width,scrollWidth:g.scrollWidth,reading:g.hero.width,workbench:g.workbench.width,workbenchColumns:wb.dual?2:1,workbenchControlsAboveCanvas:wb.controlsBottom<=wb.stageTop+1,controlTargets:wb.targets});
   }
   await open(320,720);await page.evaluate(()=>document.documentElement.style.fontSize='200%');await settle();
   let g=await geometry();common(g);assert.equal(g.font,32);

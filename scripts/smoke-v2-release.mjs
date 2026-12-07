@@ -149,6 +149,21 @@ try{
   await page.setViewportSize({width:1440,height:900});
   await page.reload();
   await page.locator('html[data-lesson-ready=true]').waitFor();
+  // Chromium 200% browser-zoom equivalent: 1440x900 physical pixels become
+  // 720x450 CSS pixels at DPR 2; the separate 32px root-font check remains.
+  const cdp=await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:720,height:450,deviceScaleFactor:2,mobile:false,screenWidth:1440,screenHeight:900});
+  await page.waitForFunction(()=>innerWidth===720&&devicePixelRatio===2);
+  await overflow('Chromium 200% zoom equivalent');
+  const zoomPosition=await page.locator('[data-position]').textContent();
+  await page.locator('[data-action=next]').click();
+  assert.notEqual(await page.locator('[data-position]').textContent(),zoomPosition,'200% zoom workbench remains operable');
+  report.browserZoom={physicalWidth:1440,physicalHeight:900,cssWidth:await page.evaluate(()=>innerWidth),cssHeight:await page.evaluate(()=>innerHeight),devicePixelRatio:await page.evaluate(()=>devicePixelRatio),scrollWidth:await page.evaluate(()=>document.documentElement.scrollWidth)};
+  await shot('browser-zoom-200');
+  await cdp.send('Emulation.clearDeviceMetricsOverride');
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();
+  await page.locator('html[data-lesson-ready=true]').waitFor();
   // Reading order exactly follows outline (plus independent handout).
   const reading=await page.evaluate(()=>({
     sections:[...document.querySelectorAll('main .lesson-section[data-nav-primary]')].map(e=>e.id),

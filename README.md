@@ -15,6 +15,12 @@
 | 找前置知识或复习旧机制 | [知识地图](knowledge-map.md) |
 | 核对项目版本、源码入口和一手资料 | [研究来源](research-sources.md) |
 
+## V2 样板预览（不计入正式进度）
+
+- [02A · CPU 还没满，为什么 p99 先失控？（V2 独立 HTML）](samples/v2/week-02/02a.html) — 可从课程目录打开或下载该 HTML，离线直接阅读与操作。
+- [原 02A 正式课件](lessons/week-02/02a.html) 保持不变；不将样板当作新增正式课。
+- [V2 升级报告与验收记录](docs/v2/upgrade-report.md) — 教学、证据、页面、工程验证与后续迁移边界。
+
 ## 课程制作
 
 - [AGENT.md](AGENT.md) 说明仓库结构、任务入口、文件命名和 AI 维护流程。

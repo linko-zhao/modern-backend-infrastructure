@@ -57,6 +57,11 @@
       background: var(--accent); border-radius: 8px; color: white; font-weight: 650; font-size: 14px;
     }
     .primary-link:hover { background: #1e40af; text-decoration: none; }
+    .sample-preview { margin-top: 16px; padding: 20px 24px; border-color: #d4d4d4; }
+    .sample-preview h2 { font-size: 16px; color: #383838; }
+    .sample-preview p { color: #525252; margin-top: 8px; overflow-wrap: anywhere; }
+    .sample-preview .sample-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+    .sample-preview a { display: inline-flex; align-items: center; min-height: 44px; color: #405b70; text-decoration: underline; text-underline-offset: .2em; }
     .catalog-heading {
       display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 30px 0 12px;
     }
@@ -108,7 +113,7 @@
       .topbar-inner { padding: 12px 16px; }
       .brand { font-size: 12px; }
       .topbar a { font-size: 12px; }
-      .overview > section { padding: 18px; }
+      .overview > section, .sample-preview { padding: 18px; }
       .catalog-heading { flex-direction: column; gap: 2px; }
       .stage > summary { padding: 14px 12px; font-size: 14px; gap: 8px; }
       .stage-count { font-size: 12px; }
@@ -141,6 +146,15 @@
         <div id="latest-lesson"></div>
       </section>
     </div>
+    <section class="card sample-preview" aria-labelledby="v2-preview-heading">
+      <h2 id="v2-preview-heading">V2 样板预览 · 非正式课件</h2>
+      <p><strong>02A · CPU 还没满，为什么 p99 先失控？</strong></p>
+      <p>新版机制讲解、源码解剖、引导实验和独立讲义。原 02A 正式版本仍在下方目录；样板不计入发布进度。</p>
+      <div class="sample-links">
+        <a href="samples/v2/week-02/02a.html">打开 V2 样板</a>
+        <a href="samples/v2/week-02/02a.html" download="02a-v2.html">下载独立 HTML（离线可读）</a>
+      </div>
+    </section>
     <div class="catalog-heading">
       <h2>按教学阶段浏览</h2>
       <p>每周三课 · A 认识问题 · B 取证与验证 · C 比较与迁移</p>

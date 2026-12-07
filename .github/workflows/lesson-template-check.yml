@@ -11,6 +11,10 @@ on:
       - 'scripts/test-template.mjs'
       - 'scripts/test-02a.mjs'
       - 'scripts/smoke-lesson.mjs'
+      - 'scripts/smoke-v2-release.mjs'
+      - 'scripts/test-release-index.py'
+      - 'index.html'
+      - 'README.md'
       - 'samples/v2/template-demo/**'
       - 'samples/v2/week-02/**'
       - 'docs/v2/02a/**'
@@ -54,6 +58,7 @@ jobs:
           python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
           python3 -B docs/v2/02a/evidence/test-evidence.py
           node scripts/test-02a.mjs
+          python3 scripts/test-release-index.py
       - name: Install isolated browser test dependency
         run: |
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/mbi-playwright/browsers"
@@ -65,6 +70,7 @@ jobs:
         run: |
           node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
           MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
       - name: Save template smoke screenshots
         if: always() && steps.browser.outcome != 'skipped'
         uses: actions/upload-artifact@v4

@@ -150,7 +150,7 @@ try{
   await page.locator('html[data-lesson-ready=true]').waitFor();
   // Reading order exactly follows outline (plus independent handout).
   const reading=await page.evaluate(()=>({
-    sections:[...document.querySelectorAll('main .lesson-section')].map(e=>e.id),
+    sections:[...document.querySelectorAll('main .lesson-section[data-nav-primary]')].map(e=>e.id),
     toc:[...document.querySelectorAll('#lesson-toc nav a')].map(a=>a.hash.slice(1)),
     roles:[...document.querySelectorAll('[data-section-roles]')].flatMap(e=>e.dataset.sectionRoles.split(/\s+/)),
   }));

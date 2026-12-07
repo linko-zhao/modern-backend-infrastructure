@@ -225,7 +225,6 @@
         selected=target;
         for(const {a,node} of targets){
           if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-          if(node.id===target.a.dataset.tocParent)a.setAttribute('data-current-parent','');else a.removeAttribute('data-current-parent');
         }
         const label=target.a.textContent.trim();
         currentTitle.textContent=label;
@@ -295,7 +294,9 @@
       openTarget(node);
       if(!wide.matches&&toc.open)setOpen(false);
       measure();
-      const target=byId.get(node.id);
+      const section=node.closest('.lesson-section');
+      // A legacy deep link selects its owning primary section, not a new menu item.
+      const target=section&&byId.get(section.dataset.navParent||section.id);
       if(record&&location.hash!=='#'+node.id){
         // Native same-document history semantics, including offline file://.
         // Do not add entries while scrolling. Fallback if a browser restricts file history.

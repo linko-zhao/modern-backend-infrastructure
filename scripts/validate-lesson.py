@@ -48,8 +48,10 @@ class Lesson(HTMLParser):
         self.workbenches = []
         self.handout = False
         self.details_depth = 0
-        self.toc_headings = collections.Counter()
-        self.toc_children = collections.Counter()
+        self.primary_sections = []
+        self.nav_links = []
+        self.in_toc = False
+        self.primary = None
         self.lang = None
         self.charset = None
         self.csp = None
@@ -129,14 +131,22 @@ class Lesson(HTMLParser):
             roles = set(a['data-section-roles'].split())
             self.check(bool(roles) and roles <= ROLES, 'Unknown section semantic roles')
             self.roles.update(roles)
-        if 'data-toc' in a:
-            self.check(tag == 'h3' and re.fullmatch(r'[a-z][a-z0-9-]*', a.get('id', '')) and self.details_depth == 0,
-                       'TOC H3 needs a stable ID and must be outside disclosures')
-            self.toc_headings[a.get('id')] += 1
-        if 'data-toc-parent' in a:
-            self.check(tag == 'a' and (a.get('href') or '').startswith('#'), 'TOC child needs a same-file anchor')
-            self.refs.append('#' + a['data-toc-parent'])
-            self.toc_children[(a.get('href') or '')[1:]] += 1
+        if tag == 'section' and 'data-section-roles' in a:
+            primary = 'data-nav-primary' in a
+            child = 'data-nav-parent' in a
+            self.check(primary != child, 'Section must declare primary or parent navigation role')
+            if primary:
+                self.primary = a.get('id')
+                self.primary_sections.append(self.primary)
+            else:
+                self.check(bool(self.primary) and a.get('data-nav-parent') == self.primary,
+                           'Subsection must follow owning primary section')
+        if tag == 'nav' and 'data-lesson-toc' in a:
+            self.in_toc = True
+            self.counts['lesson-toc'] += 1
+        if self.in_toc and tag == 'a':
+            self.nav_links.append(a.get('href'))
+        self.check('data-toc' not in a and 'data-toc-parent' not in a, 'Legacy secondary TOC marker disallowed')
         if tag == 'details':
             self.details_depth += 1
             if a.get('id') == 'lesson-handout':
@@ -167,6 +177,8 @@ class Lesson(HTMLParser):
             self.raw.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_toc = False
         if tag == "details":
             self.details_depth -= 1
         if self.capture and self.capture[0] == tag:
@@ -190,8 +202,8 @@ class Lesson(HTMLParser):
 
     def finish(self, design):
         self.check(not self.capture, 'Unclosed script/style')
-        self.check(self.toc_headings == self.toc_children, 'TOC H3 entries must match marked headings exactly')
-        self.check(all(n == 1 for n in self.toc_children.values()), 'Duplicate TOC child entry')
+        self.check(self.counts['lesson-toc'] == 1 and self.nav_links == ['#'+x for x in self.primary_sections if x],
+                   'TOC must exactly match primary teaching sections in order')
         for ident, n in self.ids.items():
             self.check(n == 1, 'Duplicate id: '+ident)
         for ref in self.refs:

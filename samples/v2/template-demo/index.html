@@ -189,9 +189,6 @@ pre code {font-size:inherit}
 html[data-nav-sticky=true] .topbar {position:sticky;inset-block-start:0;z-index:20}
 /* Offset the content targets, not the independent sticky toolbar or TOC. */
 html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :is([id],a,button,input,select,textarea,summary,[tabindex]) {scroll-margin-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
-.toc nav a[data-toc-parent] {padding-inline-start:var(--space-6);font-weight:var(--weight-regular)}
-.toc nav a[data-current-parent] {font-weight:var(--weight-medium);border-inline-start-color:var(--control-border)}
-.toc nav a[data-toc-parent][aria-current=location] {font-weight:var(--weight-medium)}
 .topbar a,.toc nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
 .lesson-shell {width:100%;max-width:var(--layout-max);padding:var(--space-4) var(--layout-gutter-compact) var(--space-16);margin:auto}
 .lesson-main,.reading,.workbench,.workbench-main,.workbench-evidence,.toc {min-inline-size:0}
@@ -202,12 +199,13 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
 .mechanism-heading {margin-block:var(--space-8) var(--space-2)}
 .toc details {margin:0 0 var(--space-4)}
-.toc nav {display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) var(--space-2)}
+.toc nav {display:flex;flex-direction:column;gap:.25rem;padding:var(--space-3) var(--space-2)}
 .toc {scrollbar-gutter:stable;overflow-wrap:anywhere}
 .toc summary {margin:0 var(--space-2)}
-.toc nav a {font-size:var(--font-support);line-height:1.65;padding-block:var(--space-3);color:var(--text-primary);text-decoration:none;border-left:2px solid transparent;border-radius:var(--radius-small)}
+.toc nav a {font-size:.875rem;line-height:1.375rem;min-height:2.375rem;padding:.5rem .75rem;color:var(--text-primary);text-decoration:none;border-left:2px solid transparent;border-radius:.375rem}
 .toc nav a[aria-current=location] {border-left-color:var(--text-heading);background:var(--bg-hover);font-weight:var(--weight-medium);text-decoration:none}
 .toc nav a:hover {background:var(--bg-hover)}
+@media (max-width:74.999rem), (pointer:coarse) {.toc nav a {min-height:2.75rem}}
 .page-footer {border-top:1px solid var(--border-default);padding-top:var(--space-4);margin-top:var(--space-12);font-size:var(--font-support)}
 .badge {display:inline-flex;align-items:center;max-width:100%;background:var(--bg-subtle);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--radius-small);font-size:var(--font-meta);padding:var(--space-1) var(--space-2);line-height:var(--leading-ui)}
 .tone-theory {background:var(--theory-bg);border-color:var(--theory-border);color:var(--theory-text)}
@@ -395,7 +393,7 @@ th {background:var(--bg-subtle);font-weight:600}
   <aside class="toc" aria-label="章节目录">
     <details id="lesson-toc" open>
       <summary>章节目录</summary>
-      <nav aria-label="本课章节"><a href="#overview">导读与系统定位</a><a href="#mechanism">核心机制与局部流程</a><a href="#experiment">交互研究</a><a href="#verification">证据展示与取舍</a><a href="#review">理解验收</a><a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a></nav>
+      <nav data-lesson-toc aria-label="本课章节"><a href="#overview">导读与系统定位</a><a href="#mechanism">核心机制</a><a href="#experiment">交互研究</a><a href="#verification">工程证据与取舍</a><a href="#review">理解验收</a></nav>
     </details>
   </aside>
   <main id="main-content" class="lesson-main" tabindex="-1">
@@ -404,7 +402,7 @@ th {background:var(--bg-subtle);font-weight:600}
       <h1>公共课件模板验证 · 一次有界排队</h1>
       <p>这是非正式的合成教具，仅用于验证 V2 阅读布局、图解、通用工作台、折叠及离线构建能力。不是 02A 样板，也不提供真实组件性能结论。</p>
     </div>
-    <section class="lesson-section" id="overview" data-section-roles="guide system"><div class="reading"><h2>导读与系统定位</h2></div><div class="reading"><p>这个验证样例只检查公共组件，不算入课程 96 节进度。先阅读系统定位和局部机制，再验证引导实验、自由实验与对照。</p>
+    <section class="lesson-section" id="overview" data-section-roles="guide system" data-nav-primary><div class="reading"><h2>导读与系统定位</h2></div><div class="reading"><p>这个验证样例只检查公共组件，不算入课程 96 节进度。先阅读系统定位和局部机制，再验证引导实验、自由实验与对照。</p>
 <ul><li>辨认当前研究路径与系统背景。</li><li>观察简化的等待与拒绝状态，校验计数。</li><li>使用独立讲义和答案默认隐藏的理解题。</li></ul>
 <p class="support">本页无正式知识节点目标；定位图仅演示统一订单系统视觉契约。正式课程的 K 编号和因果链由课程内容提供。</p>
 </div>
@@ -423,7 +421,7 @@ th {background:var(--bg-subtle);font-weight:600}
       <p><strong>当前路径：</strong>客户端 → Envoy（HTTP）；Envoy → Go 订单 API（代理）</p>
     </div>
   </figure></div></section>
-<section class="lesson-section" id="mechanism" data-section-roles="mechanism implementation"><div class="reading"><h2>核心机制与局部流程</h2></div><div class="reading"><p>一次到达的请求超过可用执行槽时，需要决定哪些立即进入执行、哪些等待以及哪些拒绝。有限的等待队列使资源上界明确。</p>
+<section class="lesson-section" id="mechanism" data-section-roles="mechanism implementation" data-nav-primary><div class="reading"><h2>核心机制与局部流程</h2></div><div class="reading"><p>一次到达的请求超过可用执行槽时，需要决定哪些立即进入执行、哪些等待以及哪些拒绝。有限的等待队列使资源上界明确。</p>
 <p>以下示意把执行和等待状态刻意分开。释放执行槽后可接纳等待请求。模型没有真实时钟或中间件资源，所有数值都来自确定性合成步骤。</p>
 </div>
 <div class="reading"><figure class="figure"><ol class="flow"><li data-status="active"><span class="meta">当前</span><br><strong>批量到达</strong><p>在一个步骤注入全部请求。</p><span class="relation">分配可用槽</span></li><li data-status="wait"><span class="meta">等待</span><br><strong>等待队列</strong><p>最多保留两条等待请求。</p><span class="relation">有槽时继续</span></li><li data-status="idle"><span class="meta">背景</span><br><strong>执行与释放</strong><p>完成后释放槽并接纳队列请求。</p></li></ol><figcaption>合成模型的资源与状态关系（非上游源码）</figcaption></figure></div>
@@ -474,7 +472,7 @@ th {background:var(--bg-subtle);font-weight:600}
   window.MBILesson.register(&#39;queue-demo&#39;,{build:buildDemo,render,judge});
 })();
 </code></pre></div></details></div></section>
-<section class="lesson-section" id="experiment" data-section-roles="experiment"><div class="reading"><h2>交互研究</h2></div><div class="workbench" id="queue-demo" data-workbench data-model="queue-demo">
+<section class="lesson-section" id="experiment" data-section-roles="experiment" data-nav-primary><div class="reading"><h2>交互研究</h2></div><div class="workbench" id="queue-demo" data-workbench data-model="queue-demo">
     <script type="application/json" data-workbench-config>{"key":"queue-demo","model":"queue-demo","scenarios":[{"id":"baseline","label":"A · 基线","description":"两条请求、两个槽","guided":true,"params":{"arrivals":2,"slots":2}},{"id":"limited","label":"B · 槽受限","description":"仅将槽数从两个改为一个","guided":true,"params":{"arrivals":2,"slots":1}},{"id":"overload","label":"C · 超载反例","description":"六条请求、一个槽","guided":false,"params":{"arrivals":6,"slots":1}}],"parameters":[{"id":"arrivals","label":"到达数","unit":"条","options":[{"value":2,"label":"2 条"},{"value":4,"label":"4 条"},{"value":6,"label":"6 条"}]},{"id":"slots","label":"执行槽","unit":"个","options":[{"value":1,"label":"1 个"},{"value":2,"label":"2 个"}]}],"guideScenario":"baseline","predictionOptions":["会等待","不会等待"],"predictions":[],"detailTitle":null,"intervalMs":900}</script>
     <div class="workbench-top"><h3>观察一个有限队列</h3><span class="badge tone-architecture">L1 教学模拟</span></div>
     <p>预测有无等待，逐步查看分配和释放。在基线跑完后暂存，再切换池槽受限条件验证。</p>
@@ -500,14 +498,14 @@ th {background:var(--bg-subtle);font-weight:600}
     </div>
     <noscript><p>此交互需要 JavaScript；正文与独立讲义可继续阅读。</p></noscript>
   </div></section>
-<section class="lesson-section" id="verification" data-section-roles="verification"><div class="reading"><h2>证据展示与取舍</h2></div><div class="reading"><div class="evidence" data-evidence-level="L1"><div class="evidence-header"><span class="badge tone-architecture">L1 教学模拟</span><span class="badge">合成数据</span><span class="meta">DEMO-L1</span></div><p>验证指标、来源和原始说明的展示。不代表 Envoy、Go 或缓存的真实实验。</p><dl><div><dt>口径</dt><dd>每步状态计数</dd></div><div><dt>单位</dt><dd>条</dd></div><div><dt>来源</dt><dd>本地 buildDemo 合成模型</dd></div><div><dt>实际运行</dt><dd>未执行中间件实验</dd></div></dl><details id="verification-block-1-data" ><summary>原始记录 / 数据说明</summary><div class="details-content"><p>合成计数守恒：已到达 = 运行中 + 等待 + 已完成 + 拒绝。未到达的初态为 0。</p>
+<section class="lesson-section" id="verification" data-section-roles="verification" data-nav-primary><div class="reading"><h2>证据展示与取舍</h2></div><div class="reading"><div class="evidence" data-evidence-level="L1"><div class="evidence-header"><span class="badge tone-architecture">L1 教学模拟</span><span class="badge">合成数据</span><span class="meta">DEMO-L1</span></div><p>验证指标、来源和原始说明的展示。不代表 Envoy、Go 或缓存的真实实验。</p><dl><div><dt>口径</dt><dd>每步状态计数</dd></div><div><dt>单位</dt><dd>条</dd></div><div><dt>来源</dt><dd>本地 buildDemo 合成模型</dd></div><div><dt>实际运行</dt><dd>未执行中间件实验</dd></div></dl><details id="verification-block-1-data" ><summary>原始记录 / 数据说明</summary><div class="details-content"><p>合成计数守恒：已到达 = 运行中 + 等待 + 已完成 + 拒绝。未到达的初态为 0。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="合成模型示例数据，可横向滚动">
 <table><caption>固定到达 2 条时的简化场景</caption><thead><tr><th scope="col">场景</th><th scope="col">槽位</th><th scope="col">峰值等待</th></tr></thead><tbody><tr><td>基线</td><td>2</td><td>0</td></tr><tr><td>槽受限</td><td>1</td><td>1</td></tr></tbody></table></div>
 </div></details></div></div>
 <div class="reading"><div class="evidence" data-evidence-level="L2"><div class="evidence-header"><span class="badge tone-extension">L2 真实证据</span><span class="badge">未取得</span><span class="meta">DEMO-L2</span></div><p>本模板测试没有真实外部运行数据；不把 L1 结果标为实测。</p><dl><div><dt>来源</dt><dd>无</dd></div><div><dt>证据状态</dt><dd>待后续课程研究</dd></div></dl></div></div>
 <div class="reading"><div class="evidence" data-evidence-level="L3"><div class="evidence-header"><span class="badge tone-practice">L3 本地复现</span><span class="badge">待复现</span><span class="meta">DEMO-L3</span></div><p>本测试不启动任何中间件。</p><dl><div><dt>run_id</dt><dd>无</dd></div><div><dt>运行状态</dt><dd>待复现</dd></div></dl></div></div>
 <div class="reading"><div class="note tone-warning"><strong>反证</strong><p>若只看已接纳请求而忽略拒绝，可能误判整体处理效果。</p></div></div></section>
-<section class="lesson-section" id="review" data-section-roles="review"><div class="reading"><h2>理解验收</h2></div><div class="reading"><div data-review><div class="review-question"><p><strong>1. 槽位不足时，未接纳请求首先去哪？</strong></p><details id="review-block-1-answer-1" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>在本合成模型中进入有界等待队列；队列满时立即拒绝。</p></div></details></div><div class="review-question"><p><strong>2. 两次运行同时改了到达数和槽位，能否归因给槽位？</strong></p><details id="review-block-1-answer-2" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。应恢复同一起点，只改变一个参数并比较。</p></div></details></div><div class="review-question"><p><strong>3. 模型结果能否用作真实 Envoy 的容量结论？</strong></p><details id="review-block-1-answer-3" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。需要真实配置、运行版本、观测数据和受控实验。</p></div></details></div></div></div></section>
+<section class="lesson-section" id="review" data-section-roles="review" data-nav-primary><div class="reading"><h2>理解验收</h2></div><div class="reading"><div data-review><div class="review-question"><p><strong>1. 槽位不足时，未接纳请求首先去哪？</strong></p><details id="review-block-1-answer-1" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>在本合成模型中进入有界等待队列；队列满时立即拒绝。</p></div></details></div><div class="review-question"><p><strong>2. 两次运行同时改了到达数和槽位，能否归因给槽位？</strong></p><details id="review-block-1-answer-2" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。应恢复同一起点，只改变一个参数并比较。</p></div></details></div><div class="review-question"><p><strong>3. 模型结果能否用作真实 Envoy 的容量结论？</strong></p><details id="review-block-1-answer-3" data-review-answer><summary>揭晓答案</summary><div class="details-content"><p>不能。需要真实配置、运行版本、观测数据和受控实验。</p></div></details></div></div></div></section>
     <div class="reading handout"><details id="lesson-handout" data-handout><summary>本课讲义 <span class="meta">独立阅读 · 约 2 分钟（模板示例）</span></summary><div class="details-content"><article class="handout-article" aria-label="本课讲义"><h3>为什么引入等待状态</h3>
 <p>资源容量是系统的约束之一。如果请求无法立即获得执行槽，需要排队或拒绝。队列和槽位的数量是不同的口径。一次基线与单变量对照可以帮助我们理解两种状态之间的关系。</p>
 <h3>在有限的模型中检查结果</h3>
@@ -747,7 +745,6 @@ th {background:var(--bg-subtle);font-weight:600}
         selected=target;
         for(const {a,node} of targets){
           if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-          if(node.id===target.a.dataset.tocParent)a.setAttribute('data-current-parent','');else a.removeAttribute('data-current-parent');
         }
         const label=target.a.textContent.trim();
         currentTitle.textContent=label;
@@ -817,7 +814,9 @@ th {background:var(--bg-subtle);font-weight:600}
       openTarget(node);
       if(!wide.matches&&toc.open)setOpen(false);
       measure();
-      const target=byId.get(node.id);
+      const section=node.closest('.lesson-section');
+      // A legacy deep link selects its owning primary section, not a new menu item.
+      const target=section&&byId.get(section.dataset.navParent||section.id);
       if(record&&location.hash!=='#'+node.id){
         // Native same-document history semantics, including offline file://.
         // Do not add entries while scrolling. Fallback if a browser restricts file history.

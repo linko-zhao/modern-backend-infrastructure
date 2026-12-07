@@ -72,13 +72,16 @@ def write(name,s):
     if name in {'envoy-intro.html','envoy-implementation.html','cache-intro.html','cache-tradeoffs.html','queue.html'}:
         labels='约束。|正常执行。|异常执行。|取舍和验证。|异常与反例。|固定版本差异。|推导。|反证。'
         s=re.sub(r'<p><strong>('+labels+r')</strong>\s*',r'<h3 class="mechanism-heading">\1</h3>\n<p>',s)
-    (HERE/name).write_text(s,encoding='utf-8')
+    (HERE/name).write_text(s,encoding='utf-8',newline='\n')
 def htmlblock(file):return {'type':'html','file':file}
-def section(id,title,roles,blocks):return dict(id=id,title=title,roles=roles,blocks=blocks)
-content=(DOC/'content.md').read_text()
+def section(id,title,roles,blocks):
+    labels={'guide':'课程导读','system':'系统定位','envoy':'连接池机制','cache':'网络与命令执行','queue':'容量与尾延迟','experiment':'机制工作台','verification':'工程证据与取舍','review':'理解验收'}
+    nav=dict(tocLabel=labels[id]) if id in labels else dict(tocParent='cache')
+    return dict(id=id,**nav,title=title,roles=roles,blocks=blocks)
+content=(DOC/'content.md').read_text(encoding='utf-8')
 def part(a,b):return content[content.index(a)+len(a):content.index(b,content.index(a)+len(a))].strip()
 guide=part('## 1. 导读：从一个反常的订单查询开始','## 2. 系统定位')
-write('guide.html',md(guide)+'''<h3 id="guide-learning-path" data-toc>学习路径与产出 · 约 50–65 分钟</h3>
+write('guide.html',md(guide)+'''<h3 id="guide-learning-path">学习路径与产出 · 约 50–65 分钟</h3>
 <ol><li>读懂三层资源归属与容量，复述正常、等待及拒绝路径（约 25 分钟）。</li><li>用相同到达率、单变量完成三组模型对照（约 15–20 分钟）。</li><li>读真实探针与公开实验，选择一个指标与可推翻结论的反证；完成诊断卡（约 10–20 分钟）。</li></ol>
 <p class="support">前置 K01 截止时间 / 结果未知；本课 K02 排队与饱和；承接 K03 资源争用、K04 背压。无需先操作高级参数。可直接阅读 <a href="#lesson-handout" data-open-details="lesson-handout">独立讲义</a>。</p>''')
 system=part('## 2. 系统定位：等待属于哪个节点？','## 3. 核心机制与实现解剖').replace('插图 D1（见 [图示设计](diagram-design.md)）。','下图 D1。')
@@ -103,7 +106,7 @@ write('experiment.html','''<p>在默认引导模式按编号选择配对场景�
 <ol><li><strong>池：</strong>A@200 → B（只降槽 8→1）。A 默认是 100/s，不能直接与 B 作严格单变量归因。</li><li><strong>I/O：</strong>C → C/4 I/O（只加 I/O 道）。</li><li><strong>执行：</strong>D → D/无慢命令（只改命令代价）；再 D/2 I/O → D（预判反例）。</li><li><strong>失败分母：</strong>B → B/慢命令（只改变命令代价）；预测成功 p99 与失败是否同向。</li></ol>
 <p>每轮走到最后一步才可暂存；切换场景清当前预测并重建初态，保留上轮；普通复位不改参数或预测。自由实验提供四个原始预设及全部 144 种组合，进阶参数默认折叠。</p>''')
 write('verification.html',md(part('## 5. 工程验证与设计取舍','## 6. 独立讲义入口').replace('#7 细化可运行的证据方案；','#7 已细化可运行的证据方案；'))+'''<p>以下真实资料呈现与模型独立。先看数据，再展开解释；不能把改变模型参数当作重新执行真实实验。</p>''')
-source=(DOC/'source-evidence.md').read_text()
+source=(DOC/'source-evidence.md').read_text(encoding='utf-8')
 versions=source[source.index('| 实现 |'):source.index('## 关键主张')]
 source_rows=[x.strip().strip('|').split('|') for x in source.splitlines() if re.match(r'\| (E\d{2}|RE\d{2}|V\d{2}) \|',x)]
 assert len(source_rows)==26
@@ -120,22 +123,22 @@ for prefix,name in [('E','envoy'),('RE','redis'),('V','valkey')]:
     parts.append(md(extra))
     parts.append('<p>研究索引：源文件和测试断言已阅读，未执行上游测试，不作为本地实测。完整源码请打开对应固定 commit 行链接；无需读源码才能理解正文。</p>')
     write(name+'-sources.html','\n'.join(parts))
-handout=(DOC/'handout.md').read_text().split('\n',1)[1]
+handout=(DOC/'handout.md').read_text(encoding='utf-8').split('\n',1)[1]
 handout=handout.replace('实际运行留给后续实验，不把教学抽象说成生产测量。','完整订单链路运行留给后续实验，不把教学抽象说成生产测量。')
 write('handout.html',md(handout)+'<h3>真实证据怎样补充理解？</h3><p>在本轮隔离 Redis 8.12.1 CI 探针中，两轮基线、注入、恢复共 3,544 次 PING 均成功。慢脚本执行时另一个连接的最大 RTT 为 8.467 / 9.866 ms，而各自基线及恢复最大值低于 0.5 ms。单次尖峰并不必然改变成功 p99，闭环也不能证明固定负载的容量。Valkey 官方博客的四核设备上，作者报告减少 I/O 线程数后吞吐提高；精确版本、p99、失败数与重复结果未提供。完整链路仍需 W02B 的读接口和单变量实验。见正文「工程证据与取舍」。</p>')
 # Actual records: never fabricate or modify raw observation. Derive table from #7 archived JSON.
 run=DOC/'evidence/runs/47611386275'
-manifest=json.loads((run/'manifest.json').read_text());samples=json.loads((run/'summary.json').read_text())
+manifest=json.loads((run/'manifest.json').read_text(encoding='utf-8'));samples=json.loads((run/'summary.json').read_text(encoding='utf-8'))
 assert manifest['status']=='observed' and sum(r['attempts'] for r in samples)==3544
 rows=[[str(r['repeat']),{'baseline':'基线','slow':'注入','recovery':'恢复'}[r['phase']],f"{r['success']} / {r['attempts']}",f"{r['timeouts']} / {r['other_errors']}",f"{r['p95_ms']:.3f}",f"{r['p99_ms']:.3f}",f"{r['max_ms']:.3f}",str(r['eval_slowlog_us'][0]) if r['eval_slowlog_us'] else '—',str(r['overlap_count'])+' / '+(f"{r['overlap_max_ms']:.3f}" if r['overlap_max_ms'] is not None else '—')] for r in samples]
-write('probe-summary.html','<h3 id="verification-redis-probe" data-toc>真实证据一 · Redis：一个慢命令会影响另一个连接吗？</h3><p>先预测：单个短暂干扰是否足以让整轮 p99 明显变化？比较三类窗口，先看最大值与重叠样本，再看 p99、成功样本和失败。</p>'+table(['重复','窗口','成功 / 尝试','超时 / 其他错误','p95 ms','p99 ms','max ms','EVAL μs','相交数 / max ms'],rows)+'''<details><summary>揭示诊断与结论边界</summary><div class="details-content"><p>两个注入窗口都只有一个相交 PING，且刚好是本轮最大 RTT；恢复后下降，支持局部干扰。第 2 轮 recovery p99 反而高于 slow；1 个尖峰占 590 样本不到 1%，nearest rank p99 不一定反映。这不是端到端订单 p99，也不是证明固定负载吞吐或普通命令队列长度。</p><p>全部 3,544 次成功，0 超时、0 其他错误。没有 HTTP 请求或真实订单，因此拒绝与业务真值不适用，不能填为零。EVAL SLOWLOG 是执行范围，PING 相交是客户端区间，不证明精确跨进程时序。</p></div></details>''')
-record=(DOC/'evidence/run-record.md').read_text()
+write('probe-summary.html','<h3 id="verification-redis-probe">真实证据一 · Redis：一个慢命令会影响另一个连接吗？</h3><p>先预测：单个短暂干扰是否足以让整轮 p99 明显变化？比较三类窗口，先看最大值与重叠样本，再看 p99、成功样本和失败。</p>'+table(['重复','窗口','成功 / 尝试','超时 / 其他错误','p95 ms','p99 ms','max ms','EVAL μs','相交数 / max ms'],rows)+'''<details><summary>揭示诊断与结论边界</summary><div class="details-content"><p>两个注入窗口都只有一个相交 PING，且刚好是本轮最大 RTT；恢复后下降，支持局部干扰。第 2 轮 recovery p99 反而高于 slow；1 个尖峰占 590 样本不到 1%，nearest rank p99 不一定反映。这不是端到端订单 p99，也不是证明固定负载吞吐或普通命令队列长度。</p><p>全部 3,544 次成功，0 超时、0 其他错误。没有 HTTP 请求或真实订单，因此拒绝与业务真值不适用，不能填为零。EVAL SLOWLOG 是执行范围，PING 相交是客户端区间，不证明精确跨进程时序。</p></div></details>''')
+record=(DOC/'evidence/run-record.md').read_text(encoding='utf-8')
 record_meta=record[record.index('**证据 ID：L2-CI'):record.index('### 实际观测')]
 write('probe-details.html',md(record_meta,DOC/'evidence')+ '<p>7 个文件哈希和统计复算已核对，但哈希非来源认证。实际工作流状态、触发 SHA 与 artifact 另有核对。</p>')
-public=json.loads((DOC/'evidence/runs/valkey-public-cm4.json').read_text())
-write('public-summary.html','<h3 id="verification-valkey-case" data-toc>真实证据二 · 公开 Valkey 案例：线程越多一定越快吗？</h3><p>四核 CM4 服务端，另一 CM4 生成负载。固定列出的请求参数：SET/GET 各计划 1000 万次、pipeline 16、benchmark 线程 5；作者展示两种 I/O 线程数的结果。</p>'+table(['配置 io-threads','命令','作者报告 req/s','作者报告 p50 ms','p99'],[[str(r['io_threads_config']),r['command'],f"{r['reported_requests_per_second']:.2f}",f"{r['reported_p50_ms']:.3f}",'未公开'] for r in public['rows']])+'''<details><summary>揭示反证与缺口</summary><div class="details-content"><p>5→2 的报告吞吐更高，与作者关于线程超额竞争的解释一致，但没有独立复现、重复波动、真实二进制版本、镜像 digest、样本和失败数。前一组单线程请求数不同，不能作严格单变量。不是本课 9.2.1 或本机实测；缺失 p99 不从 p50 推算。用它构造你自己的反证，而不是为生产设置线程数。</p></div></details>''')
+public=json.loads((DOC/'evidence/runs/valkey-public-cm4.json').read_text(encoding='utf-8'))
+write('public-summary.html','<h3 id="verification-valkey-case">真实证据二 · 公开 Valkey 案例：线程越多一定越快吗？</h3><p>四核 CM4 服务端，另一 CM4 生成负载。固定列出的请求参数：SET/GET 各计划 1000 万次、pipeline 16、benchmark 线程 5；作者展示两种 I/O 线程数的结果。</p>'+table(['配置 io-threads','命令','作者报告 req/s','作者报告 p50 ms','p99'],[[str(r['io_threads_config']),r['command'],f"{r['reported_requests_per_second']:.2f}",f"{r['reported_p50_ms']:.3f}",'未公开'] for r in public['rows']])+'''<details><summary>揭示反证与缺口</summary><div class="details-content"><p>5→2 的报告吞吐更高，与作者关于线程超额竞争的解释一致，但没有独立复现、重复波动、真实二进制版本、镜像 digest、样本和失败数。前一组单线程请求数不同，不能作严格单变量。不是本课 9.2.1 或本机实测；缺失 p99 不从 p50 推算。用它构造你自己的反证，而不是为生产设置线程数。</p></div></details>''')
 write('public-details.html',md(f"- [{public['title']}]({public['source_url']}) · {public['author']} · {public['published_date']}\n- 原文章节：The test environment / Setting up our environment / Adding IO Threading。镜像 tag 为 valkey/valkey:latest，实际版本不详；作者的设备及实验不构成本地复现。\n- [课内归档公开案例元数据]({BASE}docs/v2/02a/evidence/runs/valkey-public-cm4.json)"))
-write('repro.html','<details><summary>完整链路实验步骤（待 W02B）</summary><div class="details-content">'+md((DOC/'evidence/experiment-plan.md').read_text().split('\n',1)[1],DOC/'evidence')+'</div></details><details><summary>指标字典、分桶及导入验证边界</summary><div class="details-content">'+md((DOC/'evidence/data-dictionary.md').read_text().split('\n',1)[1],DOC/'evidence')+'</div></details>')
+write('repro.html','<details><summary>完整链路实验步骤（待 W02B）</summary><div class="details-content">'+md((DOC/'evidence/experiment-plan.md').read_text(encoding='utf-8').split('\n',1)[1],DOC/'evidence')+'</div></details><details><summary>指标字典、分桶及导入验证边界</summary><div class="details-content">'+md((DOC/'evidence/data-dictionary.md').read_text(encoding='utf-8').split('\n',1)[1],DOC/'evidence')+'</div></details>')
 questions=[]
 review=content[content.index('## 7. 理解验收'):]
 # Separate lines and explicit answer content; each answer is natural prose without code fences.

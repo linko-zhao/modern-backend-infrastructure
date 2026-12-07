@@ -52,7 +52,7 @@ manifest：
 | models | 按需列出领域 JavaScript 相对文件路径 |
 | handout | 独立讲义的 file、实际 duration；始终默认关闭及独立导航 |
 
-`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；目录主条目由章节 ID/标题生成。仅对重要、正文可见、非折叠内的 H3 可显式标记 `<h3 id="stable-id" data-toc>纯文本标题</h3>`，由构建器按原文序生成同一套二级目录；ID 唯一、稳定，不自动加入源码、讲义内部或工作台明细。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
+`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；每个 section 必须显式声明 `tocLabel`（一级短名称，独立于正文 title）或者 `tocParent`（所属一级 ID，紧跟该组，可连续多节），二选一。仅一级条目按源顺序生成；所有 section ID、正文 H3 ID 继续支持深链接，子节高亮所属一级，不再使用 data-toc。讲义仅有顶部快捷入口。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
 
 ### 可组合 block
 
@@ -141,4 +141,4 @@ GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构�
 
 ### 阅读版式与宽表（#11）
 
-宽屏目录展开时，15rem 目录与主区相隔 2rem；公共阅读栏、工作台和必要宽表在剩余主区内共享水平中心轴，收起/窄屏居中。目录条目纵向内边距 0.75rem、行高 1.65、间距 0.5rem；当前项以灰底、边线与字重标识，不使用下划线（正文链接仍保留）。保留 42rem 阅读、40rem 讲义、66rem 宽幅上限；普通正文不强制卡片化。表格放入 `<div class="table-scroll" role="region" tabindex="0" aria-label="具体表名，可横向滚动">`，使用原生表头和单元格；可为长解释表设置 `data-table-kind="prose"`，列宽与可见横向滚动提示由公共 CSS 提供。代码使用带可访问名称与 tabindex 的 pre。无需修改领域模型或额外运行时，禁止把内容压成逐字换行或让整个页面横向滚动。
+宽屏目录展开时，15rem 目录与主区相隔 2rem；公共阅读栏、工作台和必要宽表在剩余主区内共享水平中心轴，收起/窄屏居中。目录字号 14px、行高 22px、最小高度 38px、间距 4px、横向内边距 12px、圆角 6px（均按 rem 实现）；中窄屏/粗指针目标至少 44px，长标题自然换行；当前项以灰底、边线与字重标识，不使用下划线（正文链接仍保留）。保留 42rem 阅读、40rem 讲义、66rem 宽幅上限；普通正文不强制卡片化。表格放入 `<div class="table-scroll" role="region" tabindex="0" aria-label="具体表名，可横向滚动">`，使用原生表头和单元格；可为长解释表设置 `data-table-kind="prose"`，列宽与可见横向滚动提示由公共 CSS 提供。代码使用带可访问名称与 tabindex 的 pre。无需修改领域模型或额外运行时，禁止把内容压成逐字换行或让整个页面横向滚动。

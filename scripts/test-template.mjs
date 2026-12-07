@@ -41,7 +41,7 @@ try{
    const original=m.sections.splice(3,1)[0];m.sections[2].roles.push('verification');m.sections[2].blocks.push(...original.blocks);
   }
   if(type==='C'){
-   const original=m.sections[1];m.sections.splice(2,0,{id:'implementation-test',title:'实现解剖',roles:['implementation'],blocks:[original.blocks.pop()]});original.roles=['mechanism'];
+   const original=m.sections[1];m.sections.splice(2,0,{id:'implementation-test',tocLabel:'实现解剖',title:'实现解剖',roles:['implementation'],blocks:[original.blocks.pop()]});original.roles=['mechanism'];
   }
   fs.writeFileSync(input,JSON.stringify(m));
   run('node',[build,'--source',input,'--output',path.join(work,'test-'+type+'.html')]);
@@ -75,20 +75,32 @@ try{
  fs.writeFileSync(input,JSON.stringify(base));
  run('node',[build,'--source',input,'--output',path.join(root,'lessons/week-02/02a.html')],false);
  console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected PASS');
- // Opt-in headings come from their visible source and retain stable IDs.
+ // Explicit primary labels and contiguous child ownership, independent of headings.
  const prose=path.join(fixture,'mechanism.html'),originalProse=fs.readFileSync(prose,'utf8');
- const sub='<h3 id="mechanism-constraints" data-toc>容量约束 &amp; 选择</h3>';
+ const sub='<h3 id="mechanism-constraints">容量约束 &amp; 选择</h3>';
  const nested=path.join(work,'toc-sub.html');
  fs.writeFileSync(prose,sub+originalProse);
+ const grouped=structuredClone(base);
+ grouped.sections[1].tocLabel='机制 & 约束';
+ delete grouped.sections[2].tocLabel;grouped.sections[2].tocParent=grouped.sections[1].id;
+ fs.writeFileSync(input,JSON.stringify(grouped));
  run('node',[build,'--source',input,'--output',nested]);
  const subOutput=fs.readFileSync(nested,'utf8');
- assert(subOutput.includes('<a href="#mechanism-constraints" data-toc-parent="mechanism">容量约束 &amp; 选择</a>'));
- fs.writeFileSync(prose,'<details><summary>隐藏信息</summary>'+sub+'</details>'+originalProse);
- run('node',[build,'--source',input,'--output',path.join(work,'toc-hidden.html')],false);
+ const nav=subOutput.match(/<nav data-lesson-toc[^>]*>(.*?)<\/nav>/s)[1];
+ assert(nav.includes('<a href="#mechanism">机制 &amp; 约束</a>'));
+ assert(!/mechanism-constraints|experiment|lesson-handout/.test(nav));
+ assert(subOutput.includes('id="mechanism-constraints"')&&subOutput.includes('data-nav-parent="mechanism"'));
+ for(const mutate of [
+  m=>delete m.sections[0].tocLabel,
+  m=>m.sections[0].tocParent='mechanism',
+  m=>m.sections[2].tocParent='overview',
+  m=>m.sections[1].tocLabel='  ',
+ ]){const bad=structuredClone(grouped);mutate(bad);fs.writeFileSync(input,JSON.stringify(bad));run('node',[build,'--source',input,'--output',path.join(work,'toc-invalid.html')],false);}
+ fs.writeFileSync(input,JSON.stringify(grouped));
  fs.writeFileSync(prose,sub+sub+originalProse);
  run('node',[build,'--source',input,'--output',path.join(work,'toc-duplicate.html')],false);
  fs.writeFileSync(prose,originalProse);
- console.log('Opt-in H3 stable label/parent; hidden or duplicate target rejected PASS');
+ console.log('Explicit primary labels, grouped child, stable H3 ID and invalid contract rejection PASS');
  // Pure model invariant: all 6 combinations.
  let module;
  const context=vm.createContext({window:{MBILesson:{register(name,model){assert.equal(name,'queue-demo');module=model;}}}});

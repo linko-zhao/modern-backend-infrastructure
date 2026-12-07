@@ -13,6 +13,7 @@
   "sections": [
     {
       "id": "guide",
+      "tocLabel": "课程导读",
       "title": "导读 · 从现象到三个假设",
       "roles": [
         "guide"
@@ -26,6 +27,7 @@
     },
     {
       "id": "system",
+      "tocLabel": "系统定位",
       "title": "系统定位 · 等待如何传播",
       "roles": [
         "system"
@@ -54,6 +56,7 @@
     },
     {
       "id": "envoy",
+      "tocLabel": "连接池机制",
       "title": "机制一 · 连接池不是全局连接表",
       "roles": [
         "mechanism",
@@ -84,6 +87,7 @@
     },
     {
       "id": "cache",
+      "tocLabel": "网络与命令执行",
       "title": "机制二 · 网络并行与命令串行",
       "roles": [
         "mechanism"
@@ -97,6 +101,7 @@
     },
     {
       "id": "redis",
+      "tocParent": "cache",
       "title": "Redis · client 所有权交接",
       "roles": [
         "implementation"
@@ -122,6 +127,7 @@
     },
     {
       "id": "valkey",
+      "tocParent": "cache",
       "title": "Valkey · I/O job 与结果队列",
       "roles": [
         "implementation"
@@ -151,6 +157,7 @@
     },
     {
       "id": "queue",
+      "tocLabel": "容量与尾延迟",
       "title": "机制三 · 容量、余量与尾延迟",
       "roles": [
         "mechanism"
@@ -168,6 +175,7 @@
     },
     {
       "id": "experiment",
+      "tocLabel": "机制工作台",
       "title": "机制工作台 · 预测、观察、对照",
       "roles": [
         "experiment"
@@ -432,6 +440,7 @@
     },
     {
       "id": "verification",
+      "tocLabel": "工程证据与取舍",
       "title": "工程证据与设计取舍",
       "roles": [
         "verification"
@@ -547,6 +556,7 @@
     },
     {
       "id": "review",
+      "tocLabel": "理解验收",
       "title": "理解验收 · 先复述，再核对",
       "roles": [
         "review"

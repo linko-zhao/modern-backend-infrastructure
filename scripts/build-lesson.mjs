@@ -78,10 +78,20 @@ const read={text:readText,html:readHtml};
 assert(Array.isArray(data.sections)&&data.sections.length,'sections required');
 const roles=['guide','system','mechanism','experiment','implementation','verification','review'];
 const covered=new Set();
+let primary=null;
 const ids=new Set(['main-content','lesson-toc','lesson-handout']);
 for(const s of data.sections){
   assert(/^[a-z][a-z0-9-]*$/.test(s.id)&&!ids.has(s.id),'Invalid/duplicate section ID: '+s.id);
   ids.add(s.id);
+  // Every source section explicitly declares its teaching-navigation role.
+  const hasLabel=Object.hasOwn(s,'tocLabel'), hasParent=Object.hasOwn(s,'tocParent');
+  assert(hasLabel!==hasParent,'Exactly one tocLabel or tocParent required: '+s.id);
+  if(hasLabel){
+    assert(typeof s.tocLabel==='string'&&s.tocLabel.trim()===s.tocLabel&&s.tocLabel.length,'Nonempty plain TOC label required: '+s.id);
+    primary=s.id;
+  }else{
+    assert(primary&&s.tocParent===primary,'TOC subsection must follow its owning primary section: '+s.id);
+  }
   assert(Array.isArray(s.roles)&&s.roles.length,'Section roles required');
   for(const role of s.roles){assert(roles.includes(role),'Unknown semantic role: '+role);covered.add(role);}
   assert(Array.isArray(s.blocks)&&s.blocks.length,'Section blocks required');
@@ -119,21 +129,10 @@ const css=fs.readFileSync(path.join(TEMPLATES,'styles/base.css'),'utf8');
 const type={A:'认识问题',B:'取证与验证',C:'比较与迁移'}[meta.type];
 const indexUrl=path.relative(path.dirname(output),path.join(ROOT,'index.html')).split(path.sep).map(encodeURIComponent).join('/');
 const identity=meta.id+' · '+meta.type+' / '+type;
-// H2 section targets retain their established IDs. Authors opt in only useful,
- // visible H3s with a stable ASCII ID and a plain-text label; no generated
- // order-dependent slugs and no directory entries for source/details internals.
+// Only explicitly declared primary teaching sections enter the directory.
 const renderedSections=data.sections.map(s=>({s,html:renderSection(s,read)}));
-const toc=renderedSections.map(({s,html})=>{
-  const declared=[...html.matchAll(/<h3\b[^>]*\bdata-toc\b[^>]*>/gi)];
-  const sub=[...html.matchAll(/<h3 id="([a-z][a-z0-9-]*)" data-toc>([^<]+)<\/h3>/g)];
-  assert.equal(declared.length,sub.length,'TOC H3 must use <h3 id="stable-id" data-toc>plain label</h3>');
-  for(const [,id,label] of sub){
-    assert(!ids.has(id)&&label.trim(),'Duplicate or empty TOC heading: '+id);
-    ids.add(id);
-  }
-  return '<a href="#'+esc(s.id)+'">'+esc(s.title)+'</a>'+
-    sub.map(([,id,label])=>'<a href="#'+esc(id)+'" data-toc-parent="'+esc(s.id)+'">'+label+'</a>').join('');
-}).join('')+'<a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>';
+const toc=data.sections.filter(s=>Object.hasOwn(s,'tocLabel'))
+  .map(s=>'<a href="#'+esc(s.id)+'">'+esc(s.tocLabel)+'</a>').join('');
 const fields={
   TITLE:esc(meta.title+' · Modern Backend Infrastructure Engineering'),
   HEADING:esc(meta.title), INTRO:esc(meta.intro), IDENTITY:esc(identity), INDEX_URL:esc(indexUrl),

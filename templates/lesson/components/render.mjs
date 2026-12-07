@@ -171,7 +171,7 @@ export function renderSection(s,read) {
     if(b.type==='reflection')return reflection(b,id);
     throw Error('Unknown component: '+b.type);
   }).join('\n');
-  return `<section class="lesson-section" id="${s.id}" data-section-roles="${esc(roles)}"><div class="reading"><h2>${esc(s.title)}</h2></div>${blocks}</section>`;
+  return `<section class="lesson-section" id="${s.id}" data-section-roles="${esc(roles)}" ${s.tocParent?`data-nav-parent="${esc(s.tocParent)}"`:`data-nav-primary`}><div class="reading"><h2>${esc(s.title)}</h2></div>${blocks}</section>`;
 }
 export function renderHandout(b,read) {
   return `<div class="reading handout">${details('lesson-handout',`本课讲义 <span class="meta">独立阅读 · ${txt(b.duration,'handout duration')}</span>`,`<article class="handout-article" aria-label="本课讲义">${read.html(b.file)}</article>`,'data-handout')}</div>`;

@@ -50,8 +50,8 @@ async function geom(){
       current:cur?.hash.slice(1),currentTop:a?.top,currentBottom:a?.bottom,history:history.length,hash:location.hash};
   });
 }
-async function assertAnchor(id){
-  await current(id);
+async function assertAnchor(id,parent=id){
+  await current(parent);
   const m=await page.evaluate(id=>{
     const node=document.getElementById(id),r=node.getBoundingClientRect();
     const active=document.activeElement;
@@ -69,21 +69,20 @@ async function assertAside(){
   assert(m.currentTop>=m.tocTop-1&&m.currentBottom<=m.tocBottom+1,'current entry visible '+JSON.stringify(m));
   return m;
 }
-async function scrollToId(id){
+async function scrollToId(id,parent=id){
   await page.evaluate(id=>{
     const n=document.getElementById(id),h=document.querySelector('.topbar').getBoundingClientRect().height;
     window.scrollTo(0,Math.max(0,scrollY+n.getBoundingClientRect().top-h-10));
   },id);
-  await settle();await current(id);
+  await settle();await current(parent);
 }
 async function screenshot(name){if(shotDir)await page.screenshot({path:path.join(shotDir,name+'.png')});}
 try{
   await open();
   const ids=await toc.locator('nav a').evaluateAll(a=>a.map(x=>x.hash.slice(1)));
-  const sub=await toc.locator('nav a[data-toc-parent]').evaluateAll(a=>a.map(x=>({id:x.hash.slice(1),parent:x.dataset.tocParent})));
+  assert.deepEqual(ids,['guide','system','envoy','cache','queue','experiment','verification','review']);
   assert.equal(ids.length,new Set(ids).size);
-  assert(sub.length>=3);assert(sub.every(x=>ids.includes(x.parent)));
-  assert.equal(await page.locator('h3[data-toc]').count(),sub.length);
+  assert.deepEqual(await toc.locator('nav a').allTextContents(),['课程导读','系统定位','连接池机制','网络与命令执行','容量与尾延迟','机制工作台','工程证据与取舍','理解验收']);
   assert.equal(await toc.evaluate(e=>e.open),true);
   const initialHistory=(await geom()).history;
   // Traverse ALL H2, opt-in H3 and independent reading anchor.
@@ -93,28 +92,33 @@ try{
     assert(m.focus,'focus target '+id);
     report.targets.push({id,top:m.top,headerBottom:m.headerBottom,focus:m.focus});
   }
-  assert.equal(await page.locator('#lesson-handout').evaluate(e=>e.open),true);
   assert.equal((await geom()).history,initialHistory+ids.length);
+  await page.locator('.topbar a[href="#lesson-handout"]').click();await settle();
+  assert.equal(await page.locator('#lesson-handout').evaluate(e=>e.open),true);
+  await current('review');
   await page.locator('#lesson-handout summary').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#lesson-handout').evaluate(e=>e.open),false);
   // Two transitions and actual native history traversal.
   await link('envoy').click();await assertAnchor('envoy');
-  await link('verification-redis-probe').click();await assertAnchor('verification-redis-probe');
+  await page.evaluate(()=>location.hash='verification-redis-probe');await settle();await assertAnchor('verification-redis-probe','verification');
   const historyBefore=(await geom()).history;
   await page.evaluate(()=>history.back());await page.waitForFunction(()=>location.hash==='#envoy');await settle();await assertAnchor('envoy');
-  await page.evaluate(()=>history.forward());await page.waitForFunction(()=>location.hash==='#verification-redis-probe');await settle();await assertAnchor('verification-redis-probe');
+  await page.evaluate(()=>history.forward());await page.waitForFunction(()=>location.hash==='#verification-redis-probe');await settle();await assertAnchor('verification-redis-probe','verification');
   // Normal scrolling must not rewrite hash/history or scroll the body when revealing the current link.
   await page.mouse.move(1100,500);
   for(const id of ['guide','envoy','queue','verification-valkey-case','review','cache']){
-    await scrollToId(id);await assertAside();
+    await scrollToId(id,id==='verification-valkey-case'?'verification':id);await assertAside();
     assert.equal((await geom()).history,historyBefore);
     assert.equal((await geom()).hash,'#verification-redis-probe');
   }
-  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await settle();await current('lesson-handout');await assertAside();
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await settle();await current('review');await assertAside();
   console.log('All anchors, browser history and document bottom passed');
   report.history={entries:historyBefore,hashPreserved:true,backForward:true,reverseScroll:true,bottom:true};
+  for(const [id,parent] of [['guide-learning-path','guide'],['redis','cache'],['valkey','cache'],['verification-redis-probe','verification'],['verification-valkey-case','verification']]){
+    await open('#'+id);await assertAnchor(id,parent);
+  }
   // Fresh deep-link plus explicit directory collapse/reopen while reading.
-  await open('#verification-valkey-case');await assertAnchor('verification-valkey-case');await assertAside();
+  await open('#verification-valkey-case');await assertAnchor('verification-valkey-case','verification');await assertAside();
   await screenshot('desktop-deep-link');
   await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),false);
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
@@ -123,7 +127,7 @@ try{
   // Test all breakpoint-adjacent viewports; on smaller widths topbar opens same list from mid-document.
   for(const width of [1600,1440,1200,1199,768,767,390,320]){
     await page.setViewportSize({width,height:width<768?844:900});await open();
-    await scrollToId('redis');
+    await scrollToId('redis','cache');
     let m=await geom();
     assert(m.scrollWidth<=width+1,'page overflow '+JSON.stringify(m));
     if(width>=1200)await assertAside();
@@ -136,14 +140,26 @@ try{
       assert(Math.abs(m.scroll-y)<=2,'opening menu must not jump document '+JSON.stringify({before:y,after:m.scroll}));
       assert(m.currentTop>=m.tocTop-1&&m.currentBottom<=m.tocBottom+1,'current item visible on open');
       if(width===390)await screenshot('mobile-directory-open');
-      await link('verification-redis-probe').click();await settle();
-      const anchor=await assertAnchor('verification-redis-probe');
+      await link('verification').click();await settle();
+      const anchor=await assertAnchor('verification');
       assert(anchor.focus&&!(await toc.evaluate(e=>e.open)),'compact selection focuses and closes');
       if(width===390)await screenshot('mobile-anchor');
       await toggle.focus();await page.keyboard.press('Space');await settle();
       await page.keyboard.press('Escape');await settle();assert(!(await toc.evaluate(e=>e.open))&&await toggle.evaluate(e=>e===document.activeElement));
     }
-    report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow});
+    if(!await toc.evaluate(e=>e.open)){await toggle.click();await settle();}
+    const density=await toc.locator('nav a').first().evaluate(e=>{
+      const s=getComputedStyle(e),nav=getComputedStyle(e.parentElement);const original=e.textContent;
+      const initial=e.getBoundingClientRect().height;
+      e.textContent='用于检查长标题自然换行且不会裁切的一级教学章节测试名称'.repeat(6);
+      const wrapped=e.getBoundingClientRect().height;
+      const result={font:s.fontSize,line:s.lineHeight,min:s.minHeight,gap:nav.rowGap,pad:s.paddingInlineStart,radius:s.borderRadius,initial,wrapped,overflow:e.scrollWidth>e.clientWidth+1};
+      e.textContent=original;return result;
+    });
+    assert.equal(density.font,'14px');assert.equal(density.line,'22px');assert.equal(density.min,width>=1200?'38px':'44px');
+    assert.equal(density.gap,'4px');assert.equal(density.pad,'12px');assert.equal(density.radius,'6px');
+    assert(density.initial>=Number.parseFloat(density.min)&&density.wrapped>density.initial&&!density.overflow,JSON.stringify(density));
+    report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow,density});
     console.log('Viewport navigation passed',width);
   }
   // 200% root size, 320px and short screen degradation; no unreachable or clipped controls.
@@ -171,15 +187,15 @@ try{
   // Reduced motion and no JavaScript, same real HTML and local anchor links.
   const reduced=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:390,height:844}});
   const rp=await reduced.newPage();watch(reduced,rp);await rp.goto(url+'#verification-valkey-case');
-  await rp.waitForFunction(()=>document.querySelector('#lesson-toc nav a[aria-current="location"]')?.hash==='#verification-valkey-case');
+  await rp.waitForFunction(()=>document.querySelector('#lesson-toc nav a[aria-current="location"]')?.hash==='#verification');
   assert.equal(await rp.locator('html').evaluate(e=>getComputedStyle(e).scrollBehavior),'auto');
   await reduced.close();
   const noJS=await browser.newContext({offline:true,javaScriptEnabled:false,viewport:{width:390,height:844}});
   const np=await noJS.newPage();watch(noJS,np);await np.goto(url);
   assert(await np.locator('#lesson-toc').evaluate(e=>e.open));
   assert(await np.locator('[data-toc-toggle]').isHidden());
-  await np.locator('#lesson-toc a[href="#verification-redis-probe"]').click();
-  assert.equal(new URL(np.url()).hash,'#verification-redis-probe');
+  await np.locator('#lesson-toc a[href="#verification"]').click();
+  assert.equal(new URL(np.url()).hash,'#verification');
   await np.locator('#lesson-handout summary').click();assert(await np.locator('.handout-article').isVisible());
   await noJS.close();
   assert.deepEqual(errors,[],'runtime/console errors');assert.deepEqual(external,[],'external requests');assert.deepEqual(failed,[],'failed resources');

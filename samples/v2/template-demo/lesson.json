@@ -11,6 +11,7 @@
   "sections": [
     {
       "id": "overview",
+      "tocLabel": "导读与系统定位",
       "title": "导读与系统定位",
       "roles": ["guide", "system"],
       "blocks": [
@@ -25,6 +26,7 @@
     },
     {
       "id": "mechanism",
+      "tocLabel": "核心机制",
       "title": "核心机制与局部流程",
       "roles": ["mechanism", "implementation"],
       "blocks": [
@@ -48,6 +50,7 @@
     },
     {
       "id": "experiment",
+      "tocLabel": "交互研究",
       "title":"交互研究",
       "roles":["experiment"],
       "blocks":[
@@ -75,7 +78,7 @@
       ]
     },
     {
-      "id":"verification",
+      "id":"verification", "tocLabel": "工程证据与取舍",
       "title":"证据展示与取舍",
       "roles":["verification"],
       "blocks":[
@@ -86,7 +89,7 @@
       ]
     },
     {
-      "id":"review",
+      "id":"review", "tocLabel": "理解验收",
       "title":"理解验收",
       "roles":["review"],
       "blocks":[

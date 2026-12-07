@@ -50,7 +50,7 @@ function common(g){
   assert(g.reading.every(r=>r.width<=42*g.font+1),'42rem reading cap');
   assert(g.workbench.width<=66*g.font+1,'66rem workbench cap');
   assert(g.headings.every(h=>h.scrollWidth<=h.width+1),'heading overflow '+JSON.stringify(g.headings.filter(h=>h.scrollWidth>h.width+1)));
-  assert.equal(g.tocCount,14,'unchanged navigation ID count');
+  assert.equal(g.tocCount,8,'primary teaching chapter count');
 }
 const closeTo=(a,b,what,eps=1.1)=>assert(Math.abs(a-b)<=eps,what+' '+a+' vs '+b);
 function desktop(g){
@@ -64,7 +64,7 @@ function desktop(g){
   assert(g.hero.x-g.aside.right>=5*g.font,'comfortable reading gap');
   assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table expands symmetrically');
   for(const t of g.wideTables)assert(t.x>=g.main.x-1&&t.right<=g.main.right+1);
-  assert(g.nav.gap>=8&&g.nav.pad>=12&&g.nav.lineHeight>=1.6*g.nav.font&&g.nav.minHeight>=44,'relaxed directory rhythm');
+  assert(g.nav.gap===4&&g.nav.pad===8&&g.nav.lineHeight===22&&g.nav.font===14&&g.nav.minHeight===38,'relaxed directory rhythm');
   assert(g.nav.decorations.every(d=>d==='none')&&g.nav.active.length===1&&g.nav.active[0].underline==='none'&&g.nav.active[0].border!=='rgba(0, 0, 0, 0)'&&g.nav.active[0].background!=='rgba(0, 0, 0, 0)','TOC selection without underline');
 }
 function centered(g){

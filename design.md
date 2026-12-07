@@ -1,6 +1,6 @@
 # V2.1 · 独立 HTML 课件 Design System
 
-> 状态：V2.1 布局与阅读体验规范（2026-12-07）；V2 样板已在 #9 完成验收，本轮新增条款为下一阶段目标，尚未声称模板或样板已实现。适用于后续 V2.1 样板与经授权的新课/迁移课件。
+> 状态：V2.1 布局与阅读体验规范（2026-12-07）；V2 样板已在 #9 完成验收，V2.1 公共模板、模板 demo 与独立 02A 已在 #13 完成[综合验收](docs/v2/acceptance-v2.1/README.md)。适用于后续经授权的新课/迁移课件；原 V1 正式课不因本轮验收自动迁移。
 >
 > 实施顺序：[#10 导航](https://github.com/linko-zhao/modern-backend-infrastructure/issues/10) → [#11 阅读版式](https://github.com/linko-zhao/modern-backend-infrastructure/issues/11) → [#12 实验工作台](https://github.com/linko-zhao/modern-backend-infrastructure/issues/12) → [#13 综合验收](https://github.com/linko-zhao/modern-backend-infrastructure/issues/13)。本轮只迭代公共模板、验证样例和独立 02A V2 预览；保留原 V2 [验收基线](docs/v2/upgrade-report.md)，不迁移正式课、不改教学与实验事实、不恢复自动日更。
 >
@@ -501,4 +501,4 @@ CSS、JavaScript、SVG/图、主流程必要数据和文字版讲义由构建阶
 
 ### 9.2 阶段状态与实施边界
 
-V2 原规范/模板/02A 及真实浏览器验收在 #4/#5/#8/#9 已完成，记录保留于 [V2 升级报告](docs/v2/upgrade-report.md)。V2.1 先修订本规范（已立项），后按 #10–#13 改造与实际验收；每个任务依赖上一个任务的最新版 main，变更仅限当前 issue 范围。实现优先修改 `templates/lesson/` 与必要测试/构建期输入，再确定性重建样板和 demo，不直接打补丁编辑生成 HTML。实现若需要调整布局/交互契约，在同一提交解释并同步本文，不用降低标准掩盖缺陷。固定 25 个颜色、教学 T01–T14、专业模型/已有场景/证据、原正式课及发布进度保持；恢复阅读位置（跨会话存储）、正式迁移/新课 和自动化任务恢复不属于本轮授权。
+V2 原规范/模板/02A 及真实浏览器验收在 #4/#5/#8/#9 已完成，记录保留于 [V2 升级报告](docs/v2/upgrade-report.md)。V2.1 已按 #10–#16 完成改造，并由 #13 统一复验 D01–D10、N01–N06、live resize 缺陷修正、确定性产物与发布边界；实际证据见 [V2.1 综合验收](docs/v2/acceptance-v2.1/README.md)，不回写 V2 历史状态。后续变更仍须基于最新 main 和当前 issue 授权，优先修改 `templates/lesson/` 与必要测试/构建期输入，再确定性重建样板和 demo，不直接打补丁编辑生成 HTML。实现若需要调整布局/交互契约，在同一提交解释并同步本文，不用降低标准掩盖缺陷。固定 25 个颜色、教学 T01–T14、专业模型/已有场景/证据、原正式课及发布进度保持；恢复阅读位置（跨会话存储）、正式迁移/新课 和自动化任务恢复不属于本轮授权。

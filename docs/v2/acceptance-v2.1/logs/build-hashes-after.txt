@@ -1,2 +1,2 @@
-ef376327369d90d0bba5974ba77161d338bb22ea194bbf39e28b93042bdb25eb  samples/v2/template-demo/index.html
-c403cb6841b21fe5f793c1b150df9af095a9a951ee7861f9d8ca47f3650e382b  samples/v2/week-02/02a.html
+bc09d0fc664085343803003000ce318be01e43d417f5684a04f0361172be67ff  samples/v2/template-demo/index.html
+94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423  samples/v2/week-02/02a.html

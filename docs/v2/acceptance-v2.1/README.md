@@ -11,6 +11,8 @@
 - 原始几何：[导航](navigation/navigation-check.json) · [阅读版式](reading-layout/reading-layout-check.json) · [发布/对比度/缩放](release/release-check.json)。
 - #9 实际 artifact `16020222106` 的对照样本：[桌面工作台](baseline-v2/workbench-current.png) · [移动工作台](baseline-v2/mobile-workbench.png) · [release JSON](baseline-v2/release-check.json)。
 
+远端触发提交 [`a5c50c931f95c46f0d4c929daddf098c6d03cead4bcc18a87d88f69170c21317`](https://github.com/linko-zhao/modern-backend-infrastructure/commit/a5c50c931f95c46f0d4c929daddf098c6d03cead4bcc18a87d88f69170c21317) 的 [CI 47774698178](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47774698178) / job `146479072904` 结论 **success**（2026-12-07 07:48 UTC 完成）。runner 核对 checkout 等于触发 SHA；Ubuntu 24.04、Node 22、Python 3.12、Playwright-core 1.56.1、Chromium 141.0.7390.37，全部静态、模型及五组浏览器步骤通过。[截图 artifact 16039827197](https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47774698178/artifacts/16039827197)，11,979,978 bytes，保留至 2026-12-14 07:48 UTC。GitHub 仅附 Node 20 actions 弃用提示，不影响结论；本任务未改自动化。
+
 ## 2. D01–D10 实际结果
 
 | ID | 结果 | 实际依据 |
@@ -68,6 +70,7 @@
 2. **真实红色缺陷**：新增 live resize 后，`#redis` 从 1440 跨断点时目标顶位置变为负值；767px 红色证据为 `top=-220.59375`、`headerBottom=53`。根因是 resize 只测量/高亮，浏览器滚动锚定又改变旧 y，未重定位仍在使用的显式 hash。[红色 JSON/截图](failures/live-resize-767.json)。
 3. **最小修复**：`runtime.js` 仅对仍存在 `requested` 的显式 hash 复用既有 `followHistory → go`；普通滚动会清除 `requested`，所以旧 hash 不会在 resize 时拉回正文。跨断点不再无条件清除该请求，未增加新导航状态或改变焦点策略。红色断言中的 `focus:false` 是初始 deep link 不主动聚焦的既有行为，不是本次修复目标。
 4. **重测**：原 live resize 全序列、stale-hash 反向保护、全部原导航/布局/实验回归通过。生成的 demo/02A 由模板重建，没有手改 HTML。
+5. **独立审查修正**：Spec 无发现；Standards 指出 `logs/build-hashes-{before,after}.txt` 仍是修复前首次构建的历史哈希，容易与最终产物混淆。已用最终源重建、重记两份 SHA256 并执行字节比较；最终值与 `baseline-check.json` 一致。其余 Standards 无发现。
 
 ## 6. 基线与发布边界
 

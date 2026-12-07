@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {Script} from 'node:vm';
 import {spawnSync} from 'node:child_process';
+import {resolveLessonNavigation} from '../templates/lesson/components/navigation.mjs';
 import {esc,renderSection,renderHandout} from '../templates/lesson/components/render.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,7 +99,6 @@ for(const s of data.sections){
 }
 assert(roles.every(r=>covered.has(r)),'Missing semantic roles: '+roles.filter(r=>!covered.has(r)).join(', '));
 assert(data.handout&&typeof data.handout.file==='string','Independent handout required');
-const reviewSection=data.sections.find(s=>s.roles.includes('review'));
 assert(data.sections.some(s=>s.blocks.some(b=>b.type==='review')),'At least one review block required');
 assert(data.sections.some(s=>s.blocks.some(b=>b.type==='system-map')),'Unified system-map required');
 const experimentBlocks=data.sections.flatMap(s=>s.blocks).filter(b=>b.type==='workbench');
@@ -129,6 +129,12 @@ const css=fs.readFileSync(path.join(TEMPLATES,'styles/base.css'),'utf8');
 const type={A:'认识问题',B:'取证与验证',C:'比较与迁移'}[meta.type];
 const indexUrl=path.relative(path.dirname(output),path.join(ROOT,'index.html')).split(path.sep).map(encodeURIComponent).join('/');
 const identity=meta.id+' · '+meta.type+' / '+type;
+const navigation=resolveLessonNavigation({root:ROOT,output,meta});
+const adjacent=navigation.adjacent.map(({direction,id,href})=>
+  '<a rel="'+direction+'" href="'+esc(href)+'">'+(direction==='prev'?'上一课':'下一课')+' · '+esc(id)+'</a>').join('');
+const heroFields=[['阶段',navigation.stage],['预计时长',meta.duration],['知识域',meta.knowledge],['涉及组件',navigation.projects]];
+for(const key of ['duration','knowledge'])if(Object.hasOwn(meta,key))assert(typeof meta[key]==='string'&&meta[key].trim(),'Invalid optional meta.'+key);
+const heroMeta=heroFields.filter(([,value])=>value).map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('');
 // Only explicitly declared primary teaching sections enter the directory.
 const renderedSections=data.sections.map(s=>({s,html:renderSection(s,read)}));
 const toc=data.sections.filter(s=>Object.hasOwn(s,'tocLabel'))
@@ -136,9 +142,10 @@ const toc=data.sections.filter(s=>Object.hasOwn(s,'tocLabel'))
 const fields={
   TITLE:esc(meta.title+' · Modern Backend Infrastructure Engineering'),
   HEADING:esc(meta.title), INTRO:esc(meta.intro), IDENTITY:esc(identity), INDEX_URL:esc(indexUrl),
-  PREVIEW:meta.preview?'<span class="badge tone-extension">V2 预览 · 非正式课件</span>':'',
-  FOOTER:esc(meta.preview?'V2 模板验证／预览，不计入正式课件发布进度。':'Modern Backend Infrastructure Engineering · 独立离线课件'),
-  REVIEW_ID:esc(reviewSection.id),
+  LESSON_ID:esc(meta.id),LESSON_KIND:meta.preview?'preview':'formal',
+  PREVIEW:meta.preview?'<span class="hero-preview">V2 预览 · 非正式课件</span>':'',
+  HERO_META:heroMeta?'<dl class="hero-meta">'+heroMeta+'</dl>':'',
+  ADJACENT:adjacent,FOOTER_NAV:adjacent?'<nav class="footer-nav" aria-label="前后课导航">'+adjacent+'</nav>':'',
   TOC:toc,
   SECTIONS:renderedSections.map(({html})=>html).join('\n'),
   HANDOUT:renderHandout(data.handout,read), TOKENS:tokens, CSS:css,RUNTIME:runtime, MODELS:models

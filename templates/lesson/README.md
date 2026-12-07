@@ -48,11 +48,12 @@ manifest：
 |---|---|
 | schemaVersion | 当前为 1 |
 | meta.id, type, title, intro, preview | 课号、A/B/C、问题、简短导读与是否预览。正式课 ID 如 02B，必须与课型及路径对应 |
+| meta.duration, meta.knowledge | 可选已确认的总学习时长与知识域；没有依据时省略（不以讲义时长代替） |
 | sections | 按实际教学阅读顺序提供任意数量章节，唯一 ASCII id、title、roles 数组、blocks 数组 |
 | models | 按需列出领域 JavaScript 相对文件路径 |
 | handout | 独立讲义的 file、实际 duration；始终默认关闭及独立导航 |
 
-`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；每个 section 必须显式声明 `tocLabel`（一级短名称，独立于正文 title）或者 `tocParent`（所属一级 ID，紧跟该组，可连续多节），二选一。仅一级条目按源顺序生成；所有 section ID、正文 H3 ID 继续支持深链接，子节高亮所属一级，不再使用 data-toc。讲义仅有顶部快捷入口。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
+`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；每个 section 必须显式声明 `tocLabel`（一级短名称，独立于正文 title）或者 `tocParent`（所属一级 ID，紧跟该组，可连续多节），二选一。仅一级条目按源顺序生成；所有 section ID、正文 H3 ID 继续支持深链接，子节高亮所属一级，不再使用 data-toc。讲义保留顶部快捷入口（不进入章节目录）。Header 仅课号、返回、讲义、真实相邻课与目录开关；Hero 单独显示课型、标题、引入与已有元信息，预览弱提示仅在 Hero。阶段/组件取现有 course-catalog；相邻课按 A/B/C 自然顺序，只链接存在且 ID/发布域匹配的 V2 产物，正式课还须在 published-lessons 登记；预览不引用正式 V1。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
 
 ### 可组合 block
 

@@ -5,7 +5,9 @@
     "type": "A",
     "title": "CPU 还没满，为什么 p99 先失控？",
     "intro": "一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。",
-    "preview": true
+    "preview": true,
+    "duration": "约 50–65 分钟",
+    "knowledge": "K02 排队与饱和"
   },
   "models": [
     "model.js"

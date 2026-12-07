@@ -1,0 +1,620 @@
+{
+  "browser": "158.0.8127.91",
+  "targets": [
+    {
+      "id": "guide",
+      "top": 69.46875,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "system",
+      "top": 69.125,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "envoy",
+      "top": 69.453125,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "cache",
+      "top": 69.078125,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "queue",
+      "top": 69.109375,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "experiment",
+      "top": 68.8125,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "verification",
+      "top": 68.765625,
+      "headerBottom": 53,
+      "focus": true
+    },
+    {
+      "id": "review",
+      "top": 69.046875,
+      "headerBottom": 53,
+      "focus": true
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1600,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "38px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 38,
+        "wrapped": 324,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 112,
+            "right": 184,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 192,
+            "right": 216.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 1416,
+            "right": 1488,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          }
+        ],
+        "viewport": 1600
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "38px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 38,
+        "wrapped": 324,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 32,
+            "right": 104,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 112,
+            "right": 136.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 1336,
+            "right": 1408,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          }
+        ],
+        "viewport": 1440
+      }
+    },
+    {
+      "width": 1200,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "38px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 38,
+        "wrapped": 324,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 32,
+            "right": 104,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 112,
+            "right": 136.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 1096,
+            "right": 1168,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          }
+        ],
+        "viewport": 1200
+      }
+    },
+    {
+      "width": 1199,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "44px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 44,
+        "wrapped": 82,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 24,
+            "right": 96,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 104,
+            "right": 128.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 1013,
+            "right": 1085,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "章节目录",
+            "left": 1093,
+            "right": 1175,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 80,
+            "clientWidth": 80
+          }
+        ],
+        "viewport": 1199
+      }
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "44px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 44,
+        "wrapped": 104,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 24,
+            "right": 96,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 104,
+            "right": 128.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 582,
+            "right": 654,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "章节目录",
+            "left": 662,
+            "right": 744,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 80,
+            "clientWidth": 80
+          }
+        ],
+        "viewport": 768
+      }
+    },
+    {
+      "width": 767,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "44px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 44,
+        "wrapped": 104,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 16,
+            "right": 88,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 96,
+            "right": 120.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 589,
+            "right": 661,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "章节目录",
+            "left": 669,
+            "right": 751,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 80,
+            "clientWidth": 80
+          }
+        ],
+        "viewport": 767
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "44px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 44,
+        "wrapped": 214,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 16,
+            "right": 88,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 96,
+            "right": 120.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 212,
+            "right": 284,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "章节目录",
+            "left": 292,
+            "right": 374,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 80,
+            "clientWidth": 80
+          }
+        ],
+        "viewport": 390
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "sticky": true,
+      "topbarBottom": 53,
+      "tocOverflow": false,
+      "density": {
+        "font": "14px",
+        "line": "22px",
+        "min": "44px",
+        "gap": "4px",
+        "pad": "12px",
+        "radius": "6px",
+        "initial": 44,
+        "wrapped": 258,
+        "overflow": false
+      },
+      "headerGeometry": {
+        "height": 53,
+        "border": "1px",
+        "shadow": "none",
+        "background": "rgb(255, 255, 255)",
+        "items": [
+          {
+            "text": "课程目录",
+            "left": 16,
+            "right": 88,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "02A",
+            "left": 96,
+            "right": 120.40625,
+            "top": 16.25,
+            "bottom": 35.75,
+            "height": 19.5,
+            "scrollWidth": 24,
+            "clientWidth": 24
+          },
+          {
+            "text": "本课讲义",
+            "left": 142,
+            "right": 214,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 72,
+            "clientWidth": 72
+          },
+          {
+            "text": "章节目录",
+            "left": 222,
+            "right": 304,
+            "top": 4,
+            "bottom": 48,
+            "height": 44,
+            "scrollWidth": 80,
+            "clientWidth": 80
+          }
+        ],
+        "viewport": 320
+      }
+    }
+  ],
+  "history": {
+    "entries": 13,
+    "hashPreserved": true,
+    "backForward": true,
+    "reverseScroll": true,
+    "bottom": true
+  },
+  "keyboard": {
+    "skip": true,
+    "tab": true,
+    "shiftTab": true,
+    "summary": true,
+    "escape": true,
+    "focus": true
+  },
+  "limitations": [
+    "Chromium only; no complete WCAG certification."
+  ],
+  "zoom": {
+    "width": 320,
+    "font": "32px",
+    "height": 720,
+    "scroll": 9340,
+    "scrollWidth": 320,
+    "sticky": false,
+    "headerTop": -9340,
+    "headerBottom": -9035,
+    "tocOpen": false,
+    "tocTop": 0,
+    "tocBottom": 0,
+    "tocHeight": 0,
+    "tocScroll": 0,
+    "tocOverflow": false,
+    "current": "envoy",
+    "currentTop": 0,
+    "currentBottom": 0,
+    "history": 49,
+    "hash": "#envoy"
+  },
+  "short": {
+    "width": 1440,
+    "height": 260,
+    "scroll": 9537,
+    "scrollWidth": 1440,
+    "sticky": false,
+    "headerTop": -9537,
+    "headerBottom": -9484,
+    "tocOpen": true,
+    "tocTop": -9468,
+    "tocBottom": -9045,
+    "tocHeight": 423,
+    "tocScroll": 0,
+    "tocOverflow": false,
+    "current": "queue",
+    "currentTop": -9238,
+    "currentBottom": -9200,
+    "history": 50,
+    "hash": "#queue"
+  }
+}

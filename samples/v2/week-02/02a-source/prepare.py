@@ -171,7 +171,7 @@ def evidence(level,status,id,summary,fields,file=None):
  d=dict(type='evidence',level=level,status=status,evidenceId=id,summary=summary,fields=[dict(label=k,value=v) for k,v in fields])
  if file:d['file']=file
  return d
-data=dict(schemaVersion=1,meta=dict(id='02A',type='A',title='CPU 还没满，为什么 p99 先失控？',intro='一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。',preview=True),models=['model.js'],sections=[
+data=dict(schemaVersion=1,meta=dict(id='02A',type='A',title='CPU 还没满，为什么 p99 先失控？',intro='一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。',preview=True,duration='约 50–65 分钟',knowledge='K02 排队与饱和'),models=['model.js'],sections=[
 section('guide','导读 · 从现象到三个假设',['guide'],[htmlblock('guide.html')]),
 section('system','系统定位 · 等待如何传播',['system'],[dict(type='system-map',caption='D1 · 同步缓存命中读路径，MySQL 为权威真值，事件链为背景',activeNodes=['client','envoy','api','cache'],activeEdges=['client-envoy','envoy-api','api-cache']),htmlblock('system.html')]),
 section('envoy','机制一 · 连接池不是全局连接表',['mechanism','implementation'],[htmlblock('envoy-intro.html'),htmlblock('envoy-graph.html'),htmlblock('envoy-implementation.html'),sourceblock('envoy','Worker 本地池 / H1-H2 与 breaker','E01–E09','Envoy v1.40.2 / v1.39.6')]),

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lesson-id="02A" data-lesson-kind="preview">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -179,13 +179,13 @@ pre code {font-size:inherit}
 .skip-link {position:absolute;left:var(--space-4);top:var(--space-2);transform:translateY(-200%);background:var(--bg-surface);padding:var(--space-3);z-index:2}
 .skip-link:focus {position:fixed;transform:none;z-index:30}
 .topbar {background:var(--bg-surface);border-bottom:1px solid var(--border-default)}
-.topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-2) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2)}
-.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;min-inline-size:0;max-inline-size:100%}
-.topbar-current {display:flex;flex-wrap:wrap;flex:1 1 20rem;min-inline-size:0;align-items:center;gap:var(--space-2)}
-.current-location {display:flex;align-items:baseline;gap:var(--space-2);min-inline-size:0;flex:1 1 9rem}
-.current-location .support {flex:none}
-[data-current-title] {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-heading);font-size:var(--font-support);font-weight:var(--weight-medium)}
-[data-toc-toggle] {flex:none;white-space:nowrap}
+.topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-1) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-1) var(--space-3);min-height:3.25rem}
+.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;min-inline-size:0;max-inline-size:100%}
+.topbar a {font-size:var(--font-support);text-decoration:none;color:var(--text-primary);border-radius:var(--radius-small)}
+.topbar a:hover {background:var(--bg-hover)}
+.topbar .lesson-code {font-weight:var(--weight-medium);overflow-wrap:anywhere}
+.topbar [data-toc-toggle] {font-size:var(--font-support)}
+[data-toc-toggle] {flex:none;white-space:normal}
 html[data-nav-sticky=true] .topbar {position:sticky;inset-block-start:0;z-index:20}
 /* Offset the content targets, not the independent sticky toolbar or TOC. */
 html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :is([id],a,button,input,select,textarea,summary,[tabindex]) {scroll-margin-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
@@ -195,6 +195,15 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .reading {width:100%;max-width:var(--layout-reading);margin-inline:auto;overflow-wrap:anywhere}
 .hero {margin-top:var(--space-4);margin-bottom:var(--space-8)}
 .hero .meta {margin-bottom:var(--space-2)}
+.hero-kicker {display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2)}
+.hero-preview {color:var(--text-secondary-tinted);font-weight:var(--weight-regular)}
+.hero-intro {margin-bottom:var(--space-3)}
+.hero-meta {display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0 0;font-size:var(--font-support);color:var(--text-secondary-tinted);line-height:var(--leading-ui)}
+.hero-meta div {display:flex;flex-wrap:wrap;column-gap:var(--space-2);min-inline-size:0}
+.hero-meta dt,.hero-meta dd {font-size:inherit;color:inherit}
+.hero-meta dd {margin:0;color:var(--text-primary)}
+.footer-nav {display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-3)}
+.footer-nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
 .lesson-section {margin-block:var(--space-8);scroll-margin-top:var(--space-4)}
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
 .mechanism-heading {margin-block:var(--space-8) var(--space-2)}
@@ -323,7 +332,6 @@ th {background:var(--bg-subtle);font-weight:600}
 }
 @media (width < 75rem) {
  .topbar-inner {gap:var(--space-1) var(--space-2)}
- .topbar-current {flex-basis:100%}
  .topbar-brand,.topbar-links {gap:var(--space-2)}
  html[data-nav-ready=true] .lesson-shell:not(.toc-open) .toc {display:none}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:fixed;inset-block-start:var(--topbar-height);inset-inline:var(--layout-gutter-compact);z-index:21;max-block-size:calc(100dvh - var(--topbar-height) - var(--space-4));overflow-y:auto;overscroll-behavior-y:contain;background:var(--bg-page);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-1)}
@@ -378,15 +386,12 @@ th {background:var(--bg-subtle);font-weight:600}
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="topbar-brand"><a href="../../../index.html">课程目录</a><span class="meta">02A · A / 认识问题</span><span class="badge tone-extension">V2 预览 · 非正式课件</span></div>
+    <div class="topbar-brand"><a href="../../../index.html">课程目录</a><span class="meta lesson-code">02A</span></div>
     <nav class="topbar-links" aria-label="快捷导航">
       <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
-      <a href="#review">理解验收</a>
+
+      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true" hidden>章节目录</button>
     </nav>
-    <div class="topbar-current" data-current-row hidden>
-      <span class="current-location"><span class="support">当前章节</span> <span data-current-title></span></span>
-      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true">章节目录</button>
-    </div>
   </div>
 </header>
 <div class="lesson-shell toc-open" data-shell>
@@ -398,9 +403,10 @@ th {background:var(--bg-subtle);font-weight:600}
   </aside>
   <main id="main-content" class="lesson-main" tabindex="-1">
     <div class="reading hero">
-      <div class="meta">02A · A / 认识问题</div>
+      <div class="meta hero-kicker">02A · A / 认识问题<span class="hero-preview">V2 预览 · 非正式课件</span></div>
       <h1>CPU 还没满，为什么 p99 先失控？</h1>
-      <p>一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。</p>
+      <p class="hero-intro">一次正常 cache hit 的订单查询，为什么会卡在入口池、网络 I/O 或普通命令执行？把资源归属、排队、尾分位与实际证据放在同一条因果链上。</p>
+<dl class="hero-meta"><div><dt>阶段</dt><dd>第一阶段 · 请求路径、排队与反压</dd></div><div><dt>预计时长</dt><dd>约 50–65 分钟</dd></div><div><dt>知识域</dt><dd>K02 排队与饱和</dd></div><div><dt>涉及组件</dt><dd>Envoy、Redis / Valkey</dd></div></dl>
     </div>
     <section class="lesson-section" id="guide" data-section-roles="guide" data-nav-primary><div class="reading"><h2>导读 · 从现象到三个假设</h2></div><div class="reading"><p>同样查询已缓存的订单，不同客户端时快时慢；CPU 总利用率仍不高。第一反应可能是加机器、提高连接数，或让缓存开启更多 I/O 线程。但请求必须依次取得资源，每个阶段有不同的所有者、容量和排队规则。<strong>只要必经的一个局部资源没有余量，端到端尾延迟就可以失控。</strong></p>
 <p>回想 01A：超时只是客户端到截止时间还没收到可接受响应，不能证明服务端没有执行（K01）。今天不讨论写入和重试算法，而是追踪正常 cache hit 的读路径，找到等待从何而来（K02）。最终要能把“CPU 不高但 p99 高”拆成三个可证伪的假设，而不是凭一张 CPU 图决定扩容。</p>
@@ -681,7 +687,8 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
 <p>本课的完成标志不是记得源码行号，而是能口述一次请求为什么等待、预测一个反例，并说明什么真实证据能够推翻自己的解释。模型已回归，固定版本源码和测试已阅读；完整订单链路运行留给后续实验，不把教学抽象说成生产测量。</p>
 <h3>真实证据怎样补充理解？</h3><p>在本轮隔离 Redis 8.12.1 CI 探针中，两轮基线、注入、恢复共 3,544 次 PING 均成功。慢脚本执行时另一个连接的最大 RTT 为 8.467 / 9.866 ms，而各自基线及恢复最大值低于 0.5 ms。单次尖峰并不必然改变成功 p99，闭环也不能证明固定负载的容量。Valkey 官方博客的四核设备上，作者报告减少 I/O 线程数后吞吐提高；精确版本、p99、失败数与重复结果未提供。完整链路仍需 W02B 的读接口和单变量实验。见正文「工程证据与取舍」。</p></article></div></details></div>
     <footer class="reading page-footer">
-      <p>V2 模板验证／预览，不计入正式课件发布进度。</p><a href="../../../index.html">返回课程目录（仓库内）</a>
+
+      <p>Modern Backend Infrastructure Engineering · 独立离线课件</p><a href="../../../index.html">返回课程目录（仓库内）</a>
     </footer>
   </main>
 </div>
@@ -889,7 +896,6 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
   function initNavigation() {
     const html=document.documentElement, shell=$(document,'[data-shell]'), toc=$(document,'#lesson-toc');
     const topbar=$(document,'.topbar'), aside=$(shell,'.toc'), toggle=$(topbar,'[data-toc-toggle]');
-    const row=$(topbar,'[data-current-row]'), currentTitle=$(row,'[data-current-title]');
     const wide=window.matchMedia('(min-width: 75rem)');
     const targets=all(toc,'nav a[href^="#"]').map(a=>({a,node:document.getElementById(a.hash.slice(1))})).filter(x=>x.node);
     const byId=new Map(targets.map(t=>[t.node.id,t]));
@@ -914,16 +920,13 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
         for(const {a,node} of targets){
           if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
         }
-        const label=target.a.textContent.trim();
-        currentTitle.textContent=label;
-        currentTitle.title=label; // full label also always exists in the directory
       }
       revealCurrent();
     }
     function measure() {
       const h=Math.ceil(topbar.getBoundingClientRect().height);
       // Preserve reading space on very short displays or exceptionally large type.
-      sticky=innerHeight-h>=240;
+      sticky=innerHeight-h>=240&&h<=innerHeight*.4;
       topHeight=sticky?h:0;
       html.dataset.navSticky=String(sticky);
       html.style.setProperty('--topbar-height',topHeight+'px');
@@ -954,6 +957,11 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
     function sync() {
       shell.classList.toggle('toc-open',toc.open);
       toggle.setAttribute('aria-expanded',String(toc.open));
+      // Desktop uses the visible native summary; the header provides recovery
+      // when collapsed. Move keyboard focus before hiding the recovery control.
+      const hideToggle=wide.matches&&toc.open;
+      if(hideToggle&&document.activeElement===toggle)$(toc,'summary').focus({preventScroll:true});
+      toggle.hidden=hideToggle;
       if(!toc.open&&aside.contains(document.activeElement))toggle.focus({preventScroll:true});
       if(toc.open){measure();revealCurrent(true);}
       schedule();
@@ -1018,7 +1026,6 @@ python3 docs/v2/02a/evidence/probe.py --output /tmp/mbi-02a-probe-$(date +%s)</c
       e.preventDefault();go(node,{focus:true,record:true});
     }
     toc.open=wide.matches;
-    row.hidden=false;
     html.dataset.navReady='true';
     measure();sync();
     toc.addEventListener('toggle',sync);

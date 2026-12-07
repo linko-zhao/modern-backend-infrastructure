@@ -35,7 +35,7 @@ async function open(hash=''){
 async function current(id){
   await page.waitForFunction(id=>{
     const a=document.querySelectorAll('#lesson-toc nav a[aria-current="location"]');
-    return a.length===1&&a[0].hash==='#'+id&&document.querySelector('[data-current-title]').textContent===a[0].textContent.trim();
+    return a.length===1&&a[0].hash==='#'+id;
   },id,{timeout:5000});
 }
 async function geom(){
@@ -80,6 +80,14 @@ async function screenshot(name){if(shotDir)await page.screenshot({path:path.join
 try{
   await open();
   const ids=await toc.locator('nav a').evaluateAll(a=>a.map(x=>x.hash.slice(1)));
+  const hero=await page.locator('.hero').innerText(),header=await page.locator('.topbar').innerText();
+  assert.match(hero,/02A · A \/ 认识问题/);assert.match(hero,/CPU 还没满，为什么 p99 先失控？/);
+  for(const label of ['V2 预览 · 非正式课件','第一阶段 · 请求路径、排队与反压','约 50–65 分钟','K02 排队与饱和','Envoy、Redis / Valkey'])assert(hero.includes(label),label);
+  assert(!/预览|阶段|理解验收|当前章节|认识问题/.test(header));
+  assert.deepEqual(await page.locator('.topbar a').allTextContents(),['课程目录','本课讲义']);
+  assert.equal(await page.locator('.footer-nav').count(),0);
+  assert(await toggle.isHidden());
+  await screenshot('desktop-header-hero');
   assert.deepEqual(ids,['guide','system','envoy','cache','queue','experiment','verification','review']);
   assert.equal(ids.length,new Set(ids).size);
   assert.deepEqual(await toc.locator('nav a').allTextContents(),['课程导读','系统定位','连接池机制','网络与命令执行','容量与尾延迟','机制工作台','工程证据与取舍','理解验收']);
@@ -120,13 +128,24 @@ try{
   // Fresh deep-link plus explicit directory collapse/reopen while reading.
   await open('#verification-valkey-case');await assertAnchor('verification-valkey-case','verification');await assertAside();
   await screenshot('desktop-deep-link');
-  await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),false);
+  await toc.locator('summary').click();await settle();assert.equal(await toc.evaluate(e=>e.open),false);
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
-  await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),true);await assertAside();
+  await toggle.click();await settle();assert.equal(await toc.evaluate(e=>e.open),true);assert(await toggle.isHidden());await assertAside();
   await scrollToId('queue');await screenshot('desktop-reading-middle');
   // Test all breakpoint-adjacent viewports; on smaller widths topbar opens same list from mid-document.
   for(const width of [1600,1440,1200,1199,768,767,390,320]){
     await page.setViewportSize({width,height:width<768?844:900});await open();
+    const headerGeometry=await page.locator('.topbar').evaluate(e=>{
+      const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+      const items=[...e.querySelectorAll('a,button,.lesson-code')].filter(x=>x.getClientRects().length).map(x=>{const b=x.getBoundingClientRect();return {text:x.textContent.trim(),left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height,scrollWidth:x.scrollWidth,clientWidth:x.clientWidth};});
+      return {height:r.height,border:s.borderBottomWidth,shadow:s.boxShadow,background:s.backgroundColor,items,viewport:innerWidth};
+    });
+    assert.equal(headerGeometry.border,'1px');assert.equal(headerGeometry.shadow,'none');assert.equal(headerGeometry.background,'rgb(255, 255, 255)');
+    if(width>=1200)assert(headerGeometry.height>=52&&headerGeometry.height<=56,JSON.stringify(headerGeometry));
+    assert(headerGeometry.items.every(x=>x.left>=0&&x.right<=width+1&&x.top>=0&&x.bottom<=headerGeometry.height&&x.scrollWidth<=x.clientWidth+1),JSON.stringify(headerGeometry));
+    assert(headerGeometry.items.filter(x=>x.text!=='02A').every(x=>x.height>=44),'touch target');
+    for(const [i,a] of headerGeometry.items.entries())for(const b of headerGeometry.items.slice(i+1))assert(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,'header overlap');
+    if(width===390||width===320)await screenshot('header-hero-'+width);
     await scrollToId('redis','cache');
     let m=await geom();
     assert(m.scrollWidth<=width+1,'page overflow '+JSON.stringify(m));
@@ -159,13 +178,13 @@ try{
     assert.equal(density.font,'14px');assert.equal(density.line,'22px');assert.equal(density.min,width>=1200?'38px':'44px');
     assert.equal(density.gap,'4px');assert.equal(density.pad,'12px');assert.equal(density.radius,'6px');
     assert(density.initial>=Number.parseFloat(density.min)&&density.wrapped>density.initial&&!density.overflow,JSON.stringify(density));
-    report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow,density});
+    report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow,density,headerGeometry});
     console.log('Viewport navigation passed',width);
   }
   // 200% root size, 320px and short screen degradation; no unreachable or clipped controls.
   await page.setViewportSize({width:320,height:720});await open();
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');await settle();
-  let m=await geom();assert(m.scrollWidth<=320+1,'200% overflow '+JSON.stringify(m));
+  let m=await geom();assert(m.scrollWidth<=320+1,'200% overflow '+JSON.stringify(m));assert(!m.sticky,'200% large header must release sticky');
   await page.evaluate(()=>scrollTo(0,0));await settle();await toggle.click();await settle();
   assert(await toc.evaluate(e=>e.open));await link('envoy').click();await settle();await assertAnchor('envoy');
   report.zoom={width:320,font:await page.locator('html').evaluate(e=>getComputedStyle(e).fontSize),...await geom()};
@@ -183,6 +202,8 @@ try{
   await page.keyboard.press('Space');await settle();assert(!await toc.evaluate(e=>e.open));
   assert(await toggle.evaluate(e=>e===document.activeElement),'collapsing focused summary returns focus to topbar toggle');
   await page.keyboard.press('Space');await settle();assert(await toc.evaluate(e=>e.open));
+  assert(await toc.locator('summary').evaluate(e=>e===document.activeElement),'reopened desktop directory restores summary focus');
+  assert(await toggle.isHidden());
   report.keyboard={skip:true,tab:true,shiftTab:true,summary:true,escape:true,focus:true};
   // Reduced motion and no JavaScript, same real HTML and local anchor links.
   const reduced=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:390,height:844}});

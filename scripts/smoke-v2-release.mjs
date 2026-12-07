@@ -126,7 +126,8 @@ try{
   await preview.locator('a:not([download])').click();
   await page.locator('html[data-lesson-ready=true]').waitFor();
   assert.equal(page.url(),pathToFileURL(sample).href);
-  assert((await page.locator('.topbar').innerText()).includes('非正式课件'));
+  assert((await page.locator('.hero').innerText()).includes('非正式课件'));
+  assert(!(await page.locator('.topbar').innerText()).includes('非正式课件'));
   console.log('INDEX BROWSER PASS',data.progress+'/'+data.max,'official, file:// preview navigates, same-origin HTTP byte-identical download');
   report.index={published:data.progress,total:data.max,latest:data.latest,downloadBytes:fs.statSync(sample).size};
   for(const width of [1440,1200,1199,768,767,390,320]){

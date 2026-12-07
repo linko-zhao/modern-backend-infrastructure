@@ -1,0 +1,300 @@
+{
+  "browser": "158.0.8127.91",
+  "desktop": [
+    {
+      "width": 1440,
+      "aside": 240,
+      "gap": 32,
+      "mainX": 328,
+      "readingX": 520,
+      "readingWidth": 672,
+      "workbenchX": 328,
+      "workbenchWidth": 1056,
+      "wideTables": [
+        {
+          "x": 328,
+          "right": 1384,
+          "y": 14086.0625,
+          "width": 1056,
+          "height": 328.375
+        },
+        {
+          "x": 328,
+          "right": 1384,
+          "y": 15113.015625,
+          "width": 1056,
+          "height": 246.78125
+        }
+      ],
+      "handout": {
+        "width": 638,
+        "inset": 17
+      },
+      "readingGap": 248,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      }
+    },
+    {
+      "width": 1200,
+      "aside": 240,
+      "gap": 32,
+      "mainX": 304,
+      "readingX": 400,
+      "readingWidth": 672,
+      "workbenchX": 304,
+      "workbenchWidth": 864,
+      "wideTables": [
+        {
+          "x": 304,
+          "right": 1168,
+          "y": 14448.703125,
+          "width": 864,
+          "height": 352.171875
+        },
+        {
+          "x": 304,
+          "right": 1168,
+          "y": 15499.453125,
+          "width": 864,
+          "height": 246.78125
+        }
+      ],
+      "handout": {
+        "width": 638,
+        "inset": 17
+      },
+      "readingGap": 128,
+      "nav": {
+        "gap": 4,
+        "pad": 8,
+        "lineHeight": 22,
+        "font": 14,
+        "minHeight": 38,
+        "decorations": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "active": [
+          {
+            "underline": "none",
+            "border": "rgb(56, 56, 56)",
+            "background": "rgb(238, 238, 238)"
+          }
+        ]
+      }
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1199,
+      "scrollWidth": 1199,
+      "reading": 672,
+      "workbench": 1056
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "reading": 672,
+      "workbench": 720
+    },
+    {
+      "width": 767,
+      "scrollWidth": 767,
+      "reading": 672,
+      "workbench": 735
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "reading": 358,
+      "workbench": 358
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "reading": 288,
+      "workbench": 288
+    }
+  ],
+  "tables": [
+    {
+      "width": 390,
+      "numeric": {
+        "width": 356,
+        "scrollWidth": 864,
+        "tableWidth": 864,
+        "minHeader": 96,
+        "colCount": 9,
+        "headerWidths": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "sample": "0.107",
+        "lines": 1,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "prose": {
+        "width": 356,
+        "scrollWidth": 480,
+        "tableWidth": 480,
+        "minHeader": 160,
+        "colCount": 3,
+        "headerWidths": [
+          160,
+          160,
+          160
+        ],
+        "sample": "ClusterManagerImpl::ThreadLocalClusterManagerImpl",
+        "lines": 3,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "keyboard": {
+        "scroll": 25,
+        "focus": true,
+        "outline": "2px",
+        "top": 68.65625,
+        "left": 16,
+        "right": 374,
+        "header": 53,
+        "bodyScroll": 390,
+        "viewport": 390,
+        "scrollX": 0
+      }
+    },
+    {
+      "width": 320,
+      "numeric": {
+        "width": 286,
+        "scrollWidth": 864,
+        "tableWidth": 864,
+        "minHeader": 96,
+        "colCount": 9,
+        "headerWidths": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "sample": "0.107",
+        "lines": 1,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "prose": {
+        "width": 286,
+        "scrollWidth": 480,
+        "tableWidth": 480,
+        "minHeader": 160,
+        "colCount": 3,
+        "headerWidths": [
+          160,
+          160,
+          160
+        ],
+        "sample": "ClusterManagerImpl::ThreadLocalClusterManagerImpl",
+        "lines": 3,
+        "name": "数据或对象对照表，可横向滚动",
+        "role": "region",
+        "tabIndex": 0,
+        "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+      },
+      "keyboard": {
+        "scroll": 1,
+        "focus": true,
+        "outline": "2px",
+        "top": 68.890625,
+        "left": 16,
+        "right": 304,
+        "header": 53,
+        "bodyScroll": 320,
+        "viewport": 320,
+        "scrollX": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Chromium only; root font 200%, not comprehensive WCAG certification."
+  ],
+  "zoom": {
+    "width": 320,
+    "rootFont": 32,
+    "table": {
+      "width": 254,
+      "scrollWidth": 1728,
+      "tableWidth": 1728,
+      "minHeader": 192,
+      "colCount": 9,
+      "headerWidths": [
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192,
+        192
+      ],
+      "sample": "0.107",
+      "lines": 1,
+      "name": "数据或对象对照表，可横向滚动",
+      "role": "region",
+      "tabIndex": 0,
+      "hint": "\"表格 · 如需查看更多列，可横向滚动\""
+    },
+    "code": {
+      "width": 188,
+      "scrollWidth": 1233,
+      "name": "复现命令",
+      "tabIndex": 0
+    }
+  }
+}

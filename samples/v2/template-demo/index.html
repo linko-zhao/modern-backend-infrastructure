@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lesson-id="TEMPLATE-DEMO" data-lesson-kind="preview">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -179,13 +179,13 @@ pre code {font-size:inherit}
 .skip-link {position:absolute;left:var(--space-4);top:var(--space-2);transform:translateY(-200%);background:var(--bg-surface);padding:var(--space-3);z-index:2}
 .skip-link:focus {position:fixed;transform:none;z-index:30}
 .topbar {background:var(--bg-surface);border-bottom:1px solid var(--border-default)}
-.topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-2) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2)}
-.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;min-inline-size:0;max-inline-size:100%}
-.topbar-current {display:flex;flex-wrap:wrap;flex:1 1 20rem;min-inline-size:0;align-items:center;gap:var(--space-2)}
-.current-location {display:flex;align-items:baseline;gap:var(--space-2);min-inline-size:0;flex:1 1 9rem}
-.current-location .support {flex:none}
-[data-current-title] {min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-heading);font-size:var(--font-support);font-weight:var(--weight-medium)}
-[data-toc-toggle] {flex:none;white-space:nowrap}
+.topbar-inner {max-width:var(--layout-max);margin:auto;padding:var(--space-1) var(--layout-gutter-compact);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-1) var(--space-3);min-height:3.25rem}
+.topbar-brand,.topbar-links {display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;min-inline-size:0;max-inline-size:100%}
+.topbar a {font-size:var(--font-support);text-decoration:none;color:var(--text-primary);border-radius:var(--radius-small)}
+.topbar a:hover {background:var(--bg-hover)}
+.topbar .lesson-code {font-weight:var(--weight-medium);overflow-wrap:anywhere}
+.topbar [data-toc-toggle] {font-size:var(--font-support)}
+[data-toc-toggle] {flex:none;white-space:normal}
 html[data-nav-sticky=true] .topbar {position:sticky;inset-block-start:0;z-index:20}
 /* Offset the content targets, not the independent sticky toolbar or TOC. */
 html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :is([id],a,button,input,select,textarea,summary,[tabindex]) {scroll-margin-block-start:calc(var(--topbar-height,0px) + var(--space-4))}
@@ -195,6 +195,15 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .reading {width:100%;max-width:var(--layout-reading);margin-inline:auto;overflow-wrap:anywhere}
 .hero {margin-top:var(--space-4);margin-bottom:var(--space-8)}
 .hero .meta {margin-bottom:var(--space-2)}
+.hero-kicker {display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2)}
+.hero-preview {color:var(--text-secondary-tinted);font-weight:var(--weight-regular)}
+.hero-intro {margin-bottom:var(--space-3)}
+.hero-meta {display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin:var(--space-3) 0 0;font-size:var(--font-support);color:var(--text-secondary-tinted);line-height:var(--leading-ui)}
+.hero-meta div {display:flex;flex-wrap:wrap;column-gap:var(--space-2);min-inline-size:0}
+.hero-meta dt,.hero-meta dd {font-size:inherit;color:inherit}
+.hero-meta dd {margin:0;color:var(--text-primary)}
+.footer-nav {display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-3)}
+.footer-nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
 .lesson-section {margin-block:var(--space-8);scroll-margin-top:var(--space-4)}
 .lesson-section>.reading>h2 {margin-bottom:var(--space-4)}
 .mechanism-heading {margin-block:var(--space-8) var(--space-2)}
@@ -323,7 +332,6 @@ th {background:var(--bg-subtle);font-weight:600}
 }
 @media (width < 75rem) {
  .topbar-inner {gap:var(--space-1) var(--space-2)}
- .topbar-current {flex-basis:100%}
  .topbar-brand,.topbar-links {gap:var(--space-2)}
  html[data-nav-ready=true] .lesson-shell:not(.toc-open) .toc {display:none}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:fixed;inset-block-start:var(--topbar-height);inset-inline:var(--layout-gutter-compact);z-index:21;max-block-size:calc(100dvh - var(--topbar-height) - var(--space-4));overflow-y:auto;overscroll-behavior-y:contain;background:var(--bg-page);border:1px solid var(--border-default);border-radius:var(--radius-control);padding:var(--space-1)}
@@ -378,15 +386,12 @@ th {background:var(--bg-subtle);font-weight:600}
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="topbar-brand"><a href="../../../index.html">课程目录</a><span class="meta">TEMPLATE-DEMO · A / 认识问题</span><span class="badge tone-extension">V2 预览 · 非正式课件</span></div>
+    <div class="topbar-brand"><a href="../../../index.html">课程目录</a><span class="meta lesson-code">TEMPLATE-DEMO</span></div>
     <nav class="topbar-links" aria-label="快捷导航">
       <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
-      <a href="#review">理解验收</a>
+
+      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true" hidden>章节目录</button>
     </nav>
-    <div class="topbar-current" data-current-row hidden>
-      <span class="current-location"><span class="support">当前章节</span> <span data-current-title></span></span>
-      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true">章节目录</button>
-    </div>
   </div>
 </header>
 <div class="lesson-shell toc-open" data-shell>
@@ -398,9 +403,10 @@ th {background:var(--bg-subtle);font-weight:600}
   </aside>
   <main id="main-content" class="lesson-main" tabindex="-1">
     <div class="reading hero">
-      <div class="meta">TEMPLATE-DEMO · A / 认识问题</div>
+      <div class="meta hero-kicker">TEMPLATE-DEMO · A / 认识问题<span class="hero-preview">V2 预览 · 非正式课件</span></div>
       <h1>公共课件模板验证 · 一次有界排队</h1>
-      <p>这是非正式的合成教具，仅用于验证 V2 阅读布局、图解、通用工作台、折叠及离线构建能力。不是 02A 样板，也不提供真实组件性能结论。</p>
+      <p class="hero-intro">这是非正式的合成教具，仅用于验证 V2 阅读布局、图解、通用工作台、折叠及离线构建能力。不是 02A 样板，也不提供真实组件性能结论。</p>
+
     </div>
     <section class="lesson-section" id="overview" data-section-roles="guide system" data-nav-primary><div class="reading"><h2>导读与系统定位</h2></div><div class="reading"><p>这个验证样例只检查公共组件，不算入课程 96 节进度。先阅读系统定位和局部机制，再验证引导实验、自由实验与对照。</p>
 <ul><li>辨认当前研究路径与系统背景。</li><li>观察简化的等待与拒绝状态，校验计数。</li><li>使用独立讲义和答案默认隐藏的理解题。</li></ul>
@@ -513,7 +519,8 @@ th {background:var(--bg-subtle);font-weight:600}
 <p>这是公共模板验证文本，不是 02A 正式教学内容。真实技术主张、源码与运行证据应在对应课件中提供。</p>
 </article></div></details></div>
     <footer class="reading page-footer">
-      <p>V2 模板验证／预览，不计入正式课件发布进度。</p><a href="../../../index.html">返回课程目录（仓库内）</a>
+
+      <p>Modern Backend Infrastructure Engineering · 独立离线课件</p><a href="../../../index.html">返回课程目录（仓库内）</a>
     </footer>
   </main>
 </div>
@@ -721,7 +728,6 @@ th {background:var(--bg-subtle);font-weight:600}
   function initNavigation() {
     const html=document.documentElement, shell=$(document,'[data-shell]'), toc=$(document,'#lesson-toc');
     const topbar=$(document,'.topbar'), aside=$(shell,'.toc'), toggle=$(topbar,'[data-toc-toggle]');
-    const row=$(topbar,'[data-current-row]'), currentTitle=$(row,'[data-current-title]');
     const wide=window.matchMedia('(min-width: 75rem)');
     const targets=all(toc,'nav a[href^="#"]').map(a=>({a,node:document.getElementById(a.hash.slice(1))})).filter(x=>x.node);
     const byId=new Map(targets.map(t=>[t.node.id,t]));
@@ -746,16 +752,13 @@ th {background:var(--bg-subtle);font-weight:600}
         for(const {a,node} of targets){
           if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
         }
-        const label=target.a.textContent.trim();
-        currentTitle.textContent=label;
-        currentTitle.title=label; // full label also always exists in the directory
       }
       revealCurrent();
     }
     function measure() {
       const h=Math.ceil(topbar.getBoundingClientRect().height);
       // Preserve reading space on very short displays or exceptionally large type.
-      sticky=innerHeight-h>=240;
+      sticky=innerHeight-h>=240&&h<=innerHeight*.4;
       topHeight=sticky?h:0;
       html.dataset.navSticky=String(sticky);
       html.style.setProperty('--topbar-height',topHeight+'px');
@@ -786,6 +789,11 @@ th {background:var(--bg-subtle);font-weight:600}
     function sync() {
       shell.classList.toggle('toc-open',toc.open);
       toggle.setAttribute('aria-expanded',String(toc.open));
+      // Desktop uses the visible native summary; the header provides recovery
+      // when collapsed. Move keyboard focus before hiding the recovery control.
+      const hideToggle=wide.matches&&toc.open;
+      if(hideToggle&&document.activeElement===toggle)$(toc,'summary').focus({preventScroll:true});
+      toggle.hidden=hideToggle;
       if(!toc.open&&aside.contains(document.activeElement))toggle.focus({preventScroll:true});
       if(toc.open){measure();revealCurrent(true);}
       schedule();
@@ -850,7 +858,6 @@ th {background:var(--bg-subtle);font-weight:600}
       e.preventDefault();go(node,{focus:true,record:true});
     }
     toc.open=wide.matches;
-    row.hidden=false;
     html.dataset.navReady='true';
     measure();sync();
     toc.addEventListener('toggle',sync);

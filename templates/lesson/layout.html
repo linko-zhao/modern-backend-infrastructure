@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lesson-id="{{LESSON_ID}}" data-lesson-kind="{{LESSON_KIND}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,15 +15,12 @@
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="topbar-brand"><a href="{{INDEX_URL}}">课程目录</a><span class="meta">{{IDENTITY}}</span>{{PREVIEW}}</div>
+    <div class="topbar-brand"><a href="{{INDEX_URL}}">课程目录</a><span class="meta lesson-code">{{LESSON_ID}}</span></div>
     <nav class="topbar-links" aria-label="快捷导航">
       <a href="#lesson-handout" data-open-details="lesson-handout">本课讲义</a>
-      <a href="#{{REVIEW_ID}}">理解验收</a>
+{{ADJACENT}}
+      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true" hidden>章节目录</button>
     </nav>
-    <div class="topbar-current" data-current-row hidden>
-      <span class="current-location"><span class="support">当前章节</span> <span data-current-title></span></span>
-      <button type="button" data-toc-toggle aria-controls="lesson-toc" aria-expanded="true">章节目录</button>
-    </div>
   </div>
 </header>
 <div class="lesson-shell toc-open" data-shell>
@@ -35,14 +32,16 @@
   </aside>
   <main id="main-content" class="lesson-main" tabindex="-1">
     <div class="reading hero">
-      <div class="meta">{{IDENTITY}}</div>
+      <div class="meta hero-kicker">{{IDENTITY}}{{PREVIEW}}</div>
       <h1>{{HEADING}}</h1>
-      <p>{{INTRO}}</p>
+      <p class="hero-intro">{{INTRO}}</p>
+{{HERO_META}}
     </div>
     {{SECTIONS}}
     {{HANDOUT}}
     <footer class="reading page-footer">
-      <p>{{FOOTER}}</p><a href="{{INDEX_URL}}">返回课程目录（仓库内）</a>
+{{FOOTER_NAV}}
+      <p>Modern Backend Infrastructure Engineering · 独立离线课件</p><a href="{{INDEX_URL}}">返回课程目录（仓库内）</a>
     </footer>
   </main>
 </div>

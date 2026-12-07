@@ -6,6 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {resolveLessonNavigation} from '../templates/lesson/components/navigation.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dir=path.join(root,'samples/v2/template-demo');
@@ -101,6 +102,33 @@ try{
  run('node',[build,'--source',input,'--output',path.join(work,'toc-duplicate.html')],false);
  fs.writeFileSync(prose,originalProse);
  console.log('Explicit primary labels, grouped child, stable H3 ID and invalid contract rejection PASS');
+ // Header/Hero scope and adjacent link resolution: real file fixtures, no publication writes.
+ const header=saved.match(/<header class="topbar">([\s\S]*?)<\/header>/)[1];
+ assert(!/预览|非正式|理解验收|当前章节|data-current-title/.test(header));
+ assert(saved.includes('<span class="hero-preview">V2 预览 · 非正式课件</span>'));
+ assert(!saved.includes('<nav class="footer-nav"'));
+ const navRoot=path.join(work,'navigation-fixture');fs.mkdirSync(navRoot);
+ const catalog=[{title:'真实阶段',weeks:[{week:'02',projects:'组件'}]}];
+ const published={'01C':{path:'lessons/week-01/01c.html'},'02B':{path:'lessons/week-02/02b.html'}};
+ fs.writeFileSync(path.join(navRoot,'index.html'),'<script type="application/json" id="course-catalog">'+JSON.stringify(catalog)+'</script><script type="application/json" id="published-lessons">'+JSON.stringify(published)+'</script>');
+ const candidate=(rel,id,kind,marker=true)=>{
+  const p=path.join(navRoot,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,'<html lang="zh-CN" data-lesson-id="'+id+'" data-lesson-kind="'+kind+'"><meta content="'+(marker?'mbi-lesson-builder-v2':'v1')+'">');
+ };
+ const preview={root:navRoot,output:path.join(navRoot,'samples/v2/week-02/02a.html'),meta:{id:'02A',type:'A',preview:true}};
+ const formal={root:navRoot,output:path.join(navRoot,'lessons/week-02/02a.html'),meta:{id:'02A',type:'A',preview:false}};
+ candidate('lessons/week-01/01c.html','01C','formal');
+ candidate('lessons/week-02/02b.html','02B','formal',false);
+ assert.deepEqual(resolveLessonNavigation(preview),{stage:'真实阶段',projects:'组件',adjacent:[]});
+ assert.deepEqual(resolveLessonNavigation(formal).adjacent,[{direction:'prev',id:'01C',href:'../week-01/01c.html'}]);
+ candidate('samples/v2/week-01/01c.html','01C','preview');
+ candidate('samples/v2/week-02/02b.html','02B','formal');
+ assert.deepEqual(resolveLessonNavigation(preview).adjacent,[{direction:'prev',id:'01C',href:'../week-01/01c.html'}]);
+ candidate('samples/v2/week-02/02b.html','02B','preview');
+ assert.deepEqual(resolveLessonNavigation(preview).adjacent,[{direction:'prev',id:'01C',href:'../week-01/01c.html'},{direction:'next',id:'02B',href:'02b.html'}]);
+ candidate('lessons/week-02/02b.html','02B','formal');
+ assert.equal(resolveLessonNavigation(formal).adjacent.length,2);
+ assert.deepEqual(resolveLessonNavigation({...formal,meta:{id:'01A',type:'A',preview:false}}).adjacent,[]);
+ console.log('Header/Hero scope, real adjacent paths, missing and V1/cross-scope targets PASS');
  // Pure model invariant: all 6 combinations.
  let module;
  const context=vm.createContext({window:{MBILesson:{register(name,model){assert.equal(name,'queue-demo');module=model;}}}});

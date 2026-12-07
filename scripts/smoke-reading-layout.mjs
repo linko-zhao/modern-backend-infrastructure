@@ -105,7 +105,7 @@ try{
     await page.locator('#lesson-handout summary').click();
     report.desktop.push({width,aside:g.aside.width,gap:g.gridGap,mainX:g.main.x,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav});
     if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
-    await toggle.click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);
+    await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);
     if(width===1440){await align('#envoy');await shot('desktop-collapsed');}
     await toggle.click();await settle();desktop(await geometry());
   }

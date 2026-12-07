@@ -201,7 +201,6 @@
   function initNavigation() {
     const html=document.documentElement, shell=$(document,'[data-shell]'), toc=$(document,'#lesson-toc');
     const topbar=$(document,'.topbar'), aside=$(shell,'.toc'), toggle=$(topbar,'[data-toc-toggle]');
-    const row=$(topbar,'[data-current-row]'), currentTitle=$(row,'[data-current-title]');
     const wide=window.matchMedia('(min-width: 75rem)');
     const targets=all(toc,'nav a[href^="#"]').map(a=>({a,node:document.getElementById(a.hash.slice(1))})).filter(x=>x.node);
     const byId=new Map(targets.map(t=>[t.node.id,t]));
@@ -226,16 +225,13 @@
         for(const {a,node} of targets){
           if(node===target.node)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
         }
-        const label=target.a.textContent.trim();
-        currentTitle.textContent=label;
-        currentTitle.title=label; // full label also always exists in the directory
       }
       revealCurrent();
     }
     function measure() {
       const h=Math.ceil(topbar.getBoundingClientRect().height);
       // Preserve reading space on very short displays or exceptionally large type.
-      sticky=innerHeight-h>=240;
+      sticky=innerHeight-h>=240&&h<=innerHeight*.4;
       topHeight=sticky?h:0;
       html.dataset.navSticky=String(sticky);
       html.style.setProperty('--topbar-height',topHeight+'px');
@@ -266,6 +262,11 @@
     function sync() {
       shell.classList.toggle('toc-open',toc.open);
       toggle.setAttribute('aria-expanded',String(toc.open));
+      // Desktop uses the visible native summary; the header provides recovery
+      // when collapsed. Move keyboard focus before hiding the recovery control.
+      const hideToggle=wide.matches&&toc.open;
+      if(hideToggle&&document.activeElement===toggle)$(toc,'summary').focus({preventScroll:true});
+      toggle.hidden=hideToggle;
       if(!toc.open&&aside.contains(document.activeElement))toggle.focus({preventScroll:true});
       if(toc.open){measure();revealCurrent(true);}
       schedule();
@@ -330,7 +331,6 @@
       e.preventDefault();go(node,{focus:true,record:true});
     }
     toc.open=wide.matches;
-    row.hidden=false;
     html.dataset.navReady='true';
     measure();sync();
     toc.addEventListener('toggle',sync);

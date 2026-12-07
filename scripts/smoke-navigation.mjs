@@ -111,6 +111,7 @@ try{
     assert.equal((await geom()).hash,'#verification-redis-probe');
   }
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await settle();await current('lesson-handout');await assertAside();
+  console.log('All anchors, browser history and document bottom passed');
   report.history={entries:historyBefore,hashPreserved:true,backForward:true,reverseScroll:true,bottom:true};
   // Fresh deep-link plus explicit directory collapse/reopen while reading.
   await open('#verification-valkey-case');await assertAnchor('verification-valkey-case');await assertAside();
@@ -143,6 +144,7 @@ try{
       await page.keyboard.press('Escape');await settle();assert(!(await toc.evaluate(e=>e.open))&&await toggle.evaluate(e=>e===document.activeElement));
     }
     report.viewports.push({width,height:m.height,sticky:m.sticky,topbarBottom:m.headerBottom,tocOverflow:m.tocOverflow});
+    console.log('Viewport navigation passed',width);
   }
   // 200% root size, 320px and short screen degradation; no unreachable or clipped controls.
   await page.setViewportSize({width:320,height:720});await open();
@@ -183,4 +185,7 @@ try{
   assert.deepEqual(errors,[],'runtime/console errors');assert.deepEqual(external,[],'external requests');assert.deepEqual(failed,[],'failed resources');
   console.log('NAVIGATION REAL BROWSER PASS',JSON.stringify(report));
   if(shotDir)fs.writeFileSync(path.join(shotDir,'navigation-check.json'),JSON.stringify(report,null,2)+'\n');
+}catch(e){
+  if(shotDir){await screenshot('navigation-failure').catch(()=>{});fs.writeFileSync(path.join(shotDir,'navigation-failure.json'),JSON.stringify({message:String(e),state:await geom().catch(()=>null),report},null,2));}
+  throw e;
 }finally{await browser.close();}

@@ -170,7 +170,7 @@ th {background:var(--bg-subtle);font-weight:600}
  .lesson-shell.toc-open .lesson-main {grid-column:2}
  .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
  .toc {align-self:start}
- html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:sticky;inset-block-start:calc(var(--topbar-height,0px) + var(--space-4));max-block-size:calc(100dvh - var(--topbar-height,0px) - 2 * var(--space-4));overflow-y:auto;overscroll-behavior-y:contain;padding:var(--space-1)}
+ html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:sticky;inset-block-start:calc(var(--topbar-height,0px) + var(--space-4));max-block-size:calc(100dvh - var(--topbar-height,0px) - var(--space-4) - var(--space-16));overflow-y:auto;overscroll-behavior-y:contain;padding:var(--space-1)}
  html[data-nav-ready=true] .lesson-shell:not(.toc-open) .toc {display:none}
  .lesson-section {margin-block:var(--space-12)}
  .workbench {padding:var(--space-6)}

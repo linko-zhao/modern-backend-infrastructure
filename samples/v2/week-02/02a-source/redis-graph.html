@@ -1,4 +1,4 @@
-<figure class="figure" data-mechanism-figure="d4">
+<figure class="figure" data-mechanism-figure="d4" data-layout="wide">
 <h3>图 D4 · Redis 8.12.1：client 运行所有权移交</h3>
 <div class="lane-grid">
   <div class="lane"><h4>IOThread · 当前运行者</h4><div class="path-step" data-status="active"><strong>读 / processInputBuffer</strong><p>连接、querybuf、解析状态归当前 owner；残缺包继续接收。</p></div><p class="path-arrow">↓ CLIENT_IO_PENDING_COMMAND</p><div class="path-step" data-status="wait"><strong>enqueuePendingClientsToMainThread</strong><p>禁用读写；摘本地 list，加入待返回名单。</p></div></div>

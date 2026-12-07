@@ -17,7 +17,7 @@
 <div class="path-step"><strong>cluster / priority 共享资源限额 · 非 worker 本地池</strong><p>连接、pending、active 是不同预算；并发计数最终一致。即使本地 ready 也可能被 active breaker 拒绝。</p></div>
 <figcaption>虚线框＝线程所有权；实线突出当前对象；有等待的槽为虚线粗框且有文字标记。示意正常 H1/H2 路径，证据 E01–E03、E06、E08。</figcaption>
 </figure>
-<figure class="figure" data-mechanism-figure="d3">
+<figure class="figure" data-mechanism-figure="d3" data-layout="wide">
 <h3>图 D3 · newStreamImpl 的分配、等待和拒绝</h3>
 <div class="path-step" data-status="active"><strong>新请求：有 ready client 吗？</strong><p>HttpConnPoolImplBase 进入 newStreamImpl，先查本地 ready 列表。</p></div>
 <p class="path-arrow">↓ 两种分支</p>

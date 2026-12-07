@@ -1,0 +1,120 @@
+{
+  "browser": "158.0.8127.91",
+  "breakpoints": [
+    {
+      "width": 1440,
+      "tocOpen": true,
+      "shellClass": "lesson-shell toc-open",
+      "mainWidth": 832
+    },
+    {
+      "width": 1200,
+      "tocOpen": true,
+      "shellClass": "lesson-shell toc-open",
+      "mainWidth": 592
+    },
+    {
+      "width": 1199,
+      "tocOpen": false,
+      "shellClass": "lesson-shell",
+      "mainWidth": 1120
+    },
+    {
+      "width": 768,
+      "tocOpen": false,
+      "shellClass": "lesson-shell",
+      "mainWidth": 720
+    },
+    {
+      "width": 767,
+      "tocOpen": false,
+      "shellClass": "lesson-shell",
+      "mainWidth": 735
+    },
+    {
+      "width": 390,
+      "tocOpen": false,
+      "shellClass": "lesson-shell",
+      "mainWidth": 358
+    },
+    {
+      "width": 320,
+      "tocOpen": false,
+      "shellClass": "lesson-shell",
+      "mainWidth": 288
+    }
+  ],
+  "contrast": [
+    {
+      "label": "index preview",
+      "text": 5,
+      "controls": 0,
+      "svg": 0,
+      "minText": 7.122501460383074,
+      "minNonText": null,
+      "failures": []
+    },
+    {
+      "label": "sample initial",
+      "text": 576,
+      "controls": 11,
+      "svg": 16,
+      "minText": 4.814367802109642,
+      "minNonText": 3.93956812004421,
+      "failures": []
+    },
+    {
+      "label": "sample step",
+      "text": 577,
+      "controls": 12,
+      "svg": 16,
+      "minText": 4.814367802109642,
+      "minNonText": 3.93956812004421,
+      "failures": []
+    },
+    {
+      "label": "hovered controls",
+      "text": 84,
+      "controls": 9,
+      "svg": 0,
+      "minText": 4.814367802109642,
+      "minNonText": 3.93956812004421,
+      "failures": []
+    },
+    {
+      "label": "free mode expanded",
+      "text": 92,
+      "controls": 12,
+      "svg": 0,
+      "minText": 4.814367802109642,
+      "minNonText": 3.93956812004421,
+      "failures": []
+    },
+    {
+      "label": "sample disclosures",
+      "text": 1110,
+      "controls": 13,
+      "svg": 16,
+      "minText": 4.814367802109642,
+      "minNonText": 3.93956812004421,
+      "failures": []
+    }
+  ],
+  "keyboard": [
+    {
+      "control": "TOC first link",
+      "visible": true,
+      "style": "solid",
+      "width": 2,
+      "color": "rgb(73, 89, 103)",
+      "offset": 3,
+      "inside": true
+    }
+  ],
+  "index": {
+    "published": 4,
+    "total": 96,
+    "latest": "lessons/week-02/02a.html",
+    "downloadBytes": 194815
+  }
+}

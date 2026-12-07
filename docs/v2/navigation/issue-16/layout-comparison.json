@@ -1,0 +1,546 @@
+{
+  "browser": "158.0.8127.91",
+  "baselineCommit": "c57017370b83cdeafef4a406ae90a34f958081d38530d2120ef0431e05097444",
+  "measurements": [
+    {
+      "variant": "baseline",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "shell": {
+        "x": 0,
+        "width": 1280,
+        "center": 640,
+        "right": 1280
+      },
+      "main": {
+        "x": 304,
+        "width": 944,
+        "center": 776,
+        "right": 1248
+      },
+      "toc": {
+        "x": 32,
+        "width": 240,
+        "center": 152,
+        "right": 272
+      },
+      "reading": {
+        "x": 440,
+        "width": 672,
+        "center": 776,
+        "right": 1112
+      },
+      "workbench": {
+        "x": 304,
+        "width": 944,
+        "center": 776,
+        "right": 1248
+      },
+      "font": "16px",
+      "lineHeight": "27.2px",
+      "paragraphGap": "12px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "baseline",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "shell": {
+        "x": 0,
+        "width": 1440,
+        "center": 720,
+        "right": 1440
+      },
+      "main": {
+        "x": 328,
+        "width": 1056,
+        "center": 856,
+        "right": 1384
+      },
+      "toc": {
+        "x": 32,
+        "width": 240,
+        "center": 152,
+        "right": 272
+      },
+      "reading": {
+        "x": 520,
+        "width": 672,
+        "center": 856,
+        "right": 1192
+      },
+      "workbench": {
+        "x": 328,
+        "width": 1056,
+        "center": 856,
+        "right": 1384
+      },
+      "font": "16px",
+      "lineHeight": "27.2px",
+      "paragraphGap": "12px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "baseline",
+      "width": 1600,
+      "scrollWidth": 1600,
+      "shell": {
+        "x": 80,
+        "width": 1440,
+        "center": 800,
+        "right": 1520
+      },
+      "main": {
+        "x": 408,
+        "width": 1056,
+        "center": 936,
+        "right": 1464
+      },
+      "toc": {
+        "x": 112,
+        "width": 240,
+        "center": 232,
+        "right": 352
+      },
+      "reading": {
+        "x": 600,
+        "width": 672,
+        "center": 936,
+        "right": 1272
+      },
+      "workbench": {
+        "x": 408,
+        "width": 1056,
+        "center": 936,
+        "right": 1464
+      },
+      "font": "16px",
+      "lineHeight": "27.2px",
+      "paragraphGap": "12px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "baseline",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "shell": {
+        "x": 240,
+        "width": 1440,
+        "center": 960,
+        "right": 1680
+      },
+      "main": {
+        "x": 568,
+        "width": 1056,
+        "center": 1096,
+        "right": 1624
+      },
+      "toc": {
+        "x": 272,
+        "width": 240,
+        "center": 392,
+        "right": 512
+      },
+      "reading": {
+        "x": 760,
+        "width": 672,
+        "center": 1096,
+        "right": 1432
+      },
+      "workbench": {
+        "x": 568,
+        "width": 1056,
+        "center": 1096,
+        "right": 1624
+      },
+      "font": "16px",
+      "lineHeight": "27.2px",
+      "paragraphGap": "12px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "baseline",
+      "width": 2560,
+      "scrollWidth": 2560,
+      "shell": {
+        "x": 560,
+        "width": 1440,
+        "center": 1280,
+        "right": 2000
+      },
+      "main": {
+        "x": 888,
+        "width": 1056,
+        "center": 1416,
+        "right": 1944
+      },
+      "toc": {
+        "x": 592,
+        "width": 240,
+        "center": 712,
+        "right": 832
+      },
+      "reading": {
+        "x": 1080,
+        "width": 672,
+        "center": 1416,
+        "right": 1752
+      },
+      "workbench": {
+        "x": 888,
+        "width": 1056,
+        "center": 1416,
+        "right": 1944
+      },
+      "font": "16px",
+      "lineHeight": "27.2px",
+      "paragraphGap": "12px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "selected",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "shell": {
+        "x": 0,
+        "width": 1280,
+        "center": 640,
+        "right": 1280
+      },
+      "main": {
+        "x": 304,
+        "width": 672,
+        "center": 640,
+        "right": 976
+      },
+      "toc": {
+        "x": 32,
+        "width": 232,
+        "center": 148,
+        "right": 264
+      },
+      "reading": {
+        "x": 304,
+        "width": 672,
+        "center": 640,
+        "right": 976
+      },
+      "workbench": {
+        "x": 304,
+        "width": 672,
+        "center": 640,
+        "right": 976
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        42,
+        44,
+        40
+      ],
+      "approximateChineseCapacity": 42,
+      "approximateEnglishCapacity": 85
+    },
+    {
+      "variant": "selected",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "shell": {
+        "x": 0,
+        "width": 1440,
+        "center": 720,
+        "right": 1440
+      },
+      "main": {
+        "x": 304,
+        "width": 832,
+        "center": 720,
+        "right": 1136
+      },
+      "toc": {
+        "x": 32,
+        "width": 232,
+        "center": 148,
+        "right": 264
+      },
+      "reading": {
+        "x": 336,
+        "width": 768,
+        "center": 720,
+        "right": 1104
+      },
+      "workbench": {
+        "x": 304,
+        "width": 832,
+        "center": 720,
+        "right": 1136
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        48,
+        50,
+        28
+      ],
+      "approximateChineseCapacity": 48,
+      "approximateEnglishCapacity": 97
+    },
+    {
+      "variant": "selected",
+      "width": 1600,
+      "scrollWidth": 1600,
+      "shell": {
+        "x": 0,
+        "width": 1600,
+        "center": 800,
+        "right": 1600
+      },
+      "main": {
+        "x": 304,
+        "width": 992,
+        "center": 800,
+        "right": 1296
+      },
+      "toc": {
+        "x": 32,
+        "width": 232,
+        "center": 148,
+        "right": 264
+      },
+      "reading": {
+        "x": 416,
+        "width": 768,
+        "center": 800,
+        "right": 1184
+      },
+      "workbench": {
+        "x": 304,
+        "width": 992,
+        "center": 800,
+        "right": 1296
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        48,
+        50,
+        28
+      ],
+      "approximateChineseCapacity": 48,
+      "approximateEnglishCapacity": 97
+    },
+    {
+      "variant": "selected",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "shell": {
+        "x": 96,
+        "width": 1728,
+        "center": 960,
+        "right": 1824
+      },
+      "main": {
+        "x": 400,
+        "width": 1120,
+        "center": 960,
+        "right": 1520
+      },
+      "toc": {
+        "x": 128,
+        "width": 232,
+        "center": 244,
+        "right": 360
+      },
+      "reading": {
+        "x": 576,
+        "width": 768,
+        "center": 960,
+        "right": 1344
+      },
+      "workbench": {
+        "x": 400,
+        "width": 1120,
+        "center": 960,
+        "right": 1520
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        48,
+        50,
+        28
+      ],
+      "approximateChineseCapacity": 48,
+      "approximateEnglishCapacity": 97
+    },
+    {
+      "variant": "selected",
+      "width": 2560,
+      "scrollWidth": 2560,
+      "shell": {
+        "x": 416,
+        "width": 1728,
+        "center": 1280,
+        "right": 2144
+      },
+      "main": {
+        "x": 720,
+        "width": 1120,
+        "center": 1280,
+        "right": 1840
+      },
+      "toc": {
+        "x": 448,
+        "width": 232,
+        "center": 564,
+        "right": 680
+      },
+      "reading": {
+        "x": 896,
+        "width": 768,
+        "center": 1280,
+        "right": 1664
+      },
+      "workbench": {
+        "x": 720,
+        "width": 1120,
+        "center": 1280,
+        "right": 1840
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        48,
+        50,
+        28
+      ],
+      "approximateChineseCapacity": 48,
+      "approximateEnglishCapacity": 97
+    },
+    {
+      "variant": "candidate-880",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "shell": {
+        "x": 0,
+        "width": 1440,
+        "center": 720,
+        "right": 1440
+      },
+      "main": {
+        "x": 304,
+        "width": 832,
+        "center": 720,
+        "right": 1136
+      },
+      "toc": {
+        "x": 32,
+        "width": 232,
+        "center": 148,
+        "right": 264
+      },
+      "reading": {
+        "x": 304,
+        "width": 832,
+        "center": 720,
+        "right": 1136
+      },
+      "workbench": {
+        "x": 304,
+        "width": 832,
+        "center": 720,
+        "right": 1136
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        53,
+        54,
+        19
+      ],
+      "approximateChineseCapacity": 52,
+      "approximateEnglishCapacity": 105
+    },
+    {
+      "variant": "candidate-880",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "shell": {
+        "x": 96,
+        "width": 1728,
+        "center": 960,
+        "right": 1824
+      },
+      "main": {
+        "x": 400,
+        "width": 1120,
+        "center": 960,
+        "right": 1520
+      },
+      "toc": {
+        "x": 128,
+        "width": 232,
+        "center": 244,
+        "right": 360
+      },
+      "reading": {
+        "x": 520,
+        "width": 880,
+        "center": 960,
+        "right": 1400
+      },
+      "workbench": {
+        "x": 400,
+        "width": 1120,
+        "center": 960,
+        "right": 1520
+      },
+      "font": "16px",
+      "lineHeight": "28.8px",
+      "paragraphGap": "16px",
+      "actualGuideLineCharacters": [
+        56,
+        56,
+        14
+      ],
+      "approximateChineseCapacity": 55,
+      "approximateEnglishCapacity": 111
+    }
+  ]
+}

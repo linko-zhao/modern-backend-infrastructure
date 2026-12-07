@@ -100,7 +100,7 @@
   --weight-detail: 550;
   --weight-heading: 600;
   --weight-page: 650;
-  --leading-body: 1.7;
+  --leading-body: 1.8;
   --leading-article: 1.8;
   --leading-heading: 1.4;
   --leading-page: 1.3;
@@ -123,13 +123,14 @@
   --focus-offset: 3px;
 
   /* Layout bounds (see §4 for media query literals) */
-  --layout-max: 90rem;
-  --layout-reading: 42rem;
+  --layout-max: 100rem;
+  --layout-reading: 48rem;
   --layout-article: 40rem;
-  --layout-workbench: 66rem;
-  --layout-toc: 15rem;
+  --layout-workbench: 70rem;
+  --layout-toc: 14.5rem;
   --layout-evidence: 19rem;
   --layout-gap: 1.5rem;
+  --layout-column-gap: 2.5rem;
   --layout-gutter: 2rem;
   --layout-gutter-compact: 1rem;
 }
@@ -192,7 +193,16 @@ html[data-nav-ready=true] .lesson-main,html[data-nav-ready=true] .lesson-main :i
 .topbar a,.toc nav a {min-height:var(--control-min);display:inline-flex;align-items:center;padding-inline:var(--space-2)}
 .lesson-shell {width:100%;max-width:var(--layout-max);padding:var(--space-4) var(--layout-gutter-compact) var(--space-16);margin:auto}
 .lesson-main,.reading,.workbench,.workbench-main,.workbench-evidence,.toc {min-inline-size:0}
+.lesson-main {width:100%;max-width:var(--layout-workbench);margin-inline:auto}
 .reading {width:100%;max-width:var(--layout-reading);margin-inline:auto;overflow-wrap:anywhere}
+.reading > p,.handout-article p {margin-block-end:var(--space-4)}
+.reading > h3,.reading .mechanism-heading {margin-block-start:var(--space-8)}
+/* The main column defines the wide-content axis in all TOC states. */
+@supports (width:1cqi) and selector(:has(*)) {
+ .lesson-main {container-type:inline-size}
+ .lesson-main .reading > :is(.table-scroll:has(> table > thead > tr > th:nth-child(5)),.figure[data-layout="wide"]) {inline-size:min(100cqi,var(--layout-workbench));max-inline-size:none;margin-inline-start:calc((100% - min(100cqi,var(--layout-workbench)))/2);margin-inline-end:0}
+}
+.workbench {line-height:1.7}
 .hero {margin-top:var(--space-4);margin-bottom:var(--space-8)}
 .hero .meta {margin-bottom:var(--space-2)}
 .hero-kicker {display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2)}
@@ -314,15 +324,13 @@ th {background:var(--bg-subtle);font-weight:600}
  h4 {font-size:var(--font-detail-heading)}
  .lesson-shell,.topbar-inner {padding-inline:var(--layout-gutter)}
  .lesson-shell {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--layout-gap);align-items:start}
- .lesson-shell.toc-open {grid-template-columns:var(--layout-toc) minmax(0,1fr);column-gap:var(--space-8)}
- .lesson-main {grid-column:1/-1}
- .lesson-shell.toc-open .lesson-main {grid-column:2;width:100%;max-width:var(--layout-workbench);margin-inline:auto}
- /* Only a direct wide table may extend symmetrically to the main-column capacity.
-    Nested disclosures/evidence/workbench tables stay in their own containers. */
- @supports (width:1cqi) and selector(:has(*)) {
-  .lesson-shell.toc-open .lesson-main {container-type:inline-size}
-  .lesson-shell.toc-open .reading > .table-scroll:has(> table > thead > tr > th:nth-child(5)) {inline-size:min(100cqi,var(--layout-workbench));max-inline-size:none;margin-inline-start:calc((100% - min(100cqi,var(--layout-workbench)))/2);margin-inline-end:0}
- }
+ /* Center the main column on the viewport independently of the directory.
+    Equal invisible side reservations prevent collision; the right reservation
+    is not a panel. On ultrawide screens the directory hugs the wide boundary. */
+ .lesson-shell.toc-open {max-width:calc(var(--layout-workbench) + 2 * (var(--layout-toc) + var(--layout-column-gap) + var(--layout-gutter)))}
+ .lesson-main {grid-area:1/1}
+ .lesson-shell.toc-open .lesson-main {width:calc(100% - 2 * (var(--layout-toc) + var(--layout-column-gap)))}
+ .lesson-shell.toc-open .toc {grid-area:1/1;inline-size:var(--layout-toc);justify-self:start}
  .lesson-shell:not(.toc-open) .toc {grid-column:1/-1;max-width:var(--layout-reading);width:100%;margin-inline:auto}
  .toc {align-self:start}
  html[data-nav-sticky=true] .lesson-shell.toc-open .toc {position:sticky;inset-block-start:calc(var(--topbar-height,0px) + var(--space-4));max-block-size:calc(100dvh - var(--topbar-height,0px) - var(--space-4) - var(--space-16));overflow-y:auto;overscroll-behavior-y:contain;padding:var(--space-1)}

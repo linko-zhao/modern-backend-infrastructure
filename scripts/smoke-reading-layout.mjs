@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* V2.1 #11: real Chromium geometry, table readability, keyboard and offline checks. */
+/* V2.1 #16: viewport-centered reading, safe directory clearance, and responsive regression. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,38 +39,46 @@ async function geometry(){
     const figures=[...main.querySelectorAll('.reading > .figure')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
     const headings=[...main.querySelectorAll('h1,h2,h3,h4')].filter(e=>e.getClientRects().length&&!e.closest('details:not([open])'));
     return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,font:parseFloat(getComputedStyle(document.documentElement).fontSize),
-      main:r(main),aside:r(aside),shellRight:r(shell).right-parseFloat(getComputedStyle(shell).paddingRight),nav:{gap:parseFloat(navStyle.rowGap),pad:parseFloat(itemStyle.paddingBlockStart),lineHeight:parseFloat(itemStyle.lineHeight),font:parseFloat(itemStyle.fontSize),minHeight:parseFloat(itemStyle.minHeight),decorations:items.map(a=>getComputedStyle(a).textDecorationLine),active:items.filter(a=>a.hasAttribute('aria-current')).map(a=>({underline:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderLeftColor,background:getComputedStyle(a).backgroundColor}))},tocOpen:document.querySelector('#lesson-toc').open,gridGap:parseFloat(getComputedStyle(document.querySelector('.lesson-shell')).columnGap)||0,
+      main:r(main),aside:r(aside),shell:r(shell),shellRight:r(shell).right-parseFloat(getComputedStyle(shell).paddingRight),nav:{gap:parseFloat(navStyle.rowGap),pad:parseFloat(itemStyle.paddingBlockStart),lineHeight:parseFloat(itemStyle.lineHeight),font:parseFloat(itemStyle.fontSize),minHeight:parseFloat(itemStyle.minHeight),decorations:items.map(a=>getComputedStyle(a).textDecorationLine),active:items.filter(a=>a.hasAttribute('aria-current')).map(a=>({underline:getComputedStyle(a).textDecorationLine,border:getComputedStyle(a).borderLeftColor,background:getComputedStyle(a).backgroundColor}))},tocOpen:document.querySelector('#lesson-toc').open,gridGap:parseFloat(getComputedStyle(document.querySelector('.lesson-shell')).columnGap)||0,
       hero:r(document.querySelector('.hero')),reading:readings.map(r),workbench:r(main.querySelector('.workbench')),
+      bodyStyle:(()=>{const s=getComputedStyle(main.querySelector('#guide .reading > p'));return {fontSize:parseFloat(s.fontSize),lineHeight:parseFloat(s.lineHeight),gap:parseFloat(s.marginBottom)};})(),
+      wideFigures:figures.filter(e=>e.dataset.layout==='wide').map(r),regularFigures:figures.filter(e=>e.dataset.layout!=='wide').map(r),
       figures:figures.map(r),wideTables:wideTables.map(r),headings:headings.map(e=>({title:e.textContent.slice(0,60),width:e.clientWidth,scrollWidth:e.scrollWidth})),
       tocCount:document.querySelectorAll('#lesson-toc nav a').length,semanticHeadings:document.querySelectorAll('h3.mechanism-heading').length,graphHeadings:[...main.querySelectorAll('h3')].filter(e=>/^图 D/.test(e.textContent)).length};
   });
 }
 function common(g){
   assert(g.scrollWidth<=g.width+1,'whole-page overflow '+JSON.stringify({width:g.width,scroll:g.scrollWidth,font:g.font}));
-  assert(g.reading.every(r=>r.width<=42*g.font+1),'42rem reading cap');
-  assert(g.workbench.width<=66*g.font+1,'66rem workbench cap');
+  assert(g.reading.every(r=>r.width<=48*g.font+1),'48rem reading cap');
+  assert(g.workbench.width<=70*g.font+1,'70rem workbench cap');
+  assert(Math.abs(g.bodyStyle.lineHeight/g.bodyStyle.fontSize-1.8)<.01&&g.bodyStyle.gap===g.font,'body rhythm');
   assert(g.headings.every(h=>h.scrollWidth<=h.width+1),'heading overflow '+JSON.stringify(g.headings.filter(h=>h.scrollWidth>h.width+1)));
   assert.equal(g.tocCount,8,'primary teaching chapter count');
 }
 const closeTo=(a,b,what,eps=1.1)=>assert(Math.abs(a-b)<=eps,what+' '+a+' vs '+b);
 function desktop(g){
   common(g);
-  closeTo(g.gridGap,2*g.font,'directory grid gap');
-  closeTo(g.aside.width,15*g.font,'directory width');
-  assert(g.main.width<=66*g.font+1);
-  const center=(g.aside.right+g.gridGap+g.shellRight)/2;
-  closeTo(g.main.x+g.main.width/2,center,'main centered in available column');
+  closeTo(g.aside.width,14.5*g.font,'directory width');
+  assert(g.main.width<=70*g.font+1);
+  assert(g.main.x-g.aside.right>=2.5*g.font-1,'directory clearance ≥40px');
+  const center=g.width/2;
+  closeTo(g.main.x+g.main.width/2,center,'main centered on viewport, not remainder');
+  closeTo(g.main.width,Math.min(70*g.font,g.width-2*(2+14.5+2.5)*g.font),'main adapts to symmetric safety reserve');
   for(const x of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(x.x+x.width/2,center,'shared center axis');
-  assert(g.hero.x-g.aside.right>=5*g.font,'comfortable reading gap');
-  assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table expands symmetrically');
-  for(const t of g.wideTables)assert(t.x>=g.main.x-1&&t.right<=g.main.right+1);
+  assert(g.hero.x-g.aside.right>=2.5*g.font-1,'comfortable reading gap');
+  if(g.main.width>g.hero.width+20){assert(g.wideTables.some(t=>t.width>g.hero.width+20),'wide table expands symmetrically');assert(g.wideFigures.some(t=>t.width>g.hero.width+20),'complex figure expands symmetrically');}
+  assert(g.wideFigures.length===2,'explicit complex figures');
+  for(const t of [...g.wideTables,...g.figures])assert(t.x>=g.main.x-1&&t.right<=g.main.right+1);
+  for(const t of g.regularFigures)assert(t.width<=g.hero.width+1,'ordinary figure reading width');
   assert(g.nav.gap===4&&g.nav.pad===8&&g.nav.lineHeight===22&&g.nav.font===14&&g.nav.minHeight===38,'relaxed directory rhythm');
   assert(g.nav.decorations.every(d=>d==='none')&&g.nav.active.length===1&&g.nav.active[0].underline==='none'&&g.nav.active[0].border!=='rgba(0, 0, 0, 0)'&&g.nav.active[0].background!=='rgba(0, 0, 0, 0)','TOC selection without underline');
 }
 function centered(g){
   common(g);
-  const center=g.main.x+g.main.width/2;
-  for(const r of [...g.reading,g.workbench])closeTo(r.x+r.width/2,center,'centered reading/workbench');
+  const center=g.width/2;
+  closeTo(g.main.x+g.main.width/2,center,'viewport-centered main');
+  for(const r of [...g.reading,g.workbench,...g.figures,...g.wideTables])closeTo(r.x+r.width/2,center,'centered reading/workbench');
+  for(const x of [...g.wideTables,...g.figures])assert(x.x>=g.main.x-1&&x.right<=g.main.right+1);
 }
 async function tableGeometry(locator){
  return locator.evaluate(e=>{
@@ -94,18 +102,18 @@ async function keyboardScroll(locator){
   return m;
 }
 try{
-  for(const width of [1440,1200]){
+  for(const width of [1200,1280,1440,1600,1920,2560]){
     await open(width);
     let g=await geometry();desktop(g);
     const current=toc.locator('nav a[aria-current=location]');await current.hover();assert.equal(await current.evaluate(e=>getComputedStyle(e).textDecorationLine),'none','hovered current directory item has no underline');await page.mouse.move(width-5,450);
     assert(g.semanticHeadings>=9&&g.graphHeadings>=5,'existing lead labels and graph titles are real H3');
     await page.locator('#lesson-handout summary').click();await settle();
-    const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left};});
-    assert(h.width<=40*g.font+1&&h.inset>=0&&h.inset<=26,'handout width/inset '+JSON.stringify(h));
+    const h=await page.locator('.handout-article').evaluate(e=>{const a=e.getBoundingClientRect(),w=e.closest('.reading').getBoundingClientRect();return {width:a.width,inset:a.left-w.left,center:a.left+a.width/2,outerCenter:w.left+w.width/2};});
+    assert(h.width<=40*g.font+1&&h.inset>=0,'handout width/inset '+JSON.stringify(h));closeTo(h.center,g.width/2,'handout article viewport center');closeTo(h.outerCenter,g.width/2,'handout fold viewport center');
     await page.locator('#lesson-handout summary').click();
-    report.desktop.push({width,aside:g.aside.width,gap:g.gridGap,mainX:g.main.x,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav});
-    if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
-    await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);
+    report.desktop.push({width,aside:g.aside.width,gap:g.main.x-g.aside.right,mainX:g.main.x,mainCenter:g.main.x+g.main.width/2,readingX:g.hero.x,readingWidth:g.hero.width,workbenchX:g.workbench.x,workbenchWidth:g.workbench.width,wideTables:g.wideTables,wideFigures:g.wideFigures,handout:h,readingGap:g.hero.x-g.aside.right,nav:g.nav,bodyStyle:g.bodyStyle});
+    if(width===1440){await align('#envoy');await shot('desktop-mechanism');await align('[data-mechanism-figure=d4]');await shot('desktop-wide-figure');await align('#verification-redis-probe');await shot('desktop-wide-table');await align('[data-workbench]');await shot('desktop-workbench');}
+    await toc.locator('summary').click();await settle();g=await geometry();assert(!g.tocOpen);centered(g);report.desktop.at(-1).collapsed={readingWidth:g.hero.width,mainCenter:g.main.x+g.main.width/2};
     if(width===1440){await align('#envoy');await shot('desktop-collapsed');}
     await toggle.click();await settle();desktop(await geometry());
   }

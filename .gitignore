@@ -1,0 +1,7 @@
+/.learning-toolkit/
+/.agents/skills/lesson-author/
+/.agents/skills/lesson-review/
+/.agents/skills/lesson-migrate/
+/.learning-toolkit-operation.lock
+/.learning-toolkit-transaction-*/
+/learning-toolkit.lock.json

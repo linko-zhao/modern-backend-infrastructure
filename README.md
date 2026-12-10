@@ -24,6 +24,7 @@
 ## 课程制作
 
 - [AGENT.md](AGENT.md) 说明仓库结构、任务入口、文件命名和 AI 维护流程。
+- [Markdown 制作与内容进度](content/STATUS.md) 说明固定 Toolkit 的安装、校验和独立复核。Markdown 源不计入正式发布进度。
 - [lesson-spec.md](lesson-spec.md) 定义每课的内容、实验取证与质量验收。
 - [design.md](design.md) 定义独立 HTML 的版式、样式、交互和证据呈现。
 

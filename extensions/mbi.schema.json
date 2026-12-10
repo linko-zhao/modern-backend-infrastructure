@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["knowledge_nodes", "evidence_levels"],
+  "properties": {
+    "knowledge_nodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^K[0-9]{2}$" }
+    },
+    "evidence_levels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["L1", "L2", "L3"] }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "envoy-h1",
+      "title": "Envoy v1.40.2 HTTP/1：连接并发容量及复用",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc#L40-L106",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/http1/conn_pool.cc",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-pool",
+      "title": "Envoy v1.40.2：连接创建、活跃准入、待分配与唤醒",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L253-L493",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/conn_pool/conn_pool_base.cc",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-stats",
+      "title": "Envoy v1.40.2：cluster gauges、overflows 与 runtime 计数条件",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "retrieved_at": "2026-12-10",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "redis-input",
+      "title": "Redis 8.12.1：解析、命令标志与移交",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/networking.c#L3687-L4005",
+      "repository": "https://github.com/redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/networking.c",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-handoff",
+      "title": "Redis 8.12.1：I/O 客户端回到主线程和关闭分支",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c#L628-L745",
+      "repository": "https://github.com/redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/iothread.c",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-call",
+      "title": "Redis 8.12.1：命令调用、执行时长、慢日志入口",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c#L4222-L4393",
+      "repository": "https://github.com/redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/server.c",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-slowlog",
+      "title": "Redis 8.12.1：慢日志阈值、长度与执行时间口径",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/slowlog.c#L78-L103",
+      "repository": "https://github.com/redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/slowlog.c",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-slowlog-test",
+      "title": "Redis 8.12.1：阈值与 CPU 估计测试（只读）",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl#L1-L108",
+      "repository": "https://github.com/redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "tests/unit/slowlog.tcl",
+      "retrieved_at": "2026-12-10",
+      "verification": "test-read"
+    },
+    {
+      "id": "ci-manifest",
+      "title": "历史 CI #47611386275：Redis 局部探针运行清单",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/runs/47611386275/manifest.json",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/runs/47611386275/manifest.json",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "ci-summary",
+      "title": "历史 CI #47611386275：两轮闭环 PING 对照摘要",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/runs/47611386275/summary.json",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/runs/47611386275/summary.json",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "ci-round-two",
+      "title": "历史 CI #47611386275：第二轮注入窗逐请求原件",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/runs/47611386275/r2-slow.json",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/runs/47611386275/r2-slow.json",
+      "retrieved_at": "2026-12-10",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "w02-plan",
+      "title": "完整订单读对照方案；未执行",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/experiment-plan.md",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/experiment-plan.md",
+      "retrieved_at": "2026-12-10",
+      "verification": "pending"
+    }
+  ]
+}

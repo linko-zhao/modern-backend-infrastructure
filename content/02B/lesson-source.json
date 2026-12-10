@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "02B",
+  "type": "B",
+  "title": "订单读慢了：怎样分清入口缺连接，还是缓存迟迟没执行？",
+  "objectives": [
+    "区分 Envoy 连接池等待与缓存命令执行等待，并为各自选择第一个观测点。",
+    "从历史真实记录诊断局部干扰，区分命令执行时长、客户端 RTT、成功 p99 和最大值。",
+    "设计一次可证伪的单变量订单读对照，说明恢复、业务对账与未验证项。"
+  ],
+  "prerequisites": ["02A"],
+  "body": "content.md",
+  "sections": [
+    { "id": "orientation", "heading": "先分清症状与原因", "kind": "orientation" },
+    { "id": "system", "heading": "订单读在哪一段等", "kind": "orientation" },
+    { "id": "mechanism", "heading": "两种等待会留下同一个入口症状", "kind": "mechanism" },
+    { "id": "implementation", "heading": "真实实现怎样分配与计时", "kind": "evidence" },
+    { "id": "guided", "heading": "L2：先预测，再逐证检查旧运行", "kind": "experiment" },
+    { "id": "verification", "heading": "L3：怎样把诊断放回订单链路", "kind": "experiment" },
+    { "id": "acceptance", "heading": "不看材料，交一张取证卡", "kind": "acceptance" },
+    { "id": "handout", "heading": "本课讲义", "kind": "practice" },
+    { "id": "answers", "heading": "自测参考（先作答）", "kind": "practice" },
+    { "id": "sources", "heading": "源码与取证入口（按需查阅）", "kind": "evidence" }
+  ],
+  "resources": [
+    {
+      "id": "ci-manifest", "kind": "evidence",
+      "path": "docs/v2/02a/evidence/runs/47611386275/manifest.json",
+      "description": "已查阅的历史 CI 运行环境与原件哈希，不是此次执行。",
+      "source_ids": ["ci-manifest"], "classification": "source-confirmed"
+    },
+    {
+      "id": "ci-summary", "kind": "experiment",
+      "path": "docs/v2/02a/evidence/runs/47611386275/summary.json",
+      "description": "L2：对照两轮历史 Redis 局部探针的基线、注入及恢复。",
+      "source_ids": ["ci-manifest", "ci-summary", "ci-round-two"],
+      "parameters": { "io_threads": 1, "observation_ms": 6000, "ping_gap_after_reply_ms": 10, "socket_timeout_ms": 3000, "slowlog_threshold_us": 1000, "repeats": 2 },
+      "scenarios": ["baseline", "slow", "recovery"],
+      "expected_observations": ["比较 PING 的成功 n、最大值和 p99，核对与 EVAL 客户端区间相交的样本及其局限。"],
+      "run_level": "L2", "version": "Redis 8.12.1（历史 CI）"
+    },
+    {
+      "id": "ci-round-two", "kind": "asset",
+      "path": "docs/v2/02a/evidence/runs/47611386275/r2-slow.json",
+      "description": "第二轮注入窗口的原始逐请求记录。",
+      "source_ids": ["ci-round-two"]
+    },
+    {
+      "id": "w02-plan", "kind": "evidence",
+      "path": "docs/v2/02a/evidence/experiment-plan.md",
+      "description": "完整订单读链路 POOL 对照方案，L3 未运行。",
+      "source_ids": ["w02-plan"], "classification": "pending"
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": ["acceptance"],
+  "status": "reviewed",
+  "review": "review.json",
+  "extensions": { "mbi": { "knowledge_nodes": ["K02"], "evidence_levels": ["L2", "L3"] } }
+}

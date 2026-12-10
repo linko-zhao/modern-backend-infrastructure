@@ -1,0 +1,27 @@
+profile_version: 1
+project: modern-backend-infrastructure
+documents:
+  agent: AGENT.md
+  curriculum: curriculum-roadmap.md
+  curriculum_spec: curriculum-spec.md
+  knowledge_map: knowledge-map.md
+  lesson_spec: lesson-spec.md
+  research: research-sources.md
+progress:
+  authority: index.html
+  adapter: mbi-published-lessons
+content:
+  roots: [content]
+  metadata: lesson-source.json
+  lesson_types: [A, B, C]
+resources:
+  roots: [content, docs/v2/02a/evidence]
+generation:
+  mode: markdown-only
+validation:
+  # Append --lesson <lesson-source.json> for the authorized single lesson.
+  command: [node, .learning-toolkit/bin/learning-toolkit.mjs, validate, --profile, ., --format, json]
+publishing:
+  enabled: false
+extensions:
+  mbi: extensions/mbi.schema.json

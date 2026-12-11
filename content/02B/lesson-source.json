@@ -55,7 +55,7 @@
   ],
   "sources": "sources.json",
   "acceptance": ["acceptance"],
-  "status": "reviewed",
+  "status": "content-ready",
   "review": "review.json",
   "extensions": { "mbi": { "knowledge_nodes": ["K02"], "evidence_levels": ["L2", "L3"] } }
 }

@@ -20,8 +20,10 @@ macOS arm64，Node.js `24.13.0`，npm `11.6.2`。在 Toolkit 的临时固定源�
 | `python3 -B docs/v2/02a/evidence/test-evidence.py` | 5/5 通过；复算既有探针原件，未执行 Redis。 |
 | `python3 -B scripts/test-release-index.py`；受保护文件与固定基线逐路径、逐字节比较 | `INDEX PASS: 4/96 official, 32 weeks, matching h1/path, independent preview/download`。`index.html`、`lessons/`、`labs/`、`.github/workflows/` 共 14 个文件与基线完全相同。 |
 
-## 独立审查与剩余门槛
+## 独立审查与内容批准
 
-第一轮[独立报告](02b-review/review.md)在固定 Envoy 文档入口返回 404 时阻塞，未推进内容进度。将引用改为相同 commit/path 的原始文件，独立复审确认 gauge 的实际含义和新候选摘要；[通过报告](../../content/02B/review.md)和[绑定文件](../../content/02B/review.json)随候选保存。安装与配置审查发现 alpha.1 必须传 `--lesson`，并指出清单摘要应单点维护；安装说明已修正。
+第一轮[独立报告](02b-review/review.md)在固定 Envoy 文档入口返回 404 时阻塞，未推进内容进度。将引用改为相同 commit/path 的原始文件后，[上一版复审](https://github.com/linko-zhao/modern-backend-infrastructure/blob/0f55433638534e93191d4b90f6f31934a0a5af2bfcef76bcd07a3f8700ff6c7a/content/02B/review.md)确认 gauge 口径并通过。安装与配置审查发现 alpha.1 必须传 `--lesson`，并指出清单摘要应单点维护；安装说明已修正。
 
-**所有者复核仍待完成**，未批准 Content Ready；#18 不据此关闭。历史 Redis 归档仅用于 L2；未运行完整订单链路 L3、上游测试、HTML/浏览器验证，未验收 `alpha.2` 调度闭环。未迁移历史课、未更改领域模型、未发布或启动日更。
+教学复核后增加两组假设诊断，要求学员区分 Go 缓存池等待与连接获取后的缓存 RTT；将 POOL 对照判据前置，并在讲义明确先后只是定位线索。更新后的[独立复审](../../content/02B/review.md)和[绑定文件](../../content/02B/review.json)覆盖该候选。按所有者授权，复核通过后标记 **Content Ready**，不计入正式发布。
+
+历史 Redis 归档仅用于 L2；未运行完整订单链路 L3、上游测试或 HTML/浏览器验证，未验收 `alpha.2` 调度闭环。未迁移历史课、未更改领域模型、未发布或启动日更。

@@ -2,7 +2,7 @@
 
 | 课号 | 内容状态 | 所有者复核 | 工程实验 |
 |---|---|---|---|
-| [02B · 订单读取证](02B/content.md) | Reviewed（[独立审查通过](02B/review.md)） | 待复核；未批准 Content Ready | Redis 局部 L2：既有 CI 归档；完整订单读链路 L3：未运行 |
+| [02B · 订单读取证](02B/content.md) | Content Ready（[独立复审通过](02B/review.md)）；未发布 | 教学深度及可读性复核通过 | Redis 局部 L2：既有 CI 归档；完整订单读链路 L3：未运行 |
 
 此表只汇总 Markdown；每课实际生命周期见 `lesson-source.json`。正式发布唯一依据是 [index.html](../index.html) 的 `published-lessons`；本表不参与 Toolkit 发布 Adapter，不让 Draft 或 Reviewed 抵扣未满足的前置。内容就绪、真实工程证据和正式发布分别核对。
 

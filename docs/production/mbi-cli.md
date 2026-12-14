@@ -14,7 +14,7 @@ python3 -B scripts/course_domain.py --lesson "$ID"
 
 - 清单包括正文、完整 Source v1、来源、绑定、资源以及来源索引中的本仓原件。按当前版本冻结工程文件，另核固定版本。旧提交整文件与当前版本不同，要保留各自摘要并核对引用窗口。只有原件摘要可用时，还要由研究席、技术席追溯出处。不能用哈希相等代替查证。
 - `review.md` 必须存在并有内容，独立于候选。初审不得见此文件、状态表或作者自评。构建读取的 `review.md`、状态版元数据均进入页面输入。交付席逐一核验审查索引的落点。
-- 作者与整改者从 Draft 冻结。主控取得对应决策且有写权后，逐步同步 Reviewed 和 Content Ready。对每次变化留存原件、前后摘要与差异，保留原冻结提交。以下命令只将新字节输出到标准输出。重定向到不同的新文件，核对差异后在授权副本原子替换并提交。不要重定向到输入本身。恢复时比对实际状态，仅执行尚未完成的转换。
+- 作者与整改者从 Draft 冻结。主控取得对应决策且有写权后，逐步同步 Reviewed 和 Content Ready，每步分别在当前第一父链提交。对每次变化留存原件、前后摘要与差异，保留原冻结提交。以下命令只将新字节输出到标准输出。重定向到不同的新文件，核对差异后在授权副本原子替换并提交。不要重定向到输入本身。恢复时比对实际状态，仅执行尚未完成的转换。
 
 ```sh
 # 只在相应决策完成时选择一条。回到 Draft 时使用 --state Draft。
@@ -41,7 +41,7 @@ python3 -B scripts/course_domain.py --lesson "$ID" --state 'Content Ready'
 
 ## 构建、实测与交付
 
-S6 构建者使用全新的隔离检出，确认主控已同步并提交 Content Ready。按依赖锁准备 Node.js 22+ 与 npm，留存安装输出和退出码，再执行离线双构建。
+S6 构建者使用本次运行已锁定的同一隔离检出，确认主控已同步并提交 Content Ready。按依赖锁准备 Node.js 22+ 与 npm，留存安装输出和退出码，再执行离线双构建。
 
 ```sh
 set -eu
@@ -49,7 +49,7 @@ node --version
 npm --version
 python3 --version
 npm ci
-python3 -B scripts/course.py build --root "$ROOT" --run "$RUN" --task "$TASK" --execute
+python3 -B scripts/course.py build --controller "$CTL" --root "$ROOT" --run "$RUN" --task "$TASK" --execute
 ```
 
 `--execute` 记录依赖树、LDS ZIP 与锁校验、静态回归、两次 Markdown 预览构建、`cmp`、SHA-256 和 HTML 校验。既有 V2 模板回归会临时替换一处旧址，因此通过 `python3 -B scripts/course_domain.py --regress` 在一次性副本运行 `npm test`。该副本仅含回归所需文件和已安装的依赖。构建者仍需亲自核对原始输出并按任务包交报告。失败保留日志，不得手改 HTML。

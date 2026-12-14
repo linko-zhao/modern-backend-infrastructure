@@ -14,15 +14,17 @@
 
 1. 读取最新 main 的 [index.html](../index.html)、本表、[AGENT.md](../AGENT.md)、[课程总规格](../curriculum-spec.md)、[课程路线](../curriculum-roadmap.md)、[知识地图](../knowledge-map.md)、[lesson-spec.md](../lesson-spec.md) 和 [研究来源](../research-sources.md)。视觉构建另读 [design.md](../design.md) V2.1；Markdown 阶段不执行 HTML 构建。
 2. 仅处理任务明确授权的课程。按路线和 A/B/C 节奏选择最早尚无 `content/<课号>/`、未在 `published-lessons` 发布且前置满足的课程；同时核对统一订单系统、前后 K 节点和当周 L1/L2/L3 边界。有冲突就停止，不跳课。
-3. 用现有只读检查固定发布基线；当前应仍为正式 4/96，02B 不在正式清单：
+3. 记录起始提交用于最后比对，并用现有只读检查固定发布基线；当前应仍为正式 4/96，02B 不在正式清单。把输出的 SHA 写入工作记录；换 shell 后据此恢复 `BASE`：
 
 ```sh
+BASE=$(git rev-parse HEAD)
+printf 'Release baseline: %s\n' "$BASE"
 python3 -B scripts/test-release-index.py
 ```
 
 ### 2. 编写 Draft
 
-1. 在 `content/<课号>/` 编写 `lesson-source.json`、`content.md`、`sources.json`，沿用 [02B 元数据](02B/lesson-source.json) 的 Source v1 字段和 [MBI 扩展](../extensions/mbi.schema.json)。Draft 使用 `status: draft`，尚未形成独立审查时不绑定 `review`。
+1. 在 `content/<课号>/` 编写 `lesson-source.json`、`content.md`、`sources.json`，沿用 [02B 元数据](02B/lesson-source.json) 的 Source v1 内容字段和 [MBI 扩展](../extensions/mbi.schema.json)。Draft 使用 `status: draft`。新课的仓库内审查用 `review.md` 和候选 Git 提交绑定；02B 的 `review` / `review.json` 是历史 Source v1 绑定，不复制到新候选。
 2. 按 AGENT 的 S1–S6 和 lesson-spec 的七段职责写作，保留 A/B/C 分工、订单系统定位、独立讲义、预测、理解验收及答案分隔。正文和讲义都要能独立阅读，不能用链接或附件替代核心因果解释。
 3. 在 `sources.json` 为关键技术主张记录固定 URL、revision、path、读取日期和 verification；在 `resources` 声明正文使用的本地证据或附件，仓库相对路径与 `source_ids` 必须对应。历史记录标 L2，未运行的完整链路标 L3 未验证，模型不冒充实测。
 4. 把实际阅读、执行和未执行项写入工作记录。失败或核心来源缺失时保留 Draft，不推进状态。
@@ -39,30 +41,22 @@ git diff --check
 
 再完成以下人工核对；它们不需要额外安装工具：
 
-- **本地链接**：用 Markdown 预览逐个打开正文、独立讲义和审查报告中的相对链接；文件链接可在该 Markdown 所在目录用 `test -f -- <路径>` 复核，带 `#` 的链接还要确认目标标题或锚点存在。外部 URL 是主动查证入口，不得成为本地正文的阅读依赖。
+- **本地链接**：用 Markdown 预览逐个打开正文、独立讲义和审查报告中的相对链接；文件链接可在该 Markdown 所在目录用 `test -f "$path"` 复核，其中 `path` 是去掉 `#` 后缀的相对文件路径，链接锚点还要确认目标标题或锚点存在。外部 URL 是主动查证入口，不得成为本地正文的阅读依赖。
 - **来源**：逐条读取 `sources.json`，确认 ID 唯一，正文关键主张能对应到固定 revision/path；抽查原文、分支和配置条件。`pending`、只读测试和已执行测试分开记录，无法读取的核心来源是审查阻塞项。
-- **附件**：对 `lesson-source.json` 的每个 `resources[].path` 在仓库根目录执行 `test -f -- <路径>` 并打开核对；确认其 `source_ids` 均存在于 `sources.json`，正文引用的窗口、版本、指标、分母与原件一致，缺资源即停止。
-- **发布隔离**：再次运行 `python3 -B scripts/test-release-index.py`，确认没有新增正式课件或把 Markdown 课号加入 manifest。Markdown-only 阶段不改 `lessons/`、正式 `index.html` 或调度。
+- **附件**：对 `lesson-source.json` 的每个 `resources[].path` 在仓库根目录把路径赋给 `path`，执行 `test -f "$path"` 并打开核对；确认其 `source_ids` 均存在于 `sources.json`，正文引用的窗口、版本、指标、分母与原件一致，缺资源即停止。
+- **发布隔离**：再次运行发布检查，并与起始提交比较受保护路径；两条命令都必须通过且 diff 不得有输出。新增或替换正式 HTML 后即使发布检查仍通过，也不得交付：
+
+```sh
+python3 -B scripts/test-release-index.py
+git diff --exit-code "$BASE" -- index.html lessons .github/workflows
+```
 
 ### 4. 独立阅读复核与所有者复核
 
-1. 由未参与写作的独立上下文读取完整正文和独立讲义，打开全部本地链接、来源及附件，按 T01–T11、T13–T14 给出通过、失败、不适用或未验证及定位。T12 的 HTML/浏览器项在 Markdown 阶段记为延期，不得写成已通过。
-2. 将结果、实际执行命令、证据边界和未验证项写入 `content/<课号>/review.md`。作者修改正文、来源或附件后，独立审查者必须重读受影响内容并重新绑定候选；独立审查不代替所有者复核，也不发布课程。
-3. 审查通过后，沿用 [02B review.json](02B/review.json) 的字段绑定同一候选。正文、来源、报告和每个资源按原始字节执行 `sha256sum <路径>`；元数据摘要排除 `status` 和 `review`，可用 Python 标准库计算：
-
-```sh
-python3 - "$LESSON/lesson-source.json" <<'PY'
-import hashlib, json, sys
-from pathlib import Path
-metadata = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-for key in ("status", "review"):
-    metadata.pop(key, None)
-encoded = json.dumps(metadata, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-print("metadata_sha256", hashlib.sha256(encoded).hexdigest())
-PY
-```
-
-4. 本地核对和独立审查均通过、摘要与候选一致后，才可把元数据及本表记为 Reviewed。所有者再从读者视角复核教学深度、可读性和未验证边界，通过后才记为 Content Ready；状态变更不需要外部批准命令。任何正文、来源或资源变化都会使原候选摘要失效，必须重新审查。
+1. 将 Draft 提交到当前分支，用 `git rev-parse HEAD` 固定候选 SHA。由未参与写作的独立上下文读取该提交的完整正文和独立讲义，打开全部本地链接、来源及附件，按 T01–T11、T13–T14 给出通过、失败、不适用或未验证及定位。T12 的 HTML/浏览器项在 Markdown 阶段记为延期，不得写成已通过。
+2. 将候选 SHA、结果、实际执行命令、证据边界和未验证项写入 `content/<课号>/review.md`。作者修改正文、来源、元数据或附件后必须产生新候选提交，独立审查者重读受影响内容并更新报告；独立审查不代替所有者复核，也不发布课程。
+3. 本地核对和独立审查均通过后，在后续提交中把元数据及本表记为 Reviewed，并在本表链接 `review.md`。[02B review.json](02B/review.json) 的 Source v1 摘要继续作为历史绑定保留；新课不以 Python 通用 JSON 序列化冒充 RFC 8785。未来若需新的 Source v1 兼容绑定，另行选用经过验证的 RFC 8785 实现，不是当前仓库内复核的前置。
+4. 所有者再从读者视角复核教学深度、可读性和未验证边界，通过后才记为 Content Ready；状态变更不需要外部批准命令。任何正文、来源、元数据教学字段或资源变化都需要新候选提交和受影响内容的重新审查，单纯推进生命周期状态不伪造新的内容审查。
 5. 交付前执行 AGENT 的 S8，记录 T01–T14 的实际结果和未执行项。内容就绪不等于 L3 完成或正式发布；不生成 HTML、不改正式清单或历史课程、不恢复日更。目录继续使用 `content/<课号>/`，迁移由后续任务负责。
 
 ## 历史复现入口与剩余 Toolkit 引用

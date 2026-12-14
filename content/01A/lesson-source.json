@@ -76,10 +76,17 @@
       ]
     },
     {
+      "id": "transaction-timeline",
+      "kind": "asset",
+      "path": "content/01A/timeline.svg",
+      "description": "L1 对照：同一入口截止线两侧的事务确认与首次独立读",
+      "source_ids": ["CFG", "ER", "API", "DDL", "RUN"]
+    },
+    {
       "id": "diagnostic",
       "kind": "experiment",
       "path": "content/01A/replay.json",
-      "description": "按证据揭示顺序的三组纸面推演",
+      "description": "五组 L1 证据推演，按首轮终态作答，另看重试结果",
       "source_ids": [
         "API",
         "RUN",
@@ -88,20 +95,26 @@
       ],
       "parameters": {
         "route_ms": 600,
+        "client_ms": 1500,
+        "fault_wait_limit_ms": 2000,
         "quantity": 1
       },
       "scenarios": [
+        "normal",
         "before",
         "after",
-        "unknown"
+        "unknown",
+        "mismatch"
       ],
       "expected_observations": [
+        "基线及时创建，首次 1 / 1",
         "甲确认回滚后 0 / 0",
         "乙确认提交后 1 / 1",
-        "丙缺失确认，不能判零"
+        "丙缺失确认，不能判零",
+        "丁报告 1 / 0，标记对账异常"
       ],
       "run_level": "L1",
-      "version": "1.0"
+      "version": "1.1"
     },
     {
       "id": "references",
@@ -164,7 +177,7 @@
   "acceptance": [
     "acceptance"
   ],
-  "status": "reviewed",
+  "status": "draft",
   "review": "review.md",
   "extensions": {
     "mbi": {

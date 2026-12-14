@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-labelledby="title desc" font-family="sans-serif" fill="#383838">
+  <title id="title">同一条 504 截止线，两种事务结局</title>
+  <desc id="desc">甲在提交前暂停，入口超时后显式回滚。乙在提交成功后才暂停，超时时两行已提交。两边均在首次尝试终态后独立查询。</desc>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#536979"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="548" rx="12" fill="#FFFFFF" stroke="#D4D4D4"/>
+  <path d="M480 18V530" stroke="#D4D4D4"/>
+  <g text-anchor="middle">
+    <g font-size="20" font-weight="700">
+      <text x="240" y="36">甲 · 在提交前暂停</text><text x="720" y="36">乙 · 在提交后暂停</text>
+    </g>
+    <g font-size="16" fill="#536979" font-weight="700">
+      <text x="80" y="76">Envoy</text><text x="224" y="76">Go API</text><text x="408" y="76">MySQL</text>
+      <text x="560" y="76">Envoy</text><text x="704" y="76">Go API</text><text x="888" y="76">MySQL</text>
+    </g>
+    <path d="M80 88V320M224 88V466M408 88V466M560 88V320M704 88V466M888 88V466" stroke="#777777" stroke-dasharray="4 5"/>
+    <g fill="#EDF1F4">
+      <rect x="18" y="99" width="124" height="36" rx="6"/><rect x="498" y="99" width="124" height="36" rx="6"/>
+      <rect x="148" y="178" width="152" height="104" rx="6"/><rect x="628" y="244" width="152" height="38" rx="6"/>
+    </g>
+    <g font-size="16">
+      <text x="80" y="122">收齐，计时</text><text x="560" y="122">收齐，计时</text>
+      <text x="316" y="119">写订单和待办</text><text x="796" y="119">写订单和待办</text>
+      <text x="224" y="222">等取消或到期</text><text x="224" y="250">尚未发起提交</text>
+      <text x="796" y="161">COMMIT</text><text x="796" y="206">提交成功</text>
+      <text x="704" y="269">等取消或到期</text>
+    </g>
+    <g fill="none" stroke="#536979" stroke-width="2.5" marker-end="url(#tip)">
+      <path d="M224 130H408"/><path d="M704 130H888"/>
+      <path d="M704 171H888"/><path d="M888 216H704"/>
+      <path d="M224 394H408"/><path d="M408 442H224"/>
+    </g>
+    <rect x="16" y="300" width="928" height="48" rx="6" fill="#F4EEEC"/>
+    <path d="M16 300H944" stroke="#8B6159" stroke-width="2"/>
+    <g font-size="17" font-weight="700" fill="#8B6159">
+      <text x="240" y="330">600 ms · Envoy 重置上游，返回 504</text>
+      <text x="720" y="330">600 ms · Envoy 重置上游，返回 504</text>
+    </g>
+    <g font-size="16">
+      <text x="316" y="384">ROLLBACK</text><text x="316" y="432">回滚成功</text>
+      <rect x="614" y="373" width="180" height="78" rx="6" fill="#EDF1F4"/>
+      <text x="704" y="405">等待因取消结束</text><text x="704" y="430">不再写成功响应</text>
+    </g>
+    <g font-size="17" font-weight="700">
+      <rect x="20" y="474" width="440" height="54" rx="6" fill="#F4F4F4"/>
+      <rect x="500" y="474" width="440" height="54" rx="6" fill="#EFF2EF"/>
+      <text x="240" y="507">重试前独立读：订单 0 行 · 待办 0 行</text>
+      <text x="720" y="507">重试前独立读：订单 1 行 · 待办 1 行</text>
+    </g>
+  </g>
+</svg>

@@ -1,130 +1,60 @@
 {
   "prediction": {
-    "question": "首轮结束后、重试前，这笔订单的证据会支持什么判断？",
-    "options": [
-      "存在",
-      "不存在",
-      "证据不足"
-    ]
+    "question": "首轮结束、同键重试之前，哪项判断最符合这组证据？",
+    "options": ["订单与待办均存在", "订单与待办均不存在", "订单与待办不一致", "证据不足"]
   },
   "scenarios": [
     {
-      "id": "before",
-      "label": "甲 · 等待点一",
+      "id": "normal",
+      "label": "基线 · 不注入等待",
       "steps": [
-        {
-          "status": "initial",
-          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
-          "nodes": [
-            "client"
-          ]
-        },
-        {
-          "status": "unknown",
-          "explanation": "客户端收到 504，Envoy 记录一次上游尝试。",
-          "nodes": [
-            "envoy",
-            "client"
-          ]
-        },
-        {
-          "status": "wait",
-          "explanation": "both_inserted → before_commit_wait。事务尚未结束，等待的是请求取消或 2 秒上限。",
-          "nodes": [
-            "api"
-          ]
-        },
-        {
-          "status": "running",
-          "explanation": "request_canceled → rollback_ok，attempt_end.result 为 rollback_ok。取消只唤醒等待。",
-          "nodes": [
-            "api"
-          ]
-        },
-        {
-          "status": "empty",
-          "explanation": "独立查主库为 0 / 0；本次未留订单。",
-          "nodes": [
-            "mysql"
-          ]
-        }
+        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。假定写入和响应都及时完成。先预测，再沿正常路径寻找三处确认。"},
+        {"status":"running", "edges":["client-envoy","envoy-api"], "explanation":"客户端收到 200 created。", "diagnostic":"这是哪一层的确认？记下响应里的订单号，先不要据此断言存在待办。", "metrics":[{"label":"首次上游尝试","value":1,"unit":"次"}]},
+        {"status":"running", "edges":["api-mysql"], "explanation":"回看 API：both_inserted → commit_called → commit_ok → response_write_attempt。结束结果是 commit_ok。", "diagnostic":"哪条标记在 HTTP 写入前？把提交日志中的订单号与响应对齐。"},
+        {"status":"success", "nodes":["mysql"], "explanation":"按原键独立读到同号订单与一条关联待办。首轮判断：两者均存在。", "diagnostic":"保存两项计数。改选甲，只在提交前加入等待。", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]}
+      ]
+    },
+    {
+      "id": "before",
+      "label": "甲 · 提交前等待",
+      "steps": [
+        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。两条 INSERT 很快，随后在发起提交前等待。预测重试前的主库结果。"},
+        {"status":"unknown", "nodes":["envoy","client"], "explanation":"Envoy 耗尽路由预算，客户端收到 504。", "diagnostic":"先停在入口。只凭这条记录，能排除订单已经提交吗？", "metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}]},
+        {"status":"wait", "nodes":["api"], "explanation":"回看 API：both_inserted → before_commit_wait。", "diagnostic":"已生成订单号，但尚无事务终态。找出处理器在等待返回后调用的方法。"},
+        {"status":"running", "edges":["api-mysql"], "explanation":"request_canceled → rollback_ok；attempt_end.result 为 rollback_ok。", "diagnostic":"取消只唤醒等待。哪一条记录确认了显式回滚？先写下预期计数。"},
+        {"status":"empty", "nodes":["mysql"], "explanation":"重试前独立查询没有订单号。首轮判断：两者均不存在。", "diagnostic":"保留这次空读。预测第二次同键请求是创建还是查回。", "metrics":[{"label":"首轮订单","value":0,"unit":"行"},{"label":"首轮待办","value":0,"unit":"行"}]},
+        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图、无故障，200 created。首次没有留下订单，第二次才创建。", "diagnostic":"核对预测用首轮 0 / 0，不用重试后的 1 / 1。切换乙，只移动等待位置。", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
     },
     {
       "id": "after",
-      "label": "乙 · 等待点二",
+      "label": "乙 · 首个响应头前等待",
       "steps": [
-        {
-          "status": "initial",
-          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
-          "nodes": [
-            "client"
-          ]
-        },
-        {
-          "status": "unknown",
-          "explanation": "客户端收到 504，Envoy 记录一次上游尝试。",
-          "nodes": [
-            "envoy",
-            "client"
-          ]
-        },
-        {
-          "status": "running",
-          "explanation": "回看入口超时前的 API 阶段：both_inserted → commit_called → commit_ok。",
-          "nodes": [
-            "api"
-          ]
-        },
-        {
-          "status": "wait",
-          "explanation": "after_commit_wait → request_canceled，attempt_end.result 为 commit_ok。没有写回成功响应。",
-          "nodes": [
-            "api"
-          ]
-        },
-        {
-          "status": "success",
-          "explanation": "独立查主库为 1 / 1，订单号与 commit_ok 相同。",
-          "nodes": [
-            "mysql"
-          ]
-        }
+        {"status":"initial", "nodes":["client"], "explanation":"另一新键，sku-01 × 1。两条 INSERT 同样很快，把等待移到提交成功与发送响应头之间。"},
+        {"status":"unknown", "nodes":["envoy","client"], "explanation":"仍然是入口超时，客户端收到 504。", "diagnostic":"入口信号没有变化。下一条最能区分甲乙的信号在哪里？", "metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}]},
+        {"status":"running", "edges":["api-mysql"], "explanation":"回看超时前的 API：both_inserted → commit_called → commit_ok。", "diagnostic":"记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？"},
+        {"status":"wait", "nodes":["api"], "explanation":"after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。", "diagnostic":"本次取消阻止了成功响应写回，而不是撤销提交。到主库查同键。"},
+        {"status":"success", "nodes":["mysql"], "explanation":"重试前已查到与提交日志同号的订单和关联待办。首轮判断：两者均存在。", "diagnostic":"保留编号。若同键重试又创建了新订单，你会检查哪条约束？", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]},
+        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图，rollback_ok → duplicate_read，200 existing，编号不变。", "diagnostic":"首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
     },
     {
       "id": "unknown",
-      "label": "丙 · 确认缺失",
+      "label": "丙 · 只剩一次早读",
       "steps": [
-        {
-          "status": "initial",
-          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
-          "nodes": [
-            "client"
-          ]
-        },
-        {
-          "status": "unknown",
-          "explanation": "只知道请求未成功返回，HTTP 码未取得。",
-          "nodes": [
-            "envoy",
-            "client"
-          ]
-        },
-        {
-          "status": "running",
-          "explanation": "事务仍在进行时另一个会话读到 0 / 0。",
-          "nodes": [
-            "mysql"
-          ]
-        },
-        {
-          "status": "unknown",
-          "explanation": "commit_called → commit_unknown。脚本跳过最终查询和重试，需另行追踪同键事务与新读。",
-          "nodes": [
-            "api"
-          ]
-        }
+        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。客户端没有拿到成功响应，HTTP 码缺失。本题假设提交确认链路故障，不是 W01 注入开关。"},
+        {"status":"running", "nodes":["mysql"], "explanation":"另一个会话在事务结束前查到空结果。", "diagnostic":"这是额外的早读，不是采集器的终态查询。还能发生什么？", "metrics":[{"label":"早读订单","value":0,"unit":"行"},{"label":"早读待办","value":0,"unit":"行"}]},
+        {"status":"unknown", "nodes":["api"], "explanation":"commit_called → commit_unknown。没有提交或回滚成功的确认。", "diagnostic":"分别假设 COMMIT 未送达和成功确认丢失。哪一个与早读矛盾？"},
+        {"status":"unknown", "nodes":["mysql"], "explanation":"首轮判断：证据不足。两种解释都成立。采集器跳过终态查询和第二次请求。", "diagnostic":"保持待确认，另行追踪原事务是否结束并从主库新会话按原键对账。", "metrics":[{"label":"首轮终态订单","value":null,"unit":"行"},{"label":"首轮终态待办","value":null,"unit":"行"}]}
+      ]
+    },
+    {
+      "id": "mismatch",
+      "label": "丁 · 审查一份可疑记录",
+      "steps": [
+        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。收到一份声称来自乙的记录。只检验记录能否自洽，不假定它真实。"},
+        {"status":"running", "nodes":["envoy","api"], "explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok 和 after_commit_wait。", "diagnostic":"写下正常情况下同一事务应留下的两项计数。"},
+        {"status":"error", "nodes":["mysql"], "explanation":"记录声称重试前独立查到同编号订单，却没有关联待办。首轮判断：对账不一致。", "diagnostic":"不要当作原子提交只成功一半的证明。核查键、读源、查询时点、连接条件及后续删除。若同一有效窗口重查为 1 / 1，就应修正初判。", "metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}]}
       ]
     }
   ]

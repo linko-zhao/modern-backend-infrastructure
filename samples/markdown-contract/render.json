@@ -1,0 +1,10 @@
+{
+  "contract": "1.0",
+  "bindings": [
+    { "target": "#本课讲义", "kind": "handout" },
+    { "target": "#参考答案", "kind": "answers" },
+    { "target": "./assets/flow.svg", "kind": "wide-figure" },
+    { "target": "assets/source.sql", "kind": "source" },
+    { "target": "assets/scenario.json", "kind": "workbench", "adapter": "mbi.order-replay" }
+  ]
+}

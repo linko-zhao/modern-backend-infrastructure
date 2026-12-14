@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="90" viewBox="0 0 780 90">
+  <rect x="5" y="8" width="120" height="68" rx="6" fill="#fff" stroke="#777"/>
+  <text x="25" y="47" fill="#383838">请求</text>
+  <path d="M125 28 H650" fill="none" stroke="#777"/>
+  <path d="M650 57 H125" fill="none" stroke="#777" stroke-dasharray="5 4"/>
+  <rect x="650" y="8" width="120" height="68" rx="6" fill="#fff" stroke="#777"/>
+  <text x="675" y="47" fill="#383838">订单落账</text>
+</svg>

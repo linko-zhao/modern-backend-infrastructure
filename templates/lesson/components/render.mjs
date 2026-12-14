@@ -30,6 +30,7 @@ const edges = [
   {id:'kafka-worker',from:'kafka',to:'worker',label:'消费',async:true,d:'M548 251 H472',x:510,y:240},
   {id:'worker-cache',from:'worker',to:'cache',label:'投影',async:true,d:'M315 251 H240',x:277,y:240}
 ];
+export const orderTopology = {nodes, edges};
 export function systemMap(b, id) {
   const activeNodes = new Set(b.activeNodes || []);
   const activeEdges = new Set(b.activeEdges || []);

@@ -1,10 +1,10 @@
 # V2.1 · 独立 HTML 课件 Design System
 
-> 状态：V2.1 布局与阅读体验规范（2026-12-07）继续作为当前公共 builder 的视觉契约。V2 样板、模板 demo、独立 02A 与 V1 正式课均已在 2026-12-14 归档；#9/#13 的[综合验收](archive/2026-12-14/docs/v2/acceptance-v2.1/README.md)是历史证据，不计入新一轮发布。
+> Markdown 构建使用 [本仓转换契约](docs/markdown-render-contract.md)与 [vendor lock](vendor/lds/vendor-lock.json) 固定的 LDS；共享 CSS、控件和响应式参数见 [LDS v0.1.0 设计](https://github.com/linko-zhao/learning-design-system/blob/v0.1.0/DESIGN.md)。Markdown 的 H2 目录由作者标题决定，使用 LDS 原生目录及回放控制；项目只扩展订单拓扑、诊断及证据语义。
 >
-> 新一轮课程入口从 0/96、W01 · 01A 起步。#22 负责新 01A 文稿，#21 负责正式 LDS v0.1.0 离线预览；在其实现前不宣称新课件已存在。原 V2 [验收基线](archive/2026-12-14/docs/v2/upgrade-report.md)、[V1 审计](archive/2026-12-14/docs/v2/audit/baseline-audit.md)及全部旧路径映射见[归档清单](archive/2026-12-14/ARCHIVE.md)。
+> 下列 V2.1 token、布局和 DOM 细节是 `lesson.json` 模板的回归基线。新路径采用 LDS 对应组件规格，不重复内嵌旧样式。两条路径都须保持固定 25 色、独立中心轴、离线、键盘与无 JS 阅读；逐项执行适用的 D01–D10，LDS 与 V2.1 的尺寸或控件差异按各自固定规范验收。
 >
-> 教学内容以 [lesson-spec.md](lesson-spec.md) 为唯一契约；课程与业务语义仍由 [curriculum-spec.md](curriculum-spec.md) 决定。本文只定义如何呈现和操作这些内容。修改当前公共模板时保留固定 token 与 D01–D10；归档成品不得直接打补丁，历史复跑使用归档中的 builder。
+> 教学以 [lesson-spec.md](lesson-spec.md) 为准，专业语义以 [curriculum-spec.md](curriculum-spec.md) 为准。历史证据由[归档清单](archive/2026-12-14/ARCHIVE.md)登记，不计入当前发布、不直接编辑生成 HTML。
 
 ## 1. 设计定位
 
@@ -503,4 +503,4 @@ CSS、JavaScript、SVG/图、主流程必要数据和文字版讲义由构建阶
 
 V2 原规范/模板/02A 及真实浏览器验收在 #4/#5/#8/#9 已完成，V2.1 由 #10–#16 改造并经 #13 统一复验；这些原始证据分别保留于 [V2 升级报告](archive/2026-12-14/docs/v2/upgrade-report.md)和 [V2.1 综合验收](archive/2026-12-14/docs/v2/acceptance-v2.1/README.md)，不回写历史状态。
 
-2026-12-14 起，旧正式课、02A 样板、demo 与旧 4/96 发布记录全部进入[历史归档](archive/2026-12-14/ARCHIVE.md)，当前课程从 0/96、W01 01A 独立计数。后续变更须基于最新 main 和当前 issue 授权：公共模板变化在当前 `templates/lesson/` 与测试中完成，当前 `samples/v2/template-demo/` 仅作确定性回归夹具，归档保存其固定基线副本；不得直接编辑任何生成的归档 HTML。新 01A 的 LDS 接入由 #21 决定，正式迁移和自动化任务恢复仍需单独授权。固定 25 个颜色、教学 T01–T14、专业模型/场景/证据口径继续保留。
+后续变更须基于最新主线和当前任务授权。当前 `samples/v2/template-demo/` 是确定性回归夹具，归档另存固定基线；历史复跑使用归档中的 builder。Markdown 预览不改正式索引，发布与恢复自动化仍需单独授权。

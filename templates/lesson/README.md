@@ -1,4 +1,8 @@
-# V2 公共课件模板与构建
+# 公共课件构建
+
+新 Markdown 输入使用 [Markdown → LDS 契约](../../docs/markdown-render-contract.md)，在同一 `build-lesson.mjs` 入口选择 `--source content.md`。固定 LDS 提供 Shell、样式和 Workbench 控制；MBI 保留订单领域和证据校验。
+
+以下为 V2 `lesson.json` 需要的模板／模型接口及旧合成回归；不要求 Markdown 作者维护第二份正文。
 
 本目录实现 [单课教学契约](../../lesson-spec.md) 与 [Design System](../../design.md) 的公共呈现层。它不是一套新的课程，也不包含 02A 专业机制。正式课件以及课程目录仍由经授权的发布流程维护。
 
@@ -124,6 +128,8 @@ node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
 ```
 
 可用 `MBI_BROWSER_EXECUTABLE` 选择兼容 Chromium 浏览器路径，`MBI_SCREENSHOT_DIR` 保留桌面和手机截图。脚本在真实 Chromium context 中禁用网络、从 file:// 打开，检查无外部请求/页面错误、步进/播放/复位、模式与预测、参数/对照、目录和折叠、键盘、390/320px、200% 根字号、reduced motion、无 JS 阅读。--demo 执行本合成模型的具体对照流程；正式课/样板须额外按其真实数据与回归清单补验专业逻辑、交互、导入/导出、视觉及 AA 完整要求。
+
+Markdown 的 Chromium 验收使用同样的 Playwright 环境变量，另安装完整 Chromium（`playwright-core install chromium`，不加 `--only-shell`）以执行真实 200% 页面缩放；入口见[构建与校验](../../docs/markdown-render-contract.md#构建与校验)。
 
 GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构建/校验/验证样例文件变化或手动触发运行，不生成、发布正式课，也不是每日课程自动任务。浏览器截图是验证工件，不加入课程目录。
 

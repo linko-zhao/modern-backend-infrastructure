@@ -233,4 +233,6 @@ L1 是学习机制的模型层；L2、L3 共享真实来源要求但实践动作
 
 **Markdown-only 阶段**使用 [仓库内编写与阅读复核流程](content/STATUS.md)。七段职责、独立讲义、预测和理解验收仍须交付；使用正文中的独立入口和篇末分隔区实现按需阅读，答案与题面分离，不使用 Source v1 禁止的折叠 HTML。T12 的 HTML、渲染和浏览器门槛留到获授权的构建阶段；T14 仍核对正式发布状态未变。局部历史实测可用于 L2，不替代当周完整 L3；独立内容审查、所有者复核与工程证据分别验收，不依赖外部工具命令。
 
+**HTML 预览阶段**按 [Markdown → LDS 转换契约](docs/markdown-render-contract.md)生成，不为适配页面另外维护正文。C01–C08 覆盖渲染和证据入口，不替代 T01–T14 的教学与专业复核。
+
 [课程总规格](curriculum-spec.md) · [课程路线](curriculum-roadmap.md) · [知识地图](knowledge-map.md) · [研究来源](research-sources.md) · [V1 首周参考](archive/2026-12-14/week-01-design.md)

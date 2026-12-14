@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "32C",
+  "type": "C",
+  "title": "示例：理解一次请求",
+  "objectives": ["区分订单执行与响应确认"],
+  "prerequisites": [],
+  "body": "content.md",
+  "sections": [
+    {"id":"mechanism", "heading":"运行机制", "kind":"mechanism"},
+    {"id":"experiment", "heading":"运行机制", "kind":"experiment"},
+    {"id":"acceptance", "heading":"理解验收", "kind":"acceptance"},
+    {"id":"answers", "heading":"参考答案", "kind":"practice"},
+    {"id":"handout", "heading":"本课讲义", "kind":"practice"}
+  ],
+  "resources": [
+    {"id":"flow", "kind":"asset", "path":"samples/markdown-contract/assets/flow.svg", "description":"合成图", "source_ids":[]},
+    {"id":"source", "kind":"evidence", "path":"samples/markdown-contract/assets/source.sql", "description":"固定提交的完整原文件", "source_ids":["order-schema"], "classification":"source-confirmed"},
+    {"id":"replay", "kind":"experiment", "path":"samples/markdown-contract/assets/scenario.json", "description":"请求、执行和确认的合成回放", "source_ids":[], "parameters":{}, "scenarios":["commit-before-timeout","timeout-before-commit"], "expected_observations":["超时不能证明事务已回滚"], "run_level":"L1", "version":"fixture-1"}
+  ],
+  "sources":"sources.json",
+  "acceptance":["acceptance"],
+  "status":"draft",
+  "review":"review.md",
+  "extensions":{"mbi":{"knowledge_nodes":["K01"], "evidence_levels":["L1"]}}
+}

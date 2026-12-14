@@ -6,6 +6,7 @@ Use smoke-lesson.mjs for real-browser interaction and offline checks.
 """
 import argparse
 import collections
+import hashlib
 import json
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,8 +15,14 @@ import subprocess
 import sys
 from urllib.parse import urlsplit, unquote
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 ROLES = {'guide', 'system', 'mechanism', 'experiment', 'implementation', 'verification', 'review'}
+MARKDOWN = 'mbi-markdown-lds-v1'
+DOWNLOAD = re.compile(
+    r'data:(?:text/plain|application/(?:json|pdf|octet-stream)|image/(?:png|jpeg|gif|webp|svg\+xml))'
+    r";base64,[A-Za-z0-9+/]*={0,2}(?:#[A-Za-z0-9%._~!*'()-]+)?\Z"
+)
 FORBIDDEN = {'iframe', 'frame', 'frameset', 'object', 'embed', 'base', 'link', 'form'}
 NETWORK_JS = re.compile(
     r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(|'
@@ -73,8 +80,24 @@ class Lesson(HTMLParser):
         a = dict(attributes)
         self.counts[tag] += 1
         self.check(len(a) == len(attributes), 'Duplicate attribute')
-        self.check(tag not in FORBIDDEN, 'Disallowed element: ' + tag)
+        markdown = self.generator == MARKDOWN
+        workbench_form = markdown and tag == 'form' and (
+            'data-workbench-predictions' in a or 'data-workbench-parameters' in a)
+        self.check(tag not in FORBIDDEN or workbench_form, 'Disallowed element: ' + tag)
         self.check(not any(k.startswith('on') for k in a), 'Inline event handler not allowed')
+        if markdown:
+            classes = (a.get('class') or '').split()
+            for marker in ('lds-page-shell', 'lds-page-content', 'lds-toc'):
+                if marker in classes:
+                    self.counts[marker] += 1
+            if tag == 'h2' and 'data-mbi-toc-heading' in a:
+                self.primary_sections.append(a.get('id'))
+            if 'data-mbi-workbench' in a:
+                self.workbenches.append(a.get('id'))
+                self.check(bool(a.get('id')), 'Workbench ID missing')
+            for control in ('previous', 'next', 'play', 'reset', 'status', 'step', 'explanation', 'feedback', 'predictions'):
+                if 'data-workbench-' + control in a:
+                    self.counts['lds-workbench:' + control] += 1
         if 'id' in a:
             self.ids[a['id']] += 1
             self.check(bool(a['id']), 'Empty id')
@@ -109,6 +132,8 @@ class Lesson(HTMLParser):
                 self.check(href.startswith('#'), 'Non-anchor href must reference an internal fragment')
                 self.refs.append(href)
                 continue
+            if markdown and 'download' in a and DOWNLOAD.fullmatch(href):
+                continue
             self.check(bool(href), 'Empty link')
             uri = urlsplit(href)
             if uri.scheme:
@@ -120,6 +145,7 @@ class Lesson(HTMLParser):
                     self.check(bool(uri.fragment), 'Empty fragment')
                     self.refs.append('#'+unquote(uri.fragment))
                 else:
+                    self.check(not markdown, 'Markdown preview must embed local destinations: '+href)
                     target = self.file.parent / unquote(uri.path)
                     self.check(target.exists() and target.is_file(), 'Missing local navigation target: '+href)
                     # Builder emits same-document anchor references only; cross-page anchors are navigational.
@@ -149,9 +175,11 @@ class Lesson(HTMLParser):
         self.check('data-toc' not in a and 'data-toc-parent' not in a, 'Legacy secondary TOC marker disallowed')
         if tag == 'details':
             self.details_depth += 1
-            if a.get('id') == 'lesson-handout':
+            if a.get('id') == 'lesson-handout' or 'data-handout' in a:
                 self.handout = True
                 self.check('data-handout' in a and 'open' not in a, 'Handout must default closed')
+            if 'data-pseudocode' in a:
+                self.check('open' not in a, 'Pseudocode must default closed')
             if 'data-review-answer' in a:
                 self.counts['review-answer'] += 1
                 self.check('open' not in a, 'Answer must default closed')
@@ -191,7 +219,7 @@ class Lesson(HTMLParser):
             elif attrs.get('type') == 'application/json':
                 try:
                     value = json.loads(raw)
-                    if 'data-workbench-config' in attrs:
+                    if 'data-workbench-config' in attrs or 'data-mbi-workbench-config' in attrs:
                         self.configs.append(value)
                 except ValueError as e:
                     self.check(False, f'Invalid embedded JSON: {e}')
@@ -200,7 +228,7 @@ class Lesson(HTMLParser):
                 self.check(not NETWORK_JS.search(raw), 'Network/dynamic import API in inline script')
                 self.scripts.append(raw)
 
-    def finish(self, design):
+    def finish(self, root):
         self.check(not self.capture, 'Unclosed script/style')
         self.check(self.counts['lesson-toc'] == 1 and self.nav_links == ['#'+x for x in self.primary_sections if x],
                    'TOC must exactly match primary teaching sections in order')
@@ -209,11 +237,16 @@ class Lesson(HTMLParser):
         for ref in self.refs:
             self.check(self.ids[ref[1:]] == 1, 'Missing/ambiguous internal reference: '+ref)
         self.check(self.lang == 'zh-CN' and (self.charset or '').lower() == 'utf-8', 'UTF-8 zh-CN required')
-        self.check(self.generator == 'mbi-lesson-builder-v2', 'Wrong generator')
-        self.check(self.roles == ROLES, 'Semantic role coverage incomplete: '+str(ROLES-self.roles))
+        markdown = self.generator == MARKDOWN
+        self.check(markdown or self.generator == 'mbi-lesson-builder-v2', 'Wrong generator')
         self.check(self.counts['h1'] == 1 and self.counts['main'] == 1, 'Expected one h1 and one main')
-        self.check(self.handout and self.counts['review-answer'] >= 1, 'Handout and hidden review answers required')
-        self.check(self.counts['system-map'] >= 1, 'Unified system map required')
+        if markdown:
+            for marker in ('lds-page-shell', 'lds-page-content', 'lds-toc'):
+                self.check(self.counts[marker] == 1, 'Expected one '+marker)
+        else:
+            self.check(self.roles == ROLES, 'Semantic role coverage incomplete: '+str(ROLES-self.roles))
+            self.check(self.handout and self.counts['review-answer'] >= 1, 'Handout and hidden review answers required')
+            self.check(self.counts['system-map'] >= 1, 'Unified system map required')
         directives = {}
         for directive in (self.csp or '').split(';'):
             parts = directive.split()
@@ -225,17 +258,34 @@ class Lesson(HTMLParser):
             self.check(directives.get(directive) == expected, f'Offline CSP requirement {directive}')
         self.check(len(self.configs) == len(self.workbenches), 'Workbench configuration count mismatch')
         self.check({c.get('key') for c in self.configs} == set(self.workbenches), 'Workbench config keys mismatch')
-        for action in ('prev','next','play','reset','save','clear'):
-            self.check(self.counts['action:'+action] == len(self.workbenches), 'Missing/extra player action: '+action)
-        self.check(self.counts['advanced-details'] == len(self.workbenches), 'Advanced parameter fold count mismatch')
-        expected_root = re.search(r'```css\s*\n(:root\s*\{[^}]+\})\s*\n```', design)
-        self.check(expected_root is not None, 'No canonical token block')
+        all_css = '\n'.join(self.css)
+        if markdown:
+            for control in ('previous', 'next', 'play', 'reset', 'status', 'step', 'explanation', 'feedback', 'predictions'):
+                self.check(self.counts['lds-workbench:'+control] == len(self.workbenches), 'Missing/extra LDS Workbench '+control)
+            vendor = root/'vendor'/'lds'
+            lock = json.loads((vendor/'vendor-lock.json').read_text(encoding='utf8'))
+            version = lock['version']
+            if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[\w.-]+)?', version, re.ASCII):
+                raise ValueError('Invalid LDS version')
+            archive = vendor/f'learning-design-system-{version}.zip'
+            if hashlib.sha256(archive.read_bytes()).hexdigest() != lock['sha256']:
+                raise ValueError('LDS archive SHA-256 mismatch')
+            with ZipFile(archive) as zip_file:
+                expected_root = zip_file.read('styles/tokens.css').decode('utf8')
+            self.check(all_css.startswith(expected_root), 'CSS must start with pinned LDS tokens')
+        else:
+            for action in ('prev','next','play','reset','save','clear'):
+                self.check(self.counts['action:'+action] == len(self.workbenches), 'Missing/extra player action: '+action)
+            self.check(self.counts['advanced-details'] == len(self.workbenches), 'Advanced parameter fold count mismatch')
+            design = (root/'design.md').read_text(encoding='utf8')
+            match = re.search(r'```css\s*\n(:root\s*\{[^}]+\})\s*\n```', design)
+            self.check(match is not None, 'No canonical token block')
+            expected_root = match[1] if match else ''
+            self.check(expected_root in all_css, 'CSS token block differs from design.md')
         if expected_root:
-            all_css = '\n'.join(self.css)
-            self.check(expected_root[1] in all_css, 'CSS token block differs from design.md')
             def declarations_in(css):
                 return [(k,v.strip()) for k,v in TOKEN.findall(re.sub(r'/\*.*?\*/','',css,flags=re.S))]
-            expected = dict(declarations_in(expected_root[1]))
+            expected = dict(declarations_in(expected_root))
             declarations = collections.defaultdict(list)
             for frag in [all_css, *self.inline_styles]:
                 for k,v in declarations_in(frag):
@@ -263,7 +313,7 @@ def main():
         parser=Lesson(file)
         parser.feed(data)
         parser.close()
-        parser.finish((root/'design.md').read_text(encoding='utf8'))
+        parser.finish(root)
         if parser.errors:
             print('\n'.join(parser.errors),file=sys.stderr)
             return 1

@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES = path.join(ROOT,'templates/lesson');
 const input = process.argv.slice(2);
 if(input.includes('--help')||input.length===0){
-  console.log('Usage: node scripts/build-lesson.mjs --source lesson.json --output lesson.html [--formal] [--replace]\nPreview builds may replace previously generated previews; formal builds need --formal and --replace to overwrite an existing generated formal file.');
+  console.log('Usage: node scripts/build-lesson.mjs --source content.md --output preview.html\n       node scripts/build-lesson.mjs --source lesson.json --output lesson.html [--formal] [--replace]\nMarkdown builds are preview only. Legacy formal builds need --formal and --replace to overwrite an existing generated formal file.');
   process.exit(input.length===0?1:0);
 }
 function getFlag(flag){
@@ -38,8 +38,43 @@ function canonicalOutput(filename){
   while(!fs.existsSync(parent)){tail.unshift(path.basename(parent));parent=path.dirname(parent);}
   return path.join(fs.realpathSync(parent),...tail,path.basename(absolute));
 }
+function writeValidated(output, result) {
+  fs.mkdirSync(path.dirname(output), {recursive:true});
+  const targetParent=fs.realpathSync(path.dirname(output));
+  assert(targetParent===path.dirname(output), 'Output parent must not be a symlink');
+  const temp=path.join(targetParent,'.'+path.basename(output)+'.'+process.pid+'.tmp.html');
+  const file=fs.openSync(temp,'wx');
+  try {
+    try { fs.writeFileSync(file,result,'utf8'); }
+    finally { fs.closeSync(file); }
+    const checked=spawnSync(process.env.PYTHON||'python3',[
+      path.join(ROOT,'scripts/validate-lesson.py'),temp
+    ],{stdio:'inherit'});
+    if (checked.error) throw checked.error;
+    assert(checked.status===0,'Static validation failed');
+    fs.renameSync(temp,output);
+  } finally {
+    fs.rmSync(temp,{force:true});
+  }
+  console.log('Built:',output,'('+Buffer.byteLength(result)+' bytes); no index changes.');
+}
 const output=canonicalOutput(getFlag('--output'));
 assert(output.endsWith('.html'),'Output must be .html');
+if (sourcePath.endsWith('.md')) {
+  const relative=path.relative(ROOT,output);
+  assert(!input.includes('--formal')&&!input.includes('--replace'), 'Markdown builds are preview only');
+  assert(relative.startsWith(`previews${path.sep}`)||relative.startsWith(`..${path.sep}`),
+    'Markdown output must be under previews/ or outside the checkout');
+  const existing=fs.lstatSync(output,{throwIfNoEntry:false});
+  if (existing) {
+    assert(existing.isFile(),'Output must be a regular file, not symlink');
+    assert(fs.readFileSync(output,'utf8').includes('<meta name="generator" content="mbi-markdown-lds-v1">'),
+      'Refusing to replace a non-Markdown-preview file');
+  }
+  const {buildMarkdown}=await import('../templates/lesson/components/build-markdown.mjs');
+  writeValidated(output,buildMarkdown(ROOT,sourcePath));
+  process.exit(0);
+}
 const data=JSON.parse(fs.readFileSync(sourcePath,'utf8'));
 assert(data.schemaVersion===1,'Unsupported manifest schema');
 const meta=data.meta;
@@ -155,19 +190,4 @@ const template=fs.readFileSync(path.join(TEMPLATES,'layout.html'),'utf8');
 const result=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,name)=>{
   assert(Object.hasOwn(fields,name),'Unknown template slot: '+name);return fields[name];
 });
-// Validate generated artifact before publishing it to the requested path.
-// Temp file in same directory keeps relative navigation references correct.
-fs.mkdirSync(path.dirname(output),{recursive:true});
-const targetParent=fs.realpathSync(path.dirname(output));
-assert(targetParent===path.resolve(path.dirname(output)),'Output parent must not be a symlink');
-const temp=path.join(targetParent,'.'+path.basename(output)+'.'+process.pid+'.tmp.html');
-try{
-  fs.writeFileSync(temp,result,{encoding:'utf8',flag:'wx'});
-  const checked=spawnSync(process.env.PYTHON||'python3',[path.join(ROOT,'scripts/validate-lesson.py'),temp],{stdio:'inherit'});
-  assert(checked.status===0,'Static validation failed');
-  fs.renameSync(temp,output);
-}catch(e){
-  if(fs.existsSync(temp))fs.unlinkSync(temp);
-  throw e;
-}
-console.log('Built:',output,'('+Buffer.byteLength(result)+' bytes); no index changes.');
+writeValidated(output,result);

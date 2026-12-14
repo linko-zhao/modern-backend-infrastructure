@@ -1,0 +1,12 @@
+{
+  "name": "modern-backend-infrastructure",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node scripts/test-template.mjs && node --test scripts/test-markdown.mjs && python3 -B scripts/test-release-index.py && node scripts/verify-design-tokens.cjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "saxes": "6.0.0"
+  }
+}

@@ -1,0 +1,68 @@
+# Markdown → LDS 转换契约
+
+## 范围与来源
+
+正文以 Markdown 为唯一事实来源。Builder 保持正文顺序，不补写教学内容，不要求另存 `lesson.json` 或手写 HTML。LDS 提供页面、图表、折叠和控件；[教学结构与 T01–T14](../lesson-spec.md)、统一订单系统、来源及 L1/L2/L3 由本仓负责。预览不改变内容审核、实验执行或发布状态。
+
+| 输入 | 职责 |
+| --- | --- |
+| `content.md` | UTF-8 正文、章节、问题、静态实验解释、讲义、答案和可查证链接 |
+| `lesson-source.json` | Source v1：`schema_version: "1.0"`，`project: "modern-backend-infrastructure"`，匹配的课号/课型、标题、目标、前置、章节索引、资源、验收、内容状态和 [MBI 扩展](../extensions/mbi.schema.json)；`body` 为 `content.md`、`sources` 为 `sources.json` |
+| `sources.json` | `schema_version: "1.0"` 和 `sources`；每条有唯一 ID、标题、HTTP(S) URL、仓库、固定 Git revision、源路径、读取日期和核查状态。技术主张与证据的对应关系由作者和审阅者核对 |
+| `review.md` | 实际阅读、来源、工程验证和未执行项；与内容状态独立，不因构建通过而自动批准 |
+| `render.json`、已声明附件 | 前者只绑定表现；后者提供图、数据或固定源码，教学所需的理解不依赖打开附件 |
+
+## 语法与映射
+
+使用 CommonMark + GFM 表格，不识别 front matter、MDX、自定义容器或其他 GFM 扩展。禁止原始 HTML。普通正文、强调、列表、引用和行内代码使用语义 HTML。H1 与元数据标题一致；H2–H4 不能跳级，标题只含文本、强调、粗体、行内代码。一级目录只收录普通 H2，顺序同正文。子标题保留深链，不单独入目录。
+
+标题锚点按显示文本计算：只保留 Unicode 字母、数字、下划线、ASCII 连字符和空格；剪掉首尾空格，转小写，每个空格转一个 `-`。相同基名首次不加后缀，之后加 `-1`、`-2` 等。空锚点、最终冲突、`mbi-` 前缀（内部 ID）阻断。例如 `## ？！` 不产生有效锚点；`## **订单** A  B` 的 ID 为 `订单-a--b`。正文可用 `#原始锚点` 或编码后的等价 URL 片段。以 CLI 与浏览器生成结果核对链接，不使用另一个锚点算法。
+
+| 输入 | 读者看到的结果 |
+| --- | --- |
+| 表格 | LDS Table，语义列标题，键盘可达的局部滚动区 |
+| 围栏 `语言 角色` | 保留代码字符、空白和语言类，具名局部滚动。`command`/`signature`/`run-data` 可见，`pseudocode` 默认收起；只有角色时语言为 `text`。未指定或未知角色、无角色的缩进代码阻断 |
+| 独立图片 | Figure，alt 说明内容，可用 Markdown 图片 title 作为图注；把图例、依据及可读替代写在正文 |
+| 链接 | 本页锚点、本地附件内嵌下载，或由读者主动打开的 HTTP(S) 查证链接 |
+
+## 五种绑定
+
+顶层仅 `{"contract":"1.0","bindings":[…]}`。无绑定可省略该文件。每项仅有 `target`、`kind`，Workbench 另需 `adapter`。选择器必须唯一：章节使用未编码 `#H2-ID`；资源使用正文原始目标（本地相对于正文解析、按真实文件和解码后的片段匹配；外链逐字匹配）。资源绑定只接受顶层独立段落中的一个链接或图片；同一目标在其他位置再次引用也造成歧义。重复、目标缺失或类型不符均阻断。
+
+| `kind` | 目标 | 行为 |
+| --- | --- | --- |
+| `handout` | H2 | 至下一个 H2 的连续独立讲义，默认关闭，不入目录，独立页首链接 |
+| `answers` | H2 | 默认关闭，不入目录，保留题面链接与原深链，答案只渲染一次 |
+| `source` | 独立本地文件或固定来源链接 | 保留查证链接，默认关闭的源码及精确行号。把解释写在附近的可见正文 |
+| `wide-figure` | 独立本地图片 | 居中宽幅 Figure，具名局部滚动；在正文保留文字等价路径 |
+| `workbench` | 独立本地数据链接 | 已登记领域 Adapter 和 LDS 控件；正文仍说明静态输入、预测、结果与证据边界 |
+
+使用真实 `details/summary`。启用 JS 时深链打开目标祖先的折叠；无 JS 仍可手动展开。不要折叠主教学机制。宽幅图和工作台置于可见正文，不放入绑定的讲义或答案。
+
+## MBI 领域适配与附件
+
+- `resources` 中的 `path` 是仓库相对路径，`source_ids` 指向 `sources.json`；正文链接相对 `content.md`。只能使用声明的候选目录和 `labs/` 之内的实际文件。拒绝绝对路径、缺失文件、越界和符号链接逃逸。外链不抓取，禁止远程图片、协议相对 URL、危险 scheme。
+- SVG 仅接受无主动内容的允许列表，禁止脚本、样式、事件、外部引用和 XML 外部实体；位图接受 PNG、JPEG、GIF、WebP 并检查文件签名。普通附件可下载内嵌的文本（包括 Markdown 和 SQL）、JSON、CSV、日志、PDF、ZIP 或已验证图片，不在页面执行附件。
+- `source` 的声明资源关联唯一 `source-confirmed` 来源，URL 为 `<repository>/blob/<完整 commit>/<path>#L起[-L止]`（40 位 SHA-1 或 64 位 SHA-256）。附件保存该版本的完整原文件；Builder 使用本地 Git 原件核对，找不到对象时只接受经过来源复核、记录了原件 `sha256` 的附件。对不上固定原件或行范围即失败。摘要只证明字节匹配，不代替来源核查。源码窗口从完整原件按行截取，正文只需链接一次。
+- `mbi.order-replay` 只消费 `kind: "experiment"`、`run_level: "L1"` 的已声明 JSON，不执行附件代码。JSON 含 `prediction: {question,options:["…"]}` 和有序 `scenarios: [{id,label,steps:[…]}]`。每场景至少两步，步骤需有 `status`（`initial`、`running`、`paused`、`wait`、`success`、`error`、`empty`、`changed`、`unknown`）和 `explanation`。可加 `metrics: [{label,value,unit}]`（值为有限数字、字符串或表示未记录的 `null`）、`diagnostic`、订单拓扑 `nodes` / `edges`（[统一节点和路径 ID](../templates/lesson/README.md)）。场景切换和复位清预测、停播放、回初态；复位保留场景。减少动效时仍可手动步进。无 JS 可查看静态轨迹。L2 历史真实证据和 L3 完整工程复现由作者以来源、运行状态和原件分别说明，不作为此 Adapter 的 L1 快照。
+
+## 构建与校验
+
+需要 Node.js 22+、Python 3.9+、`unzip`；`npm ci` 按锁安装 Markdown 解析器和 XML 校验器。安装后从仓库根目录执行：
+
+```sh
+node scripts/build-lesson.mjs --source content/<课号>/content.md --output previews/<课号>.html
+python3 scripts/validate-lesson.py previews/<课号>.html
+```
+
+[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定，依照[该版本 LDS 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.1.0/docs/integration.md)先校验，再解压到每次构建专用目录。运行时不读相邻文件，不走 CDN。Unicode 目录片段在固定 Shell 接入处解码；项目脚本只揭示折叠和呈现订单诊断，不运行旧目录或旧工作台控制器。更新／回滚同时切换锁和 ZIP，再跑转换、视觉和模型回归；已生成的历史 HTML 不重建。
+
+Markdown 入口只允许预览：输出到本仓 `previews/` 或授权的隔离目录，不接受 `--formal` / `--replace`，不覆盖非本入口生成的现有文件。输入错误、绑定失败、坏摘要或静态检查失败非零退出且不替换上次有效预览。构建不联网；相同输入、固定依赖与资产重复生成字节一致的 UTF-8 HTML，不注入构建时间或绝对路径。
+
+| 验证 | 入口和证据 |
+| --- | --- |
+| C01–C06 | `node --test scripts/test-markdown.mjs`：合成夹具语义、正文及折叠、内嵌资产、错误原子性、重复构建 |
+| C07 / T12 | `node scripts/smoke-markdown.mjs <preview.html>`：真实 Chromium file:// 断网、目录/深链、320/390px/宽屏、200% 浏览器缩放、键盘、无 JS 与适用的 Workbench；按[设计清单](../design.md#9-视觉交互验收清单对应教学-t12)补充逐课复核 |
+| C08 / T01–T14 | 固定候选与证据版本，实际阅读正文及独立讲义，核对统一系统定位、代码/来源、实验与解释、业务对账和 L1/L2/L3；记录通过、失败、不适用和未验证项 |
+
+`bindings` 1.0 的兼容性以正文、锚点、绑定、映射和报错行为判定，不以 HTML 字节跨实现一致判定。改变输入语义须记录兼容影响、同步本契约并更新公共回归用例；领域 Adapter 及证据字段是本仓扩展。构建成功不等于教学、实测或发布通过。

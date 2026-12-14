@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id":"order-schema",
+      "title":"订单与 outbox 数据表",
+      "url":"https://github.com/linko-zhao/modern-backend-infrastructure/blob/9e5692c6cf67695a71115ffe88a7e7481df6e1641d814300cd330ef44264bbe5/labs/week-01/schema.sql#L2-L10",
+      "repository":"https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision":"9e5692c6cf67695a71115ffe88a7e7481df6e1641d814300cd330ef44264bbe5",
+      "path":"labs/week-01/schema.sql",
+      "retrieved_at":"2026-12-14",
+      "verification":"source-confirmed",
+      "sha256":"1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b"
+    }
+  ]
+}

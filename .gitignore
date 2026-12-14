@@ -5,3 +5,5 @@
 /.learning-toolkit-operation.lock
 /.learning-toolkit-transaction-*/
 /learning-toolkit.lock.json
+/node_modules/
+/previews/

@@ -12,10 +12,11 @@
 | [curriculum-roadmap.md](curriculum-roadmap.md)、[knowledge-map.md](knowledge-map.md) | 周主题、重点组件、实验与回访；K 编号、依赖和知识迁移 |
 | [lesson-spec.md](lesson-spec.md) | **唯一单课教学契约**：目标、机制理解、内容结构、实现解剖、证据、理解验收（T01–T14） |
 | [design.md](design.md) | 当前页面视觉、布局、控件/图形表现、交互可访问性规范；不自行规定教学深度、阅读字数与课型 |
+| [docs/markdown-render-contract.md](docs/markdown-render-contract.md) | Markdown 的语法、附件、组件绑定及 LDS 预览契约；不替代教学或专业证据验收 |
 | [research-sources.md](research-sources.md) | 版本基线、一手资料索引与证据核查方式；实际落地仍需核实具体 tag/commit、配置与运行结果 |
 | [归档第一周设计](archive/2026-12-14/week-01-design.md) | V1 首周参考及实验判据；新 01A 可回查，但不照搬旧组织或状态 |
 | [templates/lesson/README.md](templates/lesson/README.md) | 公共模板、组件/模型接口、输入与构建/校验、浏览器 smoke |
-| `templates/lesson/`、`scripts/` | 当前公共 HTML/CSS/JS、构建期组件与只读校验工具；设计 token 从 design.md 提取 |
+| `templates/lesson/`、`scripts/` | 构建期组件及校验工具；Markdown 取固定 LDS 资源，V2 合成回归取 design.md tokens |
 | `samples/v2/template-demo/` | 原位保留的合成 builder 回归夹具，不计入当前发布；归档另存固定基线副本，不是新课内容 |
 | `archive/2026-12-14/samples/v2/week-02/` | 已归档 02A V2/V2.1 样板及源；验收记录在同快照 `docs/v2/` |
 | [content/STATUS.md](content/STATUS.md)、`content/<课号>/` | 当前轮 Markdown 源的制作入口、独立进度与验收记录；正式发布只由根 `index.html` 记录 |
@@ -60,7 +61,7 @@
 | S4 · 写讲解与图解 | 先写可见正文的自然因果推导、对象/方法解剖、局部内部结构/交接/状态/调用图、正常/异常及取舍。另写完整独立讲义，不把核心内容锁在源码折叠或动画里 | 内容源、带研究问题的必要图、源码证据折叠内容与自然独立讲义；验证关交互/折叠仍可理解，两个阅读路径事实一致 |
 | S5 · 设计实验与理解验收 | 先写预测、初态、每步对象/状态/反馈、因果验证、单变量对照/反证；设计引导→自由模式。核对 L1/L2/L3、实际运行条件、指标/分母及业务对账；编写答案隐藏的机制、变体和迁移题 | 状态/场景及回归表、数据字典、真实证据记录或可跑的待验证路径、复位步骤、理解题与完成条件。未运行不编造数据；已有能力不得无记录删减 |
 | S6 · 内容审查 | 按 lesson-spec T01–T11、T13 核对每条关键事实、因果链、来源、指标、课型及证据边界。对图的抽象边与源码锚点逐一对应 | 内容审查记录（通过/失败/不适用及理由/未验证及补验）。核心事实或主要机制不通过返回 S2–S5，不先做华丽页面 |
-| S7 · 渲染集成 | 按当前 issue 指定的构建入口生成自包含 HTML；现有公共 builder 见[模板说明](templates/lesson/README.md)，LDS 新 01A 使用 #21 固定 Release。执行静态校验，按 design.md 提供控件和访问性 | 目标文件、必要构建/校验记录；实际 file:// 离线、桌面/窄屏、键盘、复位、折叠/下载、控制台、减少动效等按 T12 和视觉规范验收。不得用静态测试替换真实浏览器 |
+| S7 · 渲染集成 | 获授权后走 [Markdown → LDS 构建契约](docs/markdown-render-contract.md)，运行静态校验及相应领域回归 | 记录目标、源候选与工具版本；按 T12、D 系列实际验收 file:// 断网、无 JS、桌面/窄屏、键盘、折叠、必要交互及减少动效，不用静态测试替代浏览器 |
 | S8 · 交付核对 | 复核 T01–T14、实际执行与未验证项、远端差异、业务不变量和原课回归。按当前任务范围提交；只有授权正式发布时才同步索引 | 提交清单、检查结果与待补验证、真实存储路径与可访问提交；有 issue 时记录并据验收关闭。预览不得计入正式 manifest。失败/未验证不能记作通过 |
 
 ### 内容与证据红线
@@ -73,7 +74,7 @@
 
 ### 公共资源与交付命令
 
-- 当前公共 builder：仓库根目录执行 `node scripts/build-lesson.mjs --source <lesson.json> --output <授权目标.html>`；正式路径需明确 `--formal`。工具不更新索引或发布课程。
+- Markdown 预览：`node scripts/build-lesson.mjs --source <content.md> --output <授权预览.html>`；[契约](docs/markdown-render-contract.md#构建与校验)列出固定依赖、检查及预览边界。V2 `lesson.json` 入口保留用于合成回归。
 - 当前静态/模板检查：`python3 scripts/validate-lesson.py <生成的HTML>`、`node scripts/test-template.mjs`、`node scripts/verify-design-tokens.cjs`。模板回归使用当前 demo 合成夹具，归档保存固定副本。
 - 当前发布目录：`python3 -B scripts/test-release-index.py`；真实 Chromium 目录、归档下载和旧 URL 检查：`node scripts/smoke-v2-release.mjs`。模板 smoke：`node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo`。
 - 历史模型、02A、证据和发布回归：先 `cd archive/2026-12-14`，再按 [归档清单](archive/2026-12-14/ARCHIVE.md) 的命令执行。历史通过不代表当前课已发布。

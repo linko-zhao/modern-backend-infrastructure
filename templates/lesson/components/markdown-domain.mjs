@@ -1,0 +1,243 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { SaxesParser } from 'saxes';
+
+import {esc, orderTopology} from './render.mjs';
+const utf8 = new TextDecoder('utf-8', {fatal:true});
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const inside = (base, file) => file === base || file.startsWith(base + path.sep);
+const text = (v, where) => { if (typeof v !== 'string' || !v.trim()) throw Error(`${where}: expected nonempty string`); return v; };
+const list = (v, where) => { if (!Array.isArray(v)) throw Error(`${where}: expected array`); return v; };
+const readText = file => utf8.decode(fs.readFileSync(file));
+const json = file => { try { return JSON.parse(readText(file)); } catch (e) { throw Error(`${file}: ${e.message}`); } };
+const mime = {'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.txt':'text/plain','.md':'text/plain','.sql':'text/plain','.json':'application/json','.csv':'text/plain','.log':'text/plain','.pdf':'application/pdf','.zip':'application/octet-stream'};
+
+const nodes = new Map(orderTopology.nodes.map(n => [n.id, n.name]));
+const edges = new Map(orderTopology.edges.map(e => [e.id, `${nodes.get(e.from)} → ${nodes.get(e.to)}（${e.label}；${e.async ? '异步' : '同步'}）`]));
+const states = {initial:'初始', running:'执行中', paused:'已暂停', wait:'等待',
+  success:'成功', error:'失败', empty:'空数据', changed:'参数变化', unknown:'未知'};
+
+function validateSvg(bytes, file) {
+  const tags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs marker clipPath mask linearGradient radialGradient stop pattern use symbol'.split(' '));
+  const attrs = new Set('xmlns xmlns:xlink viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity font-family font-size font-weight text-anchor dominant-baseline role aria-label aria-labelledby id class preserveAspectRatio marker-start marker-mid marker-end clip-path mask offset stop-color stop-opacity gradientUnits gradientTransform patternUnits patternTransform refX refY markerWidth markerHeight orient href xlink:href'.split(' '));
+  const parser = new SaxesParser({xmlns:false});
+  let root = false;
+  parser.on('doctype', () => { throw Error(`${file}: SVG doctype forbidden`); });
+  parser.on('processinginstruction', () => { throw Error(`${file}: SVG processing instruction forbidden`); });
+  parser.on('opentag', node => {
+    if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = true; }
+    if (!tags.has(node.name)) throw Error(`${file}: forbidden SVG element ${node.name}`);
+    for (const [name, value] of Object.entries(node.attributes)) {
+      if (name === 'xmlns' || name === 'xmlns:xlink') {
+        if (value !== (name === 'xmlns' ? 'http://www.w3.org/2000/svg' : 'http://www.w3.org/1999/xlink')) throw Error(`${file}: invalid SVG namespace`);
+        continue;
+      }
+      if (!attrs.has(name) || /[\u0000-\u001f]/.test(value) || /(?:javascript:|data:|https?:|\/\/|@import|expression\s*\()/i.test(value)) throw Error(`${file}: forbidden SVG attribute ${name}`);
+      if ((name === 'href' || name === 'xlink:href') && !/^#[\w.-]+$/.test(value)) throw Error(`${file}: external SVG reference`);
+      if (/url\s*\(/i.test(value) && !/^url\(#[\w.-]+\)$/.test(value)) throw Error(`${file}: external SVG reference`);
+    }
+  });
+  try { parser.write(utf8.decode(bytes)).close(); } catch (e) { throw Error(`${file}: invalid SVG: ${e.message}`); }
+  if (!root) throw Error(`${file}: empty SVG`);
+}
+
+export function readLesson(root, source) {
+  root = fs.realpathSync(root);
+  source = fs.realpathSync(source);
+  const dir = path.dirname(source);
+  if (!inside(root, source) || inside(path.join(root, 'archive'), source)) throw Error(`${source}: source outside authorized repository`);
+  const manifestPath = path.join(dir, 'lesson-source.json');
+  if (!inside(dir, fs.realpathSync(manifestPath))) throw Error(`${manifestPath}: metadata escapes candidate`);
+  const manifest = json(manifestPath);
+  if (manifest.schema_version !== '1.0' || manifest.project !== 'modern-backend-infrastructure') throw Error(`${manifestPath}: invalid Source v1 identity`);
+  for (const field of ['id','type','title','body','sources','status']) text(manifest[field], `${manifestPath}:${field}`);
+  if (!/^(0[1-9]|[12][0-9]|3[0-2])[ABC]$/.test(manifest.id) || manifest.type !== manifest.id.slice(-1)) throw Error(`${manifestPath}: invalid lesson id/type`);
+  if (!['draft','reviewed','content-ready'].includes(manifest.status)) throw Error(`${manifestPath}: unsupported status`);
+  for (const field of ['objectives','prerequisites','sections','resources','acceptance']) list(manifest[field], `${manifestPath}:${field}`);
+  if (!manifest.objectives.length || !manifest.sections.length) throw Error(`${manifestPath}: objectives and sections required`);
+  manifest.objectives.forEach(v => text(v, 'objective'));
+  manifest.prerequisites.forEach(v => text(v, 'prerequisite'));
+  const sectionIds = new Set();
+  for (const section of manifest.sections) { for (const k of ['id','heading','kind']) text(section[k], `section.${k}`); if (sectionIds.has(section.id)) throw Error(`duplicate section ${section.id}`); sectionIds.add(section.id); }
+  for (const id of manifest.acceptance) if (!sectionIds.has(id)) throw Error(`unknown acceptance section ${id}`);
+  const ext = manifest.extensions?.mbi;
+  if (!ext || !Array.isArray(ext.knowledge_nodes) || !ext.knowledge_nodes.length || ext.knowledge_nodes.some(v => !/^K\d{2}$/.test(v)) || !Array.isArray(ext.evidence_levels) || !ext.evidence_levels.length || ext.evidence_levels.some(v => !['L1','L2','L3'].includes(v))) throw Error(`${manifestPath}: invalid MBI extension`);
+  function allowed(file, base = dir) {
+    const real = fs.realpathSync(file);
+    if (!inside(base, real) || !fs.statSync(real).isFile()) throw Error(`${file}: not a regular file within ${base}`);
+    return real;
+  }
+  const labDir = path.join(root, 'labs');
+  function declaredPath(value) {
+    text(value, 'resource path');
+    if (path.isAbsolute(value) || value.includes('\\') || value.split('/').includes('..')) throw Error(`${value}: invalid repository-relative path`);
+    const file = path.resolve(root, value);
+    if (!inside(dir, file) && !inside(labDir, file)) throw Error(`${file}: resource outside candidate or labs`);
+    return allowed(file, inside(dir, file) ? dir : labDir);
+  }
+  if (manifest.body !== 'content.md' || allowed(path.join(dir, manifest.body)) !== source) throw Error(`${manifestPath}: body does not match content.md`);
+  if (manifest.sources !== 'sources.json') throw Error(`${manifestPath}: sources must be sources.json`);
+  const sourcePath = allowed(path.join(dir, manifest.sources));
+  const sourceIndex = json(sourcePath);
+  if (sourceIndex.schema_version !== '1.0') throw Error(`${sourcePath}: invalid schema`);
+  const sources = new Map();
+  for (const entry of list(sourceIndex.sources, 'sources')) {
+    for (const k of ['id','title','url','repository','revision','path','verification']) text(entry[k], `source.${k}`);
+    if (sources.has(entry.id) || !/^https?:\/\//.test(entry.url) || !/^https?:\/\//.test(entry.repository) ||
+        !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(entry.revision) || path.posix.isAbsolute(entry.path) ||
+        entry.path.split('/').includes('..')) throw Error(`${sourcePath}: invalid source ${entry.id}`);
+    sources.set(entry.id, entry);
+  }
+  const resources = new Map();
+  const ids = new Set();
+  for (const item of manifest.resources) {
+    for (const k of ['id','kind','path','description']) text(item[k], `resource.${k}`);
+    if (ids.has(item.id)) throw Error(`duplicate resource ${item.id}`);
+    ids.add(item.id);
+    for (const id of list(item.source_ids, `resource ${item.id} source_ids`)) if (!sources.has(id)) throw Error(`resource ${item.id}: unknown source ${id}`);
+    const file = declaredPath(item.path);
+    if (resources.has(file)) throw Error(`duplicate resource path ${item.path}`);
+    resources.set(file, item);
+  }
+  const reviewFile = allowed(path.join(dir, 'review.md'));
+  if (!readText(reviewFile).trim()) throw Error(`${reviewFile}: review record must not be empty`);
+  const renderPath = path.join(dir, 'render.json');
+  const bindings = fs.lstatSync(renderPath, {throwIfNoEntry:false}) ? json(allowed(renderPath)) : undefined;
+  function resolve(destination) {
+    if (/^https?:\/\//i.test(destination)) {
+      const url = new URL(destination);
+      if (url.username || url.password) throw Error('source links cannot contain credentials');
+      return {key:destination, kind:'remote', href:destination};
+    }
+    if (/^[a-z][a-z\d+.-]*:/i.test(destination) || destination.startsWith('/') || destination.includes('\\') || destination.includes('?')) throw Error(`${destination}: invalid local destination`);
+    const hash = destination.indexOf('#');
+    let name, fragment;
+    try { name = decodeURIComponent(hash < 0 ? destination : destination.slice(0, hash)); fragment = hash < 0 ? '' : decodeURIComponent(destination.slice(hash + 1)); } catch { throw Error(`${destination}: invalid encoding`); }
+    if (!name || name.includes('\0') || name.includes('\\') || path.isAbsolute(name)) throw Error(`${destination}: invalid local destination`);
+    const candidate = path.resolve(dir, name);
+    if (!inside(dir, candidate) && !inside(labDir, candidate)) throw Error(`${destination}: outside candidate or labs`);
+    const file = allowed(candidate, inside(dir, candidate) ? dir : labDir);
+    if (!resources.has(file)) throw Error(`${destination}: resource must be declared`);
+    return {key:JSON.stringify([file, fragment]),kind:'local',href:destination,path:file,fragment};
+  }
+  function renderResource({resource, kind, label, title, link, index, adapter, inline}) {
+    const attrTitle = title ? ` title="${esc(title)}"` : '';
+    const item = resource.kind === 'local' ? resources.get(resource.path) : null;
+    if (!label.trim() && kind !== 'image') throw Error(`${resource.href}: a visible resource label is required`);
+    if (kind === 'source') {
+      let entry, file;
+      if (item) {
+        const matches = item.source_ids.map(id => sources.get(id)).filter(s => /#L\d+(?:-L\d+)?$/.test(s.url));
+        if (matches.length !== 1) throw Error(`${resource.href}: source needs one fixed line-range source`);
+        entry = matches[0];
+        file = resource.path;
+      } else {
+        entry = [...sources.values()].find(s => s.url === resource.href);
+        if (!entry) throw Error(`${resource.href}: undeclared source`);
+        const matches = [...resources].filter(([, r]) => r.source_ids.includes(entry.id));
+        if (matches.length !== 1) throw Error(`${resource.href}: source needs one declared original`);
+        file = matches[0][0];
+      }
+      const lines = /#L(\d+)(?:-L(\d+))?$/.exec(entry.url);
+      const expected = `${entry.repository.replace(/\/$/, '')}/blob/${entry.revision}/${entry.path}`;
+      if (!lines || entry.url.slice(0, entry.url.indexOf('#')) !== expected || entry.verification !== 'source-confirmed') throw Error(`${entry.id}: source is not pinned and confirmed`);
+      const start = Number(lines[1]), end = Number(lines[2] || lines[1]);
+      const bytes = fs.readFileSync(file);
+      let original;
+      try {
+        original = execFileSync('git', ['--no-lazy-fetch', '-C', root, 'show', `${entry.revision}:${entry.path}`],
+          {stdio:['ignore','pipe','ignore'], maxBuffer:32 * 1024 * 1024});
+      } catch {
+        if (!/^[a-f\d]{64}$/i.test(entry.sha256 || '') || sha(bytes) !== entry.sha256.toLowerCase()) throw Error(`${entry.id}: pinned original unavailable or SHA-256 mismatch`);
+        original = bytes;
+      }
+      if (!original.equals(bytes)) throw Error(`${entry.id}: local original differs from pinned source`);
+      const content = utf8.decode(original).split(/\r?\n/);
+      if (!Number.isSafeInteger(end) || start < 1 || end < start || end > content.length || end === content.length && content.at(-1) === '') throw Error(`${entry.id}: invalid source line range`);
+      return `<details class="lds-disclosure" data-source><summary>${esc(label)}</summary><div class="lds-disclosure-content">
+<p><a href="${esc(entry.url)}"${attrTitle}>${link}</a> · ${esc(entry.revision)} · ${esc(entry.path)}:${start}-${end}</p>
+<pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
+</div></details>`;
+    }
+    if (resource.kind !== 'local') throw Error(`${resource.href}: ${kind} requires local resource`);
+    const bytes = fs.readFileSync(resource.path), extension = path.extname(resource.path).toLowerCase(), type = mime[extension];
+    if (!type) throw Error(`${resource.href}: unsupported resource type`);
+    if (type.startsWith('image/') && extension !== '.svg') {
+      const valid = extension === '.png' ? bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
+        : extension === '.jpg' || extension === '.jpeg' ? bytes.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'))
+        : extension === '.gif' ? ['GIF87a', 'GIF89a'].includes(bytes.subarray(0, 6).toString('ascii'))
+        : bytes.subarray(0, 4).toString('ascii') === 'RIFF' && bytes.subarray(8, 12).toString('ascii') === 'WEBP';
+      if (!valid) throw Error(`${resource.href}: invalid raster image`);
+    }
+    if (extension === '.svg') validateSvg(bytes, resource.href);
+    if (kind === 'workbench') {
+      if (adapter !== 'mbi.order-replay') throw Error(`${resource.href}: unknown workbench adapter ${adapter}`);
+      if (item.kind !== 'experiment' || item.run_level !== 'L1' || !ext.evidence_levels.includes('L1') || extension !== '.json') throw Error(`${resource.href}: workbench requires declared L1 experiment JSON`);
+      const config = json(resource.path);
+      const {scenarios, prediction} = config;
+      if (!Array.isArray(scenarios) || !scenarios.length || !Array.isArray(prediction?.options) || !prediction.options.length) throw Error(`${resource.href}: invalid workbench scenarios/prediction`);
+      text(prediction.question, 'prediction question');
+      prediction.options.forEach(option => text(option, 'prediction option'));
+      const seen = new Set();
+      for (const scenario of scenarios) {
+        text(scenario.id, 'scenario id');
+        text(scenario.label, 'scenario label');
+        if (seen.has(scenario.id) || !Array.isArray(scenario.steps) || scenario.steps.length < 2) throw Error(`${resource.href}: invalid scenario`);
+        seen.add(scenario.id);
+        for (const step of scenario.steps) {
+          if (!Object.hasOwn(states, step.status)) throw Error(`${resource.href}: invalid snapshot status`);
+          text(step.explanation, 'snapshot explanation');
+          if (step.diagnostic !== undefined) text(step.diagnostic, 'snapshot diagnostic');
+          const topology = [];
+          for (const [field, names] of [['nodes', nodes], ['edges', edges]]) {
+            if (step[field] === undefined) continue;
+            if (!Array.isArray(step[field]) || step[field].some(v => !names.has(v))) throw Error(`${resource.href}: invalid topology ${field}`);
+            if (step[field].length) topology.push(step[field].map(v => names.get(v)).join('、'));
+          }
+          step.topology = topology.join('；');
+          if (step.metrics !== undefined && (!Array.isArray(step.metrics) || step.metrics.some(m =>
+            !m || !m.label?.trim?.() || !m.unit?.trim?.() || (m.value !== null && typeof m.value !== 'string' && !Number.isFinite(m.value))))) {
+            throw Error(`${resource.href}: invalid metrics`);
+          }
+        }
+      }
+      if (item.scenarios && JSON.stringify(item.scenarios) !== JSON.stringify([...seen])) throw Error(`${resource.href}: scenarios do not match the resource declaration`);
+      const key = `mbi-workbench-${index}`;
+      const configJson = JSON.stringify({key, scenarios}).replace(/</g, '\\u003c');
+      const staticSteps = scenarios.map(s => `<li><strong>${esc(s.label)}</strong><ol>${s.steps.map(step =>
+        `<li>${states[step.status]}：${esc(step.explanation)}${step.topology ? `；${esc(step.topology)}` : ''}${step.metrics?.length ? `；${step.metrics.map(m => `${esc(m.label)}：${esc(m.value ?? '未记录')} ${esc(m.unit)}`).join('；')}` : ''}${step.diagnostic ? `；${esc(step.diagnostic)}` : ''}</li>`).join('')}</ol></li>`).join('');
+      return `<section id="${key}" class="lds-workbench lds-workbench-panel" data-mbi-workbench aria-labelledby="${key}-title">
+<h3 id="${key}-title">${esc(label)}</h3><p>L1 · 教学模拟，不是实测。</p>
+<noscript><p>回放需要 JavaScript；可直接打开静态轨迹与证据。</p></noscript>
+<div data-mbi-interaction hidden>
+<div class="lds-workbench-section lds-workbench-fields">
+<div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" data-mbi-scenario>
+${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select></div>
+<form class="lds-workbench-field" data-workbench-predictions><label for="${key}-prediction">${esc(prediction.question)}</label>
+<select class="lds-select" id="${key}-prediction" data-mbi-prediction><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></form>
+</div>
+<div class="lds-workbench-section">
+<div class="lds-workbench-controls"><button type="button" data-workbench-previous>上一步</button><button type="button" data-workbench-next>下一步</button><button type="button" data-workbench-play>播放</button><button type="button" data-workbench-reset>复位</button></div>
+<p class="lds-workbench-status"><strong data-workbench-status></strong><span data-workbench-step></span></p>
+<div class="lds-workbench-canvas"><p class="lds-workbench-explanation" data-workbench-explanation></p><div data-mbi-diagnostic></div><p data-mbi-result hidden></p></div>
+<p class="lds-workbench-feedback" role="status" data-workbench-feedback></p>
+</div></div>
+<details class="lds-disclosure"><summary>静态轨迹与证据</summary><ul>${staticSteps}</ul></details>
+<script type="application/json" data-mbi-workbench-config>${configJson}</script></section>`;
+    }
+    const data = `data:${type};base64,${bytes.toString('base64')}${resource.fragment ? '#'+encodeURIComponent(resource.fragment) : ''}`;
+    if (['image','inline-image','wide-figure'].includes(kind)) {
+      if (!type.startsWith('image/')) throw Error(`${resource.href}: image required`);
+      const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}>`;
+      if (kind === 'inline-image' || inline) return img;
+      const wide = kind === 'wide-figure';
+      const cue = `mbi-figure-${index}-scroll`;
+      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}">${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
+    }
+    if (kind !== 'attachment') throw Error(`${resource.href}: unsupported binding ${kind}`);
+    return `<a href="${data}" download="${esc(path.basename(resource.path))}"${attrTitle}>${link}</a>`;
+  }
+  return {meta:manifest,text:readText(source),manifest:bindings,resolve,renderResource};
+}

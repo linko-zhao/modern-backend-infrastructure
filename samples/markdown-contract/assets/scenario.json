@@ -1,0 +1,25 @@
+{
+  "prediction": {
+    "question": "客户端超时后，订单一定不存在吗？",
+    "options": ["一定不存在", "需要核对订单行"]
+  },
+  "scenarios": [
+    {
+      "id": "commit-before-timeout",
+      "label": "提交后超时",
+      "steps": [
+        {"status":"initial", "explanation":"先预测客户端将看到什么，再检查事务。"},
+        {"status":"wait", "explanation":"数据库已提交，客户端尚未收到确认。", "metrics":[{"label":"已提交订单","value":1,"unit":"行"}]},
+        {"status":"success", "explanation":"客户端超时；业务真值仍为一行订单。", "diagnostic":"客户端状态不能代替订单表。"}
+      ]
+    },
+    {
+      "id": "timeout-before-commit",
+      "label": "提交前取消",
+      "steps": [
+        {"status":"initial", "explanation":"先预测事务取消对订单的影响。"},
+        {"status":"error", "explanation":"本场景明确回滚，未留下订单行。", "diagnostic":"独立核对回滚和订单表。"}
+      ]
+    }
+  ]
+}

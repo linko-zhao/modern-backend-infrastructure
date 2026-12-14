@@ -14,7 +14,7 @@
 
 ### 1. 选题与范围
 
-1. 读取最新 main 的 [index.html](../index.html)、本表、[AGENT.md](../AGENT.md)、[课程总规格](../curriculum-spec.md)、[课程路线](../curriculum-roadmap.md)、[知识地图](../knowledge-map.md)、[lesson-spec.md](../lesson-spec.md) 和 [研究来源](../research-sources.md)。视觉构建另读 [design.md](../design.md) V2.1；Markdown 阶段不执行 HTML 构建。
+1. 读取最新 main 的 [index.html](../index.html)、本表、[AGENT.md](../AGENT.md)、[课程总规格](../curriculum-spec.md)、[课程路线](../curriculum-roadmap.md)、[知识地图](../knowledge-map.md)、[lesson-spec.md](../lesson-spec.md) 和 [研究来源](../research-sources.md)。写作时参照 [Markdown 渲染契约](../docs/markdown-render-contract.md)的作者输入规则；Markdown 审查本身不需要执行 HTML 构建。
 2. 仅处理任务明确授权的课程。按路线和 A/B/C 节奏选择最早尚无 `content/<课号>/`、未在 `published-lessons` 发布且前置满足的课程；同时核对统一订单系统、前后 K 节点和当周 L1/L2/L3 边界。当前首课是 01A，不从归档课号或状态续算。
 3. 记录起始提交用于最后比对，并用现有只读检查固定发布基线。把输出的 SHA 写入工作记录；换 shell 后据此恢复 `BASE`：
 
@@ -29,6 +29,7 @@ python3 -B scripts/test-release-index.py
 1. 在 `content/<课号>/` 编写 `lesson-source.json`、`content.md`、`sources.json`，沿用 Source v1 内容字段和 [MBI 扩展](../extensions/mbi.schema.json)。Draft 使用 `status: draft`。需要格式参考时可读[归档 02B 元数据](../archive/2026-12-14/content/02B/lesson-source.json)，但不得改动其状态、候选绑定或资源路径。
 2. 按 AGENT 的 S1–S6 和 lesson-spec 的七段职责写作，保留 A/B/C 分工、订单系统定位、独立讲义、预测、理解验收及答案分隔。正文和讲义都要能独立阅读，不能用链接或附件替代核心因果解释。
 3. 在 `sources.json` 为关键技术主张记录固定 URL、revision、path、读取日期和 verification；在 `resources` 声明正文使用的本地证据或附件，仓库相对路径与 `source_ids` 必须对应。历史记录标 L2，未运行的完整链路标 L3 未验证，模型不冒充实测。
+   需要折叠讲义、答案或绑定源码、宽图、回放时，按 [组件绑定契约](../docs/markdown-render-contract.md#五种绑定)另写 `render.json`，正文仍可单独阅读。
 4. 把实际阅读、执行和未执行项写入工作记录。失败或核心来源缺失时保留 Draft，不推进状态。
 
 ### 3. 本地核对
@@ -60,6 +61,10 @@ git diff --exit-code "$BASE" -- index.html lessons .github/workflows
 3. 本地核对和独立审查均通过后，在后续提交中把元数据及本表记为 Reviewed，并在本表链接 `review.md`。当前流程不生成新的 Source v1 `review.json`；未来若需兼容绑定，另行选用经过验证的 RFC 8785 实现，不用 Python 通用 JSON 序列化冒充。
 4. 所有者再从读者视角复核教学深度、可读性和未验证边界，通过后才记为 Content Ready；状态变更不需要外部批准命令。任何正文、来源、元数据教学字段或资源变化都需要新候选提交和受影响内容的重新审查，单纯推进生命周期状态不伪造新的内容审查。
 5. 交付前执行 AGENT 的 S8，记录 T01–T14 的实际结果和未执行项。内容就绪不等于 L3 完成或正式发布；不生成 HTML、不改正式清单或历史课程、不恢复日更。
+
+## LDS 预览
+
+获授权后，按 [Markdown → LDS 构建与校验](../docs/markdown-render-contract.md#构建与校验)使用同一 Markdown 和声明资源。先前的内容复核不等于 C07/T12 浏览器验收；预览不进 `published-lessons`，不代替内容就绪或发布审批。
 
 ## 历史复现入口
 

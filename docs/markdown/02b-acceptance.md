@@ -1,5 +1,7 @@
 # #18 · 02B Markdown 接入验收
 
+> 历史复现记录：以下固定 Toolkit 安装和校验命令只用于回读 #18 验收。当前写作、核对与阅读复核从 [Markdown 内容进度](../../content/STATUS.md) 进入，无需安装 Toolkit。
+
 ## 固定身份与交付
 
 - 课程基线：远端 `main` `bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43`。Profile 读取真实 `published-lessons` 为 `01A/01B/01C/02A`；按 W02 和 K02 选择下一个未发布、前置 02A 已满足的 B 课。未采用上游 fixture 的课程正文或进度。

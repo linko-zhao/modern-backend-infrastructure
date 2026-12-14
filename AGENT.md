@@ -20,7 +20,7 @@
 | `samples/v2/template-demo/index.html` | 非正式可运行模板验证产物，不计入正式发布 |
 | [02A V2 样板](samples/v2/week-02/02a.html)、[升级报告](docs/v2/upgrade-report.md) | 可独立离线阅读的非正式课件；源目录 `02a-source/`；验收与后续生成规则 |
 | [content/STATUS.md](content/STATUS.md)、`content/<课号>/` | 新 Markdown 源的制作入口、独立进度与验收记录；正式发布仍只由 `index.html` 记录 |
-| [learning.yaml](learning.yaml)、[Toolkit 安装锁](toolkit/learning-toolkit.lock.json) | Markdown 专用 Profile 与固定工具包身份；不执行构建或发布 |
+| [learning.yaml](learning.yaml)、[Toolkit 安装锁](toolkit/learning-toolkit.lock.json) | #18 历史 Profile 与固定锁，只用于原验收回读和未来复评；现行编写不读取，不执行构建或发布 |
 | `lessons/week-NN/` | 正式独立 HTML 成品；如 `lessons/week-01/01a.html`；一文件对应一课 |
 | `labs/week-NN/` | 实验复现配置、Go 辅助代码、验证步骤及可公开的证据样本 |
 
@@ -37,7 +37,7 @@
 - 2026-12-05 用户已授权暂停「基础设施每日课程」，已核对暂停生效。升级期间不恢复/手工触发日更任务，不用旧自动化 prompt 继续生成。#9 验收后须经用户授权、按 V2 规范更新发布任务才恢复；每个后续任务确认冻结状态。审计报告保留历史状态，不回写当时发现。
 - 使用 #5 已交付的公共模板与构建工具；专业内容与模型逻辑分别维护。仍按相应 issue 交付，不得假称尚未实现的专业内容、样板或证据已完成。规范任务不生成 HTML，新课及迁移须得到后续授权。
 
-**经授权的新 Markdown 源**走 [固定安装与内容交付流程](content/STATUS.md)：从正式清单与独立内容状态选一课，执行 S1–S6 和本阶段 S8，使用安装后的 `lesson-author` 与独立 `lesson-review`。跳过 HTML 的 S7；内容进度只有校验和独立审查通过才记为 Reviewed，只有所有者复核后才可批准 Content Ready。失败保留原进度；不改正式 HTML/索引，不启动调度。
+**经授权的新 Markdown 源**走 [仓库内编写与阅读复核流程](content/STATUS.md)：从正式清单与独立内容状态选一课，执行 S1–S6 和本阶段 S8；作者完成本地 JSON、链接、来源与附件核对，再由独立上下文按 T01–T11、T13–T14 阅读复核。跳过 HTML 的 S7；内容进度只有本地核对和独立审查通过才记为 Reviewed，只有所有者复核后才可批准 Content Ready。无需安装 Toolkit 或调用外部 Profile、Validator、批准命令。失败保留原进度；不改正式 HTML/索引，不启动调度。
 
 ## 三、按任务选择入口
 

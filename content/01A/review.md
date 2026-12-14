@@ -36,6 +36,20 @@
 
 ## 本地核对
 
-- `python3 -m json.tool` 检查四份 JSON；Node 使用 `readLesson`、MarkdownIt 解析及断言核对标题、节序、解码锚点、绑定、附件路径、来源摘要、SVG 节点与边、三组轨迹的终态。静态查看 SVG。未调用 HTML 构建。
+- `python3 -m json.tool` 检查四份 JSON；Node 使用 `readLesson`、MarkdownIt 解析及断言核对标题、节序、解码锚点、绑定、附件路径、来源摘要、SVG 节点与边、五组轨迹的终态。静态查看两张 SVG。未调用 HTML 构建。
 - `curl -fsSL` 读取来源索引 18 个固定版本原文件，核行号范围；8 个仓库文件与本地 SHA-256 一致。未把上游标签当成已核实的提交号。
 - `git diff --check`、`git diff --exit-code d96b8c8 -- index.html lessons .github/workflows`、`python3 -B scripts/test-release-index.py`、`node scripts/verify-design-tokens.cjs` 通过。色值检查仅针对规范。
+
+## 图解与回放增量复核
+
+候选 `ad88dfd2b8` 将文本时序替换为[双时间线](timeline.svg)，补充正常基线、重试对照和可疑记录。阅读复核通过；工程复核发现 T07 缺少可实际比对的示例编号。修订候选 `d67493f084e9cc0ae9eba86593bc4e5eb65c0cd7ebcda596b72c35d04874b6ec` 补足编号及基线重试，两方复核受影响内容后通过。上表的内容结论保持有效，T12 仍延期。
+
+本地对 [L1 附件](replay.json) 逐步检查：5 组、24 步，初态、节点与路径、状态、指标单位、计数和编号对应均通过。下表是教学数据校验，不是数据库实测。
+
+| 场景 | 首轮终态后订单 / 待办 | 对照检查 |
+|---|---|---|
+| 基线 | 1 / 1 | 101 在首次响应、提交、独立读、重试查回中一致 |
+| 甲 | 0 / 0 | 第二次才创建 202，变为 1 / 1 |
+| 乙 | 1 / 1 | 首次提交与重试查回均为 303，仍为 1 / 1 |
+| 丙 | 未记录 / 未记录 | 早读 0 / 0 不替代终态；两项终态值均为 `null` |
+| 丁 | 报告称 1 / 0 | 404 的订单号一致仍不足以解释待办缺失 |

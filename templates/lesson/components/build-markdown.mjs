@@ -68,7 +68,15 @@ export function buildMarkdown(root, source) {
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="generator" content="mbi-markdown-lds-v1">
 <title>${esc(title)} · Modern Backend Infrastructure Engineering</title>
-<style>${css}</style>
+<style>${css}
+/* Keep outlines inside the sticky TOC scrollport and below the page header. */
+.lds-toc :is(summary, a) { scroll-margin-block-start: var(--lds-header-height); }
+.lds-toc summary { padding-inline: var(--space-2); }
+.lds-toc :is(summary, a):focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.lds-figure-scroll > img { margin-inline: auto; }
+.lds-scroll-cue { margin-block-end: var(--space-2); }
+.lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }
+</style>
 </head>
 <body>
 <a class="lds-skip-link" href="#mbi:content">跳到正文</a>

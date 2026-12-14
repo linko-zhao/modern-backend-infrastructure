@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
-import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {orderTopology} from '../templates/lesson/components/render.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -72,6 +73,69 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
   const sql = `${fixture}/assets/source.sql`;
   const metadata = `${fixture}/lesson-source.json`;
   const sourceIndex = `${fixture}/sources.json`;
+  await t.test('C02: source regions have a visible cue and both selects expose full values', () => {
+    assert.match(html, /<p id="(mbi:source-\d+-scroll)" class="lds-scroll-cue">[^<]*横向滚动[^<]*<\/p>\s*<pre [^>]*role="region" aria-describedby="\1" tabindex="0" aria-label="固定源码摘录" data-code-kind="source"/);
+    for (const field of ['scenario', 'prediction']) {
+      const select = html.match(new RegExp(`<select [^>]*data-mbi-${field} [^>]*>`))[0];
+      const id = select.match(/data-value-output="([^"]+)"/)[1];
+      assert(select.includes(`aria-describedby="${id}"`));
+      assert.equal(html.split(`id="${id}"`).length, 2);
+    }
+  });
+  await t.test('C02: only wide SVGs without a fixed width derive a minimum from the root viewBox', () => {
+    const original = read(svg);
+    const scalable = original.replace('width="780" height="90" ', '').replace('0 0 780 90', '-3, 0, 824, 90');
+    const image = () => read('previews/fixture.html').match(/<img [^>]+>/)[0];
+    try {
+      assert.doesNotMatch(image(), /min-inline-size/);
+      write(svg, scalable);
+      build();
+      assert.match(image(), /min-inline-size:51\.5rem/);
+      write(render, bind(x => { x.bindings = x.bindings.filter(b => b.kind !== 'wide-figure'); }));
+      build();
+      assert.doesNotMatch(image(), /min-inline-size/);
+    } finally {
+      write(svg, original);
+      write(render, bindings);
+      build();
+    }
+  });
+  if (process.env.MBI_PLAYWRIGHT_MODULE) {
+    await t.test('C07: repeated handout focus, boundary actions and reset in offline Chromium', async () => {
+      const {chromium} = createRequire(import.meta.url)(process.env.MBI_PLAYWRIGHT_MODULE);
+      const browser = await chromium.launch({executablePath:process.env.MBI_BROWSER_EXECUTABLE});
+      try {
+        const page = await browser.newPage({offline:true, viewport:{width:320,height:900}});
+        await page.goto(pathToFileURL(output).href);
+        const press = selector => page.locator(selector).press('Enter');
+        const summary = '[data-handout] > summary';
+        for (const entry of ['header', 'main']) {
+          await press(`${entry} a[href="#本课讲义"]`);
+          await page.waitForSelector(`${summary}:focus`);
+          await page.keyboard.press('Space');
+          assert.equal(await page.locator('[data-handout][open]').count(), 0);
+        }
+        const next = '[data-workbench-next]', previous = '[data-workbench-previous]';
+        const prediction = page.locator('[data-mbi-prediction]');
+        await prediction.selectOption({index:1});
+        const value = page.locator(`[id="${await prediction.getAttribute('data-value-output')}"]`);
+        assert.equal(await value.textContent(), await prediction.inputValue());
+        await press(next);
+        await press(next);
+        assert(await page.locator(next).isDisabled());
+        assert(await page.locator(previous + ':focus').count());
+        assert.doesNotMatch(await page.locator('[data-workbench-feedback]').textContent(), /下一步|播放|步进/);
+        await press(previous);
+        await press(previous);
+        assert(await page.locator(next + ':focus').count());
+        await press('[data-workbench-reset]');
+        assert.equal(await value.textContent(), '暂不预测');
+        await press('[data-workbench-play]');
+        await page.waitForSelector(previous + ':focus', {timeout:6000});
+        assert(await page.locator(next).isDisabled());
+      } finally { await browser.close(); }
+    });
+  }
   for (const [name, file, changed, message] of [
     ['unknown top-level field', render, bind(x => { x.preview = true; }), /render\.json/],
     ['unknown binding field', render, bind(x => { x.bindings[0].open = true; }), /render\.json: bindings\[0\] \(#本课讲义\): unknown field open/],

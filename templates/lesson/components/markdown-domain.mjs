@@ -24,11 +24,11 @@ function validateSvg(bytes, file, systemMap) {
   const tags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs marker clipPath mask linearGradient radialGradient stop pattern use symbol'.split(' '));
   const attrs = new Set('xmlns xmlns:xlink viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity font-family font-size font-weight text-anchor dominant-baseline role aria-label aria-labelledby id class preserveAspectRatio marker-start marker-mid marker-end clip-path mask offset stop-color stop-opacity gradientUnits gradientTransform patternUnits patternTransform refX refY markerWidth markerHeight orient href xlink:href'.split(' '));
   const parser = new SaxesParser({xmlns:false});
-  let root = false;
+  let root;
   parser.on('doctype', () => { throw Error(`${file}: SVG doctype forbidden`); });
   parser.on('processinginstruction', () => { throw Error(`${file}: SVG processing instruction forbidden`); });
   parser.on('opentag', node => {
-    if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = true; }
+    if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = node.attributes; }
     if (!tags.has(node.name)) throw Error(`${file}: forbidden SVG element ${node.name}`);
     if (missing && ['g', 'rect', 'path', 'line', 'polyline', 'polygon'].includes(node.name)) missing.delete(node.attributes.id);
     for (const [name, value] of Object.entries(node.attributes)) {
@@ -44,6 +44,11 @@ function validateSvg(bytes, file, systemMap) {
   try { parser.write(utf8.decode(bytes)).close(); } catch (e) { throw Error(`${file}: invalid SVG: ${e.message}`); }
   if (!root) throw Error(`${file}: empty SVG`);
   if (missing?.size) throw Error(`${file}: order topology missing ${[...missing].join(', ')}`);
+  // SVGs without an absolute width otherwise shrink to fit even in a scroll area.
+  if (root.viewBox && (!root.width || root.width.endsWith('%') || root.width === 'auto')) {
+    const box = root.viewBox.trim().split(/[ ,]+/).map(Number);
+    if (box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0) return box[2];
+  }
 }
 
 export function readLesson(root, source) {
@@ -175,9 +180,11 @@ export function readLesson(root, source) {
       if (!original.equals(bytes)) throw Error(`${entry.id}: local original differs from pinned source`);
       const content = utf8.decode(original).split(/\r?\n/);
       if (!Number.isSafeInteger(end) || start < 1 || end < start || end > content.length || end === content.length && content.at(-1) === '') throw Error(`${entry.id}: invalid source line range`);
+      const cue = `mbi:source-${index}-scroll`;
       return `<details class="lds-disclosure" data-source><summary>${esc(label)} · ${esc(entry.id)}</summary><div class="lds-disclosure-content">
 <p><a href="${esc(entry.url)}"${attrTitle}>${link}</a> · 已核查源码 (${esc(entry.verification)}) · ${esc(entry.revision)} · ${esc(entry.path)}:${start}-${end}</p>
-<pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
+<p id="${cue}" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p>
+<pre class="lds-code lds-local-scroll" role="region" aria-describedby="${cue}" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
 </div></details>`;
     }
     if (resource.kind !== 'local') throw Error(`${resource.href}: ${kind} requires local resource`);
@@ -194,7 +201,7 @@ export function readLesson(root, source) {
     if (systemMap && (inline || item.kind !== 'asset' || extension !== '.svg' || !['image', 'wide-figure'].includes(kind))) {
       throw Error(`${resource.href}: order-topology must be a standalone SVG asset`);
     }
-    if (extension === '.svg') validateSvg(bytes, resource.href, systemMap);
+    const svgWidth = extension === '.svg' && validateSvg(bytes, resource.href, systemMap);
     if (kind === 'workbench') {
       if (adapter !== 'mbi.order-replay') throw Error(`${resource.href}: unknown workbench adapter ${adapter}`);
       if (item.kind !== 'experiment' || item.run_level !== 'L1' || !ext.evidence_levels.includes('L1') || extension !== '.json') throw Error(`${resource.href}: workbench requires declared L1 experiment JSON`);
@@ -228,7 +235,7 @@ export function readLesson(root, source) {
       }
       if (item.scenarios && JSON.stringify(item.scenarios) !== JSON.stringify([...seen])) throw Error(`${resource.href}: scenarios do not match the resource declaration`);
       const key = `mbi:workbench-${index}`;
-      const configJson = JSON.stringify({key, scenarios}).replace(/</g, '\\u003c');
+      const configJson = JSON.stringify({key, scenarios, states}).replace(/</g, '\\u003c');
       const staticSteps = scenarios.map(s => `<li><strong>${esc(s.label)}</strong><ol>${s.steps.map(step =>
         `<li>${states[step.status]}：${esc(step.explanation)}${step.topology ? `；${esc(step.topology)}` : ''}${step.metrics?.length ? `；${step.metrics.map(m => `${esc(m.label)}：${esc(m.value ?? '未记录')} ${esc(m.unit)}`).join('；')}` : ''}${step.diagnostic ? `；${esc(step.diagnostic)}` : ''}</li>`).join('')}</ol></li>`).join('');
       return `<section id="${key}" class="lds-workbench lds-workbench-panel" data-mbi-workbench aria-labelledby="${key}-title">
@@ -236,10 +243,12 @@ export function readLesson(root, source) {
 <noscript><p>回放需要 JavaScript；可直接打开静态轨迹与证据。</p></noscript>
 <div data-mbi-interaction hidden>
 <div class="lds-workbench-section lds-workbench-fields">
-<div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" data-mbi-scenario>
-${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select></div>
+<div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" data-mbi-scenario data-value-output="${key}-scenario-value" aria-describedby="${key}-scenario-value">
+${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
+<span class="lds-meta" id="${key}-scenario-value"></span></div>
 <form class="lds-workbench-field" data-workbench-predictions><label for="${key}-prediction">${esc(prediction.question)}</label>
-<select class="lds-select" id="${key}-prediction" data-mbi-prediction><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></form>
+<select class="lds-select" id="${key}-prediction" data-mbi-prediction data-value-output="${key}-prediction-value" aria-describedby="${key}-prediction-value"><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>
+<span class="lds-meta" id="${key}-prediction-value"></span></form>
 </div>
 <div class="lds-workbench-section">
 <div class="lds-workbench-controls"><button type="button" data-workbench-previous>上一步</button><button type="button" data-workbench-next>下一步</button><button type="button" data-workbench-play>播放</button><button type="button" data-workbench-reset>复位</button></div>
@@ -253,10 +262,11 @@ ${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).jo
     const data = `data:${type};base64,${bytes.toString('base64')}${resource.fragment ? '#'+encodeURIComponent(resource.fragment) : ''}`;
     if (['image','inline-image','wide-figure'].includes(kind)) {
       if (!type.startsWith('image/')) throw Error(`${resource.href}: image required`);
-      const sizing = inline ? ' style="max-inline-size:100%;block-size:auto"' : '';
+      const wide = kind === 'wide-figure';
+      const sizing = inline ? ' style="max-inline-size:100%;block-size:auto"'
+        : wide && svgWidth ? ` style="min-inline-size:${svgWidth / 16}rem"` : '';
       const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}${sizing}>`;
       if (inline) return img;
-      const wide = kind === 'wide-figure';
       const cue = `mbi:figure-${index}-scroll`;
       return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''}>${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
     }

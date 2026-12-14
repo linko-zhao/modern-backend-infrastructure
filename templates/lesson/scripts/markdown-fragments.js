@@ -37,9 +37,10 @@
   // A disclosure above the heading can change height between visits. Remember
   // the aligned scroll position per entry, leaving manual reading positions alone.
   function restoreHeading() {
+    const previous = document.activeElement;
     requestAnimationFrame(() => {
       const target = fragment(location.hash);
-      if (!target?.matches('[data-mbi-toc-heading]')) return;
+      if (!target?.matches('[data-mbi-toc-heading], [data-review-answer] h2')) return;
       const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
       const expected = Math.min(max, Math.max(0, scrollY + target.getBoundingClientRect().top - margin));
@@ -47,6 +48,15 @@
       if (Math.abs(scrollY - expected) > 2) {
         if (saved?.id !== target.id || Math.abs(scrollY - Math.min(saved.y, max)) > 2) return;
         target.scrollIntoView({block:'start', behavior:'instant'});
+      }
+      // History can restore the viewport but leave Tab in the previous section.
+      // Keep visible focus and any focus the reader moved since navigation.
+      if (saved?.id === target.id && previous === document.activeElement && previous !== target) {
+        const {top, bottom} = previous.getBoundingClientRect();
+        if (bottom <= 0 || top >= innerHeight) {
+          if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+          target.focus({preventScroll:true});
+        }
       }
       if (saved?.id !== target.id || saved.y !== scrollY) {
         history.replaceState({...history.state, mbiAnchor:{id:target.id, y:scrollY}}, '');

@@ -9,9 +9,10 @@
       "label": "基线 · 不注入等待",
       "steps": [
         {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。假定写入和响应都及时完成。先预测，再沿正常路径寻找三处确认。"},
-        {"status":"running", "edges":["client-envoy","envoy-api"], "explanation":"客户端收到 200 created。", "diagnostic":"这是哪一层的确认？记下响应里的订单号，先不要据此断言存在待办。", "metrics":[{"label":"首次上游尝试","value":1,"unit":"次"}]},
-        {"status":"running", "edges":["api-mysql"], "explanation":"回看 API：both_inserted → commit_called → commit_ok → response_write_attempt。结束结果是 commit_ok。", "diagnostic":"哪条标记在 HTTP 写入前？把提交日志中的订单号与响应对齐。"},
-        {"status":"success", "nodes":["mysql"], "explanation":"按原键独立读到同号订单与一条关联待办。首轮判断：两者均存在。", "diagnostic":"保存两项计数。改选甲，只在提交前加入等待。", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]}
+        {"status":"running", "edges":["client-envoy","envoy-api"], "explanation":"客户端收到 200 created，order_id=101（L1 示例编号）。", "diagnostic":"这是哪一层的确认？记下响应里的订单号，先不要据此断言存在待办。", "metrics":[{"label":"首次上游尝试","value":1,"unit":"次"}]},
+        {"status":"running", "edges":["api-mysql"], "explanation":"回看 API：both_inserted → commit_called → commit_ok（order_id=101）→ response_write_attempt。结束结果是 commit_ok。", "diagnostic":"哪条标记在 HTTP 写入前？把提交日志中的订单号与响应对齐。"},
+        {"status":"success", "nodes":["mysql"], "explanation":"按原键独立读到 order_id=101 和一条关联待办。首轮判断：两者均存在。", "diagnostic":"保存两项计数和编号，再预测同键重试会返回什么。", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]},
+        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键同意图请求返回 200 existing，order_id=101。独立查询仍为 order_id=101。", "diagnostic":"对齐首次响应、提交日志、两次查库和重试响应。改选甲，只在提交前加入等待。", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
     },
     {
@@ -23,7 +24,7 @@
         {"status":"wait", "nodes":["api"], "explanation":"回看 API：both_inserted → before_commit_wait。", "diagnostic":"已生成订单号，但尚无事务终态。找出处理器在等待返回后调用的方法。"},
         {"status":"running", "edges":["api-mysql"], "explanation":"request_canceled → rollback_ok；attempt_end.result 为 rollback_ok。", "diagnostic":"取消只唤醒等待。哪一条记录确认了显式回滚？先写下预期计数。"},
         {"status":"empty", "nodes":["mysql"], "explanation":"重试前独立查询没有订单号。首轮判断：两者均不存在。", "diagnostic":"保留这次空读。预测第二次同键请求是创建还是查回。", "metrics":[{"label":"首轮订单","value":0,"unit":"行"},{"label":"首轮待办","value":0,"unit":"行"}]},
-        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图、无故障，200 created。首次没有留下订单，第二次才创建。", "diagnostic":"核对预测用首轮 0 / 0，不用重试后的 1 / 1。切换乙，只移动等待位置。", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
+        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图、无故障，200 created，order_id=202（L1 示例编号）。独立读到 order_id=202。首次没有留下订单，第二次才创建。", "diagnostic":"核对预测用首轮 0 / 0，不用重试后的 1 / 1。切换乙，只移动等待位置。", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
     },
     {
@@ -32,10 +33,10 @@
       "steps": [
         {"status":"initial", "nodes":["client"], "explanation":"另一新键，sku-01 × 1。两条 INSERT 同样很快，把等待移到提交成功与发送响应头之间。"},
         {"status":"unknown", "nodes":["envoy","client"], "explanation":"仍然是入口超时，客户端收到 504。", "diagnostic":"入口信号没有变化。下一条最能区分甲乙的信号在哪里？", "metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}]},
-        {"status":"running", "edges":["api-mysql"], "explanation":"回看超时前的 API：both_inserted → commit_called → commit_ok。", "diagnostic":"记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？"},
+        {"status":"running", "edges":["api-mysql"], "explanation":"回看超时前的 API：both_inserted → commit_called → commit_ok（order_id=303，L1 示例编号）。", "diagnostic":"记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？"},
         {"status":"wait", "nodes":["api"], "explanation":"after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。", "diagnostic":"本次取消阻止了成功响应写回，而不是撤销提交。到主库查同键。"},
-        {"status":"success", "nodes":["mysql"], "explanation":"重试前已查到与提交日志同号的订单和关联待办。首轮判断：两者均存在。", "diagnostic":"保留编号。若同键重试又创建了新订单，你会检查哪条约束？", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]},
-        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图，rollback_ok → duplicate_read，200 existing，编号不变。", "diagnostic":"首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
+        {"status":"success", "nodes":["mysql"], "explanation":"重试前独立查到 order_id=303 和一条关联待办。首轮判断：两者均存在。", "diagnostic":"与提交日志核对编号。若同键重试又创建了新订单，你会检查哪条约束？", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]},
+        {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图，rollback_ok → duplicate_read，200 existing，order_id=303。重试后独立读到 order_id=303。", "diagnostic":"首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
     },
     {
@@ -52,9 +53,9 @@
       "id": "mismatch",
       "label": "丁 · 审查一份可疑记录",
       "steps": [
-        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。收到一份声称来自乙的记录。只检验记录能否自洽，不假定它真实。"},
-        {"status":"running", "nodes":["envoy","api"], "explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok 和 after_commit_wait。", "diagnostic":"写下正常情况下同一事务应留下的两项计数。"},
-        {"status":"error", "nodes":["mysql"], "explanation":"记录声称重试前独立查到同编号订单，却没有关联待办。首轮判断：对账不一致。", "diagnostic":"不要当作原子提交只成功一半的证明。核查键、读源、查询时点、连接条件及后续删除。若同一有效窗口重查为 1 / 1，就应修正初判。", "metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}]}
+        {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。收到一份声称重复了乙场景的记录。只检验记录能否自洽，不假定它真实。"},
+        {"status":"running", "nodes":["envoy","api"], "explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok（order_id=404，L1 示例编号）和 after_commit_wait。", "diagnostic":"写下正常情况下同一事务应留下的两项计数。"},
+        {"status":"error", "nodes":["mysql"], "explanation":"记录声称重试前独立查到 order_id=404，却没有关联待办。首轮判断：对账不一致。", "diagnostic":"不要当作原子提交只成功一半的证明。核查键、读源、查询时点、连接条件及后续删除。若同一有效窗口重查为 1 / 1，就应修正初判。", "metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}]}
       ]
     }
   ]

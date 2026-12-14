@@ -16,6 +16,17 @@ LESSONS = tuple(f"{week:02}{part}" for week in range(1, 33) for part in "ABC")
 STATUS = {"Draft": "draft", "Reviewed": "reviewed", "Content Ready": "content-ready"}
 LOCK = "vendor/lds/vendor-lock.json"
 ZIP = "vendor/lds/learning-design-system-0.1.0.zip"
+# The preview uses render.mjs for escaping and the order topology. Other V2
+# components and regression fixtures are read-only, even under templates/lesson.
+PAGE_FIX_INPUTS = frozenset({
+    "scripts/build-lesson.mjs",
+    "templates/lesson/components/build-markdown.mjs",
+    "templates/lesson/components/markdown.mjs",
+    "templates/lesson/components/markdown-domain.mjs",
+    "templates/lesson/components/render.mjs",
+    "templates/lesson/scripts/markdown-fragments.js",
+    "templates/lesson/scripts/markdown-workbench.js",
+})
 
 
 def _require(ok, message):
@@ -265,12 +276,10 @@ def protected_paths(repo):
 
 
 def _build_files(repo):
-    names = {"scripts/course_domain.py", "scripts/build-lesson.mjs", "scripts/validate-lesson.py",
+    names = {"scripts/course_domain.py", "scripts/validate-lesson.py",
              "scripts/vendor/verify-vendor.mjs", "scripts/test-template.mjs", "scripts/test-markdown.mjs",
              "scripts/test-release-index.py", "scripts/verify-design-tokens.cjs", "package.json",
-             "package-lock.json", LOCK, ZIP, "design.md", "templates/lesson/components/build-markdown.mjs",
-             "templates/lesson/components/markdown.mjs", "templates/lesson/components/markdown-domain.mjs",
-             "templates/lesson/scripts/markdown-fragments.js", "templates/lesson/scripts/markdown-workbench.js"}
+             "package-lock.json", LOCK, ZIP, "design.md"} | PAGE_FIX_INPUTS
     for folder in ("templates/lesson", "samples/markdown-contract", "samples/v2/template-demo"):
         for path in (repo / folder).rglob("*"):
             if not path.is_dir() or path.is_symlink():
@@ -288,6 +297,11 @@ def build_inputs(repo, lesson):
         _require(_read(repo, name).strip(), f"empty {name}")
         names.add(name)
     return sorted(names)
+
+
+def page_fix_inputs(repo, lesson):
+    """Only Markdown preview sources are eligible for page remediation."""
+    return [name for name in build_inputs(repo, lesson) if name in PAGE_FIX_INPUTS]
 
 
 def _regress(repo):

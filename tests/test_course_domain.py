@@ -6,11 +6,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import course
 import course_domain as domain
+import course_engine
 
 
 class StatusTests(unittest.TestCase):
@@ -125,6 +129,57 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual([cmd[-1] for cmd in builds], [str(out / f) for f in ("preview.html", "repeat.html")])
         self.assertIn(["cmp", builds[0][-1], builds[1][-1]], commands)
         self.assertFalse(any("--formal" in cmd or "--replace" in cmd for cmd in commands))
+
+    def test_page_fix_inputs_are_only_markdown_preview_sources(self):
+        inputs = set(domain.build_inputs(ROOT, "01A"))
+        writable = domain.page_fix_inputs(ROOT, "01A")
+        self.assertEqual(writable, sorted([
+            "scripts/build-lesson.mjs",
+            "templates/lesson/components/build-markdown.mjs",
+            "templates/lesson/components/markdown.mjs",
+            "templates/lesson/components/markdown-domain.mjs",
+            "templates/lesson/components/render.mjs",
+            "templates/lesson/scripts/markdown-fragments.js",
+            "templates/lesson/scripts/markdown-workbench.js",
+        ]))
+        self.assertTrue(set(writable) <= inputs)
+        self.assertTrue({"scripts/test-markdown.mjs", "scripts/test-release-index.py",
+                         "scripts/course_domain.py", "scripts/validate-lesson.py", "package-lock.json",
+                         domain.LOCK, domain.ZIP, "content/01A/review.md", "content/01A/lesson-source.json",
+                         "templates/lesson/scripts/runtime.js", "templates/lesson/components/navigation.mjs"}
+                        <= inputs.difference(writable))
+
+    def test_page_fix_dispatch_and_out_of_scope_diff(self):
+        for name in domain.build_inputs(ROOT, "01A"):
+            target = self.repo / name
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+        (self.repo / "templates/lesson/scripts/markdown-test.js").write_text("// fixture")
+        self.git("add", ".")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=test@example.org", "commit", "-qm", "inputs")
+        session = course.Session(self.repo.parent / "run", SimpleNamespace(verb="resume"))
+        auth = dict(self.auth, writeRoots=["scripts", "templates/lesson/scripts", "content", "vendor"])
+        session.run = dict(lessonId="01A", authorization=auth, mainCommit=self.git("rev-parse", "HEAD"),
+                           candidateId="candidate", pageId=None, tasks=[], decisions=[],
+                           candidates=[dict(candidateId="candidate", files=[dict(path=p) for p in self.files()])],
+                           budgets=dict(page=dict(used=0, limit=3)), **dict.fromkeys(course.AXES))
+        session.state = dict(packets={}, valid=[], issues=[], rules=[], matrix={"page-fix": ["page-fix"]})
+        with patch.object(course, "REPO", self.repo), patch.object(course_engine, "REPO", self.repo):
+            session.remediate("page", [])
+            task, = session.current()
+            directory = session.root / "tasks" / task["taskId"]
+            packet = course.load(directory / "packet.json")
+            self.assertEqual(packet["writeRoots"], ["scripts/build-lesson.mjs",
+                                                    "templates/lesson/scripts/markdown-fragments.js",
+                                                    "templates/lesson/scripts/markdown-workbench.js"])
+            fixes = directory / "artifacts/fixes.json"
+            fixes.write_text("[]")
+            for name in ("templates/lesson/scripts/markdown-fragments.js", "scripts/validate-lesson.py"):
+                with (self.repo / name).open("a") as file:
+                    file.write("\n")
+            with self.assertRaisesRegex(ValueError, r"out-of-scope fix: .*scripts/validate-lesson\.py"):
+                session.repaired(task, dict(artifacts=[course.ref(session.root, fixes)]))
 
     def test_report_matrix(self):
         checks = lambda role: domain.required_checks(role, "01A")

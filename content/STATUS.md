@@ -4,9 +4,9 @@
 
 | 课号 | 内容状态与依据 | 构建与页面验收 | 工程实验 | 正式发布 |
 |---|---|---|---|---|
-| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Reviewed](01A/lesson-source.json) · [原复核记录](01A/review.md) | 未构建，T12 未执行 | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
+| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [原复核记录](01A/review.md) | 未构建，T12 未执行 | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 沿用历史 Reviewed。原报告按当时流程保存，不补写、不自动晋级。后续获准续办时按[领域规则](../docs/production/domain.md)从现有文稿重新核证，原记录中的后续安排不约束新运行。合成页面验收不能填入本表。
+01A 由新运行重新核证并独立双审。[当前验收](../docs/acceptance/01A/README.md)单列本轮证据。原 Reviewed 仅留档。
 
 ## 如何更新
 

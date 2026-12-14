@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-20261214",
+  "lessonId": "01A",
+  "taskId": "research",
+  "role": "research",
+  "agentId": "/root/mbi_research",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "research",
+      "status": "pass",
+      "command": "读 content/01A 正文、图、回放与 sources.json 所列原件，按 evidence/upstream.json 调 GitHub github_fetch，仓根执行 python3 -B /workspace/work/runs/mbi-20261214/tasks/research/evidence/verify.py",
+      "environment": "Linux 6.18.64 x86_64, Python 3.12.14, Git 2.56.1, GitHub Git refs and blob text, 2026-12-14",
+      "evidence": [
+        {
+          "path": "tasks/research/evidence/check.log",
+          "sha256": "1f735eb871e4a15b7636e7ff6a3edd1574cf69a2423a107651dbf388f999d316"
+        },
+        {
+          "path": "tasks/research/evidence/check.py",
+          "sha256": "31ca2e95abadf5b674cb376343a92d7c7369c5e21cc7db842d3df28e0a82a29f"
+        },
+        {
+          "path": "tasks/research/evidence/sys.diff",
+          "sha256": "bab101f8b45294b8d9aba126cc6917abe88cd41ef2f371fb0a903960816dc3a9"
+        },
+        {
+          "path": "tasks/research/evidence/upstream.json",
+          "sha256": "8369872a3706eb1e4e4bd3118361541edaf18b5b6daa93ccd92f0eac940fefd2"
+        },
+        {
+          "path": "tasks/research/evidence/verify.log",
+          "sha256": "4bdb569724388e0cabd073bcf0a9af733a5cc80d2b3072be77549b4061174abf"
+        },
+        {
+          "path": "tasks/research/evidence/verify.py",
+          "sha256": "c574108783a62e0c2431a018591e744738e201aecf9c7554b0a342701d0e331a"
+        }
+      ],
+      "reason": "目标为核对 18 个来源与 L1 机制。固定的 8 个本地原件摘要一致，10 个上游来源与 6 个标签映射已读。初查 check.py 额外假设当前 SYS 全文相同，退出 1，差异仅在引用窗之外。verify.py 复核固定全文摘要及当前引用窗、7 个实验文件全文与五组 24 步，退出 0。甲乙首轮 0/0 与 1/1、丙缺值、丁异常均符合模型。未运行上游测试，L2 未取得，L3 未授权未执行。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/research/artifacts/research.md",
+      "sha256": "8081af373a4a4c3af49a6f570c091965f0ee982289096c3de0eaca27086bf355"
+    }
+  ],
+  "summary": "01A 可限于 L1 交接。主张与反例见 research.md，尤其区分人工对账异常和脚本重试门槛。"
+}

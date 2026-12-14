@@ -2,9 +2,9 @@
 
 本次仅提供诊断用离线 HTML。内容 Content Ready，构建 Built，页面未通过，S8 未进入，运行 Blocked。未发布，未启动调度。
 
-**S7 阻断，未达到 Verified。** 末轮两席对 I16 的处理意见不同。独立仲裁在原版上复现了两项影响实际操作的风险。I15 在手动滚动、跨章和后退后，屏外讲义及下载链接仍可被键盘激活。I16 在 320 和 390 像素下，粘性顶栏可完全遮住焦点，空格仍会展开讲义。两项均按 P1 风险处理，违反 D04、D08，T12 未通过。席位原始 P2 记录与处置意见原样保留。页面已用完三轮整改预算，隔离试修未合入。见[独立裁定](audit/mbi-focus-adjudication.md)，图片链接在解压证据包后可用。
+**S7 阻断，未达到 Verified。** 末轮两席对 I16 的处理意见不同。独立仲裁在原版上复现了两项影响实际操作的风险。I15 在手动滚动、跨章和后退后，屏外讲义及下载链接仍可被键盘激活。I16 在 320 和 390 像素下，粘性顶栏可完全遮住焦点，空格仍会展开讲义。两项均按 P1 风险处理，违反 D04、D08，T12 未通过。席位原始 P2 记录与处置意见原样保留。页面已用完三轮整改预算，隔离试修未合入。见[独立裁定](audit/mbi-focus-adjudication.md)，[诊断材料核查](audit/mbi-diagnostic.md)另列链接、附件、版本和保护检查。
 
-[下载诊断版 HTML](01A.html) · [运行记录](run.json) · [实施基线](baseline.md) · [主控手册](../../production/controller.md)
+[下载诊断版 HTML](01A.html) · [运行记录](run.json) · [双仓对照](dual.md) · [最终交付独审](audit/final-delivery.md) · [独审实测](audit/delivery-browser.zip) · [文件校验](SHA256SUMS) · [实施基线](baseline.md) · [主控手册](../../production/controller.md)
 
 关联 #21、#22。[执行契约设计](execution-design.md)记录开工时计划，实际操作见[领域命令](../../production/mbi-cli.md)。本次从现有候选重新核证，未沿用旧版 Reviewed。
 
@@ -198,6 +198,8 @@
 
 ## 公共行为对照
 
+以下 40 项是封存前的共同基线。追加试修上限与止险恢复检查后，两仓各 44 项的结果及后续按变更范围复跑的 7 项见[双仓对照](dual.md)和[原始日志](final-regression/outputs.zip)。
+
 封存前的双仓基线各 40 项 CLI 测试共五组，公共 14 项、恢复 7 项、重试 8 项、预算边界 3 项、残留与补证 8 项。五组轨迹分别为 327、80、206、58、146 行，各仓合计 817 行。[公共输入与逐组摘要](regression/modern-backend-infrastructure-parity.json)可用于复核结果。
 
 [命令轨迹对照](regression/comparison.json) · [本仓测试日志](regression/modern-backend-infrastructure.log) · [原生产规则回归](regression/modern-backend-infrastructure-check.log)
@@ -229,7 +231,7 @@
 
 在有子 Agent 能力的 Codex 会话中，可以直接下达以下指令。
 
-> 请作为唯一主控，按 docs/production/controller.md 和 mbi-cli.md 对 01A 从现有 Markdown 恢复隔离预览。使用本次授权和仓外运行根，逐项派发全新空上下文席位，按真实回执和证据推进到 Verified 交付。缺证时按契约阻断，不发布、不调度。
+> 请作为唯一主控，按 docs/production/controller.md 和 mbi-cli.md 对 01A 从现有 Markdown 恢复隔离预览。保持当前 3/3 阻断，不能重置预算或使用试修副本替换本件。使用本次授权和仓外运行根，逐项派发全新空上下文席位，按真实回执和证据推进到 Verified 交付。缺证时按契约阻断，不发布、不调度。
 
 现有运行名为 `mbi-20261214`。核对证据包可用 `sha256sum -c SHA256SUMS`（在本目录执行）。续跑原运行需要恢复同版仓库、记录根和工具路径。授权仅限本次任务。
 
@@ -267,3 +269,5 @@
 - [截图 4](screenshots-04.zip) 共 354 张，29.6 MiB
 - [截图 5](screenshots-05.zip) 共 222 张，29.5 MiB
 - [截图 6](screenshots-06.zip) 共 292 张，27.7 MiB
+
+双仓对照与最终交付独审在两仓证据封存后生成，和本页最新索引一同列入 SHA256SUMS。证据包内 README 保留封存时的版本。

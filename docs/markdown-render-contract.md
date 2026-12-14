@@ -2,14 +2,14 @@
 
 ## 范围与来源
 
-正文以 Markdown 为唯一事实来源。Builder 保持正文顺序，不补写教学内容，不要求另存 `lesson.json` 或手写 HTML。LDS 提供页面、图表、折叠和控件；[教学结构与 T01–T14](../lesson-spec.md)、统一订单系统、来源及 L1/L2/L3 由本仓负责。预览不改变内容审核、实验执行或发布状态。
+正文以 Markdown 为唯一事实来源。Builder 保持正文顺序，不补写教学内容，不要求另存 `lesson.json` 或手写 HTML。LDS 提供页面、图表、折叠和控件；[教学结构与 T01–T14](../lesson-spec.md)、统一订单系统、来源及 L1/L2/L3 由本仓负责。生产状态与审查依据[单课生产契约](production/README.md)和[领域规则](production/domain.md)。运行预览命令不改变内容审核、实验执行或发布状态。
 
 | 输入 | 职责 |
 | --- | --- |
 | `content.md` | UTF-8 正文、章节、问题、静态实验解释、讲义、答案和可查证链接 |
 | `lesson-source.json` | Source v1：`schema_version: "1.0"`，`project: "modern-backend-infrastructure"`，匹配的课号/课型、标题、目标、前置、章节索引、资源、验收、内容状态和 [MBI 扩展](../extensions/mbi.schema.json)；`body` 为 `content.md`、`sources` 为 `sources.json` |
 | `sources.json` | `schema_version: "1.0"` 和 `sources`；每条有唯一 ID、标题、HTTP(S) URL、仓库、固定版本或提交、源路径、读取日期（`YYYY-MM-DD`）和核查状态。技术主张与证据的对应关系由作者和审阅者核对 |
-| `review.md` | 实际阅读、来源、工程验证和未执行项；与内容状态独立，不因构建通过而自动批准 |
+| `review.md` | 非空记录，索引阅读、来源、工程验证和未执行项。Builder 只检查非空，不读取其结论作批准依据 |
 | `render.json`、已声明附件 | 前者只绑定表现；后者提供图、数据或固定源码，教学所需的理解不依赖打开附件 |
 
 ## 语法与映射
@@ -64,6 +64,6 @@ Markdown 入口只允许预览：输出到本仓 `previews/` 或授权的隔离�
 | --- | --- |
 | C01–C06 | `node --test scripts/test-markdown.mjs`：合成夹具语义、正文及折叠、内嵌资产、错误原子性、重复构建 |
 | C07 / T12 | `node scripts/smoke-markdown.mjs <preview.html>`：真实 Chromium file:// 断网、目录/深链、320/390px/宽屏、200% 浏览器缩放、键盘、无 JS 与适用的 Workbench；按[设计清单](../design.md#9-视觉交互验收清单对应教学-t12)补充逐课复核 |
-| C08 / T01–T14 | 固定候选与证据版本，实际阅读正文及独立讲义，核对统一系统定位、代码/来源、实验与解释、业务对账和 L1/L2/L3；记录通过、失败、不适用和未验证项 |
+| C08 / T01–T14 | 固定候选与证据版本，实际阅读正文及独立讲义，核对统一系统定位、代码/来源、实验与解释、业务对账和 L1/L2/L3；记录通过、失败、不适用、未执行和未验证项 |
 
 `bindings` 1.0 的兼容性以正文、锚点、绑定、映射和报错行为判定，不以 HTML 字节跨实现一致判定。改变输入语义须记录兼容影响、同步本契约并更新公共回归用例；领域 Adapter 及证据字段是本仓扩展。构建成功不等于教学、实测或发布通过。

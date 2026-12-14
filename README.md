@@ -18,7 +18,7 @@
 
 ## 新一轮与历史课件
 
-当前课程从 **W01 · 01A** 重新开始，发布计数从零起步；新 01A 的内容与离线预览分别由 #22、#21 交付，当前没有已发布课件。
+当前课程从 **W01 · 01A** 重新开始，发布计数从零起步；新 01A 的文稿与验证状态见[内容进度](content/STATUS.md)。正式发布以课程目录为准。
 
 旧 01A–01C、正式 02A、02A V2/V2.1、template-demo、02B Content Ready Markdown 和原 4/96 发布记录均已归档，不计入新进度。旧内容、依赖和原路径映射保存在同一基线快照中：
 
@@ -29,8 +29,8 @@
 
 ## 课程制作
 
-- [AGENT.md](AGENT.md) 说明仓库结构、任务入口、文件命名和 AI 维护流程。
-- [Markdown 制作与内容进度](content/STATUS.md) 是新一轮仓库内选题、写作、本地核对和独立阅读复核入口；无需安装 Learning Toolkit。
+- 在新会话用 [AGENT.md](AGENT.md) 的一句话启动或恢复一课。按[单课生产契约](docs/production/README.md)和 [MBI 领域门禁](docs/production/domain.md)执行，默认交付隔离预览。
+- [Markdown 制作与内容进度](content/STATUS.md) 汇总当前候选、复核、页面与实验证据。制作无需 Learning Toolkit。
 - [lesson-spec.md](lesson-spec.md) 定义每课的内容、实验取证与质量验收。
 - [design.md](design.md) 定义独立 HTML 的版式、样式、交互和证据呈现。
 - [公共模板说明](templates/lesson/README.md) 说明现有 builder；`samples/v2/template-demo/` 是原位保留的合成回归夹具，不是当前课件，归档另存固定基线副本。

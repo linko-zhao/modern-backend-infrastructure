@@ -2,7 +2,7 @@
 
 每周共三次学习。表内「重点」决定源码与实验深度，「沿链」决定必须画入的节点和观察信号。每周的跨版本列只要求调查一个可验证差异。标为「核查」的内容先验环境，缺少确认时保留研究问题和同版本实测。资料编号见 [研究来源](research-sources.md)，知识编号见 [知识地图](knowledge-map.md)。
 
-课程先后与知识前置由本路线和知识地图确定。[Markdown 内容进度](content/STATUS.md)与[正式课件进度](index.html)独立记录；Markdown 审查不代表已发布或已完成当周实机实验。
+课程先后与知识前置由本路线和知识地图确定。按[生产契约](docs/production/README.md)和[选课与证据规则](docs/production/domain.md)核对 A/B/C 的先修、已有候选、实际交接与回访。[Markdown 内容进度](content/STATUS.md)与[正式课件进度](index.html)独立记录；Markdown 审查不代表已发布或已完成当周实机实验。
 
 ## 第一阶段 · 请求路径、排队与反压
 

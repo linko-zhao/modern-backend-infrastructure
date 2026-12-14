@@ -2,7 +2,9 @@
 
 新 Markdown 输入使用 [Markdown → LDS 契约](../../docs/markdown-render-contract.md)，在同一 `build-lesson.mjs` 入口选择 `--source content.md`。固定 LDS 提供 Shell、样式和 Workbench 控制；MBI 保留订单领域和证据校验。
 
-以下为 V2 `lesson.json` 需要的模板／模型接口及旧合成回归；不要求 Markdown 作者维护第二份正文。
+现行 Markdown 使用 Node.js 22+、Python 3.9+、Git 和 unzip，按锁执行 `npm ci`。见[生产契约](../../docs/production/README.md)及[领域命令与证据](../../docs/production/domain.md)。从同一候选重复构建隔离预览，实际页面使用完整 Chromium 运行 `node scripts/smoke-markdown.mjs <preview.html>` 并独立核查专业及视觉要求。构建器不审批内容、不发布。Markdown 不支持 `--formal` 或 `--replace`。
+
+以下各节仅说明 V2 `lesson.json` 的模板／模型接口及旧合成回归。Markdown 沿用统一图节点和边 ID，作者无需维护第二份正文。
 
 本目录实现 [单课教学契约](../../lesson-spec.md) 与 [Design System](../../design.md) 的公共呈现层。它不是一套新的课程，也不包含 02A 专业机制。正式课件以及课程目录仍由经授权的发布流程维护。
 
@@ -24,7 +26,7 @@ scripts/
 samples/v2/template-demo/  # 非正式验证产物：输入及生成 index.html
 ```
 
-Node.js 22+（建议）与 Python 3.9+ 即可运行构建和静态验证，无需安装 npm 包、运行服务器或使用前端框架。浏览器 smoke 使用单独的 Playwright 测试依赖；生成产物不包含它。只构建受信任的本仓课程源码（model.js 在构建期会于 VM 中核对注册，VM 不是不可信代码沙箱）。
+仅运行旧 V2 JSON 构建和静态验证需要 Node.js 22+ 与 Python 3.9+，无需安装 npm 包、运行服务器或使用前端框架。浏览器 smoke 使用单独的 Playwright 测试依赖；生成产物不包含它。只构建受信任的本仓课程源码（model.js 在构建期会于 VM 中核对注册，VM 不是不可信代码沙箱）。
 
 ## 2. 从合成回归夹具开始
 
@@ -59,7 +61,7 @@ manifest：
 | models | 按需列出领域 JavaScript 相对文件路径 |
 | handout | 独立讲义的 file、实际 duration；始终默认关闭及独立导航 |
 
-`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；每个 section 必须显式声明 `tocLabel`（一级短名称，独立于正文 title）或者 `tocParent`（所属一级 ID，紧跟该组，可连续多节），二选一。仅一级条目按源顺序生成；所有 section ID、正文 H3 ID 继续支持深链接，子节高亮所属一级，不再使用 data-toc。讲义保留顶部快捷入口（不进入章节目录）。Header 仅课号、返回、讲义、真实相邻课与目录开关；Hero 单独显示课型、标题、引入与已有元信息，预览弱提示仅在 Hero。阶段/组件取现有 course-catalog；相邻课按 A/B/C 自然顺序，只链接存在且 ID/发布域匹配的 V2 产物，正式课还须在 published-lessons 登记；预览不引用正式 V1。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，仍须 T01–T14 人工审核。
+`roles` 是教学语义，不是固定 7 张卡/7 个标题：guide / system / mechanism / experiment / implementation / verification / review；覆盖七种职责即可。一个章节可承担多个角色，也可在多处重复一个角色。内容顺序由作者按认知链安排；每个 section 必须显式声明 `tocLabel`（一级短名称，独立于正文 title）或者 `tocParent`（所属一级 ID，紧跟该组，可连续多节），二选一。仅一级条目按源顺序生成；所有 section ID、正文 H3 ID 继续支持深链接，子节高亮所属一级，不再使用 data-toc。讲义保留顶部快捷入口（不进入章节目录）。Header 仅课号、返回、讲义、真实相邻课与目录开关；Hero 单独显示课型、标题、引入与已有元信息，预览弱提示仅在 Hero。阶段/组件取现有 course-catalog；相邻课按 A/B/C 自然顺序，只链接存在且 ID/发布域匹配的 V2 产物，正式课还须在 published-lessons 登记；预览不引用正式 V1。用户可使用无 JS 的锚点；A 重点机制，B 重点证据/实验，C 重点比较/迁移。构建器校验存在性，不能证明内容深度或事实，课程仍按 T01–T14 进行独立专业审查。
 
 ### 可组合 block
 
@@ -106,13 +108,13 @@ window.MBILesson.register("my-model", {
 
 指标 value 为有限数字、字符串或 null（无记录）；必须带实际单位/口径。场景预设 `{id,label,description,guided,params}`；每个参数 `{id,label,unit,options:[{value,label}]}`；每个预设提供全部参数且值需与 option 相符；guideScenario 必须是 guided 场景。引导只暴露标记 guided 的场景；自由模式开放全部场景和折叠高级参数。切模式复位当前运行、回引导加载默认预设；参数或场景变更清预测并保留暂存组，普通复位保留参数/预测/暂存。说明明确可见。领域 render 只写入传入的 canvas 容器；不得复用公共 UI 的 `data-player-status`、`data-action`、`data-mode`、`data-param` 等控制选择器。局部图可使用 `data-status`。模型与 UI 的执行边界由此保持，不将特定队列算法、数据模式或 02A 业务统计封进共用运行时。
 
-## 4. 构建与发布安全边界
+## 4. V2 JSON 构建与发布安全边界
 
 - 构建器从 design.md 读取唯一 canonical :root，将 CSS、公共 JS、领域 JS 与必要图/数据/讲义内嵌；输出 CSP 禁止外部运行时资源及连接。无 JS 仍可读正文和原生折叠。
 - 构建前验证输入、输出课号与目标路径，写临时文件并静态验证后移到目标路径。预览可重复构建；拒绝替换非本构建器生成的文件，带 `data-legacy-archive="2026-12-14"` 的正式课占位页除外。只有 meta.preview=false 且明确 --formal 时才可生成正式路径，已生成的正式文件须另有 --replace 才能覆盖。CLI 参数本身不代表获得发布授权。
 - 输出不得为仓库根 index.html，工具不更新 published-lessons、不推送/部署/开启自动化。只有经授权的新正式课发布才同步根索引。归档 02A 样板和 demo 只用于历史阅读与回归，不能作为当前轮预览或发布计数。
 
-## 5. 校验与实际浏览器
+## 5. V2 JSON 校验与实际浏览器
 
 静态验证器检查生成标记、UTF-8/zh-CN、单 h1/main、语义角色、统一定位图、闭合讲义/答案/源码/高级参数默认状态、ID/本地引用、资源与外部请求 API、嵌入 JSON、JavaScript 语法、CSP 和 canonical token block。它不是完整 HTML5 或可访问性合规测试；不判断业务技术结论或全部未来动态资源行为。
 

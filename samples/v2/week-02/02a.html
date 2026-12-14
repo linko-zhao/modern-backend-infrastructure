@@ -4,10 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="refresh" content="0; url=../../../archive/2026-12-14/samples/v2/week-02/02a.html">
+  <script>
+    const archivedUrl = '../../../archive/2026-12-14/samples/v2/week-02/02a.html' + location.hash;
+    document.querySelector('meta[http-equiv="refresh"]').content = '0; url=' + archivedUrl;
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('archive-link').href = archivedUrl;
+    });
+  </script>
   <title>02A V2.1 样板已归档</title>
 </head>
 <body>
   <p>02A V2.1 样板已移至历史归档，不是当前课程预览。</p>
-  <p><a href="../../../archive/2026-12-14/samples/v2/week-02/02a.html">打开归档的 02A V2.1 独立 HTML</a></p>
+  <p><a id="archive-link" href="../../../archive/2026-12-14/samples/v2/week-02/02a.html">打开归档的 02A V2.1 独立 HTML</a></p>
 </body>
 </html>

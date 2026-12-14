@@ -22,6 +22,11 @@
 | `docs/markdown/02b-*` | #18 Toolkit 接入验收、首轮 blocked 审查及后续通过记录；依赖 `learning.yaml` 与原锁 | 历史审查记录，不是独立发布课 | [接入验收](docs/markdown/02b-acceptance.md) · [首轮审查](docs/markdown/02b-review/review.md) |
 | `week-01-design.md` | V1 首周设计与实验判据；新 01A 只作历史参考 | 设计资料，不是独立发布课 | [第一周设计](week-01-design.md) |
 
+### 世代固定引用
+
+- **02A/template-demo V2（#9）**：提交 [`ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d`](https://github.com/linko-zhao/modern-backend-infrastructure/commit/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d)。固定读取 [02A HTML](https://github.com/linko-zhao/modern-backend-infrastructure/blob/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d/samples/v2/week-02/02a.html)、[02a-source](https://github.com/linko-zhao/modern-backend-infrastructure/tree/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d/samples/v2/week-02/02a-source)、[template-demo](https://github.com/linko-zhao/modern-backend-infrastructure/tree/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d/samples/v2/template-demo)、[builder](https://github.com/linko-zhao/modern-backend-infrastructure/blob/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d/scripts/build-lesson.mjs) 与 [公共模板](https://github.com/linko-zhao/modern-backend-infrastructure/tree/ffdd31fec22e3df12a13e03b4a29be713bb2434c5a51a19c9719f9a9178d0e0d/templates/lesson)。
+- **02A/template-demo V2.1（#13 后基线）**：本目录完整快照及 `8f80311c…` 固定基线；直接入口见上表。V2 与 V2.1 不合并伪装成同一字节版本。
+
 ## 发布、验收与实验原件
 
 | 原路径 | 保留内容与当时状态 |
@@ -39,7 +44,7 @@
 
 ## 旧 URL 与兼容入口
 
-当前树在原路径保留无 JavaScript 的即时跳转页；归档文件本身不改写。新 01A 日后占用 `lessons/week-01/01a.html` 时，以下永久归档地址仍可用。
+当前树在原路径保留即时跳转页和无 JavaScript 回退链接；02A 兼容入口用内嵌脚本把 `#redis`、`#experiment` 等片段带到归档页，禁用 JavaScript 时仍可打开课件首页。归档文件本身不改写。新 01A 日后占用 `lessons/week-01/01a.html` 时，以下永久归档地址仍可用。
 
 | 旧路径 | 当前兼容目标 |
 |---|---|

@@ -86,7 +86,15 @@ try{
  run('node',[build,'--source',input,'--output',path.join(work,'missing.html')],false);
  fs.writeFileSync(input,JSON.stringify(base));
  run('node',[build,'--source',input,'--output',path.join(root,'lessons/week-02/02a.html')],false);
- console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected PASS');
+ const redirect=path.join(root,'lessons/week-02/02b.html');
+ fs.writeFileSync(redirect,'<!doctype html><html lang="zh-CN" data-legacy-archive="2026-12-14"><body>legacy placeholder</body></html>');
+ try{
+  const formalBase=structuredClone(base);formalBase.meta={...formalBase.meta,id:'02B',type:'B',preview:false};
+  fs.writeFileSync(input,JSON.stringify(formalBase));
+  run('node',[build,'--source',input,'--output',redirect,'--formal']);
+  assert(fs.readFileSync(redirect,'utf8').includes('data-lesson-id="02B"'));
+ }finally{if(fs.existsSync(redirect))fs.unlinkSync(redirect);}
+ console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected; authorized legacy placeholder replacement PASS');
  // Explicit primary labels and contiguous child ownership, independent of headings.
  const prose=path.join(fixture,'mechanism.html'),originalProse=fs.readFileSync(prose,'utf8');
  const sub='<h3 id="mechanism-constraints">容量约束 &amp; 选择</h3>';

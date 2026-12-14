@@ -213,15 +213,19 @@ try{
   await contrast('sample disclosures');
   await page.setViewportSize({width:390,height:844});await overflow('390px disclosures');
   await page.locator('h1').scrollIntoViewIfNeeded();await shot('sample-mobile-heading');
-  const legacy01A=path.join(root,'lessons/week-01/01a.html');
-  await page.goto(pathToFileURL(legacy01A).href);
-  await page.waitForURL(pathToFileURL(archived01A).href);
-  assert.deepEqual(await page.locator('h1').allTextContents(),['超时以后，订单到底成功了吗？']);
-  const legacySample=path.join(root,'samples/v2/week-02/02a.html');
-  await page.goto(pathToFileURL(legacySample).href);
-  await page.waitForURL(pathToFileURL(sample).href);
-  assert.deepEqual(await page.locator('h1').allTextContents(),['CPU 还没满，为什么 p99 先失控？']);
-  report.archive={formal01A:pathToFileURL(archived01A).href,sample:pathToFileURL(sample).href,legacyRedirects:2};
+  const archiveChecks=[
+    {legacy:Object.hasOwn(data.manifest,'01A')?null:path.join(root,'lessons/week-01/01a.html'),archived:archived01A,heading:'超时以后，订单到底成功了吗？'},
+    {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,heading:'CPU 还没满，为什么 p99 先失控？'},
+    {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,fragment:'#redis',heading:'CPU 还没满，为什么 p99 先失控？'},
+    {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,fragment:'#experiment',heading:'CPU 还没满，为什么 p99 先失控？'}
+  ];
+  for(const check of archiveChecks){
+    const fragment=check.fragment??'';
+    await page.goto(pathToFileURL(check.legacy??check.archived).href+fragment);
+    await page.waitForURL(pathToFileURL(check.archived).href+fragment);
+    assert.deepEqual(await page.locator('h1').allTextContents(),[check.heading]);
+  }
+  report.archive={formal01A:pathToFileURL(archived01A).href,sample:pathToFileURL(sample).href,legacyRedirects:archiveChecks.filter(check=>check.legacy).length};
   assert.deepEqual(errors,[],'console/runtime errors');assert.deepEqual(network,[],'network requests');
   console.log('RELEASE BROWSER PASS (computed contrast checks, not full WCAG certification)',JSON.stringify(report));
   if(shotDir)fs.writeFileSync(path.join(shotDir,'release-check.json'),JSON.stringify(report,null,2)+'\n');

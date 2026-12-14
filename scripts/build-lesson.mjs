@@ -58,8 +58,9 @@ assert(output!==path.join(ROOT,'index.html'),'Cannot write the course index');
 assert(!fs.existsSync(output)||fs.lstatSync(output).isFile(),'Output must be a regular file, not symlink');
 if(fs.existsSync(output)){
   const old=fs.readFileSync(output,'utf8');
-  assert(old.includes('content="mbi-lesson-builder-v2"'),'Refusing to replace a non-generator file');
-  assert(!isFormal||input.includes('--replace'),'Replacing generated formal file requires --replace');
+  const legacyRedirect=isFormal&&old.includes('data-legacy-archive="2026-12-14"');
+  assert(old.includes('content="mbi-lesson-builder-v2"')||legacyRedirect,'Refusing to replace a non-generator file');
+  assert(!isFormal||input.includes('--replace')||legacyRedirect,'Replacing generated formal file requires --replace');
 }
 const dir=fs.realpathSync(path.dirname(sourcePath));
 function readText(filename){

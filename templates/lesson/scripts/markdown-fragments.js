@@ -34,18 +34,27 @@
     }
   });
 
-  // Restore only a focused heading displaced by a reload (e.g. a fold
-  // above it closed). Back/forward scroll restoration belongs to the UA.
-  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-    addEventListener('pageshow', () => requestAnimationFrame(() => {
+  // A disclosure above the heading can change height between visits. Remember
+  // the aligned scroll position per entry, leaving manual reading positions alone.
+  function restoreHeading() {
+    requestAnimationFrame(() => {
       const target = fragment(location.hash);
-      if (!target?.matches('[data-mbi-toc-heading]') || document.activeElement !== target) return;
-      const rect = target.getBoundingClientRect();
-      if (rect.top < parseFloat(getComputedStyle(target).scrollMarginBlockStart) - 2 || rect.bottom > innerHeight) {
-        target.scrollIntoView({block:'start'});
+      if (!target?.matches('[data-mbi-toc-heading]')) return;
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
+      const expected = Math.min(max, Math.max(0, scrollY + target.getBoundingClientRect().top - margin));
+      const saved = history.state?.mbiAnchor;
+      if (Math.abs(scrollY - expected) > 2) {
+        if (saved?.id !== target.id || Math.abs(scrollY - Math.min(saved.y, max)) > 2) return;
+        target.scrollIntoView({block:'start', behavior:'instant'});
       }
-    }), {once:true});
+      if (saved?.id !== target.id || saved.y !== scrollY) {
+        history.replaceState({...history.state, mbiAnchor:{id:target.id, y:scrollY}}, '');
+      }
+    });
   }
+  addEventListener('pageshow', restoreHeading);
   addEventListener('hashchange', revealFragment);
+  addEventListener('hashchange', restoreHeading);
   revealFragment();
 })();

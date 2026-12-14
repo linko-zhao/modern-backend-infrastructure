@@ -45,11 +45,11 @@ async function geometry(page) {
 
 async function checkDetails(page) {
   assert.equal(await page.locator(`${folds}[open]`).count(), 0);
-  const fold = page.locator(folds).first();
-  if (await fold.count()) {
-    await fold.locator('summary').press('Space');
+  for (const fold of await page.locator(folds).all()) {
+    if (!await fold.isVisible()) continue;
+    await fold.locator(':scope > summary').press('Space');
     assert(await fold.evaluate(el => el.open));
-    await fold.locator('summary').press('Enter');
+    await fold.locator(':scope > summary').press('Enter');
     assert(!await fold.evaluate(el => el.open));
   }
 }
@@ -78,6 +78,17 @@ try {
         await geometry(page);
       }
       await checkDetails(page);
+      const handout = page.locator('header a[href^="#"]').first();
+      if (await handout.count()) {
+        await handout.press('Enter');
+        await page.waitForFunction(() => document.activeElement.matches('[data-handout] > summary'));
+      }
+      const sub = page.locator('[data-mbi-toc-parent]').first();
+      if (await sub.count()) {
+        const anchor = await sub.getAttribute('id'), parent = await sub.getAttribute('data-mbi-toc-parent');
+        await page.goto(`${url}#${encodeURIComponent(anchor)}`);
+        await page.waitForFunction(id => document.querySelector('.lds-toc [aria-current="location"]')?.getAttribute('href') === `#${id}`, parent);
+      }
       const deep = page.locator(`${folds} h3[id]`).first();
       if (await deep.count()) {
         const id = await deep.getAttribute('id');
@@ -93,6 +104,7 @@ try {
         if (overflows) {
           await figure.press('ArrowRight');
           await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+          await figure.evaluate(el => { el.scrollLeft = 0; });
         }
       }
       const bench = page.locator('[data-mbi-workbench]').first();
@@ -112,8 +124,16 @@ try {
         await prediction.selectOption({index:1});
         await play.press('Enter');
         await bench.locator('[data-mbi-result]').waitFor({state:'visible'});
-        if (flag === '--fixture') assert.match(await bench.locator('[data-mbi-result]').textContent(), /客户端状态不能代替订单表/);
+        if (flag === '--fixture') assert.match(await bench.locator('[data-mbi-diagnostic]').textContent(), /客户端状态不能代替订单表/);
         await reset.press('Enter');
+        if (flag === '--fixture') {
+          await bench.locator('[data-mbi-scenario]').selectOption('timeout-before-commit');
+          await next.press('Enter');
+          assert.match(await bench.locator('[data-mbi-diagnostic]').textContent(), /独立核对回滚和订单表/);
+          assert.equal(await prediction.inputValue(), '');
+          await reset.press('Enter');
+          assert.equal(await bench.locator('[data-mbi-scenario]').inputValue(), 'timeout-before-commit');
+        }
         await page.emulateMedia({reducedMotion:'reduce'});
         await page.waitForFunction(() => document.querySelector('[data-workbench-play]').disabled);
         await next.press('Enter');
@@ -167,7 +187,11 @@ try {
     const after = await page.evaluate(() => innerWidth);
     assert(Math.abs(before.width - after * 2) <= 2, `zoom should halve CSS width: ${before.width}/${after}`);
     await geometry(page);
-    await capture(page, 'markdown-zoom-200');
+    if (shots) {
+      const session = await context.newCDPSession(page);
+      const {data} = await session.send('Page.captureScreenshot', {captureBeyondViewport:false});
+      fs.writeFileSync(path.join(shots, 'markdown-zoom-200.png'), Buffer.from(data, 'base64'));
+    }
     done();
     console.log(`C07 actual Chromium 200% zoom PASS · ${before.width} → ${after} CSS px`);
   } finally { await context.close(); }

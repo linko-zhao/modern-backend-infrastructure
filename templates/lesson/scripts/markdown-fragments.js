@@ -12,6 +12,12 @@
       }
     }
     if (revealed) target.scrollIntoView({block:'start'});
+    const handout = target.closest('[data-handout]');
+    if (handout && target.tagName === 'H2') {
+      const summary = handout.querySelector(':scope > summary');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'center'});
+    }
   }
   addEventListener('hashchange', revealFragment);
   revealFragment();

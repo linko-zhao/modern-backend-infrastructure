@@ -5,13 +5,14 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {orderTopology} from '../templates/lesson/components/render.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = 'samples/markdown-contract';
 const source = `${fixture}/content.md`;
 
-const run = (cwd, output = 'previews/fixture.html', extra = []) => spawnSync(process.execPath, [
-  'scripts/build-lesson.mjs', '--source', source, '--output', output, ...extra
+const run = (cwd, output = 'previews/fixture.html', extra = [], input = source) => spawnSync(process.execPath, [
+  'scripts/build-lesson.mjs', '--source', input, '--output', output, ...extra
 ], {cwd, encoding:'utf8'});
 
 test('C01–C06: an isolated build preserves the source, and invalid inputs cannot replace its preview', async t => {
@@ -43,13 +44,13 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ['运行机制', '运行机制-1', '理解验收']);
     assert.match(html, /<h1 id="示例理解一次请求">示例：理解一次请求<\/h1>/);
     assert.match(html, /href="#状态_与边界"/);
-    assert.match(html, /<h3 id="状态_与边界">/);
+    assert.match(html, /<h3 id="状态_与边界" data-mbi-toc-parent="运行机制">/);
     assert.match(html, /<header[^>]*>[\s\S]*?href="#本课讲义"[\s\S]*?<\/header>/);
   });
   await t.test('C02/C03/C04: semantic content, four code roles, passive offline assets and folds', () => {
     assert.match(html, /<strong>执行<\/strong> 与 <code>确认<\/code>/);
     for (const tag of ['blockquote', 'ol', 'table']) assert.match(html, new RegExp(`<${tag}[ >]`));
-    assert.match(html, /<table class="lds-table"/);
+    assert.match(html, /<table class="lds-table" aria-label="状态_与边界 · 表格 1"/);
     assert.match(html, /  printf &#39;hello &lt;%s&gt;\\n&#39; &#39;world&#39;\n/);
     for (const role of ['command', 'signature', 'run-data', 'pseudocode']) assert.match(html, new RegExp(`data-code-kind="${role}"`));
     for (const marker of ['data-handout', 'data-review-answer', 'data-source', 'data-pseudocode']) {
@@ -61,17 +62,24 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     assert.match(html, /UNIQUE KEY uq_orders_request/);
     assert.doesNotMatch(html, /CONSTRAINT fk_outbox_order/);
     assert.match(html, /#L2-L10/);
+    assert.match(html, /固定源码摘录 · order-schema<\/summary>/);
+    assert.match(html, /已核查源码 \(source-confirmed\)/);
     assert.match(html, /data-mbi-workbench-config/);
     assert.match(html, /静态解释：提交后超时不回滚已完成的事务/);
   });
   const lock = 'vendor/lds/vendor-lock.json';
   const svg = `${fixture}/assets/flow.svg`;
   const sql = `${fixture}/assets/source.sql`;
+  const metadata = `${fixture}/lesson-source.json`;
+  const sourceIndex = `${fixture}/sources.json`;
   for (const [name, file, changed, message] of [
     ['unknown top-level field', render, bind(x => { x.preview = true; }), /render\.json/],
-    ['unknown binding field', render, bind(x => { x.bindings[0].open = true; }), /render\.json/],
+    ['unknown binding field', render, bind(x => { x.bindings[0].open = true; }), /render\.json: bindings\[0\] \(#本课讲义\): unknown field open/],
     ['unknown kind', render, bind(x => { x.bindings[0].kind = 'notes'; }), /binding/],
     ['missing resource', render, bindings.replace('assets/source.sql', 'assets/not-there.sql'), /not-there/],
+    ['unknown MBI extension field', metadata, read(metadata).replace('"knowledge_nodes":', '"unrecognized":true,"knowledge_nodes":'), /invalid MBI extension/],
+    ['duplicate MBI evidence levels', metadata, read(metadata).replace('"evidence_levels":["L1"]', '"evidence_levels":["L1","L1"]'), /invalid MBI extension/],
+    ['missing source retrieval date', sourceIndex, read(sourceIndex).replace(/"retrieved_at":"[^"]+",/, ''), /source\.retrieved_at/],
     ['undeclared resource', source, text + '\n[复核文件](review.md)\n', /review\.md/],
     ['unsafe path', source, text + '\n[越界](../../design.md)\n', /design\.md/],
     ['absolute path', source, text + '\n[绝对路径](/etc/passwd)\n', /passwd/],
@@ -127,5 +135,50 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
   await t.test('C06: repeat build is byte-identical', () => {
     build();
     assert.equal(read('previews/fixture.html'), html);
+  });
+  await t.test('C01/C02: a preview with no bindings uses the default Figure and preserves valid anchors', () => {
+    fs.unlinkSync(path.join(dir, render));
+    write(source, text + '\n## mbi-content\n\n原始作者标题。\n');
+    build();
+    const plain = read('previews/fixture.html');
+    assert.match(plain, /<h2 id="mbi-content" data-mbi-toc-heading>/);
+    assert.match(plain, /<figure class="lds-figure">/);
+    assert.match(plain, /download="scenario\.json"/);
+    assert.doesNotMatch(plain, /data-mbi-workbench-config/);
+    write(source, text);
+    write(render, bindings);
+  });
+  await t.test('C08 static gates: a course needs matching H2 metadata, visible topology and concealed answers', () => {
+    const lesson = 'content/32C';
+    const body = `${lesson}/content.md`, generated = 'previews/course.html';
+    fs.cpSync(path.join(dir, fixture), path.join(dir, lesson), {recursive:true});
+    const sections = JSON.parse(read(metadata));
+    for (const resource of sections.resources) resource.path = resource.path.replace(fixture, lesson);
+    sections.sections.unshift({id:'position',heading:'系统定位',kind:'orientation'});
+    sections.sections.splice(2,0,{id:'evidence',heading:'工程证据',kind:'evidence'});
+    write(body, text.replace('## 运行机制', '## 系统定位\n\n合成订单场景。\n\n## 运行机制')
+      .replace('以下约束', '## 工程证据\n\n以下约束'));
+    const metaFile = `${lesson}/lesson-source.json`;
+    write(metaFile, JSON.stringify(sections));
+    const course = () => run(dir, generated, [], body);
+    assert.match(course().stderr, /Course requires unified order topology/);
+    sections.resources[0].id = 'order-topology';
+    write(metaFile, JSON.stringify(sections));
+    assert.match(course().stderr, /order topology missing/);
+    const nodes = orderTopology.nodes.map(n => `<g id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="52" fill="#eee"/><text x="${n.x+5}" y="${n.y+28}">${n.name}</text></g>`);
+    const edges = orderTopology.edges.map(e => `<path id="${e.id}" d="${e.d}" fill="none" stroke="#777"/>`);
+    write(`${lesson}/assets/flow.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 292">${edges.join('')}${nodes.join('')}</svg>`);
+    const result = course();
+    assert.equal(result.status, 0, result.stderr);
+    const accepted = read(generated);
+    const bad = bind(x => { x.bindings = x.bindings.filter(b => b.kind !== 'answers'); });
+    write(`${lesson}/render.json`, bad);
+    assert.match(course().stderr, /independent handout and hidden answers/);
+    assert.equal(read(generated), accepted);
+    write(`${lesson}/render.json`, bindings);
+    sections.sections[0].heading = '别的章节';
+    write(metaFile, JSON.stringify(sections));
+    assert.match(course().stderr, /H2 headings must match/);
+    assert.equal(read(generated), accepted);
   });
 });

@@ -18,6 +18,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROLES = {'guide', 'system', 'mechanism', 'experiment', 'implementation', 'verification', 'review'}
+COURSE_KINDS = {'orientation', 'mechanism', 'experiment', 'evidence', 'acceptance'}
+LDS_CONTROLS = ('previous', 'next', 'play', 'reset', 'status', 'step', 'explanation', 'feedback', 'predictions')
 MARKDOWN = 'mbi-markdown-lds-v1'
 DOWNLOAD = re.compile(
     r'data:(?:text/plain|application/(?:json|pdf|octet-stream)|image/(?:png|jpeg|gif|webp|svg\+xml))'
@@ -86,18 +88,24 @@ class Lesson(HTMLParser):
         self.check(tag not in FORBIDDEN or workbench_form, 'Disallowed element: ' + tag)
         self.check(not any(k.startswith('on') for k in a), 'Inline event handler not allowed')
         if markdown:
+            if tag == 'main' and 'data-mbi-course' in a:
+                self.counts['course-preview'] += 1
             classes = (a.get('class') or '').split()
             for marker in ('lds-page-shell', 'lds-page-content', 'lds-toc'):
                 if marker in classes:
                     self.counts[marker] += 1
             if tag == 'h2' and 'data-mbi-toc-heading' in a:
                 self.primary_sections.append(a.get('id'))
+                if 'data-mbi-section-kind' in a:
+                    self.roles.add(a['data-mbi-section-kind'])
             if 'data-mbi-workbench' in a:
                 self.workbenches.append(a.get('id'))
                 self.check(bool(a.get('id')), 'Workbench ID missing')
-            for control in ('previous', 'next', 'play', 'reset', 'status', 'step', 'explanation', 'feedback', 'predictions'):
+            for control in LDS_CONTROLS:
                 if 'data-workbench-' + control in a:
                     self.counts['lds-workbench:' + control] += 1
+            if 'data-mbi-toc-parent' in a:
+                self.refs.append('#'+a['data-mbi-toc-parent'])
         if 'id' in a:
             self.ids[a['id']] += 1
             self.check(bool(a['id']), 'Empty id')
@@ -190,6 +198,7 @@ class Lesson(HTMLParser):
                 self.counts['advanced-details'] += 1
                 self.check('open' not in a and 'hidden' in a, 'Advanced controls must default hidden and closed')
         if 'data-system-map' in a:
+            self.check(not markdown or not self.details_depth, 'Unified system map must be in visible reading')
             self.counts['system-map'] += 1
         if 'data-workbench' in a:
             self.workbenches.append(a.get('id'))
@@ -243,6 +252,10 @@ class Lesson(HTMLParser):
         if markdown:
             for marker in ('lds-page-shell', 'lds-page-content', 'lds-toc'):
                 self.check(self.counts[marker] == 1, 'Expected one '+marker)
+            if self.counts['course-preview']:
+                self.check(COURSE_KINDS <= self.roles, 'Course section coverage incomplete: '+str(COURSE_KINDS-self.roles))
+                self.check(self.handout and self.counts['review-answer'] >= 1, 'Course requires independent handout and hidden answers')
+                self.check(self.counts['system-map'] >= 1, 'Course requires unified order topology')
         else:
             self.check(self.roles == ROLES, 'Semantic role coverage incomplete: '+str(ROLES-self.roles))
             self.check(self.handout and self.counts['review-answer'] >= 1, 'Handout and hidden review answers required')
@@ -260,7 +273,7 @@ class Lesson(HTMLParser):
         self.check({c.get('key') for c in self.configs} == set(self.workbenches), 'Workbench config keys mismatch')
         all_css = '\n'.join(self.css)
         if markdown:
-            for control in ('previous', 'next', 'play', 'reset', 'status', 'step', 'explanation', 'feedback', 'predictions'):
+            for control in LDS_CONTROLS:
                 self.check(self.counts['lds-workbench:'+control] == len(self.workbenches), 'Missing/extra LDS Workbench '+control)
             vendor = root/'vendor'/'lds'
             lock = json.loads((vendor/'vendor-lock.json').read_text(encoding='utf8'))

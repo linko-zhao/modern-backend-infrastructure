@@ -8,7 +8,7 @@
 | --- | --- |
 | `content.md` | UTF-8 正文、章节、问题、静态实验解释、讲义、答案和可查证链接 |
 | `lesson-source.json` | Source v1：`schema_version: "1.0"`，`project: "modern-backend-infrastructure"`，匹配的课号/课型、标题、目标、前置、章节索引、资源、验收、内容状态和 [MBI 扩展](../extensions/mbi.schema.json)；`body` 为 `content.md`、`sources` 为 `sources.json` |
-| `sources.json` | `schema_version: "1.0"` 和 `sources`；每条有唯一 ID、标题、HTTP(S) URL、仓库、固定 Git revision、源路径、读取日期和核查状态。技术主张与证据的对应关系由作者和审阅者核对 |
+| `sources.json` | `schema_version: "1.0"` 和 `sources`；每条有唯一 ID、标题、HTTP(S) URL、仓库、固定版本或提交、源路径、读取日期（`YYYY-MM-DD`）和核查状态。技术主张与证据的对应关系由作者和审阅者核对 |
 | `review.md` | 实际阅读、来源、工程验证和未执行项；与内容状态独立，不因构建通过而自动批准 |
 | `render.json`、已声明附件 | 前者只绑定表现；后者提供图、数据或固定源码，教学所需的理解不依赖打开附件 |
 
@@ -16,7 +16,7 @@
 
 使用 CommonMark + GFM 表格，不识别 front matter、MDX、自定义容器或其他 GFM 扩展。禁止原始 HTML。普通正文、强调、列表、引用和行内代码使用语义 HTML。H1 与元数据标题一致；H2–H4 不能跳级，标题只含文本、强调、粗体、行内代码。一级目录只收录普通 H2，顺序同正文。子标题保留深链，不单独入目录。
 
-标题锚点按显示文本计算：只保留 Unicode 字母、数字、下划线、ASCII 连字符和空格；剪掉首尾空格，转小写，每个空格转一个 `-`。相同基名首次不加后缀，之后加 `-1`、`-2` 等。空锚点、最终冲突、`mbi-` 前缀（内部 ID）阻断。例如 `## ？！` 不产生有效锚点；`## **订单** A  B` 的 ID 为 `订单-a--b`。正文可用 `#原始锚点` 或编码后的等价 URL 片段。以 CLI 与浏览器生成结果核对链接，不使用另一个锚点算法。
+标题锚点按显示文本计算：只保留 Unicode 字母、数字、下划线、ASCII 连字符和空格；剪掉首尾空格，转小写，每个空格转一个 `-`。相同基名首次不加后缀，之后加 `-1`、`-2` 等。空锚点和最终冲突阻断。例如 `## ？！` 不产生有效锚点；`## **订单** A  B` 的 ID 为 `订单-a--b`。正文可用 `#原始锚点` 或编码后的等价 URL 片段。以 CLI 与浏览器生成结果核对链接，不使用另一个锚点算法。
 
 | 输入 | 读者看到的结果 |
 | --- | --- |
@@ -42,17 +42,18 @@
 ## MBI 领域适配与附件
 
 - `resources` 中的 `path` 是仓库相对路径，`source_ids` 指向 `sources.json`；正文链接相对 `content.md`。只能使用声明的候选目录和 `labs/` 之内的实际文件。拒绝绝对路径、缺失文件、越界和符号链接逃逸。外链不抓取，禁止远程图片、协议相对 URL、危险 scheme。
+- `content/<课号>/` 使用专业静态闸门：`sections` 逐项匹配正文 H2 的显示文字和顺序，普通可见章节覆盖 `orientation`、`mechanism`、`evidence`、`experiment`、`acceptance`，验收引用 `acceptance` 章节。必须有独立讲义、折叠答案，以及可见的统一订单图：将 SVG 登记为 `id: "order-topology", kind: "asset"`，包含[统一节点和路径 ID](../templates/lesson/README.md)，通过独立图片引用。静态闸门核对结构与 ID，不判定技术主张、图中推断、阅读效果或真实运行结果；这些仍按 T01–T14 核对。
 - SVG 仅接受无主动内容的允许列表，禁止脚本、样式、事件、外部引用和 XML 外部实体；位图接受 PNG、JPEG、GIF、WebP 并检查文件签名。普通附件可下载内嵌的文本（包括 Markdown 和 SQL）、JSON、CSV、日志、PDF、ZIP 或已验证图片，不在页面执行附件。
 - `source` 的声明资源关联唯一 `source-confirmed` 来源，URL 为 `<repository>/blob/<完整 commit>/<path>#L起[-L止]`（40 位 SHA-1 或 64 位 SHA-256）。附件保存该版本的完整原文件；Builder 使用本地 Git 原件核对，找不到对象时只接受经过来源复核、记录了原件 `sha256` 的附件。对不上固定原件或行范围即失败。摘要只证明字节匹配，不代替来源核查。源码窗口从完整原件按行截取，正文只需链接一次。
 - `mbi.order-replay` 只消费 `kind: "experiment"`、`run_level: "L1"` 的已声明 JSON，不执行附件代码。JSON 含 `prediction: {question,options:["…"]}` 和有序 `scenarios: [{id,label,steps:[…]}]`。每场景至少两步，步骤需有 `status`（`initial`、`running`、`paused`、`wait`、`success`、`error`、`empty`、`changed`、`unknown`）和 `explanation`。可加 `metrics: [{label,value,unit}]`（值为有限数字、字符串或表示未记录的 `null`）、`diagnostic`、订单拓扑 `nodes` / `edges`（[统一节点和路径 ID](../templates/lesson/README.md)）。场景切换和复位清预测、停播放、回初态；复位保留场景。减少动效时仍可手动步进。无 JS 可查看静态轨迹。L2 历史真实证据和 L3 完整工程复现由作者以来源、运行状态和原件分别说明，不作为此 Adapter 的 L1 快照。
 
 ## 构建与校验
 
-需要 Node.js 22+、Python 3.9+、`unzip`；`npm ci` 按锁安装 Markdown 解析器和 XML 校验器。安装后从仓库根目录执行：
+需要 Node.js 22+、Python 3.9+、Git 和 `unzip`；`npm ci` 按锁安装 Markdown 解析器和 XML 校验器。以下命令用合成夹具演示；构建自己的课件时将 `--source` 换成候选目录的 `content.md`，`--output` 换成获授权的预览文件：
 
 ```sh
-node scripts/build-lesson.mjs --source content/<课号>/content.md --output previews/<课号>.html
-python3 scripts/validate-lesson.py previews/<课号>.html
+node scripts/build-lesson.mjs --source samples/markdown-contract/content.md --output previews/markdown-contract.html
+python3 scripts/validate-lesson.py previews/markdown-contract.html
 ```
 
 [锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定，依照[该版本 LDS 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.1.0/docs/integration.md)先校验，再解压到每次构建专用目录。运行时不读相邻文件，不走 CDN。Unicode 目录片段在固定 Shell 接入处解码；项目脚本只揭示折叠和呈现订单诊断，不运行旧目录或旧工作台控制器。更新／回滚同时切换锁和 ZIP，再跑转换、视觉和模型回归；已生成的历史 HTML 不重建。

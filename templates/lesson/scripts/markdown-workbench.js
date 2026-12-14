@@ -8,7 +8,7 @@
     let final;
     const showPrediction = () => {
       result.hidden = !final || !prediction.value;
-      result.textContent = result.hidden ? '' : `你的预测：${prediction.value}。${final.diagnostic || '请对照当前证据解释预测与结果的差异。'}`;
+      result.textContent = result.hidden ? '' : `你的预测：${prediction.value}。请对照当前证据解释预测与结果的差异。`;
     };
     const current = () => config.scenarios.find(scenario => scenario.id === selector.value);
     const controller = window.LearningWorkbench.create(root, {
@@ -30,6 +30,11 @@
             list.append(label, value);
           }
           diagnostic.append(list);
+        }
+        if (snapshot.diagnostic) {
+          const note = document.createElement('p');
+          note.textContent = snapshot.diagnostic;
+          diagnostic.append(note);
         }
         final = state.index === current().steps.length - 1 ? snapshot : null;
         showPrediction();

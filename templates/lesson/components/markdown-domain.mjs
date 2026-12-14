@@ -19,7 +19,8 @@ const edges = new Map(orderTopology.edges.map(e => [e.id, `${nodes.get(e.from)} 
 const states = {initial:'初始', running:'执行中', paused:'已暂停', wait:'等待',
   success:'成功', error:'失败', empty:'空数据', changed:'参数变化', unknown:'未知'};
 
-function validateSvg(bytes, file) {
+function validateSvg(bytes, file, systemMap) {
+  const missing = systemMap && new Set([...nodes.keys(), ...edges.keys()]);
   const tags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs marker clipPath mask linearGradient radialGradient stop pattern use symbol'.split(' '));
   const attrs = new Set('xmlns xmlns:xlink viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity font-family font-size font-weight text-anchor dominant-baseline role aria-label aria-labelledby id class preserveAspectRatio marker-start marker-mid marker-end clip-path mask offset stop-color stop-opacity gradientUnits gradientTransform patternUnits patternTransform refX refY markerWidth markerHeight orient href xlink:href'.split(' '));
   const parser = new SaxesParser({xmlns:false});
@@ -29,6 +30,7 @@ function validateSvg(bytes, file) {
   parser.on('opentag', node => {
     if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = true; }
     if (!tags.has(node.name)) throw Error(`${file}: forbidden SVG element ${node.name}`);
+    if (missing && ['g', 'rect', 'path', 'line', 'polyline', 'polygon'].includes(node.name)) missing.delete(node.attributes.id);
     for (const [name, value] of Object.entries(node.attributes)) {
       if (name === 'xmlns' || name === 'xmlns:xlink') {
         if (value !== (name === 'xmlns' ? 'http://www.w3.org/2000/svg' : 'http://www.w3.org/1999/xlink')) throw Error(`${file}: invalid SVG namespace`);
@@ -41,6 +43,7 @@ function validateSvg(bytes, file) {
   });
   try { parser.write(utf8.decode(bytes)).close(); } catch (e) { throw Error(`${file}: invalid SVG: ${e.message}`); }
   if (!root) throw Error(`${file}: empty SVG`);
+  if (missing?.size) throw Error(`${file}: order topology missing ${[...missing].join(', ')}`);
 }
 
 export function readLesson(root, source) {
@@ -54,16 +57,29 @@ export function readLesson(root, source) {
   if (manifest.schema_version !== '1.0' || manifest.project !== 'modern-backend-infrastructure') throw Error(`${manifestPath}: invalid Source v1 identity`);
   for (const field of ['id','type','title','body','sources','status']) text(manifest[field], `${manifestPath}:${field}`);
   if (!/^(0[1-9]|[12][0-9]|3[0-2])[ABC]$/.test(manifest.id) || manifest.type !== manifest.id.slice(-1)) throw Error(`${manifestPath}: invalid lesson id/type`);
+  const course = inside(path.join(root, 'content'), source);
+  if (course && dir !== path.join(root, 'content', manifest.id)) throw Error(`${manifestPath}: course directory must match its ID`);
   if (!['draft','reviewed','content-ready'].includes(manifest.status)) throw Error(`${manifestPath}: unsupported status`);
   for (const field of ['objectives','prerequisites','sections','resources','acceptance']) list(manifest[field], `${manifestPath}:${field}`);
   if (!manifest.objectives.length || !manifest.sections.length) throw Error(`${manifestPath}: objectives and sections required`);
   manifest.objectives.forEach(v => text(v, 'objective'));
   manifest.prerequisites.forEach(v => text(v, 'prerequisite'));
-  const sectionIds = new Set();
-  for (const section of manifest.sections) { for (const k of ['id','heading','kind']) text(section[k], `section.${k}`); if (sectionIds.has(section.id)) throw Error(`duplicate section ${section.id}`); sectionIds.add(section.id); }
-  for (const id of manifest.acceptance) if (!sectionIds.has(id)) throw Error(`unknown acceptance section ${id}`);
+  const sections = new Map();
+  for (const section of manifest.sections) {
+    for (const k of ['id','heading','kind']) text(section[k], `${manifestPath}: section.${k}`);
+    if (sections.has(section.id)) throw Error(`${manifestPath}: duplicate section ${section.id}`);
+    sections.set(section.id, section);
+  }
+  for (const id of manifest.acceptance) if (!sections.has(id)) throw Error(`${manifestPath}: unknown acceptance section ${id}`);
+  if (course && !manifest.acceptance.some(id => sections.get(id).kind === 'acceptance')) throw Error(`${manifestPath}: declare an acceptance section`);
   const ext = manifest.extensions?.mbi;
-  if (!ext || !Array.isArray(ext.knowledge_nodes) || !ext.knowledge_nodes.length || ext.knowledge_nodes.some(v => !/^K\d{2}$/.test(v)) || !Array.isArray(ext.evidence_levels) || !ext.evidence_levels.length || ext.evidence_levels.some(v => !['L1','L2','L3'].includes(v))) throw Error(`${manifestPath}: invalid MBI extension`);
+  const requiredUnique = (values, valid) => Array.isArray(values) && values.length &&
+    new Set(values).size === values.length && values.every(valid);
+  if (!ext || Object.keys(ext).length !== 2 ||
+      !requiredUnique(ext.knowledge_nodes, v => typeof v === 'string' && /^K\d{2}$/.test(v)) ||
+      !requiredUnique(ext.evidence_levels, v => ['L1','L2','L3'].includes(v))) {
+    throw Error(`${manifestPath}: invalid MBI extension (knowledge_nodes and evidence_levels must be unique)`);
+  }
   function allowed(file, base = dir) {
     const real = fs.realpathSync(file);
     if (!inside(base, real) || !fs.statSync(real).isFile()) throw Error(`${file}: not a regular file within ${base}`);
@@ -84,9 +100,9 @@ export function readLesson(root, source) {
   if (sourceIndex.schema_version !== '1.0') throw Error(`${sourcePath}: invalid schema`);
   const sources = new Map();
   for (const entry of list(sourceIndex.sources, 'sources')) {
-    for (const k of ['id','title','url','repository','revision','path','verification']) text(entry[k], `source.${k}`);
+    for (const k of ['id','title','url','repository','revision','path','retrieved_at','verification']) text(entry[k], `${sourcePath}: source.${k}`);
     if (sources.has(entry.id) || !/^https?:\/\//.test(entry.url) || !/^https?:\/\//.test(entry.repository) ||
-        !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(entry.revision) || path.posix.isAbsolute(entry.path) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(entry.retrieved_at) || path.posix.isAbsolute(entry.path) ||
         entry.path.split('/').includes('..')) throw Error(`${sourcePath}: invalid source ${entry.id}`);
     sources.set(entry.id, entry);
   }
@@ -142,12 +158,15 @@ export function readLesson(root, source) {
       }
       const lines = /#L(\d+)(?:-L(\d+))?$/.exec(entry.url);
       const expected = `${entry.repository.replace(/\/$/, '')}/blob/${entry.revision}/${entry.path}`;
-      if (!lines || entry.url.slice(0, entry.url.indexOf('#')) !== expected || entry.verification !== 'source-confirmed') throw Error(`${entry.id}: source is not pinned and confirmed`);
+      if (!lines || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(entry.revision) ||
+          entry.url.slice(0, entry.url.indexOf('#')) !== expected || entry.verification !== 'source-confirmed') {
+        throw Error(`${entry.id}: source is not pinned and confirmed`);
+      }
       const start = Number(lines[1]), end = Number(lines[2] || lines[1]);
       const bytes = fs.readFileSync(file);
       let original;
       try {
-        original = execFileSync('git', ['--no-lazy-fetch', '-C', root, 'show', `${entry.revision}:${entry.path}`],
+        original = execFileSync('git', ['--no-lazy-fetch', '-C', root, 'cat-file', 'blob', `${entry.revision}:${entry.path}`],
           {stdio:['ignore','pipe','ignore'], maxBuffer:32 * 1024 * 1024});
       } catch {
         if (!/^[a-f\d]{64}$/i.test(entry.sha256 || '') || sha(bytes) !== entry.sha256.toLowerCase()) throw Error(`${entry.id}: pinned original unavailable or SHA-256 mismatch`);
@@ -156,8 +175,8 @@ export function readLesson(root, source) {
       if (!original.equals(bytes)) throw Error(`${entry.id}: local original differs from pinned source`);
       const content = utf8.decode(original).split(/\r?\n/);
       if (!Number.isSafeInteger(end) || start < 1 || end < start || end > content.length || end === content.length && content.at(-1) === '') throw Error(`${entry.id}: invalid source line range`);
-      return `<details class="lds-disclosure" data-source><summary>${esc(label)}</summary><div class="lds-disclosure-content">
-<p><a href="${esc(entry.url)}"${attrTitle}>${link}</a> · ${esc(entry.revision)} · ${esc(entry.path)}:${start}-${end}</p>
+      return `<details class="lds-disclosure" data-source><summary>${esc(label)} · ${esc(entry.id)}</summary><div class="lds-disclosure-content">
+<p><a href="${esc(entry.url)}"${attrTitle}>${link}</a> · 已核查源码 (${esc(entry.verification)}) · ${esc(entry.revision)} · ${esc(entry.path)}:${start}-${end}</p>
 <pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
 </div></details>`;
     }
@@ -171,11 +190,15 @@ export function readLesson(root, source) {
         : bytes.subarray(0, 4).toString('ascii') === 'RIFF' && bytes.subarray(8, 12).toString('ascii') === 'WEBP';
       if (!valid) throw Error(`${resource.href}: invalid raster image`);
     }
-    if (extension === '.svg') validateSvg(bytes, resource.href);
+    const systemMap = item.id === 'order-topology';
+    if (systemMap && (inline || item.kind !== 'asset' || extension !== '.svg' || !['image', 'wide-figure'].includes(kind))) {
+      throw Error(`${resource.href}: order-topology must be a standalone SVG asset`);
+    }
+    if (extension === '.svg') validateSvg(bytes, resource.href, systemMap);
     if (kind === 'workbench') {
       if (adapter !== 'mbi.order-replay') throw Error(`${resource.href}: unknown workbench adapter ${adapter}`);
       if (item.kind !== 'experiment' || item.run_level !== 'L1' || !ext.evidence_levels.includes('L1') || extension !== '.json') throw Error(`${resource.href}: workbench requires declared L1 experiment JSON`);
-      const config = json(resource.path);
+      const config = JSON.parse(utf8.decode(bytes));
       const {scenarios, prediction} = config;
       if (!Array.isArray(scenarios) || !scenarios.length || !Array.isArray(prediction?.options) || !prediction.options.length) throw Error(`${resource.href}: invalid workbench scenarios/prediction`);
       text(prediction.question, 'prediction question');
@@ -204,7 +227,7 @@ export function readLesson(root, source) {
         }
       }
       if (item.scenarios && JSON.stringify(item.scenarios) !== JSON.stringify([...seen])) throw Error(`${resource.href}: scenarios do not match the resource declaration`);
-      const key = `mbi-workbench-${index}`;
+      const key = `mbi:workbench-${index}`;
       const configJson = JSON.stringify({key, scenarios}).replace(/</g, '\\u003c');
       const staticSteps = scenarios.map(s => `<li><strong>${esc(s.label)}</strong><ol>${s.steps.map(step =>
         `<li>${states[step.status]}：${esc(step.explanation)}${step.topology ? `；${esc(step.topology)}` : ''}${step.metrics?.length ? `；${step.metrics.map(m => `${esc(m.label)}：${esc(m.value ?? '未记录')} ${esc(m.unit)}`).join('；')}` : ''}${step.diagnostic ? `；${esc(step.diagnostic)}` : ''}</li>`).join('')}</ol></li>`).join('');
@@ -230,14 +253,15 @@ ${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).jo
     const data = `data:${type};base64,${bytes.toString('base64')}${resource.fragment ? '#'+encodeURIComponent(resource.fragment) : ''}`;
     if (['image','inline-image','wide-figure'].includes(kind)) {
       if (!type.startsWith('image/')) throw Error(`${resource.href}: image required`);
-      const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}>`;
-      if (kind === 'inline-image' || inline) return img;
+      const sizing = inline ? ' style="max-inline-size:100%;block-size:auto"' : '';
+      const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}${sizing}>`;
+      if (inline) return img;
       const wide = kind === 'wide-figure';
-      const cue = `mbi-figure-${index}-scroll`;
-      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}">${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
+      const cue = `mbi:figure-${index}-scroll`;
+      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''}>${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
     }
     if (kind !== 'attachment') throw Error(`${resource.href}: unsupported binding ${kind}`);
     return `<a href="${data}" download="${esc(path.basename(resource.path))}"${attrTitle}>${link}</a>`;
   }
-  return {meta:manifest,text:readText(source),manifest:bindings,resolve,renderResource};
+  return {meta:manifest,course,text:readText(source),manifest:bindings,resolve,renderResource};
 }

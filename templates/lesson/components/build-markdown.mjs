@@ -9,6 +9,7 @@ import {readLesson} from './markdown-domain.mjs';
 
 const CSS = ['styles/tokens.css', 'styles/foundations.css', 'styles/layout.css', 'styles/controls.css',
   'styles/components.css', 'diagrams/figure.css', 'learning/learning.css'];
+const WORKBENCH = ['workbench/workbench.css', 'runtime/controls.js', 'workbench/workbench.js'];
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 function withVendor(root, render) {
@@ -20,7 +21,7 @@ function withVendor(root, render) {
   execFileSync(process.execPath, [path.join(root, 'scripts/vendor/verify-vendor.mjs'), lock, archive]);
   const directory = fs.mkdtempSync(path.join(tmpdir(), 'mbi-lds-'));
   try {
-    execFileSync('unzip', ['-q', archive, '-d', directory]);
+    execFileSync('unzip', ['-q', archive, ...CSS, 'runtime/page-shell.js', ...WORKBENCH, '-d', directory]);
     return render(file => fs.readFileSync(path.join(directory, file), 'utf8'));
   } finally {
     fs.rmSync(directory, {recursive:true, force:true});
@@ -34,6 +35,12 @@ function unicodeShell(runtime) {
     assert(runtime.includes(needle), 'Review the fragment adapter for this LDS upgrade');
     runtime = runtime.replace(needle, `mbiFragment(${hash})`);
   }
+  const entry = 'entries.find(({ target }) => target.id === mbiFragment(location.hash))?.target';
+  const current = 'setCurrent(current.id)';
+  assert(runtime.includes(entry) && runtime.includes(current), 'Review the child heading adapter for this LDS upgrade');
+  runtime = runtime
+    .replace(entry, `${entry} || document.getElementById(mbiFragment(location.hash))?.closest('[data-mbi-toc-parent]')`)
+    .replace(current, 'setCurrent(current.dataset.mbiTocParent || current.id)');
   return runtime.replace('(() => {', `(() => {
   function mbiFragment(hash) {
     try { return decodeURIComponent(hash.slice(1)); } catch { return ''; }
@@ -42,8 +49,10 @@ function unicodeShell(runtime) {
 
 export function buildMarkdown(root, source) {
   return withVendor(root, asset => {
-    const {meta, text, manifest, resolve, renderResource} = readLesson(root, source);
-    const {title, toc, handouts, html} = renderMarkdown(text, {filename:source, manifest, resolve, renderResource});
+    const {meta, course, text, manifest, resolve, renderResource} = readLesson(root, source);
+    const {title, toc, handouts, html} = renderMarkdown(text, {
+      filename:source, manifest, resolve, renderResource, courseSections:course ? meta.sections : undefined
+    });
     assert(title === meta.title, `${source}: H1 must match lesson-source.json title`);
     const template = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
     const workbench = html.includes(' data-mbi-workbench');
@@ -62,7 +71,7 @@ export function buildMarkdown(root, source) {
 <style>${css}</style>
 </head>
 <body>
-<a class="lds-skip-link" href="#mbi-content">跳到正文</a>
+<a class="lds-skip-link" href="#mbi:content">跳到正文</a>
 <header class="lds-page-header"><div class="lds-header-inner">
 <span>${esc(meta.id)} · 预览（未发布）</span>${handouts.map(anchor).join(' ')}
 </div></header>
@@ -70,7 +79,7 @@ export function buildMarkdown(root, source) {
 <details class="lds-toc"><summary>目录</summary><nav data-lesson-toc aria-label="目录"><ul>
 ${toc.map(heading => `<li>${anchor(heading)}</li>`).join('\n')}
 </ul></nav></details>
-<main id="mbi-content" class="lds-page-content" tabindex="-1">
+<main id="mbi:content" class="lds-page-content" tabindex="-1"${course ? ' data-mbi-course' : ''}>
 ${html}
 </main>
 </div>

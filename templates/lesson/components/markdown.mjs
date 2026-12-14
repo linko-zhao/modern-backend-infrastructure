@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import path from 'node:path';
 import {esc} from './render.mjs';
 
 const roles = new Set(['command', 'signature', 'run-data', 'pseudocode']);
@@ -6,7 +7,7 @@ const kinds = new Set(['handout', 'answers', 'source', 'wide-figure', 'workbench
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const hasHtml = token => ['html_block', 'html_inline'].includes(token.type) || token.children?.some(hasHtml);
 
-export function renderMarkdown(text, {filename, manifest, resolve, renderResource}) {
+export function renderMarkdown(text, {filename, manifest, resolve, renderResource, courseSections}) {
   const fail = (message, token) => { throw new Error(`${filename}${token?.map ? `:${token.map[0] + 1}` : ''}: ${message}`); };
   const md = new MarkdownIt('commonmark', {html: true}).enable('table');
   // Do not let markdown-it turn dangerous destinations into apparently harmless text.
@@ -23,12 +24,12 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     if (token.level !== 0 || level > 4 || level > previous + 1 || (level === 1 && ++h1 > 1) || (!h1 && level !== 1)) fail('invalid heading hierarchy', token);
     if (inline.children.some(t => !['text', 'code_inline', 'em_open', 'em_close', 'strong_open', 'strong_close'].includes(t.type))) fail('heading must contain only text, emphasis, or code', token);
     const title = plain(inline.children);
-    // Python's \w in MAR includes all Unicode alphanumerics, not combining marks.
+    // Keep Unicode letters and numbers, but not combining marks.
     const base = title.replace(/[^\p{L}\p{N}_\- ]/gu, '').trim().toLowerCase().replace(/ /g, '-');
     const count = counts.get(base) || 0;
     counts.set(base, count + 1);
     const id = base + (count ? `-${count}` : '');
-    if (!base || id.startsWith('mbi-') || ids.has(id)) fail(`empty, reserved, or conflicting heading anchor: ${id}`, token);
+    if (!base || ids.has(id)) fail(`empty or conflicting heading anchor: ${id}`, token);
     ids.add(id);
     const heading = {id, title, level};
     headings.push(heading);
@@ -36,6 +37,13 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     previous = level;
   }
   if (h1 !== 1) fail('exactly one H1 is required');
+  if (courseSections) {
+    const h2 = headings.filter(h => h.level === 2);
+    if (h2.length !== courseSections.length || h2.some((h, i) => h.title !== courseSections[i].heading)) {
+      fail('H2 headings must match lesson-source.json sections in order');
+    }
+    for (let i = 0; i < h2.length; i++) h2[i].kind = courseSections[i].kind;
+  }
 
   const destination = (raw, token) => {
     if (!raw || /[\u0000-\u0020\u007f]/.test(raw)) fail(`invalid destination: ${raw}`, token);
@@ -55,20 +63,33 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
   };
   const bindings = new Map(), sections = new Map();
   if (manifest !== undefined) {
-    if (!object(manifest) || Object.keys(manifest).some(k => !['contract', 'bindings'].includes(k)) || manifest.contract !== '1.0' || !Array.isArray(manifest.bindings)) fail('invalid render.json contract');
-    for (const binding of manifest.bindings) {
-      if (!object(binding) || !kinds.has(binding.kind) || typeof binding.target !== 'string' || !binding.target || Object.keys(binding).some(k => !['target', 'kind', ...(binding.kind === 'workbench' ? ['adapter'] : [])].includes(k)) || (binding.kind === 'workbench' && (typeof binding.adapter !== 'string' || !binding.adapter.trim()))) fail('invalid render.json binding');
+    const renderPath = path.join(path.dirname(filename), 'render.json');
+    if (!object(manifest) || Object.keys(manifest).some(k => !['contract', 'bindings'].includes(k)) || manifest.contract !== '1.0' || !Array.isArray(manifest.bindings)) {
+      throw new Error(`${renderPath}: expected only contract "1.0" and a bindings array`);
+    }
+    for (const [index, binding] of manifest.bindings.entries()) {
+      const at = `${renderPath}: bindings[${index}]`;
+      if (!object(binding) || typeof binding.target !== 'string' || !binding.target) throw new Error(`${at}: missing target`);
+      const bindingError = reason => { throw new Error(`${at} (${binding.target}): ${reason}`); };
+      if (!kinds.has(binding.kind)) bindingError(`unknown kind ${binding.kind}`);
+      const extra = Object.keys(binding).find(k => !['target', 'kind'].includes(k) && !(k === 'adapter' && binding.kind === 'workbench'));
+      if (extra) bindingError(`unknown field ${extra}`);
+      if (binding.kind === 'workbench' && (typeof binding.adapter !== 'string' || !binding.adapter.trim())) bindingError('missing adapter');
+      const selected = () => {
+        try { return destination(binding.target); }
+        catch (error) { bindingError(error.message); }
+      };
       if (binding.kind === 'handout' || binding.kind === 'answers') {
-        if (!binding.target.startsWith('#')) fail(`section binding needs an H2: ${binding.target}`);
-        const resource = destination(binding.target);
-        if (binding.target !== resource.key) fail(`section binding uses the decoded H2 anchor: ${binding.target}`);
-        if (headings.find(h => h.id === resource.key.slice(1))?.level !== 2 || sections.has(resource.key)) fail(`invalid or duplicate section binding: ${binding.target}`);
+        if (!binding.target.startsWith('#')) bindingError('section binding needs an H2');
+        const resource = selected();
+        if (binding.target !== resource.key) bindingError('use the decoded H2 anchor');
+        if (headings.find(h => h.id === resource.key.slice(1))?.level !== 2 || sections.has(resource.key)) bindingError('invalid or duplicate H2');
         sections.set(resource.key, binding);
       } else {
-        if (binding.target.startsWith('#')) fail(`resource binding needs a resource: ${binding.target}`);
-        const resource = destination(binding.target);
-        if (bindings.has(resource.key)) fail(`duplicate binding: ${binding.target}`);
-        bindings.set(resource.key, {...binding, occurrences: []});
+        if (binding.target.startsWith('#')) bindingError('resource binding needs a resource');
+        const resource = selected();
+        if (bindings.has(resource.key)) bindingError('duplicate binding');
+        bindings.set(resource.key, {...binding, at, occurrences: []});
       }
     }
   }
@@ -94,7 +115,7 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
       if (child.type === 'image' && resource.kind !== 'local') fail(`image must be local: ${raw}`, token);
       let end = j;
       if (child.type === 'link_open') {
-        end = children.findIndex((part, at) => at > j && part.type === 'link_close');
+        while (children[++end].type !== 'link_close') {}
       }
       if (resource.kind !== 'local' && child.type === 'link_open') {
         child.attrSet('href', resource.href);
@@ -107,9 +128,9 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     }
   }
   for (const binding of bindings.values()) {
-    if (binding.occurrences.length !== 1 || !binding.occurrences[0].standalone) fail(`binding must select exactly one standalone resource: ${binding.target}`);
+    if (binding.occurrences.length !== 1 || !binding.occurrences[0].standalone) throw new Error(`${binding.at}: binding must select exactly one standalone resource: ${binding.target}`);
     const occurrence = binding.occurrences[0];
-    if (binding.kind === 'wide-figure' ? !occurrence.image || occurrence.resource.kind !== 'local' : occurrence.image || (binding.kind === 'workbench' && occurrence.resource.kind !== 'local')) fail(`wrong resource type for ${binding.kind}: ${binding.target}`);
+    if (binding.kind === 'wide-figure' ? !occurrence.image || occurrence.resource.kind !== 'local' : occurrence.image || (binding.kind === 'workbench' && occurrence.resource.kind !== 'local')) throw new Error(`${binding.at}: wrong resource type for ${binding.kind}: ${binding.target}`);
     occurrence.binding = binding;
   }
   const renderInline = children => md.renderer.renderInline(children, md.options, {});
@@ -139,10 +160,11 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     return html;
   };
   md.renderer.rules.fence = (tokens, i) => { const t = tokens[i], {language, role} = t.meta; const pre = `<pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(language)} ${esc(role)}" data-code-kind="${role}"><code class="language-${esc(language)}">${esc(t.content)}</code></pre>`; return role === 'pseudocode' ? `<details class="lds-disclosure" data-pseudocode><summary>教学伪代码</summary><div class="lds-disclosure-content">${pre}</div></details>\n` : pre + '\n'; };
-  let tableCount = 0;
+  let tableCount = 0, contextTitle = headings[0].title;
   md.renderer.rules.table_open = () => {
-    const cue = `mbi-table-${++tableCount}-scroll`;
-    return `<p class="lds-scroll-cue" id="${cue}">表格较宽时，可横向滚动查看。</p><div class="lds-table-scroll lds-local-scroll" role="region" aria-label="表格" aria-describedby="${cue}" tabindex="0"><table class="lds-table">\n`;
+    const cue = `mbi:table-${++tableCount}-scroll`;
+    const label = `${esc(contextTitle)} · 表格 ${tableCount}`;
+    return `<p class="lds-scroll-cue" id="${cue}">表格较宽时，可横向滚动查看。</p><div class="lds-table-scroll lds-local-scroll" role="region" aria-label="${label}" aria-describedby="${cue}" tabindex="0"><table class="lds-table" aria-label="${label}">\n`;
   };
   md.renderer.rules.th_open = (tokens, i, options, env, self) => {
     tokens[i].attrSet('scope', 'col');
@@ -151,14 +173,16 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
   md.renderer.rules.table_close = () => '</table></div>\n';
 
   const toc = [], handouts = [];
-  let output = '', reading = '', special = null;
+  let output = '', reading = '', special = null, primary;
   const flush = () => { if (reading) { output += `<section class="lds-reading">${reading}</section>\n`; reading = ''; } };
   const closeSpecial = () => { if (special) { reading += `</div></details>${special.kind === 'handout' ? '</article>' : ''}`; special = null; } };
   for (let i = 0; i < tokens.length;) {
     const token = tokens[i], heading = headingTokens.get(i);
     if (heading) {
+      contextTitle = heading.title;
       if (heading.level === 2) {
         closeSpecial();
+        primary = undefined;
         const binding = sections.get(`#${heading.id}`);
         if (binding) {
           special = binding;
@@ -168,8 +192,11 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
           continue;
         }
         toc.push(heading);
+        primary = heading.id;
       }
-      reading += `<h${heading.level} id="${esc(heading.id)}"${heading.level === 2 ? ' data-mbi-toc-heading' : ''}>${renderInline(tokens[i + 1].children)}</h${heading.level}>\n`;
+      const tocAttr = heading.level === 2 ? ' data-mbi-toc-heading' : primary ? ` data-mbi-toc-parent="${esc(primary)}"` : '';
+      const kindAttr = heading.kind ? ` data-mbi-section-kind="${esc(heading.kind)}"` : '';
+      reading += `<h${heading.level} id="${esc(heading.id)}"${tocAttr}${kindAttr}>${renderInline(tokens[i + 1].children)}</h${heading.level}>\n`;
       i += 3;
       continue;
     }

@@ -3,6 +3,7 @@
 // Checks the documented palette, not actual DOM, opacity, focus geometry or WCAG conformance.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
 
 const fixed = {
   'bg-page': '#FAFAFA',
@@ -44,6 +45,12 @@ for (const [key, value] of Object.entries(fixed)) {
   assert.equal(tokens.get(key), value, 'Fixed token changed: --' + key);
 }
 console.log('Fixed tokens:', Object.keys(fixed).length, 'PASS');
+
+const {version} = JSON.parse(fs.readFileSync('vendor/lds/vendor-lock.json', 'utf8'));
+const lds = execFileSync('unzip', ['-p', `vendor/lds/learning-design-system-${version}.zip`, 'styles/tokens.css'], {encoding:'utf8'});
+const ldsTokens = new Map([...lds.matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm)].map(([,key,value]) => [key,value.trim()]));
+for (const [key, value] of Object.entries(fixed)) assert.equal(ldsTokens.get(key), value, 'LDS fixed token changed: --' + key);
+console.log('Pinned LDS fixed tokens:', Object.keys(fixed).length, 'PASS');
 
 function resolve(name, chain = []) {
   assert(!chain.includes(name), 'Circular alias: ' + [...chain, name].join(' -> '));

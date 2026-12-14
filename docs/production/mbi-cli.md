@@ -71,3 +71,5 @@ MBI_SCREENSHOT_DIR="$SHOTS" node scripts/smoke-markdown.mjs "$HTML"
 本仓适配器单元测试使用临时输入，执行 `python3 -B tests/test_course_domain.py -v`。它不构建真实课件，也不生成生产报告。
 
 在主控收取 S6 成功报告之前准备上述浏览器环境。主控、功能席与视觉席使用相同的显式路径。若使用已安装的 Chrome for Testing，直接把浏览器变量设为该可执行文件的绝对路径。后续状态核查、恢复和交付须保留相同环境，包括 `PLAYWRIGHT_BROWSERS_PATH` 是否设置。
+
+使用上述浏览器环境执行 `node tests/test_mbi_history.mjs --html "$TASK/page/preview.html"`。在三档宽度复查跨折叠的刷新、后退、前进和目录定位，并用普通历史往返后主动滚动的路径检查阅读位置恢复。它是本课形态下的补充回归，完整功能与视觉复验仍按 S7 执行。

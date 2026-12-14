@@ -185,7 +185,7 @@
   "acceptance": [
     "acceptance"
   ],
-  "status": "draft",
+  "status": "reviewed",
   "review": "review.md",
   "extensions": {
     "mbi": {

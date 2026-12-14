@@ -35,7 +35,7 @@
           ]
         },
         {
-          "status": "changed",
+          "status": "running",
           "explanation": "request_canceled → rollback_ok，attempt_end.result 为 rollback_ok。取消只唤醒等待。",
           "nodes": [
             "api"
@@ -70,7 +70,7 @@
           ]
         },
         {
-          "status": "changed",
+          "status": "running",
           "explanation": "回看入口超时前的 API 阶段：both_inserted → commit_called → commit_ok。",
           "nodes": [
             "api"

@@ -7,7 +7,9 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const sample=path.join(root,'samples/v2/week-02/02a.html');
+const archive=path.join(root,'archive/2026-12-14');
+const sample=path.join(archive,'samples/v2/week-02/02a.html');
+const archived01A=path.join(archive,'lessons/week-01/01a.html');
 const index=path.join(root,'index.html');
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.MBI_PLAYWRIGHT_MODULE||'playwright-core');
@@ -91,11 +93,12 @@ try{
     weeks:JSON.parse(document.querySelector('#course-catalog').textContent).flatMap(s=>s.weeks),
     progress:document.querySelector('progress').value,max:document.querySelector('progress').max,
     official:[...document.querySelectorAll('#catalog a.lesson')].map(a=>a.getAttribute('href')),
-    latest:document.querySelector('#latest-lesson a').getAttribute('href')
+    latest:document.querySelector('#latest-lesson a')?.getAttribute('href')??null
   }));
   assert.equal(data.progress,Object.keys(data.manifest).length);assert.equal(data.max,data.weeks.length*3);
   assert.deepEqual(data.official.sort(),Object.values(data.manifest).map(x=>x.path).sort());
-  assert.equal(data.latest,data.manifest[Object.keys(data.manifest).sort().at(-1)].path);
+  const publishedCodes=Object.keys(data.manifest).sort();
+  assert.equal(data.latest,publishedCodes.length?data.manifest[publishedCodes.at(-1)].path:null);
   const preview=page.locator('.sample-preview'),downloadLink=preview.locator('a[download]');
   await contrast('index preview','.sample-preview');
   await shot('index-desktop');
@@ -104,10 +107,11 @@ try{
   // file:// has no HTTP delivery: Chromium may navigate instead of emitting a
   // download event. The file already exists locally. Check the native anchor
   // against loopback HTTP (same-origin like Pages); keep the lesson test offline.
-  assert.equal(await downloadLink.getAttribute('download'),'02a-v2.html');
+  assert.equal(await downloadLink.getAttribute('download'),'02a-v2.1-archived.html');
   assert.equal(await downloadLink.evaluate(a=>a.href),pathToFileURL(sample).href);
+  const sampleUrl='/archive/2026-12-14/samples/v2/week-02/02a.html';
   const server=http.createServer((req,res)=>{
-    const f=req.url==='/'?index:req.url==='/samples/v2/week-02/02a.html'?sample:null;
+    const f=req.url==='/'?index:req.url===sampleUrl?sample:null;
     if(!f){res.writeHead(404);res.end();return;}
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(fs.readFileSync(f));
   });
@@ -120,10 +124,10 @@ try{
     const dl=httpPage.waitForEvent('download',{timeout:10000});
     await httpPage.locator('.sample-preview a[download]').click();
     const downloaded=await dl;
-    assert.equal(downloaded.suggestedFilename(),'02a-v2.html');
+    assert.equal(downloaded.suggestedFilename(),'02a-v2.1-archived.html');
     assert.deepEqual(fs.readFileSync(await downloaded.path()),fs.readFileSync(sample),'downloaded HTML equals sample');
   }finally{await httpContext.close();await new Promise(resolve=>server.close(resolve));}
-  await preview.locator('a:not([download])').click();
+  await preview.locator('a[href="archive/2026-12-14/samples/v2/week-02/02a.html"]:not([download])').click();
   await page.locator('html[data-lesson-ready=true]').waitFor();
   assert.equal(page.url(),pathToFileURL(sample).href);
   assert((await page.locator('.hero').innerText()).includes('非正式课件'));
@@ -209,6 +213,15 @@ try{
   await contrast('sample disclosures');
   await page.setViewportSize({width:390,height:844});await overflow('390px disclosures');
   await page.locator('h1').scrollIntoViewIfNeeded();await shot('sample-mobile-heading');
+  const legacy01A=path.join(root,'lessons/week-01/01a.html');
+  await page.goto(pathToFileURL(legacy01A).href);
+  await page.waitForURL(pathToFileURL(archived01A).href);
+  assert.deepEqual(await page.locator('h1').allTextContents(),['超时以后，订单到底成功了吗？']);
+  const legacySample=path.join(root,'samples/v2/week-02/02a.html');
+  await page.goto(pathToFileURL(legacySample).href);
+  await page.waitForURL(pathToFileURL(sample).href);
+  assert.deepEqual(await page.locator('h1').allTextContents(),['CPU 还没满，为什么 p99 先失控？']);
+  report.archive={formal01A:pathToFileURL(archived01A).href,sample:pathToFileURL(sample).href,legacyRedirects:2};
   assert.deepEqual(errors,[],'console/runtime errors');assert.deepEqual(network,[],'network requests');
   console.log('RELEASE BROWSER PASS (computed contrast checks, not full WCAG certification)',JSON.stringify(report));
   if(shotDir)fs.writeFileSync(path.join(shotDir,'release-check.json'),JSON.stringify(report,null,2)+'\n');

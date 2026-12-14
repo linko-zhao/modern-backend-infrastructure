@@ -77,4 +77,4 @@ Kubernetes 管理工作负载与服务发现。独立的应用实验 etcd 保存
 - 将阶段切成可暂停的四周单元，保留可继续接手的实验、证据和复习卡。
 - 保持分级实验环境，在已有可信预录证据时提供离线诊断路径，避免把学习时长消耗在准备整套集群；不以模拟代替实测。
 - 课程正式版以可独立自学的 HTML 教材逐课交付。核心机制与实现解剖为可见正文，交互用于理解和验证；默认收起的完整自然讲义有独立阅读入口，与图文/交互教学并列。具体七段教学结构、证据分层和质量验收统一见 [lesson-spec.md](lesson-spec.md)，首周现有方案为 V1 参考。
-- 阅读顺序可从 [课程路线](curriculum-roadmap.md) 进入，再查 [知识地图](knowledge-map.md)、[研究来源](research-sources.md)、[每日课规格](lesson-spec.md) 和 [首周样板](week-01-design.md)。
+- 阅读顺序可从 [课程路线](curriculum-roadmap.md) 进入，再查 [知识地图](knowledge-map.md)、[研究来源](research-sources.md)、[每日课规格](lesson-spec.md) 和 [首周样板](archive/2026-12-14/week-01-design.md)。

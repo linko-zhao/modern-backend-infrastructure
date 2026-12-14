@@ -8,24 +8,31 @@
 
 | 你想做什么 | 入口 |
 |---|---|
-| 查看已发布的每日课件与课程进度 | [课程目录（index.html）](index.html) |
+| 查看新一轮课程目录与发布进度 | [课程目录（index.html）](index.html)：**0/96**，首课为 **W01 · 01A** |
+| 查旧正式课、样板、Markdown 与验收原件 | [2026-12-14 历史归档](archive/2026-12-14/ARCHIVE.md) · [旧目录（当时 4/96）](archive/2026-12-14/index.html) |
 | 看 32 周安排，挑一个工程问题开始 | [课程路线](curriculum-roadmap.md) |
-| 看首周怎么学、怎么验证超时后的订单状态 | [第一周方案](week-01-design.md) |
+| 查旧首周方案与实验判据 | [归档的第一周设计](archive/2026-12-14/week-01-design.md) |
 | 理解实验系统、投入时间和结业目标 | [课程总规格](curriculum-spec.md) |
 | 找前置知识或复习旧机制 | [知识地图](knowledge-map.md) |
 | 核对项目版本、源码入口和一手资料 | [研究来源](research-sources.md) |
 
-## V2 样板预览（不计入正式进度）
+## 新一轮与历史课件
 
-- [02A · CPU 还没满，为什么 p99 先失控？（V2 独立 HTML）](samples/v2/week-02/02a.html) — [在线预览](https://linko-zhao.github.io/modern-backend-infrastructure/samples/v2/week-02/02a.html) · [在线目录与下载入口](https://linko-zhao.github.io/modern-backend-infrastructure/)。可下载该 HTML，离线直接阅读与操作。
-- [原 02A 正式课件](lessons/week-02/02a.html) 保持不变；不将样板当作新增正式课。
-- [V2 升级报告与验收记录](docs/v2/upgrade-report.md) — 教学、证据、页面、工程验证与后续迁移边界。
+当前课程从 **W01 · 01A** 重新开始，发布计数从零起步；新 01A 的内容与离线预览分别由 #22、#21 交付，当前没有已发布课件。
+
+旧 01A–01C、正式 02A、02A V2/V2.1、template-demo、02B Content Ready Markdown 和原 4/96 发布记录均已归档，不计入新进度。旧内容、依赖和原路径映射保存在同一基线快照中：
+
+- [旧正式 01A](archive/2026-12-14/lessons/week-01/01a.html)。
+- [02A V2.1 独立 HTML](archive/2026-12-14/samples/v2/week-02/02a.html)（历史非正式样板，可下载离线阅读）。
+- [02B Markdown 与复审](archive/2026-12-14/content/02B/content.md)（历史 Content Ready，未发布）。
+- [归档清单、固定 Git 引用、旧 URL 映射及 LDS 隔离验证记录](archive/2026-12-14/ARCHIVE.md)。
 
 ## 课程制作
 
 - [AGENT.md](AGENT.md) 说明仓库结构、任务入口、文件命名和 AI 维护流程。
-- [Markdown 制作与内容进度](content/STATUS.md) 说明仓库内选题、写作、本地核对和独立阅读复核；无需安装 Learning Toolkit。Markdown 源不计入正式发布进度。
+- [Markdown 制作与内容进度](content/STATUS.md) 是新一轮仓库内选题、写作、本地核对和独立阅读复核入口；无需安装 Learning Toolkit。
 - [lesson-spec.md](lesson-spec.md) 定义每课的内容、实验取证与质量验收。
 - [design.md](design.md) 定义独立 HTML 的版式、样式、交互和证据呈现。
+- [公共模板说明](templates/lesson/README.md) 说明现有 builder；`samples/v2/template-demo/` 是原位保留的合成回归夹具，不是当前课件，归档另存固定基线副本。
 
-课程设计和首周样板方案已入库。后续 HTML 页面按 `lessons/week-NN/` 组织，实验按 `labs/week-NN/` 组织。发布后的单课 HTML 可下载到本地浏览器离线阅读。
+新正式 HTML 按 `lessons/week-NN/` 组织，实验按 `labs/week-NN/` 组织；`labs/week-01/` 的统一订单实验原件继续供新 W01 使用。发布后的单课 HTML 可下载到本地浏览器离线阅读。

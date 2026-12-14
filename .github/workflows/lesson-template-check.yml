@@ -1,4 +1,4 @@
-name: V2 lesson template verification
+name: Lesson template and archive verification
 
 on:
   workflow_dispatch:
@@ -6,22 +6,13 @@ on:
     branches: [main]
     paths:
       - 'templates/lesson/**'
-      - 'scripts/build-lesson.mjs'
-      - 'scripts/validate-lesson.py'
-      - 'scripts/test-template.mjs'
-      - 'scripts/test-02a.mjs'
-      - 'scripts/smoke-lesson.mjs'
-      - 'scripts/smoke-navigation.mjs'
-      - 'scripts/smoke-reading-layout.mjs'
-      - 'scripts/smoke-v2-release.mjs'
-      - 'scripts/test-release-index.py'
+      - 'scripts/**'
       - 'index.html'
       - 'README.md'
-      - 'samples/v2/template-demo/**'
-      - 'samples/v2/week-02/**'
-      - 'docs/v2/02a/**'
+      - 'samples/**'
+      - 'lessons/**'
+      - 'archive/**'
       - 'design.md'
-      - 'docs/v2/audit/verify-design-tokens.cjs'
       - '.github/workflows/lesson-template-check.yml'
 
 permissions:
@@ -52,29 +43,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Static checks, deterministic build and model regressions
+      - name: Current static checks and archived regressions
         run: |
-          node docs/v2/audit/verify-design-tokens.cjs
-          node docs/v2/audit/verify-models.cjs
+          node scripts/verify-design-tokens.cjs
+          (cd archive/2026-12-14 && node docs/v2/audit/verify-models.cjs)
           node scripts/test-template.mjs
           python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
-          python3 -B docs/v2/02a/evidence/test-evidence.py
-          node scripts/test-02a.mjs
-          python3 scripts/test-release-index.py
+          python3 -B archive/2026-12-14/docs/v2/02a/evidence/test-evidence.py
+          (cd archive/2026-12-14 && node scripts/test-02a.mjs)
+          (cd archive/2026-12-14 && python3 -B scripts/test-release-index.py)
+          python3 -B scripts/test-release-index.py
       - name: Install isolated browser test dependency
         run: |
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/mbi-playwright/browsers"
           printf 'PLAYWRIGHT_BROWSERS_PATH=%s\nMBI_PLAYWRIGHT_MODULE=%s\nMBI_SCREENSHOT_DIR=%s\n' "$PLAYWRIGHT_BROWSERS_PATH" "$RUNNER_TEMP/mbi-playwright/node_modules/playwright-core" "$RUNNER_TEMP/mbi-lesson-shots" >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/mbi-playwright" --no-audit --no-fund playwright-core@1.56.1
           "$RUNNER_TEMP/mbi-playwright/node_modules/.bin/playwright-core" install --with-deps chromium --only-shell
-      - name: Real browser offline and interaction smoke
+      - name: Real browser offline, archive and interaction smoke
         id: browser
         run: |
-          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/reading-layout" node scripts/smoke-reading-layout.mjs
-          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/navigation" node scripts/smoke-navigation.mjs
+          (cd archive/2026-12-14 && MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/reading-layout" node scripts/smoke-reading-layout.mjs)
+          (cd archive/2026-12-14 && MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/navigation" node scripts/smoke-navigation.mjs)
           MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
           node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
-          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
+          (cd archive/2026-12-14 && MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a)
       - name: Save template smoke screenshots
         if: always() && steps.browser.outcome != 'skipped'
         uses: actions/upload-artifact@v4

@@ -22,7 +22,9 @@ samples/v2/template-demo/  # 非正式验证产物：输入及生成 index.html
 
 Node.js 22+（建议）与 Python 3.9+ 即可运行构建和静态验证，无需安装 npm 包、运行服务器或使用前端框架。浏览器 smoke 使用单独的 Playwright 测试依赖；生成产物不包含它。只构建受信任的本仓课程源码（model.js 在构建期会于 VM 中核对注册，VM 不是不可信代码沙箱）。
 
-## 2. 从最小样例开始
+## 2. 从合成回归夹具开始
+
+`template-demo` 是当前 builder 的确定性回归输入，不是当前轮课件或发布入口；`archive/2026-12-14/` 另存其固定基线副本。以下命令只重建并核对合成夹具；新课必须使用经授权的独立源和目标路径。
 
 在仓库根目录运行：
 
@@ -33,10 +35,10 @@ node scripts/build-lesson.mjs \
 
 python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
 node scripts/test-template.mjs
-node docs/v2/audit/verify-design-tokens.cjs
+node scripts/verify-design-tokens.cjs
 ```
 
-打开 `samples/v2/template-demo/index.html` 的 file:// 路径（无需网站服务器）。样例名称、标记和页脚均注明非正式课件，原业务系统与发布进度不变。独立下载 HTML 后所有教学及交互数据都在文件内；「课程目录」链接是仓库内导航，不是离线学习依赖。
+打开 `samples/v2/template-demo/index.html` 的 file:// 路径（无需网站服务器）。样例名称、标记和页脚均注明非正式课件，不计入当前发布。独立下载 HTML 后所有教学及交互数据都在文件内；「课程目录」链接指向当前目录，不是离线学习依赖。
 
 ## 3. 内容输入契约
 
@@ -104,7 +106,7 @@ window.MBILesson.register("my-model", {
 
 - 构建器从 design.md 读取唯一 canonical :root，将 CSS、公共 JS、领域 JS 与必要图/数据/讲义内嵌；输出 CSP 禁止外部运行时资源及连接。无 JS 仍可读正文和原生折叠。
 - 构建前验证输入、输出课号与目标路径，写临时文件并静态验证后移到目标路径。预览可重复构建；拒绝替换非本构建器生成的文件。只有 meta.preview=false 且明确 --formal 时才可生成正式路径，已生成的正式文件须另有 --replace 才能覆盖。CLI 参数本身不代表获得发布授权。
-- 输出不得为仓库根 index.html，工具不更新 published-lessons、不推送/部署/开启自动化。只有经授权的新正式课发布才同步根索引。此轮 #8 样板路径仍为 samples/v2/week-02/02a.html，#9 才增加独立预览入口。
+- 输出不得为仓库根 index.html，工具不更新 published-lessons、不推送/部署/开启自动化。只有经授权的新正式课发布才同步根索引。归档 02A 样板和 demo 只用于历史阅读与回归，不能作为当前轮预览或发布计数。
 
 ## 5. 校验与实际浏览器
 
@@ -138,7 +140,7 @@ GitHub Actions 的 V2 lesson template verification 仅对指定公共模板/构�
 - `compare(saved,current)` 可补充领域口径的差值及反例，只有两轮均结算才调用。结构为 `{config,snapshot,prediction?}`，不修改模型。
 - `reflection` block：`{workbench,filename,checks}`，三个控件区为自检、个人反证和真实运行引用；模型 `reviewText({config,snapshot,complete,prediction,saved,checks,note,run})` 返回 Markdown 字符串，用户点击后本地下载、无网络，不认证手填引用。领域格式由模型负责，不将订单统计写入公共运行时。
 
-样板专用的构建和回归命令见 [02A source README](../../samples/v2/week-02/02a-source/README.md)，浏览器 smoke 使用 `--02a`。结构化 lane、resource、slot 和 meter 图示使用共同 token，不复制配色表。
+样板专用的构建和回归命令见 [02A source README](../../archive/2026-12-14/samples/v2/week-02/02a-source/README.md)，浏览器 smoke 使用 `--02a`。结构化 lane、resource、slot 和 meter 图示使用共同 token，不复制配色表。
 
 ### 阅读版式与宽表（#11）
 

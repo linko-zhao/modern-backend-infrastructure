@@ -1,0 +1,85 @@
+name: V2 lesson template verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/lesson/**'
+      - 'scripts/build-lesson.mjs'
+      - 'scripts/validate-lesson.py'
+      - 'scripts/test-template.mjs'
+      - 'scripts/test-02a.mjs'
+      - 'scripts/smoke-lesson.mjs'
+      - 'scripts/smoke-navigation.mjs'
+      - 'scripts/smoke-reading-layout.mjs'
+      - 'scripts/smoke-v2-release.mjs'
+      - 'scripts/test-release-index.py'
+      - 'index.html'
+      - 'README.md'
+      - 'samples/v2/template-demo/**'
+      - 'samples/v2/week-02/**'
+      - 'docs/v2/02a/**'
+      - 'design.md'
+      - 'docs/v2/audit/verify-design-tokens.cjs'
+      - '.github/workflows/lesson-template-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Match repository Git object format
+        shell: bash
+        run: |
+          case "${#GITHUB_SHA}" in
+            64) echo "GIT_DEFAULT_HASH=sha256" >> "$GITHUB_ENV" ;;
+            40) echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV" ;;
+            *) echo "Unsupported triggering commit format" >&2; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Verify checkout matches triggering commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Static checks, deterministic build and model regressions
+        run: |
+          node docs/v2/audit/verify-design-tokens.cjs
+          node docs/v2/audit/verify-models.cjs
+          node scripts/test-template.mjs
+          python3 scripts/validate-lesson.py samples/v2/template-demo/index.html
+          python3 -B docs/v2/02a/evidence/test-evidence.py
+          node scripts/test-02a.mjs
+          python3 scripts/test-release-index.py
+      - name: Install isolated browser test dependency
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/mbi-playwright/browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\nMBI_PLAYWRIGHT_MODULE=%s\nMBI_SCREENSHOT_DIR=%s\n' "$PLAYWRIGHT_BROWSERS_PATH" "$RUNNER_TEMP/mbi-playwright/node_modules/playwright-core" "$RUNNER_TEMP/mbi-lesson-shots" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/mbi-playwright" --no-audit --no-fund playwright-core@1.56.1
+          "$RUNNER_TEMP/mbi-playwright/node_modules/.bin/playwright-core" install --with-deps chromium --only-shell
+      - name: Real browser offline and interaction smoke
+        id: browser
+        run: |
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/reading-layout" node scripts/smoke-reading-layout.mjs
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/navigation" node scripts/smoke-navigation.mjs
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/release" node scripts/smoke-v2-release.mjs
+          node scripts/smoke-lesson.mjs samples/v2/template-demo/index.html --demo
+          MBI_SCREENSHOT_DIR="$MBI_SCREENSHOT_DIR/02a" node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
+      - name: Save template smoke screenshots
+        if: always() && steps.browser.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-smoke-screenshots
+          path: ${{ runner.temp }}/mbi-lesson-shots
+          if-no-files-found: ignore
+          retention-days: 7

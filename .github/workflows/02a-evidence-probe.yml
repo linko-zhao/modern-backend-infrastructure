@@ -26,8 +26,8 @@ jobs:
           persist-credentials: false
       - name: Verify checkout
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Run closed-loop probe
-        run: python3 docs/v2/02a/evidence/probe.py --output "$RUNNER_TEMP/mbi-02a-probe"
+      - name: Run archived closed-loop probe
+        run: cd archive/2026-12-14 && python3 docs/v2/02a/evidence/probe.py --output "$RUNNER_TEMP/mbi-02a-probe"
       - name: Retain actual observation or failure record
         if: always()
         uses: actions/upload-artifact@v4

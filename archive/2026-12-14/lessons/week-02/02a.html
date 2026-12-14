@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="02A：从 Envoy 连接池到 Redis / Valkey 命令执行，定位订单读路径的排队与尾延迟">
+<title>02A · CPU 还没满，为什么 p99 先失控？</title>
+<style>
+:root {
+  --page:#f5f7fa; --surface:#fff; --subtle:#f7f8fa;
+  --text:#172033; --muted:#475467; --border:#d8dfe8; --control-border:#64748b;
+  --accent:#1d4ed8; --accent-bg:#edf2fb; --accent-border:#a9bbdf;
+  --success:#166534; --warning:#854d0e; --danger:#991b1b; --amber:#fbf5e8;
+  --radius:12px; --font-text:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-code:ui-monospace,"SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.65 var(--font-text)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.3vw,36px);line-height:1.3;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.4}
+h3{font-size:17px;line-height:1.5}
+p{max-width:44em}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+code,.mono{font-family:var(--font-code);font-size:.9em;overflow-wrap:anywhere}
+.topbar{background:white;border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1280px;margin:auto;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:700;font-size:.9rem}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem}
+.nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:center}
+main{max-width:1280px;margin:auto;padding:26px 32px 56px}
+.hero{margin-bottom:18px}
+.eyebrow{font-size:.85rem;font-weight:650;color:var(--accent);margin-bottom:6px}
+.hero p{margin-top:10px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-width:0}
+.pad{padding:20px 24px}
+.section{margin-top:16px}
+.muted{color:var(--muted)}
+.small{font-size:.83rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.guide{display:grid;grid-template-columns:1fr 1.1fr;gap:14px 24px}
+.guide h2{font-size:18px}
+.guide ul{margin:7px 0 0;padding-left:21px}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.route a{border:1px solid var(--border);border-radius:8px;background:var(--subtle);padding:9px;min-height:52px;font-size:.88rem;line-height:1.45;text-decoration:none}
+.route span{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.recall{grid-column:1/-1;border-top:1px solid var(--border);padding-top:11px;max-width:none}
+.details-mini{font-size:.9rem}
+.details-mini summary{min-height:44px;font-weight:650;display:list-item;padding:8px 0}
+.details-mini p{color:var(--muted);padding-bottom:8px}
+.tag{display:inline-block;font-size:.78rem;font-weight:650;border:1px solid var(--border);border-radius:6px;padding:3px 9px;color:var(--muted);background:var(--subtle)}
+.tag.model{color:var(--warning);background:var(--amber);border-color:#ded0ad}
+.tag.source{color:#425976;background:#edf2f6}
+.workbench{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;align-items:start}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.preset{border:1px solid var(--control-border);border-radius:9px;background:white;padding:10px 12px;min-height:56px;text-align:left;font-weight:650;font-size:.91rem}
+.preset span{display:block;font-size:.82rem;font-weight:400;color:var(--muted)}
+.preset[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent-border);box-shadow:inset 3px 0 0 #718cbf}
+.config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px;background:var(--subtle);border:1px solid var(--border);border-radius:9px}
+.field{display:block;min-width:0;font-weight:650;font-size:.9rem}
+.field select,.field textarea,.field input:not([type=checkbox]){display:block;width:100%;border:1px solid var(--control-border);border-radius:7px;min-height:44px;padding:8px;margin-top:5px;background:white;font-weight:400}
+.field textarea{resize:vertical;min-height:88px}
+.field-check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none}
+.predict{border:1px solid var(--border);border-radius:9px;padding:12px;margin-top:12px}
+.predict h3{margin-bottom:8px}
+.predict .config{padding:0;border:0;background:white}
+.btn{min-height:44px;border:1px solid var(--control-border);border-radius:8px;background:white;padding:8px 12px;font-size:.88rem;font-weight:650}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--accent-border)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px}
+.controls .position{margin-left:auto}
+.status{margin-top:8px;min-height:24px;color:var(--muted);font-size:.88rem}
+.timeline{margin:15px 0 10px}
+.axis{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.86rem;color:var(--muted);margin-bottom:5px}
+.track{height:9px;border-radius:6px;background:#e4e7eb;overflow:hidden}
+.track>span{display:block;height:100%;background:#8499be;width:0%}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 10px}
+.node{background:var(--subtle);border:1px solid var(--border);border-radius:9px;position:relative;padding:12px 9px;min-width:0;text-align:center;overflow-wrap:anywhere}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:42%;font-size:15px;color:var(--muted)}
+.node h3{font-size:.9rem;min-height:2.8em;line-height:1.45}
+.node strong{display:block;font-size:1.35rem;font-family:var(--font-code);margin:8px 0 0;line-height:1.3}
+.node small{font-size:.8rem;color:var(--muted);line-height:1.4;display:block}
+.node.active{border-color:var(--accent-border);background:var(--accent-bg)}
+.node.wait{border-color:#d2bf96;background:var(--amber)}
+.node .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:8px 0;min-height:12px}
+.dot{display:inline-block;width:10px;height:10px;border:1px solid #7f8da1;border-radius:3px;background:#bac1cc}
+.extra{font-size:.75rem;color:var(--muted);line-height:1.2}
+.system-note{font-size:.85rem;color:var(--muted);padding:10px 11px;border:1px dashed var(--border);border-radius:8px}
+.current{padding:12px;border-radius:9px;border:1px solid var(--border);background:var(--subtle);margin:12px 0}
+.current p{margin-top:5px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.metric{border:1px solid var(--border);border-radius:8px;padding:10px;min-width:0}
+.metric span{display:block;font-size:.78rem;color:var(--muted)}
+.metric b{display:block;font-family:var(--font-code);font-size:1.32rem;line-height:1.4;overflow-wrap:anywhere}
+.metric p{font-size:.78rem;color:var(--muted)}
+.wait-bars{margin:12px 0;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,1.3fr) 56px;gap:7px;align-items:center;font-size:.84rem}
+.bar{height:12px;background:#e5e8ed;border-radius:4px}
+.bar>span{display:block;height:100%;background:#99a7ba;border-radius:4px;width:0}
+.bar-row:nth-child(2) .bar>span{background:#b2a486}
+.bar-row:nth-child(3) .bar>span{background:#8c9eb9}
+.bar-row b{font-family:var(--font-code);text-align:right;font-size:.81rem}
+.ledger{display:grid;gap:6px;font-size:.88rem;margin:10px 0}
+.ledger div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding-bottom:5px}
+.ledger b{font-family:var(--font-code)}
+.result{padding:12px;background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;font-size:.9rem;margin-top:12px}
+.result[hidden]{display:none}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mechanism{border-top:1px solid var(--border);padding:13px 0}
+.mechanism h3{margin-bottom:5px}
+.mechanism p{color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.88rem;margin:10px 0}
+.flow span:not(.arrow){background:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+.arrow{color:var(--muted)}
+.evidence-line{border-left:3px solid #a7b5cc;background:var(--subtle);border-radius:4px;padding:9px 11px;margin:10px 0;font-size:.9rem}
+.table-wrap{overflow-x:auto;max-width:100%;margin-top:10px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}
+th,td{padding:10px 9px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+thead th{background:var(--subtle);color:var(--muted);font-size:.84rem}
+.wide-table{min-width:530px}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{padding:13px;background:var(--subtle);border:1px solid var(--border);border-radius:9px}
+.choice p{margin-top:6px;color:var(--muted)}
+.expand-card{padding:0 24px;margin-top:16px}
+.expand-card>summary{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:62px;font-size:18px;font-weight:700;list-style:none}
+.expand-card>summary::-webkit-details-marker{display:none}
+.expand-card>summary::after{content:"＋";font-size:20px;color:var(--muted);font-weight:400}
+.expand-card[open]>summary::after{content:"−"}
+.meta{font-size:.82rem;color:var(--muted);font-weight:500;margin-left:auto;text-align:right}
+.expand-body{border-top:1px solid var(--border);padding:18px 0 24px}
+.handout{max-width:36em;margin:auto;font-size:17px;line-height:1.8;overflow-wrap:anywhere}
+.handout h3{font-size:20px;margin:28px 0 12px}
+.handout h3:first-child{margin-top:0}
+.handout p{margin:0 0 14px;max-width:none}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.lab-item{padding:14px;border:1px solid var(--border);border-radius:9px;min-width:0}
+.lab-item p{color:var(--muted);margin-top:7px}
+.lab-item ul,.lab-item ol{padding-left:21px;margin:8px 0}
+.codebox{margin:10px 0;border:1px solid var(--border);border-radius:8px;background:var(--subtle);min-width:0}
+pre{margin:0;overflow-x:auto;padding:12px;font:13px/1.6 var(--font-code);white-space:pre;color:#243653}
+.source-list{padding-left:21px;overflow-wrap:anywhere}
+.source-list li{margin:9px 0}
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.review-grid details{border:1px solid var(--border);border-radius:9px;background:var(--subtle);padding:12px;min-width:0}
+.review-grid summary{min-height:44px;font-weight:650}
+.review-grid p{margin-top:10px;color:var(--muted)}
+.checks label{display:flex;min-height:44px;gap:8px;align-items:flex-start;border-top:1px solid var(--border);padding:9px 0}
+.checks input{margin-top:4px}
+.review-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+footer{margin-top:24px;font-size:.86rem;color:var(--muted)}
+.noscript{border:1px solid #d2bf96;background:var(--amber);padding:13px;border-radius:8px}
+@media(max-width:1079px){.workbench{grid-template-columns:1fr}.guide{grid-template-columns:1fr}.panels{grid-template-columns:1fr}}
+@media(max-width:680px){main{padding:18px 16px 38px}.topbar-inner{padding:10px 16px;align-items:flex-start;flex-direction:column;gap:3px}.pad{padding:16px}.route{grid-template-columns:1fr 1fr}.config,.presets,.lab-grid,.review-grid,.review-form{grid-template-columns:1fr}.chain{grid-template-columns:1fr;gap:10px}.node h3{min-height:0}.node:not(:last-child)::after{content:"↓";right:calc(50% - 6px);top:auto;bottom:-15px;z-index:1}.node strong{margin-top:3px}.node .dots{margin:5px 0}.expand-card{padding:0 16px}.expand-card>summary{flex-wrap:wrap;gap:4px 8px;font-size:17px}.meta{font-size:.78rem}.position{width:100%;text-align:left}.review-grid details{padding:12px}.handout{font-size:16px}.bar-row{grid-template-columns:minmax(80px,1fr) minmax(0,1fr) 48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<div class="brand">Modern Backend Infrastructure Engineering</div>
+<nav class="nav" aria-label="课程导航"><a href="../../index.html">课程目录</a><a href="../week-01/01c.html">上一课 01C</a><a href="#handout">本课讲义</a><a href="#review">理解验收</a></nav>
+</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">W02 · 02A / 认识问题 · K02（前置 K01）</div>
+<h1>CPU 还没满，为什么 p99 先失控？</h1>
+<p>订单已经成功写入 MySQL。现在，Go 订单 API 的读请求大部分命中缓存，机器平均 CPU 仍有余量，但少数读请求开始超时。它们究竟是在等待连接、等待网络 I/O，还是等待某条命令执行完？</p>
+</section>
+<section class="card pad guide" aria-label="导读">
+<div><h2>学完你能</h2><ul>
+<li>画出订单读路径的三个等待位置，并区分连接数、活跃请求数和待执行命令数。</li>
+<li>在相同到达率下预测增加缓存 I/O 并行度的效果，并给出其失效反例。</li>
+<li>用一组 Envoy 和缓存信号定位瓶颈，说明成功 p99 为何可能掩盖超时。</li>
+</ul></div>
+<div><h2>学习路径 · 35 分钟</h2><div class="route">
+<a href="#recall-start">1 回忆、预测<span>5 分钟</span></a>
+<a href="#simulation">2 模拟对照<span>12 分钟</span></a>
+<a href="#mechanism">3 机制与证据<span>10 分钟</span></a>
+<a href="#review">4 复述、迁移<span>8 分钟</span></a>
+</div><p class="small muted">本课产出：一张因果路径图（在哪里等、为什么等、第一条验证信号）及一项反证。真实复现实验在 02B 进一步展开；选读讲义不计入上述时长。</p></div>
+<div id="recall-start" class="recall"><strong>先回忆 01A–01C / K01：</strong> 如果入口超时，能否断定订单没有创建？先口述 30 秒，再核对。
+<details class="details-mini"><summary>揭晓上一周的关键判断</summary><p>不能。入口时限不等于 MySQL 提交时刻。重试必须带回同一请求 ID，并到权威状态验证。今天将「时限被消耗在哪里」进一步拆到队列；不要让重试先于瓶颈定位。</p></details></div>
+</section>
+<section class="workbench section" id="simulation" aria-label="交互式模型">
+<div class="card pad">
+<div class="head"><h2>一条读路径，三处可能排队</h2><span class="tag model">简化模拟 · 非实测</span></div>
+<p>想象 100 个同类订单读请求。每个请求都命中缓存。选择场景，先预测哪个等待点最突出，再步进观察。负载不因响应变慢而减速。</p>
+<div class="presets" role="group" aria-label="快速场景">
+<button class="preset" data-preset="baseline" aria-pressed="true">A · 基线<span>低到达率，连接池有余量</span></button>
+<button class="preset" data-preset="pool" aria-pressed="false">B · 池容量受限<span>单一 H1 连接槽，其他不变</span></button>
+<button class="preset" data-preset="io" aria-pressed="false">C · I/O 饱和<span>高到达率，先观察 I/O 等待</span></button>
+<button class="preset" data-preset="slow" aria-pressed="false">D · 一条慢命令<span>高并发 I/O，普通命令仍需等待</span></button>
+</div>
+<div class="config">
+<label class="field" for="rate">固定到达率（请求/秒）<select id="rate"><option value="100" selected>100（间隔 10 ms，默认）</option><option value="200">200（间隔 5 ms）</option><option value="250">250（间隔 4 ms）</option><option value="500">500（间隔 2 ms）</option></select></label>
+<label class="field" for="slots">Envoy H1 可占用槽（个）<select id="slots"><option value="1">1</option><option value="2">2</option><option value="8" selected>8（默认）</option><option value="32">32</option></select></label>
+<label class="field" for="io">抽象读入 I/O 并行道（条）<select id="io"><option value="1" selected>1（默认）</option><option value="2">2</option><option value="4">4</option></select></label>
+<label class="field" for="longcmd">命令扰动（执行时间）<select id="longcmd"><option value="0" selected>无：全为 2 ms（默认）</option><option value="1">第 12 条为 40 ms，其余 2 ms</option><option value="2">全部为 6 ms</option></select></label>
+</div>
+<div class="predict">
+<h3>先做预测（不需要猜具体数字）</h3>
+<div class="config">
+<label class="field" for="guess">你预计哪处的历史最大等待队列最长？<select id="guess"><option value="">请选择</option><option value="none">没有显著排队</option><option value="pool">Envoy 连接池</option><option value="io">缓存 I/O</option><option value="exec">缓存命令执行</option></select></label>
+<label class="field" for="guessLate">会有调用超过 60 ms 吗？<select id="guessLate"><option value="">请选择</option><option value="no">没有</option><option value="yes">有</option></select></label>
+</div><p class="small muted" style="margin-top:8px">请用一句话说出原因。预测不作答也可学习；直到最后一步才揭晓模型结果。</p>
+</div>
+<div class="timeline">
+<div class="axis"><span id="time-label">模型时间：未开始</span><span id="arrivals-label">到达 0 / 100</span></div>
+<div class="track" aria-hidden="true"><span id="time-fill"></span></div>
+</div>
+<div class="chain" role="group" aria-label="订单请求路径和等待状态">
+<div id="node-pool" class="node"><h3>Envoy<br>连接池待分配</h3><strong id="pool-count">0</strong><small>等待请求</small><div id="pool-dots" class="dots" aria-hidden="true"></div><small id="pool-extra">活跃槽 0 / 8</small></div>
+<div id="node-io" class="node"><h3>Go API → 缓存<br>读入 / 解析</h3><strong id="io-count">0</strong><small>等 I/O 的请求</small><div id="io-dots" class="dots" aria-hidden="true"></div><small id="io-extra">处理 0 / 1</small></div>
+<div id="node-exec" class="node"><h3>Redis / Valkey<br>命令执行</h3><strong id="exec-count">0</strong><small>待执行命令</small><div id="exec-dots" class="dots" aria-hidden="true"></div><small id="exec-extra">主线程空闲</small></div>
+<div id="node-out" class="node"><h3>Go API → Envoy<br>客户端</h3><strong id="out-count">0</strong><small>完成响应（含迟到）</small><div id="out-dots" class="dots" aria-hidden="true"></div><small id="out-extra">返回中 0</small></div>
+</div>
+<div class="system-note">MySQL 是权威真值；本模型固定为缓存命中，不访问 MySQL 或 Kafka。H1 槽仅表示代理到 Go API 的已复用连接承载量；真实 Envoy 还有 worker、建连和其他资源，详见机制。</div>
+<div class="current"><h3 id="event-title">等待开始</h3><p id="event-copy">选择场景，先记录预测。模型将从 0 ms 开始注入请求。</p></div>
+<div class="controls" role="group" aria-label="模拟播放控制">
+<button class="btn" id="prev" disabled>上一步</button><button class="btn primary" id="next">下一步</button><button class="btn" id="play">播放</button><button class="btn" id="pause" disabled>暂停</button><button class="btn" id="reset">复位</button><span class="position small muted" id="step-label">初始状态</span>
+</div>
+<p class="status" id="model-status" role="status" aria-live="polite">初始状态。可逐步查看。</p>
+<details class="details-mini"><summary>模型假设与统计口径</summary>
+<p>100 条请求；等间隔、按请求编号进入；一个抽象 Envoy H1 池，等待上限 24，满则拒绝。I/O 读入服务固定 4 ms，可并行；一个独立的串行命令执行位（2 / 6 / 40 ms）；固定返回 1 ms。先处理同时间点完成的工作，再处理到达。每请求占 H1 槽到模型响应结束；同一采样点多处首次排队时，按路径上游优先显示。</p>
+<p>60 ms 是客户端观测时限，超过即计时限外；为隔离排队效应，不传播取消，也不重试，不提前回收资源。真实 Envoy Router 可能取消 pending / reset 已建流，下游也可能继续工作（K01），因此这里不是其超时状态机。即便 I/O 道为 1，也将读入和执行抽象成独立资源；实际单线程模式二者共享主线程。没有真实 CPU 测量、操作系统调度、网络抖动、TLS、脚本中断或磁盘；不得将模型 p99 当作实测。</p>
+</details>
+<noscript><p class="noscript">当前浏览器禁用了 JavaScript。主交互不可用；下方机制、讲义和练习仍可独立阅读。</p></noscript>
+</div>
+<aside class="card pad" aria-label="证据面板">
+<div class="head"><h2>同一时刻的观察</h2><span class="tag model">模型状态</span></div>
+<div class="metrics">
+<div class="metric"><span>已成功（≤ 60 ms）</span><b id="m-ok">0</b><p>已收到及时响应</p></div>
+<div class="metric"><span>客户端超时</span><b id="m-timeout">0</b><p>迟到或仍未完成</p></div>
+<div class="metric"><span>入队拒绝</span><b id="m-reject">0</b><p>模型池等待已满</p></div>
+<div class="metric"><span>尚未到截止且在途</span><b id="m-live">0</b><p>不与超时重复计数</p></div>
+</div>
+<div class="metric"><span>成功响应 p99（ms）</span><b id="m-p99">—</b><p id="m-samples">成功样本数 0；超时和拒绝另计</p></div>
+<h3 style="margin-top:16px">截至当前的等待峰值</h3>
+<div class="wait-bars" aria-label="各阶段等待请求数的历史最大值，共用 0 到 100 的线性尺度">
+<div class="bar-row"><span>连接池</span><div class="bar" aria-hidden="true"><span id="bar-pool"></span></div><b id="peak-pool">0</b></div>
+<div class="bar-row"><span>I/O 待处理</span><div class="bar" aria-hidden="true"><span id="bar-io"></span></div><b id="peak-io">0</b></div>
+<div class="bar-row"><span>命令待执行</span><div class="bar" aria-hidden="true"><span id="bar-exec"></span></div><b id="peak-exec">0</b></div>
+</div>
+<p class="small muted">三个峰值可能出现在不同时间，不可相加为同一时刻的在途数。队列最长也不一定最先形成。</p>
+<div class="current">
+<h3>哨兵 request-13</h3><p class="small muted">紧跟在第 12 条请求之后；以实际到达和阶段开始时间对照。</p>
+<div class="ledger" id="sentinel">
+<div><span>状态</span><b id="s-state">未到达</b></div>
+<div><span>到达时间</span><b id="s-arrival">—</b></div>
+<div><span>池等待</span><b id="s-pool">—</b></div>
+<div><span>I/O 等待</span><b id="s-io">—</b></div>
+<div><span>命令等待</span><b id="s-exec">—</b></div>
+<div><span>响应耗时</span><b id="s-total">—</b></div>
+</div><p class="small muted">等待中显示当前累计；完成后显示固定值。时间单位均为 ms。</p>
+</div>
+<div class="result" id="result" hidden></div>
+<h3 style="margin-top:16px">保留一轮对照</h3>
+<p class="small muted">跑完后暂存；切场景不会删除已暂存轮次。两轮均为模拟，可比较 p99 和失败样本。</p>
+<div class="controls"><button class="btn" id="save-comparison" disabled>暂存本轮</button><button class="btn" id="clear-comparison" disabled>清除暂存</button></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="两轮模型对照"><table><thead><tr><th scope="col">轮次</th><th scope="col">p99 ms</th><th scope="col">成功 / 超时 / 拒绝</th></tr></thead><tbody><tr><th scope="row">已暂存<span id="saved-config" class="small muted" style="display:block">未暂存</span></th><td id="saved-p99">—</td><td id="saved-counts">—</td></tr><tr><th scope="row">本轮<span id="current-config" class="small muted" style="display:block">未完成</span></th><td id="current-p99">—</td><td id="current-counts">—</td></tr></tbody></table></div>
+<p class="small muted" id="comparison-status" role="status"></p>
+<details class="details-mini"><summary>查看所有已到达请求的模型记录</summary><div class="table-wrap" tabindex="0" role="region" aria-label="请求记录，可横向滚动"><table class="wide-table"><thead><tr><th scope="col">请求</th><th scope="col">到达 ms</th><th scope="col">池等 ms</th><th scope="col">I/O 等 ms</th><th scope="col">执行等 ms</th><th scope="col">总耗时 ms</th><th scope="col">客户端结果</th></tr></thead><tbody id="data-rows"><tr><td colspan="7">尚无记录</td></tr></tbody></table></div><p class="small muted">时间为模型内部已知。现实中未完成请求的总耗时可能不可知，不得填作零。</p></details>
+</aside>
+</section>
+<section class="section card pad" aria-label="对照学习任务">
+<div class="head"><h2>做三次对照，不要只看一个 p99</h2></div>
+<div class="panels">
+<div>
+<div class="mechanism"><h3>① 以 A 为起点，对照 B</h3><p>两组到达率固定为 200/s、I/O 道为 1、命令 2 ms，只有池槽 8→1。请从 A 手动调到 200/s 跑完并暂存，再切到 B。定位排队首次出现在哪一层。</p></div>
+<div class="mechanism"><h3>② 固定 C，提高 I/O 道</h3><p>C 是 500/s，32 个槽，1 条 I/O 道。改为 4 条，命令保持 2 ms。查看等待位置与拒绝、超时是否改善。</p></div>
+</div><div>
+<div class="mechanism"><h3>③ 固定 D，取消慢命令</h3><p>D 是 500/s、32 槽、4 条 I/O 道，第 12 条命令执行 40 ms。移除它再跑。对比 request-13 的命令等待及最终峰值；尝试把 I/O 道从 4 改回 2，看谁才是瓶颈。</p></div>
+<div class="evidence-line"><strong>验收：</strong> 每次只改一个变量。跑完后暂存一轮，再切换场景。追加一个反例：固定 B，注入 40 ms 慢命令，对比成功 p99 与失败数。如果 p99 降低但失败数增加，不得据此判断系统改善。</div>
+</div>
+</div>
+</section>
+<section class="card pad section" id="mechanism">
+<div class="head"><h2>为什么会慢：把等待拆成三个位置</h2><span class="tag source">源码与官方契约</span></div>
+<div class="mechanism"><h3>01 · Envoy：连接池不等于请求执行器</h3>
+<div class="flow" aria-label="Envoy pool state"><span>下游连接绑定 worker</span><span class="arrow">→</span><span>worker 本地 upstream pool</span><span class="arrow">→</span><span>ready client / pending stream</span></div>
+<p>上游 HTTP/1.1 不做流水线复用：一个已占用连接不能同时承载另一条请求。若没有 ready client，Envoy 会检查 pending 上限，允许时把请求放入待分配队列，并尝试建连；达到上限则直接拒绝。</p>
+<div class="evidence-line">先观察 <code>cluster.order_api.upstream_rq_pending_active</code>（瞬时等待请求数）、<code>upstream_cx_active</code>（连接数）与 <code>upstream_rq_active</code>（活跃上游请求数）。连接数量不是请求数量：HTTP/2 还受并发 stream 限制。</div>
+<p><strong>异常反例：</strong> ready client 可用，仍可能因 active request breaker 拒绝；检查 <code>upstream_rq_active_overflow</code> 与 <code>upstream_rq_pending_overflow</code> 的实际版本/开关，而不是把所有 overflow 当作长队列。多个 worker 各有连接池，局部忙也不要求机器总 CPU 满。</p></div>
+<div class="mechanism"><h3>02 · Redis / Valkey：网络并行不是命令并行</h3>
+<div class="flow" aria-label="缓存命令处理"><span>socket 读 / RESP 解析</span><span class="arrow">→</span><span>向主线程交接</span><span class="arrow">→</span><span>普通命令执行</span><span class="arrow">→</span><span>回复写 socket</span></div>
+<p>以 Redis 8.12.1 的普通客户端为例，I/O worker 可以处理读写和协议解析，但解析后的普通命令需要交回主线程。Valkey 9.2.1 采用自己的 I/O 调度实现，普通命令同样受主执行路径约束。不能把两者当作完全相同的实现，也不能把后台任务、模块或阻塞命令都描述成占用执行位。</p>
+<div class="evidence-line">客户端延迟包含队列、执行与返回；Redis <code>SLOWLOG GET</code> 主要记录实际命令执行耗时，不包含等待轮到命令前的时间及客户端 I/O。短 GET 的 slowlog 不出现，不证明其 RTT 很短。</div>
+<p><strong>异常反例：</strong> 一条 CPU 密集的大命令占主执行路径，其他普通命令即使已经解析，也要等待；增加 I/O 线程可能只让更多待执行命令更快抵达。相反，<code>BLPOP</code> 等阻塞型命令可以挂起客户端并让主线程继续其他工作，不能拿它当 CPU 慢命令注入。</p></div>
+<div class="mechanism"><h3>03 · 饱和与尾部：平均 CPU 不是容量证明</h3>
+<div class="flow"><span>到达率接近局部服务率</span><span class="arrow">→</span><span>等待时间增长</span><span class="arrow">→</span><span>占住上游槽</span><span class="arrow">→</span><span>尾延迟 / 时限耗尽</span></div>
+<p>本模型每条 I/O 道 4 ms，容量 250/s；串行执行位 2 ms，理想容量 500/s（不含其他工作）。到达量超过某层释放速率，就在该层之前积压。一次长命令即使不改变后续命令成本，也会积累等待；只有留出服务余量，队列才能排空。</p>
+<p>例如 8 个逻辑 CPU 的机器，单执行线程若占满一个逻辑 CPU，整机平均仅约 12.5%（理想口径，不含其他线程）。同理，cgroup 限额、worker 偏斜或连接数上限也能先构成局部容量约束。对照时看每线程、每核、容器限额及真实排队信号。</p>
+<div class="evidence-line">Little 定律 <code>L = λW</code> 用于边界一致且近似稳定的长期平均量；本课为有限轮次和瞬态突发，不能用它精确反推某个时刻的 p99。</div></div>
+</section>
+<section class="card pad section" id="tradeoffs">
+<div class="head"><h2>工程取舍 · 将压力移到哪里？</h2></div>
+<div class="choices">
+<div class="choice"><h3>连接池等待为主 → 检查容量、分配与下游</h3><p>适当增加可用连接或利用 H2 并发 stream 能减少等待，但可能放大 Go goroutine 和 MySQL 连接池压力。若缓存已经饱和，更多连接只会延长下游队列。必要时缩小排队上限：更快拒绝的代价是局部错误率上升，不能把拒绝当作成功。</p></div>
+<div class="choice"><h3>I/O 等待为主 → 验证 I/O 线程策略</h3><p>同一负载对照 <code>io-threads=1</code> 与明确可用的较高配置。I/O 并行能卸载读写和解析，但会产生调度、同步和缓存局部性代价。记录每线程活跃度与 CPU，避免把线程数直接等同于可用吞吐。</p></div>
+<div class="choice"><h3>命令执行等待为主 → 先缩短最长执行段</h3><p>约束大 key、大批次和脚本，把可拆分操作改为有界批次。确需集群分担时，要检查 key 分布；同一热点 key 仍由对应主节点承担。切批会改变原子边界，业务不能随意牺牲版本判断或库存一致性。</p></div>
+</div>
+<h3 style="margin-top:18px">回到订单全链路</h3>
+<div class="flow" aria-label="订单系统关联"><span>客户端</span><span class="arrow">→</span><span>Envoy</span><span class="arrow">→</span><span>Go 订单 API</span><span class="arrow">→</span><span>Redis / Valkey</span></div>
+<div class="flow"><span>cache miss / 明确降级条件</span><span class="arrow">→</span><span>MySQL 真值（读取）</span></div>
+<div class="flow"><span>MySQL 订单 + Outbox（写入）</span><span class="arrow">→</span><span>事件发布器</span><span class="arrow">→</span><span>Kafka</span><span class="arrow">→</span><span>Go 投影 Worker → 缓存</span></div>
+<p class="muted">读缓存变慢不等于订单写失败（K01）。盲目把所有超时当 miss，会把读流量转到 MySQL，并可能挤占写入连接与事务资源。Kafka lag 是异步积压，不直接等于 HTTP 连接池等待：需要事件 ID、业务版本和观测窗口关联。W03 将研究连接、锁与 goroutine 竞争，W04 将研究有界等待、限额与重试放大。</p>
+</section>
+<details class="card expand-card" id="handout"><summary><span>本课讲义</span><span class="meta">选读 · 约 7 分钟</span></summary>
+<div class="expand-body"><article class="handout">
+<h3>先辨别等待，而不是先加机器</h3>
+<p>第一周我们已经知道，客户端超时后，订单可能已经写入 MySQL。判断一次请求是否成功，需要把客户端看到的结果与真实业务副作用分开。第二周的问题向前移动了一步：在返回超时之前，那些时间究竟消耗到了哪里？</p>
+<p>设想用户刚创建一笔订单，随后请求订单详情。Go 订单 API 的读路径通常使用 cache-aside：缓存命中就读取派生状态，未命中时才回查 MySQL。实验先固定命中率为百分之百，排除数据库回源。即使在这个看似简单的条件下，从请求到达 Envoy，到缓存回复，再到客户端收到结果，仍包含几个资源边界。</p>
+<p>最容易犯的错误，是把总 CPU 当作所有资源的可用容量。如果一台八逻辑核机器有一个串行执行线程占满一个逻辑核，那么仅这一个线程对整机平均的贡献约为八分之一。系统当然还有其他开销，但平均值本身无法说明那条串行路径有没有余量。一个连接池的硬限制甚至可以在 CPU 很低时触发。</p>
+<h3>Envoy 等待的是一个可分配的连接或流</h3>
+<p>Envoy 的流量处理运行在多个 worker 的事件循环中。一个下游网络连接在接受之后通常随其所属 worker 工作；worker 拥有本地的上游连接池。分散处理降低了共享锁的开销，却意味着某个 worker 的连接分布和本地池状况不一定等于整个进程的平均状况。</p>
+<p>在 HTTP/1.1 upstream 池中，一个正在服务请求的连接不能再流水线执行其他请求。如果没有可用连接，新的 HTTP 请求可能被加入 pending 队列，代理同时尝试创建更多连接。建连限制、请求限额和 pending 上限是不同的约束。待分配上限用完时，新的请求可能被拒绝，避免无限堆积；这不是 CPU 处理不动的唯一表现。</p>
+<p>HTTP/2 的情况有所不同：一条连接可以有多个同时活跃的 stream。因此只看 TCP 连接数很容易误诊。即使有 ready connection，active request breaker 也可能拒绝新流。研究 v1.40.2 时，要联合查看活跃连接、活跃请求、pending 请求和 overflow 信号。特别注意不同 runtime 开关下 active overflow 是否也进入 pending overflow 计数，不能用一个计数器直接推断排队位置。</p>
+<h3>缓存能接收很多请求，但不一定能同时执行</h3>
+<p>Redis 和 Valkey 都在演进网络 I/O 的并行处理方式。以 Redis 8.12.1 为例，普通客户端的输入缓冲可以在 I/O worker 上读取及解析。解析得到一条完整命令后，代码设置待执行标记并将客户端交还给主线程。实际修改数据或读取命令结果的普通执行路径，仍然不是把每条命令随便派给一个 I/O 线程独立运行。</p>
+<p>Valkey 的实现另有线程任务和读完成交接，不能直接套用 Redis 的函数名。不过对于本课关注的普通命令，它同样可以分开观察网络读写和命令执行。这样的设计简化了共享数据访问，也减少普通命令并行执行时需要处理的锁竞争。代价是某条特别耗时的命令，会占住主执行路径并影响其他连接。</p>
+<p>这也是为什么一个 GET 本身很快，客户端的 GET RTT 却可能拉长。GET 还没开始之前的那段等待，并不属于其命令执行时间。Redis 的 slowlog 用于观察超过阈值的执行过程，不能当作接口延迟直方图；同时它的长度和阈值都是有限的。诊断时应把客户端全部请求的结果、慢命令、线程信号及时间窗放在一起。</p>
+<p>并非名字里带“阻塞”的命令都会占满主线程。像等待列表元素的阻塞型操作，可以把客户端挂起，直到条件满足再恢复；而 CPU 密集的脚本在实际执行时会妨碍其他普通命令。做实验时必须区分等待业务条件与占住执行器，否则注入变量就错了。</p>
+<h3>尾延迟是排队的后果，不是并行度的同义词</h3>
+<p>考虑一个刻意简化的模型。网络读入的单道处理耗时 4 毫秒，意味着每秒最多处理约 250 条；普通命令的串行执行耗时 2 毫秒，意味着理想条件下每秒最多执行 500 条。若到达率是每秒 500 条，而网络只有一道，队列先在网络侧出现。增加 I/O 并行道可以缓解它，但并不改变命令执行的服务率。</p>
+<p>如果此时有一条命令需要 40 毫秒，后面的普通命令就会累积等待。到达率如果恰好等于后续服务率，即使那条慢命令结束了，也缺少余量把此前积压迅速消掉。更多连接有时只是把原来挡在 Envoy 的请求提前放入缓存，等待总量可能仍然不变。这个模型使用固定时长和到达间隔，不是 Redis 或 Envoy 的性能预测；现实中的 I/O 与执行还会共享 CPU，连接初始化、调度和流量分布也会改变结果。</p>
+<p>观察尾延迟还要小心分母。若系统开始拒绝最难处理的请求，或者许多请求超过时限没有响应，那么仅统计成功请求，p99 甚至可能下降。每一次采样都要同时保留到达数、成功数、拒绝数、超时数与在途数。恒定到达率压测应记录计划发出时间与实际发出时间，避免负载发生器因等待响应自行降速，从而掩盖饱和。</p>
+<h3>将本课的诊断迁移回生产订单系统</h3>
+<p>定位完成之后才谈改动。如果 Envoy 的本地池等待增长而缓存仍有余量，可检查连接分布、上游协议与池配置。如果是网络读写耗尽容量，则固定工作负载比较缓存 I/O 线程配置。Redis 8.10 到 8.12 默认 I/O 线程数仍为 1，后者的配置增加了可选客户端类型范围；Valkey 9.2.1 支持调整 I/O 线程数，并修复了缩减线程池的异常边界。这些改动的意义并不是让普通命令天然并行，也不意味着某个参数对任意业务都有收益。</p>
+<p>如果瓶颈是命令执行，应该先问是否能缩小单次操作的数据范围、拆成有界批次，或者解决热点。对订单系统来说，过度放开请求并发容易把压力传到缓存；缓存慢就全部回源，则可能继续把压力传给 MySQL。生产方案需要保护权威事务与读路径的不同目标，并通过订单状态及投影版本对账，不应为了降低 p99 而隐藏失败。</p>
+<p>这就是后续研究锁竞争、背压和局部故障传播的共同起点：每一层都先明确谁在等待什么资源、资源何时释放、等待是否有边界。真正的优化不是把一层的等待赶到下一层，而是在给定业务一致性和失败约束下，让整条路径有可验证的容量余量。</p>
+</article></div></details>
+<section class="card pad section" id="lab">
+<div class="head"><h2>验证路线 · 从假设到真实实验</h2><span class="tag model">待复现 · 本课没有实测</span></div>
+<p>下一课 02B 将把模型的三个等待点映射到真实组件上。此处给出复现前置与单变量对照判据，不把模型截图当作生产数据。</p>
+<div class="lab-grid">
+<div class="lab-item"><h3>必做设计：固定订单读工作负载</h3><ol>
+<li>沿用 <code>labs/week-01</code> 的 Go、Envoy、MySQL 及 schema；预置合成订单与对应缓存值（含 order_id、aggregate_version）。首周 API 只有 POST /orders 与 healthz；GET 读路径与缓存 profile 尚需在 02B 补齐，不是假装现成可跑。</li>
+<li>固定 Envoy 1.40.2、缓存 Redis 8.12.1 或独立 Valkey 9.2.1 profile；镜像可获得性及实际 digest 在实验主机核实。固定 CPU 限额、worker 数、池协议、缓存命中率、请求/响应字节与哨兵订单。无自动重试，测量单独的失败。</li>
+<li>用恒定到达率负载按基线容量阶梯上压（如测得饱和率的 50%、80%、100%、120%），每轮预热 10s、测量 30s、停止到达后等待有界排空。记录计划与实际发出时间、漏发及所有结果。</li>
+<li>一次只改 <code>io-threads</code> 或 Envoy <code>max_connections</code> 等一项。每档重复至少两次；若缓存命中变化、CPU 限额变了或负载端追不上，丢弃该轮或单独解释。</li>
+</ol></div>
+<div class="lab-item"><h3>观察、反证与复位</h3><ul>
+<li>对齐 <code>run_id</code>、<code>request_id</code>，记录端到端 p95 / p99（成功样本与样本数）、超时、503/overflow、拒绝及未完成；不要把超时填成其最终真实耗时。</li>
+<li>Envoy：连接、活跃请求、pending gauge、overflow 和 access log 的时长/状态/响应标记。Go：缓存调用 RTT、连接池等待、回源数。缓存：<code>INFO CPU / COMMANDSTATS</code>、SLOWLOG、每线程负载；没有直接命令队列 gauge 时只能用多证据推断，<code>blocked_clients</code> 不等于普通命令排队。</li>
+<li>若提升 I/O 后吞吐/p99/失败没有改善但命令执行耗时或主线程饱和，原先 I/O 瓶颈假设不成立。若 Envoy 降低池槽仅改变拒绝而非缓存端服务率，支持入口限制的归因。</li>
+<li>对账：预置订单 ID 和版本与 MySQL 真值比对；仅读轮不得创建额外订单或 outbox。记录 stale、回源与错误，不声称未知结果成功。停压、等待排空，恢复池配置及缓存 profile，清理仅该实验的测试 key，再独立重复。</li>
+</ul></div>
+</div>
+<details class="details-mini"><summary>可选：先在隔离缓存上观察单条慢命令（5–10 分钟，非完整 02B）</summary>
+<p>实验假设：一个慢脚本执行期间，另一条连接的 PING RTT 可能升高。用本机 Docker、Linux shell、redis-cli，独立端口且无生产数据或密码；先确认镜像 tag 对应版本和 digest。采样是闭环探针，只验证干扰窗口，不能用来推断固定到达率下 p99。</p>
+<div class="codebox"><pre>docker run -d --rm --name mbi-w02-probe \
+  -p 127.0.0.1:16379:6379 redis:8.12.1 \
+  --save "" --appendonly no --io-threads 1 \
+  --slowlog-log-slower-than 1000
+redis-cli -p 16379 INFO server
+redis-cli -p 16379 CONFIG GET io-threads
+redis-cli -p 16379 SLOWLOG RESET
+
+# 基线：单独一轮 6s 闭环 PING，保存输出
+timeout 6s redis-cli -p 16379 --latency -i 1
+
+# 对照：相同探针，1s 后在另一连接执行有限 Lua 循环
+redis-cli -p 16379 SLOWLOG RESET
+timeout 6s redis-cli -p 16379 --latency -i 1 &
+probe=$!
+sleep 1
+redis-cli -p 16379 EVAL 'local x=0; for i=1,5000000 do x=x+i end; return x' 0
+wait "$probe" || true
+redis-cli -p 16379 SLOWLOG GET 8
+redis-cli -p 16379 INFO commandstats
+# 记录输出并重复；结束后删除专用容器
+docker stop mbi-w02-probe</pre></div>
+<p>脚本执行时间由实际机器决定，固定循环次数不等于固定毫秒数。若无慢日志先检查阈值与日志长度；RTT 未升高可能是采样错过窗口或脚本太快，属于有效反证。仅在独立测试实例中运行；脚本为有限计算，不更新任何 key。若要对照 Valkey 使用其官方镜像和 valkey-cli 并重建基线。探针不是完整订单读链路实测。</p>
+</details>
+</section>
+<details class="card expand-card" id="sources"><summary><span>源码研究与版本证据</span><span class="meta">进阶 · 锁定 tag · 2026-12-05 核查</span></summary>
+<div class="expand-body">
+<p><span class="tag source">发布记录 / 源码已查</span> 课程设计基线 2026-12-01 为 Redis 8.12.0；12-04 上游新发布 8.12.1（正式补丁，非 RC）。本课以 8.12.1 查机制，尚未安装或变更共享实验环境。Envoy 当前 1.40.2，Valkey 当前 9.2.1。运行实际镜像时另行保存版本、配置、digest。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="版本对照">
+<table class="wide-table"><thead><tr><th scope="col">对照</th><th scope="col">已核查范围</th><th scope="col">工程判断与限制</th></tr></thead><tbody>
+<tr><th scope="row">Redis 8.10.0 → 8.12.1</th><td>两版 <code>src/config.c</code> 均为 <code>io-threads=1</code> 默认、启动期配置；两版 <code>networking.c</code> 均把待执行命令交给主线程。8.12.1 配置具有 <code>io-threads-client-types</code>，默认 all；需 <code>io-threads&gt;1</code> 才有 worker。</td><td>普通订单客户端的命令执行边界未因这一配置改变。8.12.1 补丁公告指出 TLS 且超过 1024 连接时握手可能卡住的修复；属于特定异常路径，不是本模型的普遍性能结论。</td></tr>
+<tr><th scope="row">Valkey 8.1.0 → 9.2.1</th><td>两版默认 1；8.1.0 配置为 immutable，9.2.1 的 config 注册为 modifiable，更新函数 <code>updateIOThreads</code>。9.2.1 正式补丁修复线程池缩减时重复解锁 mutex（PR #5366）。9.1 起 INFO 提供 active time 指标。</td><td>以静态启动配置做 A/B，避免在线缩减带来额外变量。busy-wait 下 CPU time 不一定表征实际执行忙碌，比较 <code>used_active_time_main_thread</code> 及 <code>used_active_time_io_thread_N</code> 的区间增量。</td></tr>
+<tr><th scope="row">Envoy 1.39.6 → 1.40.2</th><td>对照 <code>conn_pool_base.cc</code> 的 ready/pending 与 overflow 关键分支。两版源代码皆按 runtime flag 决定 active overflow 是否也累加 pending overflow；1.40.2 单测覆盖默认与 legacy 情况。</td><td>基线仍选 1.40.2，没有声称 1.40 改成多线程连接池或固定改善尾延迟；队列策略、协议、优先级及运行时配置应单独记录。</td></tr>
+</tbody></table></div>
+<div class="lab-grid">
+<div class="lab-item"><h3>EN2 · 从池分配看到拒绝信号</h3>
+<p>v1.40.2 <code>source/common/conn_pool/conn_pool_base.cc</code>：<code>newStreamImpl</code> 先查 ready client，找不到才检查 pending 限额；后续 <code>onUpstreamReady</code> 处理待分配 stream。此为普通池路径；考虑 early data 和自定义 queue 策略时另查。</p>
+<div class="codebox"><pre>教学伪代码（缩写，不是原源码）
+ready? → attachStreamToClient()
+pendingRequests().canCreate()?
+  否 → PoolFailureReason::Overflow
+  是 → newPendingStream()
+       tryCreateNewConnections()</pre></div>
+<p>源码中的 <code>attachStreamToClient</code> 还检查 active requests 限制。官方测试 <code>MaxActiveRequestsOverflow</code> 设两个并发 stream 但 active 上限为 1，断言第二条 active overflow 增加、pending overflow 不增加；legacy 测试另测开关关闭。已阅读未执行测试。</p>
+<ul class="source-list">
+<li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/conn_pool/conn_pool_base.cc#L399-L453">连接分配源码（L399–453）</a> · <a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/conn_pool/conn_pool_base.cc#L300-L318">active 限额</a></li>
+<li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/conn_pool/conn_pool_base_test.cc#L918-L955">溢出分支测试</a> · <a href="https://github.com/envoyproxy/envoy/blob/v1.39.6/source/common/conn_pool/conn_pool_base.cc">1.39.6 对照源码</a></li>
+</ul></div>
+<div class="lab-item"><h3>RV1 / RV3 · 从解析到命令执行的交接</h3>
+<p>Redis 8.12.1 <code>processInputBuffer()</code> 分支：当当前执行线程不是主线程，就把 pending-command 标志置位并入主线程处理队列；主线程 <code>processClientsFromIOThread</code> 处理标志、调用 <code>processPendingCommandAndInputBuffer</code>，继而走 <code>processCommandAndResetClient</code>。直连主线程时无需这次交接。</p>
+<div class="codebox"><pre>教学伪代码（缩写，不是原源码）
+IO worker → parsed command
+  CLIENT_IO_PENDING_COMMAND
+  enqueuePendingClientsToMainThread
+main thread → processPendingCommandAndInputBuffer
+            → processCommandAndResetClient</pre></div>
+<p>Valkey 9.2.1 的 <code>src/io_threads.c</code> 的 <code>handleReadJobs</code> 读完成路径先处理已完成读的批次，再调用 <code>processPendingCommandAndInputBuffer</code>；<code>tests/unit/io-threads.tcl</code> 用 INCR 批次、实际 active time 及线程数量变化检查功能，而非证明普通命令并行执行。Redis slowlog 测试可观察实际耗时阈值与记录边界。两种测试均已阅读，未执行。</p>
+<ul class="source-list">
+<li><a href="https://github.com/redis/redis/blob/8.12.1/src/networking.c#L3973-L3995">Redis 交接入口</a> · <a href="https://github.com/redis/redis/blob/8.12.1/src/iothread.c#L619-L710">主线程处理</a> · <a href="https://github.com/redis/redis/blob/8.12.1/tests/unit/slowlog.tcl">slowlog 测试</a></li>
+<li><a href="https://github.com/valkey-io/valkey/blob/9.2.1/src/io_threads.c#L1219-L1250">Valkey 读完成</a> · <a href="https://github.com/valkey-io/valkey/blob/9.2.1/tests/unit/io-threads.tcl">I/O 线程测试</a></li>
+</ul></div>
+</div>
+<h3 style="margin-top:18px">一手资料索引 · 仅读指定小节</h3>
+<ul class="source-list">
+<li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/intro/arch_overview/intro/threading_model">Envoy 1.40.2 Threading model</a>：连接绑定 worker 与线程本地状态；<a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/intro/arch_overview/upstream/connection_pooling">Connection pooling</a>：H1/H2 差别。</li>
+<li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/configuration/upstream/cluster_manager/cluster_stats">Envoy Cluster stats</a>：active、pending、cancel 与 overflow 的口径；<a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/version_history/v1.40/v1.40.0">1.40.0 release notes</a> / <a href="https://github.com/envoyproxy/envoy/releases/tag/v1.40.2">1.40.2 release</a>。</li>
+<li><a href="https://github.com/redis/redis/releases/tag/8.12.1">Redis 8.12.1 release（GA 补丁）</a> · <a href="https://github.com/redis/redis/releases/tag/8.12.0">8.12.0 release</a>；<a href="https://github.com/redis/redis/blob/8.12.1/redis.conf">8.12.1 配置</a> · <a href="https://github.com/redis/redis/blob/8.12.1/src/config.c">默认值注册</a> · <a href="https://github.com/redis/redis/blob/8.10.0/src/config.c">8.10.0 默认值对照</a> · <a href="https://github.com/redis/redis/blob/8.10.0/src/networking.c">8.10.0 交接路径</a>。</li>
+<li><a href="https://redis.io/docs/latest/commands/slowlog-get/">Redis SLOWLOG GET</a>：执行时间与通信 I/O 的边界，微秒字段。<a href="https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/">官方延迟诊断</a>：慢命令与系统延迟。</li>
+<li><a href="https://github.com/valkey-io/valkey/releases/tag/9.2.1">Valkey 9.2.1 release</a> · <a href="https://github.com/valkey-io/valkey/pull/5366">线程池缩减修复 PR #5366</a>（已正式发布，非提案） · <a href="https://github.com/valkey-io/valkey/releases/tag/8.1.0">8.1.0 release</a>；<a href="https://github.com/valkey-io/valkey/blob/9.2.1/src/config.c">9.2.1 参数注册</a> · <a href="https://github.com/valkey-io/valkey/blob/8.1.0/src/config.c">8.1.0 注册</a> · <a href="https://github.com/valkey-io/valkey/blob/9.2.1/valkey.conf">9.2.1 配置说明</a>。</li>
+<li><a href="https://valkey.io/commands/info/">Valkey INFO</a>：从 9.1 新增线程 actual active time 指标，区分忙等；<a href="https://valkey.io/topics/latency/">Valkey latency</a>：普通命令执行与 I/O 并行的差别。</li>
+</ul>
+<p class="small muted">以上均为公开资料与源码/测试阅读证据。未宣称运行过上游测试或真实中间件；版本结论限于列出的普通路径。默认值不等于现场配置，源码行号固定到指定 tag；如未来文档 latest 变化，以 tag 源码与 release 为准。</p>
+</div></details>
+<section class="card pad section" id="review">
+<div class="head"><h2>主动回忆 · 先说再翻</h2><span class="tag">K01 → K02</span></div>
+<p>合上图解，用 60–90 秒解释一个“平均 CPU 40%，读 p99 飙升”的故障。必须说出等待位置、第一项证据、反例及下一步单变量验证。</p>
+<div class="review-grid">
+<details><summary>1 · 机制 / K02<br>H1 连接都忙，请求去了哪里？</summary><p>若无 ready client 且 pending 预算允许，则待分配并尝试建连。查 pending gauge、active request 与连接数。若 active breaker 直接拒绝，pending 未必增长。H2 的 stream 容量又是另一层限制。</p></details>
+<details><summary>2 · 反例 / K02<br>所有 GET 都很快，p99 为什么仍高？</summary><p>GET 的执行时间不含入执行位前的等待；慢命令、I/O 或连接池都可能让其 RTT 拉长。联合客户端耗时和 slowlog，查每线程/池指标。阻塞命令挂起客户端不等于主线程一直被占住。</p></details>
+<details><summary>3 · 迁移 / K01、K02<br>缓存慢，应用该全部回查 MySQL 吗？</summary><p>不能无条件回源。超时不等于 miss；回源放大会挤占 MySQL 连接与事务资源，重试也可能重复副作用。用有界并发、明确降级条件、权威状态核验。W03 / W04 继续验证。</p></details>
+</div>
+<h3>把今天的结论带到下一次实验</h3>
+<div class="checks">
+<label><input type="checkbox" id="check-locate">我能说出三处等待，并选择一个能区分它们的真实指标。</label>
+<label><input type="checkbox" id="check-counter">我能预测增加 I/O 线程仍不能解决慢命令的反例。</label>
+<label><input type="checkbox" id="check-samples">我能解释 p99 与超时、拒绝的统计口径，以及如何对账。</label>
+</div>
+<div class="review-form">
+<label class="field" for="reflection">我的因果路径与反证<textarea id="reflection" placeholder="现象 → 等待位置 → 拟检查指标 → 单变量干预 → 反例"></textarea></label>
+<label class="field" for="run-ref">真实实验引用（可空，待 02B）<input id="run-ref" type="text" placeholder="run_id / 证据路径"><span class="small muted">模型结果不是实测。本卡保存当前场景和你的预测；切场景会清空模型预测。</span></label>
+</div>
+<div class="controls"><button class="btn primary" id="export-card">导出复习卡（Markdown）</button><span class="status" id="export-status" role="status"></span></div>
+<p class="small muted">下一次回访：W02B 实验；W03/K03 竞争；W04/K04 背压；W19、W21、W30/K02。先保留“等待点—指标—反例”这三个标签。</p>
+</section>
+<footer>课程 W02 / 02A · 研究范围：Envoy、Redis / Valkey · 发布证据日期 2026-12-05 · <a href="../../index.html">返回目录</a></footer>
+</main>
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id);
+const N=100, DEADLINE=60, PENDING_LIMIT=24;
+const presets={
+  baseline:{rate:100,slots:8,io:1,longcmd:0},
+  pool:{rate:200,slots:1,io:1,longcmd:0},
+  io:{rate:500,slots:32,io:1,longcmd:0},
+  slow:{rate:500,slots:32,io:4,longcmd:1}
+};
+const fields=["rate","slots","io","longcmd"];
+const state={config:null,model:null,step:0,timer:null,saved:null};
+const labels={"new":"未到达","pool":"等待连接槽","io-wait":"等待 I/O","io":"读入 / 解析","exec-wait":"等待命令执行","exec":"执行中","reply":"返回中","done":"已响应","reject":"入队拒绝"};
+const peakLabel={none:"无显著队列",pool:"连接池",io:"缓存 I/O",exec:"缓存命令执行"};
+const set=(id,value)=>{$(id).textContent=String(value)};
+const commandCost=(id,c)=>c.longcmd===2?6:(c.longcmd===1&&id===12?40:2);
+const percentile99=values=>{
+  if(!values.length)return null;
+  const a=values.slice().sort((x,y)=>x-y);
+  return a[Math.ceil(a.length*.99)-1];
+};
+/*
+ * Deterministic discrete simulation. Snapshots include only state visible at
+ * that tick. Queues are FIFO within this abstract single pool; no cancellation.
+ */
+function simulate(c){
+  const interval=1000/c.rate;
+  if(!Number.isInteger(interval)||!Number.isInteger(c.slots)||c.slots<1||
+      !Number.isInteger(c.io)||c.io<1)throw new Error("Unsupported model configuration");
+  const rec=Array.from({length:N},(_,i)=>({id:i+1,arrival:i*interval,state:"new"}));
+  const pool=[],iow=[],ew=[],ioActive=[],replies=[];
+  let executor=null,active=0,arrived=0,completed=0,rejected=0;
+  let peak={pool:0,io:0,exec:0},firstWait=null;
+  const all=[];
+  const admit=(r,t)=>{r.poolStart=t;r.state="io-wait";active++;iow.push(r)};
+  function snapshot(t){
+    let ok=0,timeout=0,live=0;
+    const timely=[];
+    for(const r of rec){
+      if(r.state==="new"||r.state==="reject")continue;
+      if(r.state==="done"&&r.done-r.arrival<=DEADLINE){ok++;timely.push(r.done-r.arrival)}
+      else if(t-r.arrival>=DEADLINE)timeout++;
+      else live++;
+    }
+    return {t,arrived,completed,rejected,active,pool:pool.length,io:iow.length,exec:ew.length,
+      ioActive:ioActive.length,executor:executor?.id??null,executorEnd:executor?.execEnd??null,
+      replies:replies.length,ok,timeout,live,p99:percentile99(timely),peak:{...peak},firstWait,
+      rows:rec.filter(r=>r.state!=="new").map(r=>({...r}))};
+  }
+  all.push(snapshot(-1));
+  for(let t=0;t<20000;t++){
+    // Release all completed stages before accepting new arrivals.
+    for(let i=replies.length-1;i>=0;i--){
+      const r=replies[i];
+      if(r.replyEnd===t){r.state="done";r.done=t;active--;completed++;replies.splice(i,1)}
+    }
+    if(executor&&executor.execEnd===t){
+      executor.state="reply";executor.replyEnd=t+1;replies.push(executor);executor=null;
+    }
+    for(let i=0;i<ioActive.length;){
+      const r=ioActive[i];
+      if(r.ioEnd===t){r.state="exec-wait";ew.push(r);ioActive.splice(i,1)}else i++;
+    }
+    while(active<c.slots&&pool.length)admit(pool.shift(),t);
+    if(arrived<N&&rec[arrived].arrival===t){
+      const r=rec[arrived++];
+      if(active<c.slots)admit(r,t);
+      else if(pool.length<PENDING_LIMIT){r.state="pool";pool.push(r)}
+      else {r.state="reject";r.rejectTime=t;rejected++}
+    }
+    while(ioActive.length<c.io&&iow.length){
+      const r=iow.shift();r.state="io";r.ioStart=t;r.ioEnd=t+4;ioActive.push(r);
+    }
+    if(!executor&&ew.length){
+      executor=ew.shift();executor.state="exec";executor.execStart=t;executor.execEnd=t+commandCost(executor.id,c);
+    }
+    if(pool.length&&!firstWait)firstWait="pool";
+    if(iow.length&&!firstWait)firstWait="io";
+    if(ew.length&&!firstWait)firstWait="exec";
+    peak={pool:Math.max(peak.pool,pool.length),io:Math.max(peak.io,iow.length),exec:Math.max(peak.exec,ew.length)};
+    all.push(snapshot(t));
+    if(arrived===N&&completed+rejected===N)break;
+  }
+  const final=all[all.length-1];
+  if(final.completed+final.rejected!==N)throw new Error("Model did not drain");
+  const points=new Set([-1,0,final.t,rec[N-1].arrival]);
+  for(let i=1;i<9;i++)points.add(Math.round(final.t*i/9));
+  const first=all.find(x=>x.firstWait);
+  if(first)points.add(first.t);
+  if(c.longcmd===1&&Number.isFinite(rec[11].execStart)){
+    points.add(rec[11].execStart);points.add(rec[11].execStart+10);points.add(rec[11].execEnd);
+  }
+  // Include the sentinel's execution start and eventual response if admitted.
+  if(Number.isFinite(rec[12].execStart))points.add(rec[12].execStart);
+  if(Number.isFinite(rec[12].done))points.add(rec[12].done);
+  const steps=[...points].sort((a,b)=>a-b).map(t=>all[t+1]).filter(Boolean);
+  return {config:{...c},steps,final,all};
+}
+function readConfig(){return Object.fromEntries(fields.map(k=>[k,Number($(k).value)]))}
+function markPresets(){
+  document.querySelectorAll("[data-preset]").forEach(b=>{
+    const p=presets[b.dataset.preset];
+    b.setAttribute("aria-pressed",String(fields.every(k=>p[k]===state.config[k])));
+  });
+}
+function stop(){
+  if(state.timer!==null)clearInterval(state.timer);
+  state.timer=null;
+  $("play").disabled=state.step===state.model?.steps.length-1;
+  $("pause").disabled=true;
+}
+function dots(id,n){
+  const host=$(id);host.replaceChildren();
+  for(let i=0;i<Math.min(n,10);i++){const d=document.createElement("span");d.className="dot";host.append(d)}
+  if(n>10){const s=document.createElement("span");s.className="extra";s.textContent="+"+(n-10);host.append(s)}
+}
+function markNode(id,wait,active){
+  $(id).classList.toggle("wait",wait>0);
+  $(id).classList.toggle("active",wait===0&&active>0);
+}
+function latency(r,t,start,begin){
+  if(!r||r.state==="reject"||!Number.isFinite(r[begin]))return "—";
+  return String(Math.max(0,(Number.isFinite(r[start])?r[start]:t)-r[begin]));
+}
+function waiting(r,t,which){
+  if(!r||r.state==="reject")return "—";
+  if(which==="pool")return latency(r,t,"poolStart","arrival");
+  if(which==="io")return latency(r,t,"ioStart","poolStart");
+  if(which==="exec")return latency(r,t,"execStart","ioEnd");
+  return "—";
+}
+// A stage end may be precomputed but remain in the future, so guard display.
+function waitVisible(r,t,which){
+  if(which==="exec"&&r&&Number.isFinite(r.ioEnd)&&r.ioEnd>t)return "—";
+  return waiting(r,t,which);
+}
+function statusOf(r,t){
+  if(!r)return "未到达";
+  if(r.state==="reject")return "拒绝";
+  if(r.state==="done")return r.done-r.arrival<=DEADLINE?"成功":"超时后响应";
+  if(t-r.arrival>=DEADLINE)return "超时 · 仍在途";
+  return "在途";
+}
+function updateRows(s){
+  const target=$("data-rows");
+  target.replaceChildren();
+  const make=(values)=>{
+    const tr=document.createElement("tr");
+    values.forEach(v=>{const td=document.createElement("td");td.textContent=String(v);tr.append(td)});
+    target.append(tr);
+  };
+  if(!s.rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="尚无记录";tr.append(td);target.append(tr);return}
+  for(const r of s.rows)make(["request-"+r.id,r.arrival,waitVisible(r,s.t,"pool"),waitVisible(r,s.t,"io"),waitVisible(r,s.t,"exec"),r.state==="done"?r.done-r.arrival:"—",statusOf(r,s.t)]);
+}
+function outcome(s){
+  const g=$("guess").value,late=$("guessLate").value;
+  const max=Math.max(s.peak.pool,s.peak.io,s.peak.exec);
+  const winners=max===0?["none"]:["pool","io","exec"].filter(k=>s.peak[k]===max);
+  const answer=winners.map(k=>peakLabel[k]).join("、");
+  const first=s.firstWait?peakLabel[s.firstWait]:"无";
+  return "观察完成。最早出现等待："+first+"；历史最大队列位置："+answer+"（"+max+" 条）。"+
+    " 客户端超时 "+s.timeout+"，拒绝 "+s.rejected+"；"+
+    (g?"你预测的等待点："+peakLabel[g]+"，"+(winners.includes(g)?"与最大峰值一致":"和最大峰值不同，请比较最早等待与后续传导")+"。":"未填写等待预测。")+
+    (late?" 时限预测"+((late==="yes")===(s.timeout>0)?"符合模型。":"与模型不同。"):" 未填写时限预测。")+
+    " 这里的最大队列不自动证明根因。结合各阶段轨迹，改变一个资源容量复验。";
+}
+function compactConfig(c){return c.rate+"/s · 槽 "+c.slots+" · I/O "+c.io+" · "+(["2 ms","慢命令","6 ms"][c.longcmd])}
+function renderComparison(s,last){
+  const item=state.saved;
+  set("saved-config",item?compactConfig(item.config):"未暂存");
+  set("saved-p99",item?(item.p99??"无样本"):"—");
+  set("saved-counts",item?item.ok+" / "+item.timeout+" / "+item.rejected:"—");
+  set("current-config",last?compactConfig(state.config):"未完成");
+  set("current-p99",last?(s.p99??"无样本"):"—");
+  set("current-counts",last?s.ok+" / "+s.timeout+" / "+s.rejected:"—");
+  $("save-comparison").disabled=!last;$("clear-comparison").disabled=!item;
+  if(item&&last){
+    const changed=fields.filter(k=>item.config[k]!==state.config[k]);
+    const deltaFail=s.timeout+s.rejected-item.timeout-item.rejected;
+    const dP=item.p99===null||s.p99===null?null:s.p99-item.p99;
+    const changeText=changed.length===1?"单变量对照。":changed.length===0?"参数未变，应得到相同模型。":"多个参数已变，不能据此归因。";
+    set("comparison-status",changeText+(dP!==null?" p99 变化 "+(dP>0?"+":"")+dP+" ms，":" p99 不可比较，")+" 失败数变化 "+(deltaFail>0?"+":"")+deltaFail+"。");
+  }else set("comparison-status",item?"已保留上一轮，跑完本轮揭晓对照。":"");
+}
+function render(){
+  const s=state.model.steps[state.step],last=state.step===state.model.steps.length-1;
+  const final=state.model.final;
+  set("time-label",s.t<0?"模型时间：未开始":"模型时间："+s.t+" ms");
+  set("arrivals-label","到达 "+s.arrived+" / "+N);
+  $("time-fill").style.width=(s.t<0?0:100*s.t/Math.max(1,final.t))+"%";
+  set("pool-count",s.pool);set("io-count",s.io);set("exec-count",s.exec);set("out-count",s.completed);
+  set("pool-extra","活跃槽 "+s.active+" / "+state.config.slots);
+  set("io-extra","处理 "+s.ioActive+" / "+state.config.io);
+  set("exec-extra",s.executor?"执行 request-"+s.executor:"主线程空闲");
+  set("out-extra","返回中 "+s.replies);
+  dots("pool-dots",s.pool);dots("io-dots",s.io);dots("exec-dots",s.exec);dots("out-dots",s.replies);
+  markNode("node-pool",s.pool,s.active);markNode("node-io",s.io,s.ioActive);markNode("node-exec",s.exec,s.executor?1:0);markNode("node-out",0,s.replies);
+  set("m-ok",s.ok);set("m-timeout",s.timeout);set("m-reject",s.rejected);set("m-live",s.live);
+  set("m-p99",s.p99===null?"—":s.p99+" ms");set("m-samples","成功样本数 "+s.ok+"；超时和拒绝另计");
+  for(const k of ["pool","io","exec"]){set("peak-"+k,s.peak[k]);$("bar-"+k).style.width=s.peak[k]+"%"}
+  const r=s.rows.find(x=>x.id===13);
+  set("s-state",r?labels[r.state]:"未到达");set("s-arrival",r?r.arrival:"—");
+  set("s-pool",waitVisible(r,s.t,"pool"));set("s-io",waitVisible(r,s.t,"io"));set("s-exec",waitVisible(r,s.t,"exec"));
+  set("s-total",r?.state==="done"?r.done-r.arrival:"—");
+  updateRows(s);
+  let title="等待开始",copy="选择场景，先记录预测。模型将从 0 ms 开始注入请求。";
+  if(s.t>=0){
+    if(last){title="停止到达，全部模型工作已结算";copy="核对成功、超时和拒绝总和为 100。迟到响应仍计客户端超时；比较不同场景的峰值与哨兵等待。"}
+    else if(s.executor===12&&state.config.longcmd===1){title="慢命令正在占住命令执行位";copy="第 12 条命令执行至 "+s.executorEnd+" ms。其他普通命令只能等待。观察已经占用的 Envoy 槽。"}
+    else if(s.exec){title="命令执行队列非空";copy="已读入并解析的请求等待串行执行位。查看 request-13 及其它阶段；注意压力可能反向传到池。"}
+    else if(s.io){title="读入 / 解析队列非空";copy="缓存 I/O 并行道当前不足以立即处理全部已接纳请求。固定其他变量，比较增加并行道。"}
+    else if(s.pool){title="Envoy 池有待分配请求";copy="活跃槽未释放，新到达请求只能等待。池等满后会拒绝；应继续验证下游服务时间。"}
+    else {title="当前采样点未见积压";copy="工作正在到达或释放。一次采样无法证明全程没有等待，查看历史峰值。"}
+  }
+  set("event-title",title);set("event-copy",copy);
+  $("result").hidden=!last;if(last)set("result",outcome(s));
+  renderComparison(s,last);
+  $("prev").disabled=state.step===0;$("next").disabled=last;
+  $("play").disabled=last||state.timer!==null;$("pause").disabled=state.timer===null;
+  set("step-label",(state.step+1)+" / "+state.model.steps.length+" 个采样点");
+}
+function step(delta,announce=true){
+  const next=Math.min(state.model.steps.length-1,Math.max(0,state.step+delta));
+  state.step=next;
+  const last=next===state.model.steps.length-1;
+  if(last)stop();
+  render();
+  if(announce||last)set("model-status",last?"模型结束，预测对照已揭晓。":"已切到 "+(state.model.steps[next].t<0?"初始状态":state.model.steps[next].t+" ms")+"。");
+}
+function reset(message,clearGuess){
+  stop();
+  state.config=readConfig();state.model=simulate(state.config);state.step=0;
+  if(clearGuess){$("guess").value="";$("guessLate").value=""}
+  markPresets();render();set("model-status",message);
+}
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{
+  const p=presets[b.dataset.preset];for(const k of fields)$(k).value=String(p[k]);
+  reset("已切换场景并复位；请重新预测。",true);
+}));
+for(const k of fields)$(k).addEventListener("change",()=>reset("参数已更新并复位，其他参数保持不变。",true));
+$("prev").addEventListener("click",()=>{stop();step(-1)});
+$("next").addEventListener("click",()=>{stop();step(1)});
+$("play").addEventListener("click",()=>{
+  if(state.timer!==null||state.step===state.model.steps.length-1)return;
+  state.timer=setInterval(()=>step(1,false),900);
+  render();set("model-status","播放中；可暂停或手动步进。");
+});
+$("pause").addEventListener("click",()=>{stop();render();set("model-status","已暂停。")});
+$("reset").addEventListener("click",()=>reset("已复位到当前参数的初始状态，预测保留。",false));
+for(const id of ["guess","guessLate"])$(id).addEventListener("change",()=>{if(state.step===state.model.steps.length-1)render()});
+$("save-comparison").addEventListener("click",()=>{
+  const s=state.model.steps[state.step];if(state.step!==state.model.steps.length-1)return;
+  state.saved={config:{...state.config},ok:s.ok,timeout:s.timeout,rejected:s.rejected,p99:s.p99};
+  render();set("comparison-status","已暂存本轮。现在改变一个参数并重新跑完。");
+});
+$("clear-comparison").addEventListener("click",()=>{state.saved=null;render();set("comparison-status","已清除暂存。")});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.timer!==null){stop();render();set("model-status","页面隐藏，已暂停。")}});
+function reviewText(){
+  const c=state.config,s=state.model.steps[state.step],complete=state.step===state.model.steps.length-1;
+  const check=id=>$(id).checked?"x":" ";
+  return ["# W02 / 02A 排队诊断卡","","以下仅为简化模型；真实实验需要独立记录。",
+    "- 到达率 "+c.rate+" 请求/s，H1 槽 "+c.slots+"，I/O 道 "+c.io+"，命令模式 "+$("longcmd").selectedOptions[0].textContent,
+    "- 我的等待预测："+(peakLabel[$("guess").value]||"未填写")+"；时限预测："+($("guessLate").value||"未填写"),
+    "- 模拟状态："+(complete?"模型完成":"尚未完成，当前采样点 "+s.t+" ms"),
+    "- 成功 "+s.ok+"，超时 "+s.timeout+"，拒绝 "+s.rejected+"，在途 "+s.live+"，未到达 "+(N-s.arrived),
+    "- 成功响应 p99："+(s.p99===null?"无样本":s.p99+" ms（样本 "+s.ok+"）"),
+    "- 已观察队列峰值：池 "+s.peak.pool+" / I/O "+s.peak.io+" / 命令 "+s.peak.exec,
+    "- 暂存对照："+(state.saved?compactConfig(state.saved.config)+"；成功/超时/拒绝 "+state.saved.ok+"/"+state.saved.timeout+"/"+state.saved.rejected+"；p99 "+(state.saved.p99??"无样本")+" ms":"无"),
+    "", "## 因果路径与反证", $("reflection").value.trim()||"待填写",
+    "", "实测引用："+($("run-ref").value.trim()||"无；待 02B 复现"),
+    "", "## 完成条件","- ["+check("check-locate")+"] 区分等待位置和信号",
+    "- ["+check("check-counter")+"] 解释 I/O 并行反例","- ["+check("check-samples")+"] 对齐 p99 和失败分母",
+    "", "后续回访：W02B、W03、W04、W19、W21、W30。"].join("\n")+"\n";
+}
+$("export-card").addEventListener("click",()=>{
+  const u=URL.createObjectURL(new Blob([reviewText()],{type:"text/markdown;charset=utf-8"}));
+  const a=document.createElement("a");a.href=u;a.download="w02-02a-review.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  set("export-status","复习卡已生成；无实测引用时保留待复现。");
+});
+reset("初始状态。请选择场景，再记录预测。",true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="现代基础设施系统工程 01C：Envoy 重试预算、MySQL 幂等边界与 Kafka Outbox 重复窗口">
+<title>01C · 让重试可控：一次请求与多次副作用</title>
+<style>
+:root {
+  --page:#f5f7fa; --surface:#fff; --subtle:#f4f6f8; --text:#172033; --muted:#475467; --border:#d8dfe8;
+  --control-border:#64748b; --accent:#1d4ed8; --accent-bg:#eef3fb; --accent-border:#a9bbdf;
+  --success:#166534; --warning:#854d0e; --danger:#991b1b; --amber:#fbf5e8; --radius:12px;
+  --font-text:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-code:ui-monospace,"SF Mono",Consolas,monospace;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--page);color:var(--text);font-family:var(--font-text);font-size:16px;line-height:1.65}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(28px,3.5vw,36px);line-height:1.3;letter-spacing:-.025em}
+h2 {font-size:20px;line-height:1.45}
+h3 {font-size:16px;line-height:1.5}
+p {max-width:46em}
+a {color:var(--accent);text-underline-offset:3px}
+button,input,select,textarea {font:inherit;color:inherit}
+button,select,summary {cursor:pointer}
+button:disabled {opacity:.48;cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+code,.mono {font-family:var(--font-code);font-size:.9em;overflow-wrap:anywhere}
+.muted {color:var(--muted)}
+.small {font-size:13px}
+.topbar {background:white;border-bottom:1px solid var(--border)}
+.topbar-inner {max-width:1280px;margin:auto;padding:14px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand {font-size:14px;font-weight:700}
+.nav {display:flex;flex-wrap:wrap;gap:16px;font-size:13px}
+.nav a {color:var(--muted);text-decoration:none}
+main {max-width:1280px;padding:28px 32px 56px;margin:auto}
+.hero {margin-bottom:20px}
+.hero p {color:var(--muted);margin-top:8px}
+.course-id {font-size:13px;font-weight:650;color:var(--accent);margin-bottom:7px}
+.card {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-width:0}
+.pad {padding:20px 24px}
+.guide {display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-bottom:16px}
+.guide h2 {font-size:17px}
+.guide ul {margin:7px 0 0;padding-left:20px;font-size:15px}
+.route {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+.route a {display:flex;flex-direction:column;justify-content:center;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:8px 9px;text-decoration:none;background:#f8fafc;line-height:1.4;font-size:14px}
+.route span {font-size:12px;color:var(--muted);margin-top:3px}
+.recall-start {grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px;font-size:15px;max-width:none}
+.head {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tag {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--subtle);color:var(--muted);padding:3px 9px;font-size:12px;font-weight:650;border-radius:6px;white-space:nowrap}
+.tag::before {content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+.tag.model {color:var(--warning);background:var(--amber);border-color:#ded0ad}
+.workbench {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.config {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;padding:12px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:9px}
+.field {display:block;min-width:0;font-size:13px;font-weight:650}
+.field select,.field input,.field textarea {display:block;margin-top:5px;width:100%;min-height:44px;background:white;border:1px solid var(--control-border);border-radius:7px;padding:8px;font-size:14px}
+.field textarea {resize:vertical;min-height:100px;line-height:1.6}
+.help {font-size:13px;color:var(--muted);margin:9px 0}
+.predict {border:1px solid var(--border);border-radius:9px;margin-top:12px;padding:11px 14px}
+.predict h3 {font-size:15px;margin-bottom:8px}
+.predict-grid {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--control-border);background:white;color:var(--text);min-height:44px;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:650;gap:6px}
+.btn.primary {background:var(--accent);border-color:var(--accent);color:white}
+.btn.ghost {border-color:var(--border)}
+.btn:hover:not(:disabled) {box-shadow:0 0 0 1px #c4cbd7}
+.inline {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.timeline-axis {margin:18px 0 13px}
+.axis-heading {display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.budget-track {height:12px;background:#e5e9ef;border-radius:6px;overflow:hidden}
+.budget-fill {height:100%;width:0%;background:#718cbf;transition:width .2s ease}
+.bar-label {display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;gap:10px}
+.attempt-track {height:18px;position:relative;background:#f0f2f5;overflow:hidden;border-radius:5px}
+.attempt-bar {position:absolute;height:100%;background:#aec0df;border:1px solid #9aafcf;border-radius:4px;width:0}
+.attempt-bar.second {background:#bcc7d3;border-color:#aab7c7}
+.steps {margin:14px 0 0;padding:0;list-style:none;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.steps li {display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:9px 12px;border-top:1px solid var(--border);min-height:42px;font-size:14px;align-items:start}
+.steps li:first-child {border:0}
+.steps li.current {background:var(--accent-bg);color:#244b9b}
+.steps li.future {color:#637084}
+.steps b {display:block;line-height:1.4}
+.steps .detail {display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}
+.controls .position {margin-left:auto;color:var(--muted);font-size:13px}
+.status {font-size:13px;color:var(--muted);margin-top:7px;min-height:21px}
+.fact {background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:13px 14px;margin-bottom:12px}
+.fact .label {font-size:12px;color:var(--muted)}
+.fact strong {display:block;font-size:22px;line-height:1.4;margin-top:5px}
+.fact p {font-size:13px;color:var(--muted);margin-top:7px}
+.metric-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.metric {padding:10px 12px;border:1px solid var(--border);border-radius:9px;min-width:0}
+.metric span {display:block;color:var(--muted);font-size:12px}
+.metric b {display:block;font-size:20px;font-family:var(--font-code);overflow-wrap:anywhere}
+.mini-note {font-size:14px;color:var(--muted);margin-top:12px}
+.mini-note strong {color:var(--text)}
+.section {margin-top:16px}
+.explain-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.mechanism {border-top:1px solid var(--border);padding:13px 0}
+.mechanism h3 {margin-bottom:5px}
+.mechanism p {color:var(--muted);font-size:15px}
+.evidence-line {padding:8px 10px;border-left:3px solid #a7b5cc;background:#f8fafc;border-radius:4px;font-size:14px;margin:9px 0}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th,td {padding:10px 9px;vertical-align:top;border-bottom:1px solid var(--border)}
+thead th {background:#f8fafc;color:var(--muted);font-size:12px;font-weight:650}
+tbody th {font-weight:650}
+.version-table {min-width:490px}
+.version-table td,.version-table th {overflow-wrap:anywhere}
+.tradeoff {padding:13px 14px;background:#f8fafc;border-radius:9px;border:1px solid var(--border);margin-top:12px}
+.tradeoff p {font-size:15px;color:var(--muted);margin-top:6px}
+.plans {display:grid;gap:8px}
+.plan {text-align:left;min-height:66px;border:1px solid var(--border);border-radius:9px;background:#f8fafc;padding:10px 13px;font-weight:650;font-size:14px}
+.plan span {display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px}
+.plan[aria-pressed=true] {background:var(--accent-bg);border-color:var(--accent-border);box-shadow:inset 3px 0 0 #718cbf}
+.fault-toggle {display:flex;align-items:center;gap:9px;min-height:44px;margin-top:10px;font-size:14px}
+.fault-toggle input,.checks input {width:18px;height:18px;accent-color:var(--accent);flex:none}
+.chain {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px}
+.chain-node {position:relative;padding:10px 6px;border:1px solid var(--border);border-radius:8px;text-align:center;line-height:1.4;background:#f8fafc;font-size:13px}
+.chain-node b {display:block;color:var(--text);overflow-wrap:anywhere}
+.chain-node span {display:block;font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.chain-node:not(:last-child)::after {content:"›";position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--muted)}
+.chain-node.active {background:var(--accent-bg);border-color:var(--accent-border)}
+#event-list {display:flex;gap:6px;flex-wrap:wrap;min-height:31px;margin:12px 0}
+.event-token {background:#f4f5f7;border:1px solid var(--border);padding:4px 9px;border-radius:6px;font:12px/1.5 var(--font-code)}
+.event-token.repeat {border-color:#bfae85;background:var(--amber);color:var(--warning)}
+.plan-summary {font-size:14px;color:var(--muted);margin-top:9px}
+.expand-card {margin-top:16px;padding:0 24px}
+.expand-card>summary {min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;font-size:17px;font-weight:700}
+.expand-card>summary::-webkit-details-marker {display:none}
+.expand-card>summary::after {content:"＋";font-size:20px;color:var(--muted);font-weight:400}
+.expand-card[open]>summary::after {content:"−"}
+.expand-body {border-top:1px solid var(--border);padding:18px 0 24px}
+.meta {font-size:13px;color:var(--muted);font-weight:500;margin-left:auto}
+.handout {max-width:36em;margin:auto;font-size:17px;line-height:1.8;overflow-wrap:anywhere}
+.handout h3 {font-size:20px;margin:28px 0 12px}
+.handout h3:first-child {margin-top:0}
+.handout p {margin:0 0 14px;max-width:none}
+.handout p:last-child {margin-bottom:0}
+.codebox {border:1px solid var(--border);border-radius:9px;background:#f8fafc;overflow:hidden;margin:10px 0}
+pre {margin:0;padding:13px 14px;overflow:auto;color:#20365c;font:13px/1.6 var(--font-code);white-space:pre}
+.lab-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab-item {min-width:0;padding:14px;border:1px solid var(--border);border-radius:9px}
+.lab-item h3 {margin-bottom:8px}
+.lab-item p {font-size:14px;color:var(--muted);margin-top:6px}
+.source-list {padding-left:20px;font-size:14px;overflow-wrap:anywhere}
+.source-list li {margin:8px 0}
+.review-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.review-grid details {padding:13px;border:1px solid var(--border);background:#f8fafc;border-radius:9px;min-width:0}
+.review-grid summary {font-weight:650;font-size:15px;min-height:44px}
+.review-grid p {margin-top:10px;font-size:14px;color:var(--muted)}
+.checks label {display:flex;gap:10px;align-items:flex-start;padding:9px 0;min-height:44px;border-top:1px solid var(--border);font-size:15px}
+.checks input {margin-top:4px}
+.review-form {margin-top:16px;display:grid;gap:10px}
+footer {font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px;margin-top:22px}
+[hidden] {display:none!important}
+@media(max-width:1079px) {
+  .workbench {grid-template-columns:1fr}
+  .metric-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:750px) {
+  .topbar-inner,main {padding-left:16px;padding-right:16px}
+  .topbar-inner {flex-direction:column;align-items:flex-start;gap:6px}
+  .nav {gap:12px}
+  .guide,.explain-grid,.lab-grid,.review-grid {grid-template-columns:1fr}
+  .recall-start {grid-column:1}
+  .pad {padding:16px}
+  .expand-card {padding:0 16px}
+  .metric-grid {grid-template-columns:1fr 1fr}
+  .config {gap:9px;padding:10px}
+  .route {gap:5px}
+  .route a {padding:7px 5px;font-size:13px}
+  .controls .position {width:100%;text-align:right}
+  .steps li {grid-template-columns:60px minmax(0,1fr)}
+  .chain {gap:5px}
+  .chain-node {font-size:12px;padding:8px 3px}
+  .chain-node span {font-size:11px}
+  .handout {font-size:16px}
+  .handout h3 {font-size:18px}
+  .meta {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand">Modern Backend Infrastructure Engineering</div>
+  <nav class="nav" aria-label="本课导航"><a href="../../index.html">课程目录</a><a href="#budget">重试预算</a><a href="#decision">设计推演</a><a href="#handout">讲义</a><a href="#review">复盘</a></nav>
+</div></header>
+<main>
+  <header class="hero">
+    <div class="course-id">W01 / 01C · K01 截止时间、取消与未知结果</div>
+    <h1>让重试可控：一次请求与多次副作用</h1>
+    <p>首周收束。研究一次客户端请求如何产生多次上游尝试，以及订单幂等、事件重复投递和投影副作用如何形成各自的确认边界。</p>
+  </header>
+  <section class="card pad guide" aria-labelledby="guide-title">
+    <div>
+      <h2 id="guide-title">学完你能</h2>
+      <ul><li>用整体时限与单次时限计算可用重试预算，解释为什么部分失败不会重试。</li><li>用 1.39 / 1.40 与 8.4 / 9.7 的官方文档、源码比较稳定契约和变更。</li><li>为新增异步事件选择可验证的去重边界，并导出一张工程复盘卡。</li></ul>
+    </div>
+    <div>
+      <h2>学习路径 · 35 分钟</h2>
+      <div class="route"><a href="#recall-start">回想<span>5 分钟</span></a><a href="#budget">版本与时限<span>10 分钟</span></a><a href="#decision">方案推演<span>12 分钟</span></a><a href="#review">验证复盘<span>8 分钟</span></a></div>
+      <p class="small muted">产出：60–90 秒口述与一张知识证据卡。可用 01B 已采集的记录验证真实组件。</p>
+    </div>
+    <p class="recall-start" id="recall-start"><b>先回想 01A / 01B</b>　请口述：当 504 出现后，如何区分提交前与提交后故障？如果已找到原订单和 Outbox，还需要在哪个边界检查重复？</p>
+  </section>
+
+  <div class="workbench" id="budget">
+    <section class="card pad" aria-labelledby="budget-title">
+      <div class="head"><h2 id="budget-title">重试预算 · 同一个请求</h2><span class="tag model">简化模拟</span></div>
+      <p class="help">首尝试在 160 ms 完成 COMMIT，若未被取消，将在 1240 ms 返回完整响应。调整下面的时限，先预测，再观察代理是否发出第二次尝试。</p>
+      <div class="config">
+        <label class="field">整体 route timeout<select id="overall"><option value="320">320 ms</option><option value="350">350 ms</option><option value="600">600 ms</option><option value="900">900 ms</option><option value="1200" selected>1200 ms（默认）</option><option value="1500">1500 ms</option></select></label>
+        <label class="field">单次 per-try timeout<select id="per-try"><option value="0">未单独设置</option><option value="200">200 ms</option><option value="300" selected>300 ms（默认）</option><option value="600">600 ms</option><option value="1000">1000 ms</option><option value="1200">1200 ms</option></select></label>
+        <label class="field">代理重试策略<select id="retry-mode"><option value="off">关闭重试</option><option value="allowed" selected>允许一次 reset 重试（默认）</option><option value="overflow">一次重试 · 资源额度已满</option></select></label>
+        <label class="field">第二次同键回查耗时<select id="lookup"><option value="180" selected>180 ms（默认）</option><option value="380">380 ms</option><option value="700">700 ms</option></select></label>
+      </div>
+      <p class="help" id="config-note" role="status"></p>
+      <div class="predict">
+        <h3>预测这次调用的结果</h3>
+        <div class="predict-grid">
+          <label class="field">上游尝试数<select id="guess-attempt"><option value="">请选择</option><option value="1">1 次</option><option value="2">2 次</option></select></label>
+          <label class="field">最终客户端状态<select id="guess-status"><option value="">请选择</option><option value="200">HTTP 200</option><option value="504">HTTP 504</option></select></label>
+        </div>
+        <div class="inline"><button type="button" id="save-guess" class="btn">记录预测</button><span id="guess-result" class="small muted" role="status">选择后再推进。</span></div>
+      </div>
+      <div class="timeline-axis" aria-label="整体时限与两次尝试的相对时间">
+        <div class="axis-heading"><span>0 ms</span><strong id="time-used">已经过 0 ms</strong><span id="time-limit">1200 ms</span></div>
+        <div class="budget-track"><div id="budget-fill" class="budget-fill"></div></div>
+        <div class="bar-label"><b>尝试 #1</b><span id="attempt-one-label">开始</span></div>
+        <div class="attempt-track"><div id="attempt-one-bar" class="attempt-bar"></div></div>
+        <div class="bar-label"><b>尝试 #2</b><span id="attempt-two-label">待判断</span></div>
+        <div class="attempt-track"><div id="attempt-two-bar" class="attempt-bar second"></div></div>
+      </div>
+      <ol id="retry-steps" class="steps" aria-label="请求时间线"></ol>
+      <div class="controls">
+        <button id="retry-prev" type="button" class="btn ghost">上一步</button>
+        <button id="retry-next" type="button" class="btn primary">下一步 →</button>
+        <button id="retry-play" type="button" class="btn">播放</button>
+        <button id="retry-reset" type="button" class="btn ghost">复位</button>
+        <span id="retry-position" class="position mono"></span>
+      </div>
+      <p class="status" id="retry-notice" role="status"></p>
+    </section>
+    <aside class="card pad" aria-labelledby="retry-evidence-title">
+      <div class="head"><h2 id="retry-evidence-title">观察边界</h2><span class="tag model">模型状态</span></div>
+      <div class="fact"><span class="label">客户端观测</span><strong id="edge-status">等待响应</strong><p id="edge-reason">请求尚在进行。</p></div>
+      <div class="metric-grid">
+        <div class="metric"><span>已发上游尝试</span><b id="attempt-count">1</b></div>
+        <div class="metric"><span>整体剩余时限</span><b id="remaining">1200 ms</b></div>
+        <div class="metric"><span>已提交订单</span><b id="order-count">0</b></div>
+        <div class="metric"><span>已提交 Outbox</span><b id="outbox-count">0</b></div>
+      </div>
+      <p class="mini-note"><strong>关键问题</strong>　当第二次尝试发生时，第一笔事务是否已经提交？如果没有统一幂等记录，第二次执行可能产生新副作用。</p>
+      <p class="mini-note">模型固定完整请求于 t=0 到达，连接池立即可用、小请求已缓冲、客户端时限 2000 ms、同键同意图、共享 MySQL、首尝试在返回头前暂停。重试退避固定 25 ms 便于计算，实际 Envoy 使用带随机性的退避策略。同刻以时限先到处理。本课模拟省略流式响应、hedging、排队、网络抖动和提交竞争。</p>
+    </aside>
+  </div>
+
+  <section class="card pad section" id="version">
+    <div class="head"><h2>版本与机制证据卡</h2><span class="tag">2026-12-04 · 文档及源码核对</span></div>
+    <p class="small muted">沿固定课程基线，对照两个相邻 Envoy 稳定支线和两个 MySQL LTS 版本。本次读取版本文档和选定 tag 的源文件，运行行为待同 fixture 复核。</p>
+    <div class="table-wrap" style="margin-top:12px"><table class="version-table">
+      <thead><tr><th scope="col">核查问题</th><th scope="col">Envoy 1.39.6</th><th scope="col">Envoy 1.40.2</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">route timeout</th><td>默认 15 s，完整下游请求接收后开始，等待完整上游响应。</td><td>该文档契约一致。</td></tr>
+        <tr><th scope="row">per_try_timeout</th><td>可选，适用于每次尝试，首次也包含。下游响应已开始时停止适用。</td><td>契约一致。两个 tag 的 Router 都在整体时限非零且单次时限 ≥ 整体时限时将单次时限置零。</td></tr>
+        <tr><th scope="row">重试资格</th><td>已配置的 retry policy 允许重试时，num_retries 缺省为 1。</td><td>同样。源码同样经过条件判断、剩余次数、集群重试资源与运行时开关。</td></tr>
+        <tr><th scope="row">本版本演进</th><td>核对 1.39.6 的 Router 定时器路径。</td><td>1.40.0 新增 priority group cluster specifier，按 attempt 选择集群组，需显式配置 refresh_cluster_on_retry。文档提示生产经历有限。首周静态单集群 fixture 未启用。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap" style="margin-top:14px"><table class="version-table">
+      <thead><tr><th scope="col">核查问题</th><th scope="col">MySQL 8.4.13.1 LTS</th><th scope="col">MySQL 9.7.4.1 LTS</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">事务契约</th><td>InnoDB 多语句事务，COMMIT 提交，ROLLBACK 回滚。</td><td>文档契约一致，handler.cc 中协调提交及错误回滚分支均可定位。</td></tr>
+        <tr><th scope="row">订单唯一键</th><td>普通 INSERT 违反 UNIQUE 约束会失败，应用须决定后续查询与冲突策略。</td><td>同样的约束契约。</td></tr>
+        <tr><th scope="row">精确版本</th><td>8.4.13 起支持 VERSION_WITH_UPDATE()。</td><td>9.7.4 起支持 VERSION_WITH_UPDATE()。VERSION() 仍用于三段式兼容标识。核查实验应记录四段版本。</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tradeoff"><h3>跨集群重试的设计前提</h3><p>1.40 的新扩展让第 1 次请求与第 2 次请求能够选择不同集群组。若两个后端写向彼此独立的数据库，两个本地 UNIQUE 约束可能各自允许插入同一 request_id。需要明确跨后端共享的业务权威状态和写入所有权，才能评估重试是否仍满足一次订单副作用。</p></div>
+  </section>
+
+  <div class="explain-grid" id="mechanisms">
+    <section class="card pad">
+      <h2>为什么预算会提前耗尽</h2>
+      <div class="mechanism" style="margin-top:12px"><h3>整体与单次定时器</h3><p>整体预算属于一次代理处理的请求，重试及退避均占用它。单次定时器用于在完整下游请求接收、连接池就绪后限制一次等待，通常截止于首个下游响应部分。</p><div class="evidence-line">默认模型：第 300 ms 触发单次超时，退避 25 ms 后，第二次仅剩 875 ms 整体时间。</div></div>
+      <div class="mechanism"><h3>资格、次数、资源各有约束</h3><p>源文件 onPerTryTimeoutCommon() 进入重置及重试判断。若重试次数、集群资源或运行时条件不足，代理可能直接返回超时。配置 reset 重试之前要确认业务可重放。</p><div class="evidence-line"><b>区分两种资源</b> num_retries 限制单请求额外尝试次数。集群 max_retries 默认限制 3 个并发重试，可配置 retry_budget 替代固定上限。默认百分比为 20%、最小并发值为 3，结合实际负载与 upstream_rq_retry_overflow 观察。</div></div>
+      <div class="mechanism"><h3>新请求与原请求的区别</h3><p>客户发起新 HTTP 请求会开启新的路由计时。外层用户操作仍应受端到端截止时间与最大尝试预算约束，防止客户端与代理重试叠乘。例如客户端最多发两次 HTTP 请求，每次代理最多发出两次上游尝试，最坏会形成四次上游执行机会。</p></div>
+    </section>
+    <section class="card pad">
+      <h2>一次业务操作的观察轴</h2>
+      <div class="mechanism" style="margin-top:12px"><h3>入口结果</h3><p>一次客户端成功可能包含多次上游尝试。查看代理 upstream_attempts 与应用相同 run_id 的收到请求记录。</p></div>
+      <div class="mechanism"><h3>订单与 Outbox</h3><p>MySQL 同事务写入两条记录，唯一 request_id 和意图摘要用于识别已有订单。事务错误后查询需使用可独立观察的主库会话。</p></div>
+      <div class="mechanism"><h3>后续发布与消费</h3><p>发送 Kafka 与在 MySQL 记下已发布之间仍有失败窗口。外部投影需要自己的原子去重或可收敛的版本条件。</p></div>
+      <div class="tradeoff"><b>迁移锚点</b><p>W02：排队如何消耗预算。W05：提交确认和持久化。W13 / K11：Outbox 重放与投影副作用。</p></div>
+    </section>
+  </div>
+
+  <div class="workbench" id="decision">
+    <section class="card pad" aria-labelledby="decision-title">
+      <div class="head"><h2 id="decision-title">设计推演 · 新增订单事件</h2><span class="tag model">简化模拟</span></div>
+      <p class="help">固定前提：首次请求已提交一笔订单和一行 Outbox，但客户端收到 504。发布器使用 event_id 发送订单创建事件，消费者把某个计数增加 1。</p>
+      <div class="plans" role="group" aria-label="选择处理方案">
+        <button type="button" class="plan" data-plan="new" aria-pressed="false">方案 A · 超时后换 request_id 再下单 <span>同一业务意图当作新的请求执行。</span></button>
+        <button type="button" class="plan" data-plan="same" aria-pressed="true">方案 B · 同键受限重试 <span>订单表唯一约束与意图校验，消费者逐条增加计数。</span></button>
+        <button type="button" class="plan" data-plan="atomic" aria-pressed="false">方案 C · 查单或同键重试 + 原子消费去重 <span>按 event_id 在投影落点原子地记录处理及副作用。</span></button>
+      </div>
+      <label class="fault-toggle"><input type="checkbox" id="publish-crash" checked> 模拟发布器在首条事件被 Kafka 接受后、标记已发布前崩溃</label>
+      <div class="predict">
+        <h3>预测最终副作用次数</h3>
+        <label class="field">计数增加次数<select id="guess-effects"><option value="">先选一个结论</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option></select></label>
+        <div class="inline"><button type="button" id="save-effect" class="btn">记录预测</button><span id="effect-feedback" role="status" class="small muted">先解释你的选择。</span></div>
+      </div>
+      <div class="chain" aria-label="订单、Outbox 发布器、Kafka、投影四个状态">
+        <div class="chain-node" data-node="mysql"><b>Go / MySQL</b><span id="node-mysql">1 订单 / 1 Outbox</span></div>
+        <div class="chain-node" data-node="publisher"><b>发布器</b><span id="node-publisher">等待</span></div>
+        <div class="chain-node" data-node="kafka"><b>Kafka</b><span id="node-kafka">0 条</span></div>
+        <div class="chain-node" data-node="worker"><b>投影 Worker</b><span id="node-worker">0 次</span></div>
+      </div>
+      <div class="small muted" style="margin-top:12px">Kafka 中的 event_id（合成记录）</div>
+      <div id="event-list" aria-label="模拟 Kafka 记录"></div>
+      <ol id="async-steps" class="steps" aria-label="异步链路步骤"></ol>
+      <div class="controls">
+        <button id="async-prev" type="button" class="btn ghost">上一步</button>
+        <button id="async-next" type="button" class="btn primary">下一步 →</button>
+        <button id="async-play" type="button" class="btn">播放</button>
+        <button id="async-reset" type="button" class="btn ghost">复位</button>
+        <span id="async-position" class="position mono"></span>
+      </div>
+      <p id="async-notice" class="status" role="status"></p>
+    </section>
+    <aside class="card pad">
+      <div class="head"><h2>方案对账</h2><span class="tag model">模型状态</span></div>
+      <div class="metric-grid">
+        <div class="metric"><span>订单</span><b id="async-orders">1</b></div>
+        <div class="metric"><span>Outbox 行</span><b id="async-outbox">1</b></div>
+        <div class="metric"><span>Kafka 记录</span><b id="async-records">0</b></div>
+        <div class="metric"><span>投影副作用</span><b id="async-effects">0</b></div>
+      </div>
+      <div class="fact">
+        <span class="label">当前方案的工程取舍</span>
+        <strong id="plan-title">同键重试</strong><p id="plan-explanation"></p>
+      </div>
+      <p class="mini-note">模型假定 Kafka 已接受首条记录，发布器恢复后发起新的应用级 send，同 event_id 仍可能得到第二条 Kafka 记录。省略 Kafka 内部协议重试去重、分区、消费者并发及 Redis 复制。投影采用非幂等计数 +1，方案 C 的处理标记与计数修改假定在同一原子边界完成。</p>
+      <p class="mini-note"><strong>可迁移的替代方案</strong>　针对缓存状态投影，也可设计业务版本条件更新，使重复事件收敛到同一状态。对于扣款、递增计数等副作用，要核对实际原子范围与重复处理策略。</p>
+    </aside>
+  </div>
+
+  <details class="card expand-card" id="handout">
+    <summary>本课讲义 <span class="meta">选读 · 约 5–10 分钟</span></summary>
+    <div class="expand-body">
+      <article class="handout" aria-label="可控重试与外部副作用文字讲义">
+        <h3>一次调用为什么会变成多次操作</h3>
+        <p>前两课已经把超时后的业务真值问题拆开。订单事务可以在客户端收到 504 之前提交，代理也可以在事务尚未结束时中止等待。假如我们给 Envoy 配置一次自动重试，同一个 HTTP 请求就有可能在上游执行两次。客户端最终看到 200，仍需要知道中途发生过几次实际尝试。</p>
+        <p>研究这个问题时，先定义一次业务操作的标识 request_id，再决定调用链各层对这个标识的使用方式。在正常的首周 fixture 中，Go API 用同一个 MySQL 事务写入订单与 Outbox，订单表的唯一约束能够识别原来成功的请求。这个约束的作用域取决于业务数据落在哪里。</p>
+
+        <h3>整体时限怎样约束单次尝试</h3>
+        <p>以本课的简化模拟为例，Envoy 的整体时限为 1200 ms，per-try timeout 为 300 ms。完整请求被接收且连接池立即就绪后，首个尝试开始。第 160 ms，MySQL 的 COMMIT 已成功返回，而应用本打算在第 1240 ms 送出完整响应。</p>
+        <p>当第 300 ms 的单次定时器触发，代理会处理在途请求。假设 retry_on 的 reset 条件满足、允许一次重试、请求体可重放且有重试资源，则在模型固定的 25 ms 退避后发起第二次尝试。这个时刻距离整体截止仅剩 875 ms。第二次按原 request_id 查回结果需要 180 ms，于第 505 ms 返回 200，数据库一直只有一笔订单和一行 Outbox。</p>
+        <p>若把整体时限缩短为 350 ms，第二次虽然可以在第 325 ms 开始，但只剩 25 ms 等待，客户端仍会收到超时。如果单次时限不小于非零的整体时限，两个研究 tag 的 Router 都会取消独立单次时限。整体预算耗尽后无法凭空获得新时间。这也是为什么要将排队、退避和多层重试放进同一个操作时间目标中考虑。</p>
+
+        <h3>为什么重试配置与幂等协议要一起设计</h3>
+        <p>Envoy 在 1.39.6 和 1.40.2 的 RouteAction 与 RetryPolicy 中分别定义整体及单次时间约束。Router 处理超时后的重试还有条件、次数和集群资源检查。单次定时器对已经开始传回下游的响应也有约束。整体成功率并不能代替上游尝试次数、失败原因和业务状态的观测。</p>
+        <p>1.40 新增按尝试次数划分集群组的扩展，配合 refresh_cluster_on_retry 可以在不同尝试中重新选择集群。假如你的两个集群分别拥有自己的 MySQL，两个局部 UNIQUE(request_id) 都可能插入成功。因此，跨集群重试需要重新确认唯一键的作用范围、数据的权威位置及写入所有权。</p>
+        <p>本周使用单 MySQL 主实例。MySQL 8.4.13.1 与 9.7.4.1 的事务及唯一约束文档提供相同的基本契约，两个精确 tag 的 handler.cc 也能找到协调提交及错误回滚边界。版本差别是否影响特定故障的运行表现，还需要固定 schema、镜像实际版本与故障输入后复现。</p>
+
+        <h3>把同一个问题带到 Kafka 和缓存</h3>
+        <p>我们给订单增加一个异步通知：订单提交后，发布器读取 Outbox，向 Kafka 发送 event_id，收到发送确认后才标记已发布。若发布器在确认之后、标记之前停止，恢复时会重新读取这行 Outbox 并再次执行应用级发送。Kafka 的幂等 producer 能处理其协议范围内的重试。应用级重新调用 send、恢复后的发送以及外部存储副作用有另外的约束。</p>
+        <p>此时 MySQL 中仍然是一份订单和 Outbox，Kafka 中却可能有两条具有相同 event_id 的记录。如果投影 Worker 针对每条记录执行加一，重复投递就会放大副作用。把处理过的 event_id 和计数写入同一个原子操作，可以让第二条记录被识别并跳过。为缓存投影设计按业务版本的条件写，也可以让旧事件或重复事件收敛到正确状态。</p>
+        <p>处理标记如果先写、业务效果后写，中途失败可能丢掉效果。反过来先做效果、后写标记，则会留出重复处理窗口。Kafka 事务可协调 Kafka 内的消息和消费位点。当最终写入另一个存储，目标系统仍需参与其自身的确认与去重设计。首周的这一条关系，会在 W13 通过真实重放进一步研究。</p>
+
+        <h3>从工程设计回到可验证的证据</h3>
+        <p>在复盘时，先用 01B 的基线与对照组解释为什么一个 504 仍需要核对数据库，再判断自动重试的输入是否相同、次数是否受限以及还能剩多少时间。最后画出提交、消息发送确认和投影应用的分界点。对每个边界记录版本、业务标识、原始信号和下一次故障注入后的对账判据。</p>
+        <p>这篇课件内的两组交互都属于简化模拟，源码片段与版本文档已核对，真实重试 profile 和后续 Kafka 实验尚待运行。你可以用本页末尾的步骤补跑，把得到的 run_id 加入复盘卡。</p>
+      </article>
+    </div>
+  </details>
+
+  <details class="card expand-card" id="verification">
+    <summary>版本 A/B 与重试 profile <span class="meta">验证方案 · 待实机复现</span></summary>
+    <div class="expand-body">
+      <p class="muted" style="font-size:15px">优先使用 01B 已有实验源码。所有变体仅限本机隔离实例。先完成并保存基线，然后单变量对照。当前发布环境未运行这些变体，以下是复现步骤与预期判据。</p>
+      <div class="lab-grid" style="margin-top:12px">
+        <article class="lab-item">
+          <h3>对照旧 Envoy 或 MySQL LTS</h3>
+          <p>在 labs/week-01 中创建两个单独的 override 文件，分别只改一个镜像。先停止占用 18080 的原 Compose 项目，保留数据卷。用新的项目名获得分离的数据卷。不对原数据卷跨版本复用。</p>
+          <div class="codebox"><pre><code># versions-envoy39.yaml
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.39.6</code></pre></div>
+          <div class="codebox"><pre><code># versions-mysql84.yaml
+services:
+  mysql:
+    image: mysql:8.4.13.1</code></pre></div>
+          <div class="codebox"><pre><code># 先在原项目 docker compose down
+# 新项目，以 1.39 变体为例
+export COMPOSE_PROJECT_NAME=mbi-w01-envoy39
+export COMPOSE_FILE=compose.yaml:versions-envoy39.yaml
+docker compose up -d --build
+python3 run.py normal
+python3 run.py before
+python3 run.py after
+python3 run.py conflict
+docker compose exec -T -e MYSQL_PWD=local-lab-only mysql \
+  mysql -ulab -Dorder_lab -N -B -e 'SELECT VERSION_WITH_UPDATE(), @@innodb_flush_log_at_trx_commit, @@sync_binlog'
+docker compose down
+unset COMPOSE_PROJECT_NAME COMPOSE_FILE</code></pre></div>
+          <p>再以 mysql84 变体和不同 COMPOSE_PROJECT_NAME 测一次。命令为 Bash / POSIX 风格，需先确认镜像可用。保留实际镜像 ID、版本、compose-resolved.yaml、evidence.json，比较默认无自动重试的两个 HTTP 结果和 order_id。</p>
+        </article>
+        <article class="lab-item">
+          <h3>只改变一次代理重试</h3>
+          <p>从原 Envoy 配置复制为新的 envoy-retry.yaml。保留其余过滤器与 access log。把原 route 替换为下列片段，再用新 override 挂载此文件到相同容器配置路径。</p>
+          <div class="codebox"><pre><code>route:
+  cluster: order_api
+  timeout: 1.2s
+  retry_policy:
+    retry_on: reset
+    num_retries: 1
+    per_try_timeout: 0.3s</code></pre></div>
+          <div class="codebox"><pre><code># retry-profile.yaml
+services:
+  envoy:
+    volumes:
+      - ./envoy-retry.yaml:/etc/envoy/envoy.yaml:ro</code></pre></div>
+          <div class="codebox"><pre><code># 独立项目，先停止旧项目
+export COMPOSE_PROJECT_NAME=mbi-w01-retry
+export COMPOSE_FILE=compose.yaml:retry-profile.yaml
+docker compose up -d --build
+docker compose exec envoy envoy --mode validate \
+  -c /etc/envoy/envoy.yaml
+curl -i --max-time 2 http://127.0.0.1:18080/healthz</code></pre></div>
+          <p>等服务健康且完成正常预热，再使用下面的手工请求。对首次 COMMIT 后挂起路径实验。此次 X-Lab-Attempt 仍是客户端编号，代理重放时头保持不变。</p>
+        </article>
+      </div>
+      <div class="codebox"><pre><code># 同一次客户端请求触发提交后故障。更换本地实验 run ID 与业务键
+run="c01-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+request="req-$run"
+curl -i --max-time 2 -X POST http://127.0.0.1:18080/orders \
+  -H 'Content-Type: application/json' \
+  -H "X-Run-ID: $run" -H "X-Order-Request-ID: $request" \
+  -H 'X-Lab-Attempt: 1' -H 'X-Lab-Fault: after' \
+  --data '{"sku":"sku-01","quantity":1}'
+docker compose logs --no-color --no-log-prefix api envoy | grep -F "$run"
+docker compose exec -T -e MYSQL_PWD=local-lab-only mysql \
+  mysql -ulab -Dorder_lab -N -B -e "SELECT o.order_id,COUNT(e.event_id) FROM orders o LEFT JOIN outbox e ON e.order_id=o.order_id WHERE o.request_id='$request' GROUP BY o.order_id;"</code></pre></div>
+      <p class="muted" style="font-size:14px">观察假设：首尝试 commit_ok、after_commit_wait。若 300 ms 内首个响应头仍未返回且资格允许，第二次遇到重复键，回查原订单。可能出现最终 200、upstream_attempts=2、订单及事件各一行。重复查看日志直到取得所有相关 Go attempt_end 和 Envoy access log，再读取独立主库查询。上面 grep 的是合成 run ID，真实结果以实际日志及业务对账为准。</p>
+      <div class="tradeoff">
+        <h3>取证与复位</h3>
+        <p>01B 的 run.py 收集器以客户端尝试为主且校验无自动重试，无法直接把这个 profile 的同客户端编号内两次上游日志分为两组。此处分开手工记录代理 upstream_attempts、应用 received / commit_ok / duplicate_read / attempt_end 及独立查询，保留完整原始记录。若第二次未发出，检查实际单次时限、整体时限、可重放条件与 retry overflow。基线偏慢时保留差异。</p>
+        <p>结束后在当前测试项目执行 docker compose down，unset 两个 COMPOSE 环境变量。回到原项目复核无自动重试基线。若需清除实验数据，先确认是变体的独立卷。Kafka 与 Redis 投影在本课仅作机制推演，真实跨组件回放安排在 W13。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="card expand-card" id="source-trace">
+    <summary>源码定位与版本变化 <span class="meta">已读 tag 源文件</span></summary>
+    <div class="expand-body">
+      <div class="lab-grid">
+        <article class="lab-item">
+          <h3>Envoy Router · 1.39.6 / 1.40.2</h3>
+          <p>在两个 tag 中比较 Filter::onRequestComplete、onResponseTimeout、onPerTryTimeoutCommon。两者都把过大的 per-try timeout 清零，per-try 到期进入上游重置与重试判断，整体超时处理取消在途尝试。</p>
+          <div class="evidence-line">1.40.2：单次定时器到期 → onPerTryTimeoutCommon → resetStream → maybeRetryReset → 判断剩余次数与资源。</div>
+          <p>在 RetryStateImpl::wouldRetryFromReset 中，reset-before-request 仅匹配未开始上游请求的分支。reset 范围更宽，仍需考虑禁止重试的重置类型、资源以及业务幂等。RouterTest::RetryUpstreamPerTryTimeout 会触发单次计时器并预期第二次 upstream，另一个测试验证已开始响应后的行为。</p>
+          <ul class="source-list">
+            <li><a href="https://github.com/envoyproxy/envoy/blob/v1.39.6/source/common/router/router.cc#L250-L265">1.39.6 Router 时间字段处理</a>、<a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L263-L279">1.40.2 同处源码</a></li>
+            <li><a href="https://github.com/envoyproxy/envoy/blob/v1.39.6/source/common/router/router.cc#L1443-L1475">1.39.6 per-try 路径</a>、<a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1504-L1536">1.40.2 per-try 路径</a></li>
+            <li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/retry_state_impl.cc#L271-L305">shouldRetry</a> · <a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/retry_state_impl.cc#L433-L483">wouldRetryFromReset</a></li>
+            <li><a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L4515-L4578">RetryUpstreamPerTryTimeout</a> · <a href="https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L4660-L4694">已开始响应的测试</a></li>
+          </ul>
+        </article>
+        <article class="lab-item">
+          <h3>MySQL 事务 · 8.4.13.1 / 9.7.4.1</h3>
+          <p>在 ha_commit_trans 中，两条源文件都包含事务协调日志提交的调用与错误回滚路径。此处的 SQL 层结果和客户端网络响应分别观察。首周只确认提交返回的边界，redo、binlog 的刷盘和协调细节留到 W05。</p>
+          <div class="evidence-line">调用边界：ha_commit_trans → tc_log-&gt;commit → 成功或错误分支。</div>
+          <p>两个 LTS 都使用四段精确版本标识，旧的 VERSION() 仍返回兼容版本。对照运行时还要保存 innodb_flush_log_at_trx_commit 和 sync_binlog 配置，使后续持久化专题能复用此证据。</p>
+          <ul class="source-list">
+            <li><a href="https://github.com/mysql/mysql-server/blob/mysql-8.4.13.1/sql/handler.cc#L1808-L1812">8.4.13.1 协调提交分支</a> · <a href="https://github.com/mysql/mysql-server/blob/mysql-9.7.4.1/sql/handler.cc#L1860-L1864">9.7.4.1 对应分支</a></li>
+            <li><a href="https://dev.mysql.com/doc/refman/8.4/en/mysql-nutshell.html">8.4.13 新增精确版本标识</a> · <a href="https://dev.mysql.com/doc/refman/9.7/en/mysql-nutshell.html">9.7.4 精确版本标识</a></li>
+          </ul>
+          <div class="tradeoff"><b>1.40 新扩展的证据范围</b><p>上游 1.40.0 发布记录加入 priority group cluster specifier。官方 1.40.2 proto 文档提示该扩展缺少大量生产经历。它是显式启用的配置能力。本课没有在实机组合双集群。</p></div>
+        </article>
+      </div>
+    </div>
+  </details>
+
+  <section class="card pad section" id="review">
+    <div class="head"><h2>首周复盘与理解验收</h2><span class="small muted">8 分钟</span></div>
+    <p>不看讲义，请在 60–90 秒内串起首次请求、COMMIT、响应、重试及 Outbox 发布。说出一个证据不完整的窗口，以及你会留下的第一条业务证据。</p>
+    <div class="review-grid">
+      <details><summary>overall=350 ms，per-try=300 ms，第二次为什么可能仍失败？</summary><p>模型在 325 ms 发起第二次，整体仅剩 25 ms，回查需要 180 ms。整体定时器覆盖尝试与退避，第一次已提交的订单仍存在。</p></details>
+      <details><summary>两个后端各自的唯一索引能保护跨集群重试吗？</summary><p>需要确认它们是否共享同一业务权威与唯一约束范围。若写入两份独立数据，各自可能接受同键请求。核对全局业务标识与写入所有权。</p></details>
+      <details><summary>为何 Outbox 只有一行还会重复增加投影计数？</summary><p>发布确认与标记已发布之间有崩溃窗口。恢复后的应用级重新发送可能重复到达，处理标记与副作用要原子完成，或使用可收敛的版本机制。</p></details>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="check-budget"> 能计算单次与整体重试预算，指出没有资格时的结果。</label>
+      <label><input type="checkbox" id="check-scope"> 能解释 1.40 新扩展下幂等键的作用范围。</label>
+      <label><input type="checkbox" id="check-outbox"> 能画出发布与标记的重复窗口，并为副作用选一种验证方法。</label>
+    </div>
+    <div class="review-form">
+      <label class="field">口述或写下你的工程选择<textarea id="reflection" placeholder="我的重试策略、去重范围、需要核对的证据与一个反例"></textarea></label>
+      <label class="field">可选 · 01B 或本课实际证据引用（run_id / 文件名）<input id="run-ref" type="text" placeholder="没有实测时可留空"></label>
+      <div class="inline">
+        <button type="button" class="btn primary" id="export-card">导出 W01 复盘卡 (.md)</button>
+        <span class="small muted" id="export-status" role="status">文件仅在本地生成。模拟与手工填写的实测引用分开记录。</span>
+      </div>
+    </div>
+  </section>
+
+  <details class="card expand-card" id="sources">
+    <summary>一手资料与后续研究</summary>
+    <div class="expand-body">
+      <p class="muted" style="font-size:14px">2026-12-04 核对。课程固定 Envoy 1.40.2、MySQL 9.7.4.1 为实验基线，1.39.6 / 8.4.13.1 用于单变量对照，Kafka 4.4.0 文档用于理解后续边界，实际镜像与运行证据待复现。</p>
+      <ul class="source-list">
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.39.6/faq/configuration/timeouts">Envoy 1.39.6 超时</a> · <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/faq/configuration/timeouts">Envoy 1.40.2 超时</a></li>
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.39.6/api-v3/config/route/v3/route_components.proto">1.39.6 Route / RetryPolicy API</a> · <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/api-v3/config/route/v3/route_components.proto">1.40.2 Route / RetryPolicy API</a> · <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/configuration/http/http_filters/router_filter">Router 重试条件</a></li>
+        <li><a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/api-v3/config/cluster/v3/circuit_breaker.proto">Envoy 1.40.2 集群并发重试限制</a></li>
+        <li><a href="https://www.envoyproxy.io/docs/envoy/latest/version_history/version_history">Envoy 版本历史</a> · <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/version_history/v1.40/v1.40.0">Envoy 1.40.0 发布记录</a> · <a href="https://www.envoyproxy.io/docs/envoy/v1.40.2/api-v3/extensions/router/cluster_specifiers/priority_group/v3/priority_group.proto">priority group 扩展及成熟度说明</a></li>
+        <li><a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html">MySQL 8.4 事务</a> · <a href="https://dev.mysql.com/doc/refman/9.7/en/commit.html">MySQL 9.7 事务</a> · <a href="https://dev.mysql.com/doc/refman/9.7/en/insert.html">INSERT 约束</a></li>
+        <li><a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/">8.4 发布记录</a> · <a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/">9.7 发布记录</a> · <a href="https://github.com/docker-library/docs/blob/master/mysql/README.md">官方 MySQL 镜像标签</a></li>
+        <li><a href="https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html">KafkaProducer 4.4 · 幂等发送与应用级重发</a> · <a href="https://kafka.apache.org/44/design/design/">Kafka 4.4 · 交付语义与外部系统</a></li>
+      </ul>
+    </div>
+  </details>
+  <footer>Modern Backend Infrastructure Engineering · W01 / 01C · 独立 HTML。本课交互为简化模拟，真实实验待复现。</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const retryState={step:0,timer:null,guess:null,model:null};
+const asyncState={step:0,timer:null,guess:null,plan:"same",model:null};
+
+function retryModel(config){
+  const {overall,perTry,mode,lookup}=config;
+  const commit=160, firstResponse=1240, backoff=25;
+  const effective=mode!=="off"&&perTry>0&&perTry<overall?perTry:0;
+  const events=[],attempts=[];
+  let attemptsMade=1,orders=0,status="等待响应";
+  function push(t,title,detail,terminal=false,pause=false){
+    events.push({t,title,detail,terminal,pause,attempts:attemptsMade,orders,status});
+  }
+  function finish(t,code,title,detail,pause=false){
+    status="HTTP "+code;
+    push(t,title,detail,true,pause);
+  }
+  push(0,"首个尝试开始","完整请求接收，整体计时与有效的单次定时器启动。");
+  orders=1;
+  push(commit,"MySQL COMMIT 已确认","同一事务内已有一笔订单与一行 Outbox。");
+  const firstLimit=effective||overall;
+  const firstEnd=Math.min(firstResponse,firstLimit);
+  attempts.push({start:0,end:firstEnd});
+  if(firstResponse<firstLimit){
+    finish(firstResponse,200,"首次返回 200","整体时限内收到完整响应，只有一次上游尝试。");
+  }else if(!effective){
+    finish(overall,504,"整体时限到期","没有独立且更短的单次时限触发重试，整体预算已耗尽。",true);
+  }else{
+    push(effective,"单次时限到期","首尝试仍未返回响应头。代理进入上游重置与重试资格判断。",false,true);
+    if(mode==="overflow"){
+      finish(effective,504,"重试额度不足","模拟重试资源耗尽，第二次尝试未发出。",true);
+    }else if(effective+backoff>=overall){
+      finish(overall,504,"退避期间整体到期","资格满足，但退避尚未结束时整体截止已到。");
+    }else{
+      const start=effective+backoff;
+      attemptsMade=2;
+      push(start,"第二次尝试开始","保留原 request_id 与意图，先处理重复键，再独立回查既有订单。");
+      const endLimit=Math.min(overall,start+effective);
+      const end=Math.min(start+lookup,endLimit);
+      attempts.push({start,end});
+      if(start+lookup<endLimit){
+        finish(start+lookup,200,"返回既有订单","重试在截止前完成回查，同一个 order_id，订单与 Outbox 仍各一行。");
+      }else if(overall<=start+effective){
+        finish(overall,504,"第二次耗尽整体预算","上游已尝试两次，整体截止到达。首次提交的订单依然存在。");
+      }else{
+        finish(start+effective,504,"第二次单次时限到期","单次时限再次到达，一次重试额度已用尽。首次订单仍存在。");
+      }
+    }
+  }
+  return {config,effective,attempts,events,final:events[events.length-1]};
+}
+function readConfig(){
+  return {overall:Number($("overall").value),perTry:Number($("per-try").value),
+    mode:$("retry-mode").value,lookup:Number($("lookup").value)};
+}
+const plans={
+  new:{title:"换键再下单",explanation:"操作简单，但失去同一业务意图的关联。新 request_id 可以生成第二笔订单与第二行 Outbox。"},
+  same:{title:"同键受限重试",explanation:"订单完整性由共享 MySQL 约束保护。发布与消费仍需单独验证，重复消息可使非幂等投影重复执行。"},
+  atomic:{title:"查单或同键重试 + 原子去重",explanation:"业务状态与异步副作用都有明确保护范围，代价是事件标识、处理记录、原子更新、保留期限与恢复策略。"}
+};
+function asyncModel(plan,crash){
+  const events=[];
+  const orderCount=plan==="new"?2:1;
+  const ids=Array.from({length:orderCount},(_,i)=>"event-"+String(i+1).padStart(2,"0"));
+  const records=crash?[ids[0],ids[0],...ids.slice(1)]:[...ids];
+  const effects=plan==="atomic"?new Set(records).size:records.length;
+  events.push({title:"首次 504 之后",detail:"给定事实：首次订单与 Outbox 已提交。",lane:"mysql",orders:1,records:[],effects:0,publisher:"未开始"});
+  events.push({title:"处理未知结果",detail:plan==="new"?"换新业务键，创建第二笔订单及其事件。":plan==="same"?"同键重试，唯一约束与意图校验返回原订单。":"先查主库，已有订单时直接返回；必要时同键受限重试。",lane:"mysql",orders:orderCount,records:[],effects:0,publisher:"待发送"});
+  events.push({title:"发送第一条事件",detail:"发布器发送 event-01，Kafka 已接受。",lane:"publisher",orders:orderCount,records:[ids[0]],effects:0,publisher:"首条已接受"});
+  events.push({title:crash?"标记前崩溃并恢复":"记录发布状态并继续",detail:crash?"恢复后应用再次 send 同一个 event_id，然后处理其他记录。Kafka 日志在模型中保留两条 event-01。":"发送成功后完成标记，其他事件各发送一次。",lane:"kafka",orders:orderCount,records,effects:0,publisher:crash?"恢复并转发":"已标记"});
+  events.push({title:"投影 Worker 应用事件",detail:plan==="atomic"?"同一原子操作检查 event_id 并更新计数，重复标识被跳过。":"每条记录都执行一次 +1，包含重复事件。",lane:"worker",orders:orderCount,records,effects,publisher:"完成"});
+  return {plan,crash,events,final:events[events.length-1]};
+}
+function make(tag,cls,content){
+  const element=document.createElement(tag);
+  if(cls)element.className=cls;
+  if(content!==undefined)element.textContent=String(content);
+  return element;
+}
+function setText(id,value){$(id).textContent=String(value);}
+function stop(kind){
+  const state=kind==="retry"?retryState:asyncState;
+  if(state.timer!==null)clearInterval(state.timer);
+  state.timer=null;
+  setText(kind+"-play","播放");
+  $(kind+"-play").setAttribute("aria-label","播放");
+}
+function drawSteps(id,model,step,timed){
+  const list=$(id);
+  list.replaceChildren();
+  // Keep future result titles hidden until their steps are reached.
+  for(let i=0;i<=Math.min(step+1,model.events.length-1);i++){
+    const event=model.events[i];
+    const li=make("li",i===step?"current":i>step?"future":"");
+    if(i===step)li.setAttribute("aria-current","step");
+    const number=make("span","mono small",i>step?String(i+1).padStart(2,"0"):timed?event.t+" ms":String(i+1).padStart(2,"0"));
+    const content=make("div");
+    content.append(make("b","",i>step?"待揭晓":event.title));
+    if(i<=step)content.append(make("span","detail",event.detail));
+    li.append(number,content);list.append(li);
+  }
+}
+function bar(index,t,overall){
+  const interval=retryState.model.attempts[index];
+  const label=index===0?"attempt-one-label":"attempt-two-label";
+  const barId=index===0?"attempt-one-bar":"attempt-two-bar";
+  const el=$(barId);
+  if(!interval||t<interval.start){
+    el.style.left="0%";el.style.width="0%";
+    setText(label,index===1?"待判断":"未开始");
+    return;
+  }
+  const right=Math.min(t,interval.end);
+  el.style.left=(interval.start/overall*100)+"%";
+  el.style.width=((right-interval.start)/overall*100)+"%";
+  setText(label,interval.start+"–"+right+" ms");
+}
+function renderRetry(){
+  const model=retryState.model,event=model.events[retryState.step],finished=retryState.step===model.events.length-1;
+  const c=model.config;
+  setText("config-note",model.effective?"生效的单次时限 "+model.effective+" ms，整体 "+c.overall+" ms。":"独立单次时限未启用或被取消；等待受整体 "+c.overall+" ms 约束。");
+  setText("time-used","已经过 "+event.t+" ms");setText("time-limit",c.overall+" ms");
+  $("budget-fill").style.width=(event.t/c.overall*100)+"%";
+  bar(0,event.t,c.overall);bar(1,event.t,c.overall);
+  setText("edge-status",event.status);setText("edge-reason",event.detail);
+  setText("attempt-count",event.attempts);setText("remaining",Math.max(c.overall-event.t,0)+" ms");
+  setText("order-count",event.orders);setText("outbox-count",event.orders);
+  drawSteps("retry-steps",model,retryState.step,true);
+  $("retry-prev").disabled=retryState.step===0;
+  $("retry-next").disabled=finished;$("retry-play").disabled=finished;
+  setText("retry-position",finished?(retryState.step+1)+" / "+model.events.length:"第 "+(retryState.step+1)+" 步");
+  const guess=retryState.guess;
+  if(guess){
+    if(finished){
+      const correct=guess.attempts===event.attempts&&guess.status===event.status;
+      setText("guess-result",correct?"预测与模型一致。":"预测与模型不同，检查整体剩余预算与重试资源。");
+    }else setText("guess-result","预测已记录，完成时间线后对照。");
+  }
+}
+function resetRetry(clearGuess){
+  stop("retry");retryState.step=0;retryState.model=retryModel(readConfig());
+  if(clearGuess){
+    retryState.guess=null;$("guess-attempt").value="";$("guess-status").value="";
+    setText("guess-result","选择后再推进。");
+  }
+  setText("retry-notice","已复位。参数变化仅影响简化模拟。");
+  renderRetry();
+}
+function renderAsync(){
+  const model=asyncState.model,event=model.events[asyncState.step],finished=asyncState.step===model.events.length-1;
+  document.querySelectorAll("[data-plan]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.plan===model.plan)));
+  document.querySelectorAll("[data-node]").forEach(node=>node.classList.toggle("active",node.dataset.node===event.lane));
+  setText("node-mysql",event.orders+" 订单 / "+event.orders+" Outbox");
+  setText("node-publisher",event.publisher);
+  setText("node-kafka",event.records.length+" 条");
+  setText("node-worker",event.effects+" 次");
+  setText("async-orders",event.orders);setText("async-outbox",event.orders);
+  setText("async-records",event.records.length);setText("async-effects",event.effects);
+  setText("plan-title",plans[model.plan].title);setText("plan-explanation",plans[model.plan].explanation);
+  $("event-list").replaceChildren();
+  if(!event.records.length)$("event-list").append(make("span","small muted","暂无记录"));
+  const seen=new Set();
+  for(const id of event.records){
+    const duplicate=seen.has(id);
+    $("event-list").append(make("span","event-token"+(duplicate?" repeat":""),id+(duplicate?" · 重复":"")));
+    seen.add(id);
+  }
+  drawSteps("async-steps",model,asyncState.step,false);
+  $("async-prev").disabled=asyncState.step===0;
+  $("async-next").disabled=finished;$("async-play").disabled=finished;
+  setText("async-position",(asyncState.step+1)+" / "+model.events.length);
+  if(asyncState.guess!==null){
+    setText("effect-feedback",finished?(asyncState.guess===event.effects?"预测与模型一致。":"预测与模型不同，检查订单和消息的去重作用域。"):"预测已记录，完成推演后对照。");
+  }
+}
+function resetAsync(clearGuess){
+  stop("async");asyncState.step=0;asyncState.model=asyncModel(asyncState.plan,$("publish-crash").checked);
+  if(clearGuess){
+    asyncState.guess=null;$("guess-effects").value="";
+    setText("effect-feedback","先解释你的选择。");
+  }
+  setText("async-notice","场景已复位，先预测最终副作用次数。");
+  renderAsync();
+}
+function advance(kind){
+  const state=kind==="retry"?retryState:asyncState;
+  if(state.step<state.model.events.length-1)state.step++;
+  const event=state.model.events[state.step];
+  if(event.pause||state.step===state.model.events.length-1){
+    stop(kind);
+    setText(kind+"-notice",event.pause&&!event.terminal?"暂停在单次时限，检查剩余预算与重试资格。":"本组推演结束，结果属于简化模拟。");
+  }
+  if(kind==="retry")renderRetry();else renderAsync();
+}
+function bindControls(kind){
+  const state=kind==="retry"?retryState:asyncState;
+  $(kind+"-next").addEventListener("click",()=>{stop(kind);advance(kind);});
+  $(kind+"-prev").addEventListener("click",()=>{
+    stop(kind);if(state.step>0)state.step--;
+    setText(kind+"-notice","已退回上一事件。");
+    if(kind==="retry")renderRetry();else renderAsync();
+  });
+  $(kind+"-reset").addEventListener("click",()=>kind==="retry"?resetRetry(false):resetAsync(false));
+  $(kind+"-play").addEventListener("click",()=>{
+    if(state.timer!==null){stop(kind);return;}
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){advance(kind);return;}
+    state.timer=setInterval(()=>advance(kind),1000);
+    setText(kind+"-play","暂停");$(kind+"-play").setAttribute("aria-label","暂停");
+  });
+}
+for(const id of ["overall","per-try","retry-mode","lookup"]){
+  $(id).addEventListener("change",()=>resetRetry(true));
+}
+$("save-guess").addEventListener("click",()=>{
+  const attempts=$("guess-attempt").value,status=$("guess-status").value;
+  if(!attempts||!status){setText("guess-result","请先选择两项预测。");return;}
+  retryState.guess={attempts:Number(attempts),status:"HTTP "+status};
+  renderRetry();
+});
+document.querySelectorAll("[data-plan]").forEach(button=>button.addEventListener("click",()=>{
+  asyncState.plan=button.dataset.plan;resetAsync(true);
+}));
+$("publish-crash").addEventListener("change",()=>resetAsync(true));
+$("save-effect").addEventListener("click",()=>{
+  const guess=$("guess-effects").value;
+  if(!guess){setText("effect-feedback","请选择副作用次数。");return;}
+  asyncState.guess=Number(guess);renderAsync();
+});
+bindControls("retry");bindControls("async");
+function reviewText(){
+  const r=retryState.model,a=asyncState.model;
+  const rDone=retryState.step===r.events.length-1,aDone=asyncState.step===a.events.length-1;
+  const modeText={off:"关闭",allowed:"允许一次 reset 重试",overflow:"重试资源已满"};
+  const check=id=>$(id).checked?"x":" ";
+  return [
+    "# W01 / 01C 首周复盘卡",
+    "",
+    "本卡中的交互结果为简化模拟。实测引用由学习者自行填写。",
+    "",
+    "## 重试预算",
+    "- overall: "+r.config.overall+" ms",
+    "- per-try 配置: "+(r.config.perTry||"未配置")+"，模型有效单次时限: "+(r.effective||"未启用"),
+    "- 策略: "+modeText[r.config.mode]+"，第二次回查: "+r.config.lookup+" ms",
+    "- 我的预测: "+(retryState.guess?retryState.guess.status+"，"+retryState.guess.attempts+" 次尝试":"未填写"),
+    "- 模型结果: "+(rDone?(r.final.status+"，"+r.final.attempts+" 次上游尝试，"+r.final.orders+" 笔订单 / "+r.final.orders+" 行 Outbox，耗时 "+r.final.t+" ms"):"尚未完成演练"),
+    "",
+    "## 异步事件方案",
+    "- "+plans[a.plan].title,
+    "- 发布标记前崩溃: "+(a.crash?"开启":"关闭"),
+    "- 我的预测: "+(asyncState.guess===null?"未填写":asyncState.guess+" 次效果"),
+    "- 模型结果: "+(aDone?(a.final.orders+" 笔订单，"+a.final.records.length+" 条 Kafka 记录，"+a.final.effects+" 次投影效果"):"尚未完成演练"),
+    "",
+    "## 我的设计与证据",
+    $("reflection").value.trim()||"待完成",
+    "- 自填实测引用: "+($("run-ref").value.trim()||"无实测记录，待复现"),
+    "",
+    "## 理解验收",
+    "- ["+check("check-budget")+"] 计算预算与解释资格",
+    "- ["+check("check-scope")+"] 说明幂等键作用范围",
+    "- ["+check("check-outbox")+"] 解释异步重复窗口和验证方法",
+    "",
+    "下次回访：W02 排队；W05 提交与持久化；W13 副作用去重。"
+  ].join("\n")+"\n";
+}
+$("export-card").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([reviewText()],{type:"text/markdown;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download="w01-01c-review.md";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setText("export-status","复盘卡已生成。没有实测引用时保留待复现标记。");
+});
+resetRetry(true);resetAsync(true);
+</script>
+</body>
+</html>

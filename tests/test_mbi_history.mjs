@@ -125,6 +125,8 @@ async function scrolledHistory(page) {
   await checkHeading(page, reading, 'ordinary forward');
   await page.mouse.move(page.viewportSize().width / 2, 450);
   await page.mouse.wheel(0, 410);
+  // mouse.wheel can return before the browser applies the scroll.
+  await page.waitForFunction(id => document.getElementById(id).getBoundingClientRect().bottom < 0, reading);
   const saved = await position(page, reading);
   assert(saved.bottom < 0, `Heading must have scrolled offscreen: ${JSON.stringify(saved)}`);
   await page.goto(`${url}#${encodeURIComponent(next)}`);

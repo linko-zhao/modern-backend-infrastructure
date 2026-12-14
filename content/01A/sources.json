@@ -15,7 +15,7 @@
     {
       "id": "API",
       "title": "createOrder 与 waitForRelease：事务上下文、重复键和故障分支",
-      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/main.go#L90-L209",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/main.go#L27-L209",
       "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
       "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
       "path": "labs/week-01/main.go",
@@ -37,7 +37,7 @@
     {
       "id": "RUN",
       "title": "采集、查询与安全终态门槛",
-      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/run.py#L30-L105",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/run.py#L15-L181",
       "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
       "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
       "path": "labs/week-01/run.py",
@@ -92,22 +92,30 @@
     {
       "id": "E39",
       "title": "RouteAction.timeout 与 RetryPolicy.per_try_timeout",
-      "url": "https://github.com/envoyproxy/envoy/blob/v1.39.0/api/envoy/config/route/v3/route_components.proto",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.39.0/api/envoy/config/route/v3/route_components.proto#L1373-L1384",
       "repository": "https://github.com/envoyproxy/envoy",
       "revision": "v1.39.0",
       "path": "api/envoy/config/route/v3/route_components.proto",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "8eea3285d6bdb89f8ea34632cfe7ce1608a8f374",
+      "additional_urls": [
+        "https://github.com/envoyproxy/envoy/blob/v1.39.0/api/envoy/config/route/v3/route_components.proto#L1710-L1722"
+      ]
     },
     {
       "id": "E40",
       "title": "RouteAction.timeout 与 RetryPolicy.per_try_timeout",
-      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/api/envoy/config/route/v3/route_components.proto",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/api/envoy/config/route/v3/route_components.proto#L1414-L1425",
       "repository": "https://github.com/envoyproxy/envoy",
       "revision": "v1.40.2",
       "path": "api/envoy/config/route/v3/route_components.proto",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "additional_urls": [
+        "https://github.com/envoyproxy/envoy/blob/v1.40.2/api/envoy/config/route/v3/route_components.proto#L1751-L1763"
+      ]
     },
     {
       "id": "ER",
@@ -117,47 +125,52 @@
       "revision": "v1.40.2",
       "path": "source/common/router/router.cc",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2"
     },
     {
       "id": "ET",
       "title": "RouterTest.TimeoutBudgetHistogramStatDuringGlobalTimeout（只读）",
-      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L2090-L2162",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L2090-L2175",
       "repository": "https://github.com/envoyproxy/envoy",
       "revision": "v1.40.2",
       "path": "test/common/router/router_test.cc",
       "retrieved_at": "2026-12-14",
-      "verification": "test-read"
+      "verification": "test-read",
+      "commit": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2"
     },
     {
       "id": "GC",
       "title": "WithoutCancel 与 withoutCancelCtx",
-      "url": "https://github.com/golang/go/blob/go1.27.4/src/context/context.go",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/context/context.go#L582-L611",
       "repository": "https://github.com/golang/go",
       "revision": "go1.27.4",
       "path": "src/context/context.go",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f"
     },
     {
       "id": "GS",
       "title": "Tx.Commit：检查上下文、结束权和驱动调用",
-      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L2292-L2321",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L2292-L2334",
       "repository": "https://github.com/golang/go",
       "revision": "go1.27.4",
       "path": "src/database/sql/sql.go",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f"
     },
     {
       "id": "DRV",
       "title": "mysqlTx.Commit 与 Rollback 的连接分支",
-      "url": "https://github.com/go-sql-driver/mysql/blob/v1.10.1/transaction.go",
+      "url": "https://github.com/go-sql-driver/mysql/blob/v1.10.1/transaction.go#L15-L45",
       "repository": "https://github.com/go-sql-driver/mysql",
       "revision": "v1.10.1",
       "path": "transaction.go",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "7ca26e801d130be8be84c1e265be71784f6f70c1"
     },
     {
       "id": "M84",
@@ -167,7 +180,8 @@
       "revision": "mysql-8.4.8",
       "path": "sql/transaction.cc",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "0896fcd61dec11a0904166911a0126f59daaa1bf"
     },
     {
       "id": "M97",
@@ -177,7 +191,8 @@
       "revision": "mysql-9.7.4",
       "path": "sql/transaction.cc",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "780b506e8296a61f2a7067bf2087d32c78e0bb76"
     },
     {
       "id": "MH",
@@ -187,7 +202,106 @@
       "revision": "mysql-9.7.4",
       "path": "sql/handler.cc",
       "retrieved_at": "2026-12-14",
-      "verification": "source-confirmed"
+      "verification": "source-confirmed",
+      "commit": "780b506e8296a61f2a7067bf2087d32c78e0bb76"
+    },
+    {
+      "id": "EA",
+      "title": "Filter 的替代状态码、清理与超时响应",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.40.2",
+      "path": "source/common/router/router.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1591-L1633",
+      "commit": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "additional_urls": [
+        "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L836-L840",
+        "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1288-L1296"
+      ]
+    },
+    {
+      "id": "EH",
+      "title": "timeout_response_code_ 的默认值",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.40.2",
+      "path": "source/common/router/router.h",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.h#L694",
+      "commit": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2"
+    },
+    {
+      "id": "GT",
+      "title": "TestWithoutCancel（只读）",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/context/x_test.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "test-read",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/context/x_test.go#L873-L889",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f"
+    },
+    {
+      "id": "HTTP",
+      "title": "Request.Context 的服务端取消条件",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/net/http/request.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/net/http/request.go#L354-L360",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f"
+    },
+    {
+      "id": "GP",
+      "title": "DB 连接池、事务连接和连接耗尽后的等待",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/database/sql/sql.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L503-L511",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f",
+      "additional_urls": [
+        "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L1361-L1382"
+      ]
+    },
+    {
+      "id": "GB",
+      "title": "BeginTx 上下文与启用 awaitDone",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/database/sql/sql.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L1864-L1874",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f",
+      "additional_urls": [
+        "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L1918-L1932"
+      ]
+    },
+    {
+      "id": "GW",
+      "title": "Tx.awaitDone 的回滚路径",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/database/sql/sql.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L2212-L2227",
+      "commit": "7b2881024c95a11ddb86663a616340aa3a88b67f"
+    },
+    {
+      "id": "CONN",
+      "title": "mysqlConn.exec 发送命令和读取结果头",
+      "repository": "https://github.com/go-sql-driver/mysql",
+      "revision": "v1.10.1",
+      "path": "connection.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "url": "https://github.com/go-sql-driver/mysql/blob/v1.10.1/connection.go#L460-L471",
+      "commit": "7ca26e801d130be8be84c1e265be71784f6f70c1"
     }
   ]
 }

@@ -34,7 +34,7 @@
         {"status":"initial", "nodes":["client"], "explanation":"另一新键，sku-01 × 1。两条 INSERT 同样很快，把等待移到提交成功与发送响应头之间。"},
         {"status":"unknown", "nodes":["envoy","client"], "explanation":"仍然是入口超时，客户端收到 504。", "diagnostic":"入口信号没有变化。下一条最能区分甲乙的信号在哪里？", "metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}]},
         {"status":"running", "edges":["api-mysql"], "explanation":"回看超时前的 API：both_inserted → commit_called → commit_ok（order_id=303，L1 示例编号）。", "diagnostic":"记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？"},
-        {"status":"wait", "nodes":["api"], "explanation":"after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。", "diagnostic":"本次取消阻止了成功响应写回，而不是撤销提交。到主库查同键。"},
+        {"status":"wait", "nodes":["api"], "explanation":"after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。", "diagnostic":"本次取消阻止了成功响应写回，提交仍然有效。到主库查同键。"},
         {"status":"success", "nodes":["mysql"], "explanation":"重试前独立查到 order_id=303 和一条关联待办。首轮判断：两者均存在。", "diagnostic":"与提交日志核对编号。若同键重试又创建了新订单，你会检查哪条约束？", "metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}]},
         {"status":"success", "edges":["api-mysql"], "explanation":"第二次同键、同意图，rollback_ok → duplicate_read，200 existing，order_id=303。重试后独立读到 order_id=303。", "diagnostic":"首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？", "metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}]}
       ]
@@ -54,8 +54,8 @@
       "label": "丁 · 审查一份可疑记录",
       "steps": [
         {"status":"initial", "nodes":["client"], "explanation":"新键，sku-01 × 1。收到一份声称重复了乙场景的记录。只检验记录能否自洽，不假定它真实。"},
-        {"status":"running", "nodes":["envoy","api"], "explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok（order_id=404，L1 示例编号）和 after_commit_wait。", "diagnostic":"写下正常情况下同一事务应留下的两项计数。"},
-        {"status":"error", "nodes":["mysql"], "explanation":"记录声称重试前独立查到 order_id=404，却没有关联待办。首轮判断：对账不一致。", "diagnostic":"不要当作原子提交只成功一半的证明。核查键、读源、查询时点、连接条件及后续删除。若同一有效窗口重查为 1 / 1，就应修正初判。", "metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}]}
+        {"status":"running", "nodes":["envoy","api"], "explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok（order_id=404，L1 示例编号）和 after_commit_wait。", "diagnostic":"写下应有的两项计数。若对不上，采集器会停吗？你会如何判单？"},
+        {"status":"error", "nodes":["mysql"], "explanation":"记录声称重试前独立查到 order_id=404，却没有关联待办。首轮判断：对账不一致。", "diagnostic":"仅凭阶段日志无法确定是否已重试。若有入口记录、attempt_end.result 为 commit_ok 且查询两字段齐全，脚本仍会发第二次。回放止于疑点。人工暂停判单，复核键、读源、时点、关联和删除。若同一窗口同编号核回 1 / 1，就修正初判。", "metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}]}
       ]
     }
   ]

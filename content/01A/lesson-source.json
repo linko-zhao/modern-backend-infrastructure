@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "01A",
+  "type": "A",
+  "title": "超时以后，订单到底成功了吗？",
+  "objectives": [
+    "画出入口等待、取消与事务终态的双时间线",
+    "用首轮证据推翻仅凭超时判单的假设",
+    "说明原键重试的条件和副作用边界"
+  ],
+  "prerequisites": [],
+  "body": "content.md",
+  "sections": [
+    {
+      "id": "start",
+      "heading": "先给客服一句答复",
+      "kind": "orientation"
+    },
+    {
+      "id": "scope",
+      "heading": "成功指哪一步",
+      "kind": "orientation"
+    },
+    {
+      "id": "owners",
+      "heading": "谁在等谁",
+      "kind": "mechanism"
+    },
+    {
+      "id": "timelines",
+      "heading": "两条时间线",
+      "kind": "mechanism"
+    },
+    {
+      "id": "diagnosis",
+      "heading": "按证据改变判断",
+      "kind": "experiment"
+    },
+    {
+      "id": "tradeoffs",
+      "heading": "再点一次的代价",
+      "kind": "evidence"
+    },
+    {
+      "id": "acceptance",
+      "heading": "理解验收",
+      "kind": "acceptance"
+    },
+    {
+      "id": "answers",
+      "heading": "参考答案",
+      "kind": "practice"
+    },
+    {
+      "id": "handout",
+      "heading": "本课讲义",
+      "kind": "handout"
+    },
+    {
+      "id": "sources",
+      "heading": "源码与证据",
+      "kind": "evidence"
+    }
+  ],
+  "resources": [
+    {
+      "id": "order-topology",
+      "kind": "asset",
+      "path": "content/01A/order.svg",
+      "description": "统一订单系统与本周边界",
+      "source_ids": [
+        "SYS",
+        "ENV",
+        "CFG"
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "kind": "experiment",
+      "path": "content/01A/replay.json",
+      "description": "按证据揭示顺序的三组纸面推演",
+      "source_ids": [
+        "API",
+        "RUN",
+        "CFG",
+        "DDL"
+      ],
+      "parameters": {
+        "route_ms": 600,
+        "quantity": 1
+      },
+      "scenarios": [
+        "before",
+        "after",
+        "unknown"
+      ],
+      "expected_observations": [
+        "甲确认回滚后 0 / 0",
+        "乙确认提交后 1 / 1",
+        "丙缺失确认，不能判零"
+      ],
+      "run_level": "L1",
+      "version": "1.0"
+    },
+    {
+      "id": "references",
+      "kind": "asset",
+      "path": "content/01A/sources.json",
+      "description": "固定版本来源及原件摘要",
+      "source_ids": [
+        "SYS",
+        "API",
+        "DDL",
+        "RUN",
+        "CFG",
+        "ENV",
+        "BUILD",
+        "MOD",
+        "E39",
+        "E40",
+        "ER",
+        "ET",
+        "GC",
+        "GS",
+        "DRV",
+        "M84",
+        "M97",
+        "MH"
+      ]
+    },
+    {
+      "id": "api",
+      "kind": "evidence",
+      "path": "labs/week-01/main.go",
+      "description": "createOrder 与 waitForRelease：事务上下文、重复键和故障分支",
+      "source_ids": [
+        "API"
+      ],
+      "classification": "source-confirmed"
+    },
+    {
+      "id": "ddl",
+      "kind": "evidence",
+      "path": "labs/week-01/schema.sql",
+      "description": "InnoDB 两表的唯一键与引用约束",
+      "source_ids": [
+        "DDL"
+      ],
+      "classification": "source-confirmed"
+    },
+    {
+      "id": "run",
+      "kind": "evidence",
+      "path": "labs/week-01/run.py",
+      "description": "采集、查询与安全终态门槛",
+      "source_ids": [
+        "RUN"
+      ],
+      "classification": "source-confirmed"
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": [
+    "acceptance"
+  ],
+  "status": "draft",
+  "review": "review.md",
+  "extensions": {
+    "mbi": {
+      "knowledge_nodes": [
+        "K01"
+      ],
+      "evidence_levels": [
+        "L1"
+      ]
+    }
+  }
+}

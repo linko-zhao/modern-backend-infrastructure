@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "SYS",
+      "title": "统一业务实验：写入、投影与观测",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/curriculum-spec.md#L34-L62",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "curriculum-spec.md",
+      "retrieved_at": "2026-12-14",
+      "verification": "document-confirmed",
+      "sha256": "6703a3f20af5d86803b61df8b4395367d5241c9f600a13971c6b68fd5b3fbcc2"
+    },
+    {
+      "id": "API",
+      "title": "createOrder 与 waitForRelease：事务上下文、重复键和故障分支",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/main.go#L90-L209",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/main.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980"
+    },
+    {
+      "id": "DDL",
+      "title": "InnoDB 两表的唯一键与引用约束",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/schema.sql#L1-L19",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/schema.sql",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b"
+    },
+    {
+      "id": "RUN",
+      "title": "采集、查询与安全终态门槛",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/run.py#L30-L105",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/run.py",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170"
+    },
+    {
+      "id": "CFG",
+      "title": "路由预算与入口日志",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/envoy.yaml#L18-L51",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/envoy.yaml",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1"
+    },
+    {
+      "id": "ENV",
+      "title": "镜像、依赖和数据库连接",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/compose.yaml#L1-L35",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/compose.yaml",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6"
+    },
+    {
+      "id": "BUILD",
+      "title": "Go 构建环境",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/Dockerfile#L1-L5",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/Dockerfile",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce"
+    },
+    {
+      "id": "MOD",
+      "title": "驱动版本声明",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/go.mod#L1-L5",
+      "repository": "https://github.com/linko-zhao/modern-backend-infrastructure",
+      "revision": "d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77",
+      "path": "labs/week-01/go.mod",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed",
+      "sha256": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38"
+    },
+    {
+      "id": "E39",
+      "title": "RouteAction.timeout 与 RetryPolicy.per_try_timeout",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.39.0/api/envoy/config/route/v3/route_components.proto",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.39.0",
+      "path": "api/envoy/config/route/v3/route_components.proto",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "E40",
+      "title": "RouteAction.timeout 与 RetryPolicy.per_try_timeout",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/api/envoy/config/route/v3/route_components.proto",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.40.2",
+      "path": "api/envoy/config/route/v3/route_components.proto",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "ER",
+      "title": "Filter::onRequestComplete 与 onResponseTimeout",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/source/common/router/router.cc#L1370-L1458",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.40.2",
+      "path": "source/common/router/router.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "ET",
+      "title": "RouterTest.TimeoutBudgetHistogramStatDuringGlobalTimeout（只读）",
+      "url": "https://github.com/envoyproxy/envoy/blob/v1.40.2/test/common/router/router_test.cc#L2090-L2162",
+      "repository": "https://github.com/envoyproxy/envoy",
+      "revision": "v1.40.2",
+      "path": "test/common/router/router_test.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "test-read"
+    },
+    {
+      "id": "GC",
+      "title": "WithoutCancel 与 withoutCancelCtx",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/context/context.go",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/context/context.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "GS",
+      "title": "Tx.Commit：检查上下文、结束权和驱动调用",
+      "url": "https://github.com/golang/go/blob/go1.27.4/src/database/sql/sql.go#L2292-L2321",
+      "repository": "https://github.com/golang/go",
+      "revision": "go1.27.4",
+      "path": "src/database/sql/sql.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "DRV",
+      "title": "mysqlTx.Commit 与 Rollback 的连接分支",
+      "url": "https://github.com/go-sql-driver/mysql/blob/v1.10.1/transaction.go",
+      "repository": "https://github.com/go-sql-driver/mysql",
+      "revision": "v1.10.1",
+      "path": "transaction.go",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "M84",
+      "title": "trans_commit 调用 ha_commit_trans",
+      "url": "https://github.com/mysql/mysql-server/blob/mysql-8.4.8/sql/transaction.cc#L233-L247",
+      "repository": "https://github.com/mysql/mysql-server",
+      "revision": "mysql-8.4.8",
+      "path": "sql/transaction.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "M97",
+      "title": "trans_commit 调用 ha_commit_trans",
+      "url": "https://github.com/mysql/mysql-server/blob/mysql-9.7.4/sql/transaction.cc#L233-L247",
+      "repository": "https://github.com/mysql/mysql-server",
+      "revision": "mysql-9.7.4",
+      "path": "sql/transaction.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "MH",
+      "title": "ha_commit_trans 的会话与语句范围",
+      "url": "https://github.com/mysql/mysql-server/blob/mysql-9.7.4/sql/handler.cc#L1686-L1708",
+      "repository": "https://github.com/mysql/mysql-server",
+      "revision": "mysql-9.7.4",
+      "path": "sql/handler.cc",
+      "retrieved_at": "2026-12-14",
+      "verification": "source-confirmed"
+    }
+  ]
+}

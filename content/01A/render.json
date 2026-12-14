@@ -1,0 +1,34 @@
+{
+  "contract": "1.0",
+  "bindings": [
+    {
+      "target": "#本课讲义",
+      "kind": "handout"
+    },
+    {
+      "target": "#参考答案",
+      "kind": "answers"
+    },
+    {
+      "target": "order.svg",
+      "kind": "wide-figure"
+    },
+    {
+      "target": "replay.json",
+      "kind": "workbench",
+      "adapter": "mbi.order-replay"
+    },
+    {
+      "target": "../../labs/week-01/main.go",
+      "kind": "source"
+    },
+    {
+      "target": "../../labs/week-01/schema.sql",
+      "kind": "source"
+    },
+    {
+      "target": "../../labs/week-01/run.py",
+      "kind": "source"
+    }
+  ]
+}

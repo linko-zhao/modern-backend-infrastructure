@@ -1,10 +1,10 @@
 # Markdown 内容进度
 
-新一轮尚无 Markdown 课件。下一课为 **W01 · 01A**；当前正式发布为 **0/96**，唯一发布依据是 [index.html](../index.html) 的 `published-lessons`。
+新一轮首课为 **W01 · 01A**；当前正式发布为 **0/96**，唯一发布依据是 [index.html](../index.html) 的 `published-lessons`。
 
 | 课号 | 内容状态 | 所有者复核 | 工程实验 |
 |---|---|---|---|
-| 01A | 待 #22 编写；未发布 | 待复核 | 沿用 W01 订单实验原件；本轮执行状态待记录 |
+| 01A | [Draft · 超时以后，订单到底成功了吗？](01A/content.md) · [复核记录](01A/review.md)；未发布 | 待复核 | L1 教学推演；L2 未取得，L3 未执行 |
 
 此表只汇总当前轮 Markdown；每课实际生命周期见对应 `lesson-source.json`。历史 02B 的 **Content Ready、未发布** 状态及原 4/96 记录保存在 [2026-12-14 归档](../archive/2026-12-14/ARCHIVE.md)，不计入当前轮。内容就绪、真实工程证据和正式发布分别核对。
 

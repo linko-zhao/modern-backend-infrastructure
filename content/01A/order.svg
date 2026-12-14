@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="title desc">
+  <title id="title">订单写入与后续投影</title>
+  <desc id="desc">实线为本周写路径。虚线的读取和异步投影均未启用。</desc>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#525252"/></marker></defs>
+  <g fill="none" stroke="#525252" stroke-width="2" marker-end="url(#arrow)">
+    <path id="client-envoy" d="M164 49H210"/>
+    <path id="envoy-api" d="M364 49H410"/>
+    <path id="api-mysql" d="M564 49H610"/>
+    <g stroke-dasharray="6 4">
+      <path id="api-cache" d="M487 82V120H87V174"/>
+      <path id="mysql-publisher" d="M699 82V174"/>
+      <path id="publisher-kafka" d="M610 207H564"/>
+      <path id="kafka-worker" d="M410 207H364"/>
+      <path id="worker-cache" d="M210 207H164"/>
+    </g>
+  </g>
+  <g stroke="#536B58" fill="#EFF2EF">
+    <rect id="client" x="10" y="16" width="154" height="66" rx="8"/>
+    <rect id="envoy" x="210" y="16" width="154" height="66" rx="8"/>
+    <rect id="api" x="410" y="16" width="154" height="66" rx="8"/>
+    <rect id="mysql" x="610" y="16" width="178" height="66" rx="8"/>
+  </g>
+  <g stroke="#737373" fill="#F4F4F4">
+    <rect id="cache" x="10" y="174" width="154" height="66" rx="8"/>
+    <rect id="worker" x="210" y="174" width="154" height="66" rx="8"/>
+    <rect id="kafka" x="410" y="174" width="154" height="66" rx="8"/>
+    <rect id="publisher" x="610" y="174" width="178" height="66" rx="8"/>
+  </g>
+  <g text-anchor="middle" font-size="17" font-family="sans-serif" fill="#383838">
+    <text x="87" y="55">客户端</text><text x="287" y="55">Envoy</text><text x="487" y="55">Go 订单 API</text>
+    <text x="699" y="42">MySQL 主库</text><text x="699" y="65">订单 + outbox</text>
+    <text x="287" y="110">同步读缓存 · 未启用</text><text x="567" y="155">异步发布与投影 · 未启用</text>
+    <text x="87" y="213">Redis / Valkey</text><text x="287" y="213">投影 Worker</text><text x="487" y="213">Kafka</text><text x="699" y="213">事件发布器</text>
+  </g>
+</svg>

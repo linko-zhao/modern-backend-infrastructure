@@ -1,0 +1,131 @@
+{
+  "prediction": {
+    "question": "首轮结束后、重试前，这笔订单的证据会支持什么判断？",
+    "options": [
+      "存在",
+      "不存在",
+      "证据不足"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "before",
+      "label": "甲 · 等待点一",
+      "steps": [
+        {
+          "status": "initial",
+          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
+          "nodes": [
+            "client"
+          ]
+        },
+        {
+          "status": "unknown",
+          "explanation": "客户端收到 504，Envoy 记录一次上游尝试。",
+          "nodes": [
+            "envoy",
+            "client"
+          ]
+        },
+        {
+          "status": "wait",
+          "explanation": "both_inserted → before_commit_wait。事务尚未结束，等待的是请求取消或 2 秒上限。",
+          "nodes": [
+            "api"
+          ]
+        },
+        {
+          "status": "changed",
+          "explanation": "request_canceled → rollback_ok，attempt_end.result 为 rollback_ok。取消只唤醒等待。",
+          "nodes": [
+            "api"
+          ]
+        },
+        {
+          "status": "empty",
+          "explanation": "独立查主库为 0 / 0；本次未留订单。",
+          "nodes": [
+            "mysql"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "label": "乙 · 等待点二",
+      "steps": [
+        {
+          "status": "initial",
+          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
+          "nodes": [
+            "client"
+          ]
+        },
+        {
+          "status": "unknown",
+          "explanation": "客户端收到 504，Envoy 记录一次上游尝试。",
+          "nodes": [
+            "envoy",
+            "client"
+          ]
+        },
+        {
+          "status": "changed",
+          "explanation": "回看入口超时前的 API 阶段：both_inserted → commit_called → commit_ok。",
+          "nodes": [
+            "api"
+          ]
+        },
+        {
+          "status": "wait",
+          "explanation": "after_commit_wait → request_canceled，attempt_end.result 为 commit_ok。没有写回成功响应。",
+          "nodes": [
+            "api"
+          ]
+        },
+        {
+          "status": "success",
+          "explanation": "独立查主库为 1 / 1，订单号与 commit_ok 相同。",
+          "nodes": [
+            "mysql"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "label": "丙 · 确认缺失",
+      "steps": [
+        {
+          "status": "initial",
+          "explanation": "L1 按取证顺序揭示，不代表事件时序。新键，sku-01，数量 1，首次请求。",
+          "nodes": [
+            "client"
+          ]
+        },
+        {
+          "status": "unknown",
+          "explanation": "只知道请求未成功返回，HTTP 码未取得。",
+          "nodes": [
+            "envoy",
+            "client"
+          ]
+        },
+        {
+          "status": "running",
+          "explanation": "事务仍在进行时另一个会话读到 0 / 0。",
+          "nodes": [
+            "mysql"
+          ]
+        },
+        {
+          "status": "unknown",
+          "explanation": "commit_called → commit_unknown。脚本跳过最终查询和重试，需另行追踪同键事务与新读。",
+          "nodes": [
+            "api"
+          ]
+        }
+      ]
+    }
+  ]
+}

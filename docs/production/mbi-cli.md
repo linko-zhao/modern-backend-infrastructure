@@ -60,6 +60,8 @@ S7 按 [domain.md](domain.md#s7-页面验收) 为两席分别准备完整 Chromi
 set -eu
 export MBI_PLAYWRIGHT_MODULE="$PW_DIR/node_modules/playwright-core"
 export PLAYWRIGHT_BROWSERS_PATH="$PW_DIR/browsers"
+export MBI_BROWSER_EXECUTABLE="$(node -p 'require(process.env.MBI_PLAYWRIGHT_MODULE).chromium.executablePath()')"
+test -x "$MBI_BROWSER_EXECUTABLE"
 sha256sum "$HTML"
 MBI_SCREENSHOT_DIR="$SHOTS" node scripts/smoke-markdown.mjs "$HTML"
 ```
@@ -67,3 +69,5 @@ MBI_SCREENSHOT_DIR="$SHOTS" node scripts/smoke-markdown.mjs "$HTML"
 真实课禁止传 `--fixture`。须确认最后的 Chromium 原生 200% 缩放结果和退出码。两席各自附 `evidence/browser.json`、实际截图与操作日志。S8 交付席从主线、受保护路径、候选、页面和封存证据重新核对，执行[保护检查](domain.md#保护检查)。当前只交隔离预览，正式目录、归档、调度、学习状态不变。
 
 本仓适配器单元测试使用临时输入，执行 `python3 -B tests/test_course_domain.py -v`。它不构建真实课件，也不生成生产报告。
+
+在主控收取 S6 成功报告之前准备上述浏览器环境。主控、功能席与视觉席使用相同的显式路径。若使用已安装的 Chrome for Testing，直接把浏览器变量设为该可执行文件的绝对路径。后续状态核查、恢复和交付须保留相同环境，包括 `PLAYWRIGHT_BROWSERS_PATH` 是否设置。

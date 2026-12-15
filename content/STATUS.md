@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [原复核记录](01A/review.md) | Built · [T12 未通过，S7 Blocked](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 由新运行重新核证并独立双审。[当前验收](../docs/acceptance/01A/README.md)单列本轮证据。原 Reviewed 仅留档。
+01A 保留同一 Content Ready 候选。追加的一轮修复了启用脚本时的 I15、I16。无脚本时仍有键盘焦点遮挡，S7 阻断。[当前验收](../docs/acceptance/01A/README.md)与[原 S7 阻断记录](../docs/acceptance/01A/blocked-20261214/run.json)分开保存。
 
 ## 如何更新
 

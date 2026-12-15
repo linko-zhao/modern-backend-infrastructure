@@ -1,0 +1,26 @@
+Tue Dec 15 00:19:20 UTC 2026
+v24.22.3
+Google Chrome for Testing 151.0.7922.34
+playwright-core@1.56.1
+a52f3358c7db6ebb482f9662f6dedfa543198b205b9ce2173aed4a22356ca9b0  test_mbi_history.mjs
+35167b0bb23ac921267c779c26395de57cbc244d9c91fcb8107027f899acdaa9  /workspace/work/plus/regression/test_mbi_history.mjs
+3925af2add521feb488b613a601317a4db9f6ffab697203727504609b865ebec  /workspace/work/plus/regression/page/preview.html
+node /workspace/work/plus/plain-test/test_mbi_history.mjs --html /workspace/work/plus/regression/page/preview.html
+PASS 320px keyboardHistory
+PASS 320px foldedHistory
+PASS 320px scrolledHistory
+FAIL 320px narrowForward: Forward + Space: {"focus":{"tag":"SUMMARY","id":"","top":-12.421875,"bottom":31.578125,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"open":true}
+FAIL 320px reverseTab: Shift+Tab + Space: {"focus":{"tag":"SUMMARY","id":"","top":-0.203125,"bottom":43.796875,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"open":true}
+PASS 390px keyboardHistory
+PASS 390px foldedHistory
+PASS 390px scrolledHistory
+FAIL 390px narrowForward: Forward + Space: {"focus":{"tag":"SUMMARY","id":"","top":-12.296875,"bottom":31.703125,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"open":true}
+FAIL 390px reverseTab: Shift+Tab + Space: {"focus":{"tag":"SUMMARY","id":"","top":0.28125,"bottom":44.28125,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"open":true}
+PASS 1440px keyboardHistory
+PASS 1440px foldedHistory
+PASS 1440px scrolledHistory
+FAIL 1440px backTab: Back + Tab: {"focus":{"tag":"H2","id":"源码与证据","top":5184.46875,"bottom":5218.0625,"header":65,"ring":3,"visible":false,"handout":false,"download":null,"figure":false},"next":{"tag":"A","id":"","top":439.0625,"bottom":461.0625,"header":65,"ring":5,"visible":true,"handout":false,"download":"sources.json","figure":false},"after":{"id":"两条时间线","top":-5127.484375,"bottom":-5093.890625,"y":8000,"current":["理解验收"],"visible":false},"open":false,"downloads":[]}
+FAIL 1440px backSpace: Back + Space: {"focus":{"tag":"SUMMARY","id":"","top":5091.46875,"bottom":5135.46875,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"next":{"tag":"SUMMARY","id":"","top":5091.46875,"bottom":5135.46875,"header":65,"ring":5,"visible":false,"handout":true,"download":null,"figure":false},"after":{"id":"两条时间线","top":-329.484375,"bottom":-295.890625,"y":3202,"current":["两条时间线"],"visible":false},"open":true,"downloads":[]}
+FAIL 1440px backEnter: Back + Enter: {"focus":{"tag":"A","id":"","top":5237.0625,"bottom":5259.0625,"header":65,"ring":5,"visible":false,"handout":false,"download":"sources.json","figure":false},"next":{"tag":"A","id":"","top":5237.0625,"bottom":5259.0625,"header":65,"ring":5,"visible":false,"handout":false,"download":"sources.json","figure":false},"after":{"id":"两条时间线","top":-329.484375,"bottom":-295.890625,"y":3202,"current":["两条时间线"],"visible":false},"open":false,"downloads":["sources.json"]}
+FAIL 1440px unanchoredBackEnter: Unanchored Back + Enter: {"saved":3202,"restored":3202,"after":3202,"focus":{"tag":"A","id":"","top":5237.0625,"bottom":5259.0625,"header":65,"ring":5,"visible":false,"handout":false,"download":"sources.json","figure":false},"downloads":["sources.json"]}
+exit=1

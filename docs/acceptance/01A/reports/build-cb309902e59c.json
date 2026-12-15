@@ -1,0 +1,279 @@
+{
+  "agentId": "/root/focus_build",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 1,
+  "runId": "mbi-01A-20261215",
+  "taskId": "build-cb309902e59c",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute && python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-8.log",
+          "sha256": "c3ea1dcd966e2505b424e7d841be31b2f6b348bc988c3ad23cf52cd1280a1025"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html 页首及目录。预期源稿与元数据标题一致，目录仅收普通 H2，片段唯一可解析。实见 H1 匹配，10 个 H2 同序，8 项目录排除讲义和答案，页首另链讲义，32 个唯一 ID、13 个本页链接全部解析。隔离夹具另覆盖重名和 Unicode。命令退出 0。"
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute && python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-8.log",
+          "sha256": "c3ea1dcd966e2505b424e7d841be31b2f6b348bc988c3ad23cf52cd1280a1025"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:按证据改变判断、理解验收、源码与证据。要求保留语义及代码角色。实见 4 列表格的 16 个单元与原稿一致，列头、强调、引用、序号、行内代码存在，3 个源码区具名、可聚焦且有滚动说明关联。本稿无围栏，4 种围栏角色由隔离合成夹具验证。命令退出 0。"
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute && python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-8.log",
+          "sha256": "c3ea1dcd966e2505b424e7d841be31b2f6b348bc988c3ad23cf52cd1280a1025"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:#参考答案、#本课讲义及 data-source。要求默认收起并仅保留一份。实见原生 details 无 open，答案 6 段、讲义 12 段依次与原稿相同且逐段仅出现一次，3 个源码折叠均关闭。命令退出 0。"
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute && python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-8.log",
+          "sha256": "c3ea1dcd966e2505b424e7d841be31b2f6b348bc988c3ad23cf52cd1280a1025"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:两幅宽图、来源索引、工作台和 3 个源码摘录。要求附件与行窗准确，回放可静读。实见内嵌 order.svg、timeline.svg、sources.json 解码后逐字节相同，main.go 27–209、schema.sql 1–19、run.py 15–181 原件摘要、固定链接与逐行文本吻合。L1 五组共 24 步的原有字段及预测选项一致，静态轨迹包含各步解释。离线 CSP 和脚本静态校验退出 0。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute && python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py；另读 scripts/test-markdown.mjs 第 139–198 行，逐条核对 command-7.log",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        }
+      ],
+      "reason": "page:隔离回归 scripts/test-markdown.mjs 第 139–198 行。要求坏输入被拒且不覆盖有效预览。实见 26 组变更均验证拒绝码 1、错误定位和原预览不变，含坏摘要、源码变动、缺失锚点与非法绑定。第 27 项覆盖逃逸、保护目标、正式模式及保留其他文件。整套回归 36 项通过，无失败或跳过，退出 0。"
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "构建前后均执行 python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-inputs.py。中间执行 npm ci --offline --no-audit --no-fund && python3 -B scripts/course.py build --controller /root --root /workspace/work/supplement --run mbi-01A-20261215 --task build-cb309902e59c --execute。另执行 python3 -B /workspace/work/supplement/mbi-01A-20261215/tasks/build-cb309902e59c/evidence/verify-page.py",
+      "environment": "Linux x86_64 / Node v24.22.3 / npm 11.19.1 / Python 3.12.14 / Git 2.56.1 / LDS 0.1.0 / 0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f",
+      "evidence": [
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.json",
+          "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-7.log",
+          "sha256": "be0649ce9495a40f71e1817180c9396b255e8b6cb8db93ca8c9373ea4aba6cc9"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-page.py",
+          "sha256": "297fd163df2ef1beb843a69b28a3117bcf45bf53e21b6aa159c26d039a0e78d6"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/inspect.log",
+          "sha256": "c177f754635cc8515208ddb803bbb9620a0d4e3f8d3850e983921b2ec8e45781"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/after.log",
+          "sha256": "c67e20674c3dc33d2614ad393a77e5a95ac8533892a273a696e7f15639a86448"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/before.log",
+          "sha256": "20307da1a3e1a5fbe59d365f3df9d97f45bc9734aa1859dfc9a4cb8539fc7f20"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build-cli.json",
+          "sha256": "7908e0dcf86a685ed9d79784eb19db9a4bd7d9ac5de9a785f3c58269accb82ee"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.cmd",
+          "sha256": "f5dbfebeb42f5d74323e5b89ec84031e6ee66b2b271855a81d2157e79f551ecd"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/build.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-0.log",
+          "sha256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-1.log",
+          "sha256": "acb90e420303a6e949fec90f74faf64cc372894b3964e310a261689b898f41b0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-11.log",
+          "sha256": "07fe5d130f62cf8d67283f49170ef877c4a27f25e134b2f699fc3a8a02b9e8e7"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-2.log",
+          "sha256": "4c3569f5da09975434dd9fd9a91fadbc4367a91d8f3c3fab59e9241ab9ee4bd8"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-4.log",
+          "sha256": "fe76509b2aece6930739d84bebd3af03673b7a57c2c87fb1109e4cef350dbca0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-5.log",
+          "sha256": "3ae2de179bc56dd2e0d255fcd26eda4fecfa428b231531960481b63e7a7bb5c0"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-6.log",
+          "sha256": "2e8efeb961bddd4c1aead4e7d9b38c6c8f3eaae707db073cfe6ce3097156b684"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-8.log",
+          "sha256": "c3ea1dcd966e2505b424e7d841be31b2f6b348bc988c3ad23cf52cd1280a1025"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/command-9.log",
+          "sha256": "1fcfd8058656d2685aa1fbe04c491c094a4bd5375cfd6515dc92857bce583309"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/install.log",
+          "sha256": "6b15e37f78458c207bbf09783635a5f3afae51b72f4188e986ac38e7292cdfcf"
+        },
+        {
+          "path": "tasks/build-cb309902e59c/evidence/verify-inputs.py",
+          "sha256": "c5cafd48aaab9d0d7b25ffa692102745985ccb45bd212430e6dd93b292ae0610"
+        }
+      ],
+      "reason": "page:双构建及仓库保护。预期工具与锁一致、字节相同且无越界差异。15 个候选输入仅元数据按 draft → reviewed → content-ready 迁移，42 个构建输入逐一核对 Git 和本地摘要，含 review.md 和状态版。npm ci 离线安装 9 包，LDS ZIP 与锁一致。13 条构建命令均退出 0，含一次性副本回归、cmp、静态校验。两份均为 147909 字节，已嵌入当前 markdown-fragments.js。构建前后保护路径与主线无差异，Git 工作树干净，忽略项仅 node_modules，正式 0/96、5 个跳转与 234 个归档文件核验通过。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-cb309902e59c/artifacts/preview.html",
+      "sha256": "6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf"
+    },
+    {
+      "path": "tasks/build-cb309902e59c/artifacts/repeat.html",
+      "sha256": "6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf"
+    },
+    {
+      "path": "tasks/build-cb309902e59c/evidence/build.json",
+      "sha256": "1d32d1d27b63c53fef5e0689a6ac71b3a62bd0348a5aefc32f8f5e2d9a87e3d0"
+    }
+  ],
+  "summary": "01A S6 C01–C06 全部通过。受控隔离预览两次构建 SHA-256 同为 6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf。正式入口、实验原件、归档、调度未改。合成浏览器回归仅针对夹具，真实课件的交互、视觉、原生缩放、焦点及历史往返留待 S7 独立复验。仅含 L1，未取得 L2、未执行 L3。"
+}

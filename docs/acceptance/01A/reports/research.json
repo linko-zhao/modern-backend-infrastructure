@@ -1,0 +1,156 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-01A-lds020",
+  "lessonId": "01A",
+  "taskId": "research",
+  "role": "research",
+  "agentId": "/root/research",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "artifacts": [
+    {
+      "path": "tasks/research/artifacts/claims.md",
+      "sha256": "03aaf11790b0ce2c6cd4f020038b99d950db0adf82fde05a6844d7b434243a09"
+    },
+    {
+      "path": "tasks/research/evidence/model",
+      "sha256": "7fbbce1dfd9f5f0de23421064b2d72729543f43450b6932fc2cca1357c44fce9"
+    },
+    {
+      "path": "tasks/research/evidence/model.py",
+      "sha256": "4f38aa82fc8f444774303f3a9556bfeb38c507603122dd5db7ad9ab611d65ada"
+    },
+    {
+      "path": "tasks/research/evidence/raw",
+      "sha256": "b68ea9b6dbd4eae67d6d6f08fb183aeda866843ec67ad027f49430da83bd831e"
+    },
+    {
+      "path": "tasks/research/evidence/read.py",
+      "sha256": "9a1fd5d099599d3ebed2d45258c492936a176947319a8281e45eab5bcc1e6629"
+    },
+    {
+      "path": "tasks/research/evidence/refs",
+      "sha256": "3df557c600fefb8f04f8c0c677fc80b8085e313cb16ea8db72f09273c5908fe1"
+    },
+    {
+      "path": "tasks/research/evidence/refs.py",
+      "sha256": "a24d95d8c44170a7c59b92cace78953cd0bf3aed88d23399522e505a6c8c1d2d"
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "sources",
+      "status": "pass",
+      "environment": "Linux /workspace/mbi，脚本路径相对 tasks/research，版本见 evidence/raw",
+      "command": "python3 evidence/read.py 和 python3 evidence/refs.py",
+      "reason": "预计 26 项原件匹配，实见 8 项仓内摘要与 18 项标签/提交内容相符，6 个上游 tag 指向一致，退出均 0。",
+      "evidence": [
+        {
+          "path": "tasks/research/artifacts/claims.md",
+          "sha256": "03aaf11790b0ce2c6cd4f020038b99d950db0adf82fde05a6844d7b434243a09"
+        },
+        {
+          "path": "tasks/research/evidence/model",
+          "sha256": "7fbbce1dfd9f5f0de23421064b2d72729543f43450b6932fc2cca1357c44fce9"
+        },
+        {
+          "path": "tasks/research/evidence/model.py",
+          "sha256": "4f38aa82fc8f444774303f3a9556bfeb38c507603122dd5db7ad9ab611d65ada"
+        },
+        {
+          "path": "tasks/research/evidence/raw",
+          "sha256": "b68ea9b6dbd4eae67d6d6f08fb183aeda866843ec67ad027f49430da83bd831e"
+        },
+        {
+          "path": "tasks/research/evidence/read.py",
+          "sha256": "9a1fd5d099599d3ebed2d45258c492936a176947319a8281e45eab5bcc1e6629"
+        },
+        {
+          "path": "tasks/research/evidence/refs",
+          "sha256": "3df557c600fefb8f04f8c0c677fc80b8085e313cb16ea8db72f09273c5908fe1"
+        },
+        {
+          "path": "tasks/research/evidence/refs.py",
+          "sha256": "a24d95d8c44170a7c59b92cace78953cd0bf3aed88d23399522e505a6c8c1d2d"
+        }
+      ]
+    },
+    {
+      "checkId": "claims",
+      "status": "pass",
+      "environment": "Linux /workspace/mbi，脚本路径相对 tasks/research，版本见 evidence/raw",
+      "command": "逐行核读 evidence/raw 的 API、RUN、DDL、上游实现及 ET、GT 断言，结果见 artifacts/claims.md",
+      "reason": "预期各层确认可分别定位，实见请求取消、事务结束及查库条件分离，测试只读。",
+      "evidence": [
+        {
+          "path": "tasks/research/artifacts/claims.md",
+          "sha256": "03aaf11790b0ce2c6cd4f020038b99d950db0adf82fde05a6844d7b434243a09"
+        },
+        {
+          "path": "tasks/research/evidence/model",
+          "sha256": "7fbbce1dfd9f5f0de23421064b2d72729543f43450b6932fc2cca1357c44fce9"
+        },
+        {
+          "path": "tasks/research/evidence/model.py",
+          "sha256": "4f38aa82fc8f444774303f3a9556bfeb38c507603122dd5db7ad9ab611d65ada"
+        },
+        {
+          "path": "tasks/research/evidence/raw",
+          "sha256": "b68ea9b6dbd4eae67d6d6f08fb183aeda866843ec67ad027f49430da83bd831e"
+        },
+        {
+          "path": "tasks/research/evidence/read.py",
+          "sha256": "9a1fd5d099599d3ebed2d45258c492936a176947319a8281e45eab5bcc1e6629"
+        },
+        {
+          "path": "tasks/research/evidence/refs",
+          "sha256": "3df557c600fefb8f04f8c0c677fc80b8085e313cb16ea8db72f09273c5908fe1"
+        },
+        {
+          "path": "tasks/research/evidence/refs.py",
+          "sha256": "a24d95d8c44170a7c59b92cace78953cd0bf3aed88d23399522e505a6c8c1d2d"
+        }
+      ]
+    },
+    {
+      "checkId": "experiment",
+      "status": "pass",
+      "environment": "Linux /workspace/mbi，脚本路径相对 tasks/research，版本见 evidence/raw",
+      "command": "python3 evidence/model.py",
+      "reason": "预期首查正常及乙 1/1、甲 0/0、丙未知、丁报告 1/0，五组复算一致，退出 0。",
+      "evidence": [
+        {
+          "path": "tasks/research/artifacts/claims.md",
+          "sha256": "03aaf11790b0ce2c6cd4f020038b99d950db0adf82fde05a6844d7b434243a09"
+        },
+        {
+          "path": "tasks/research/evidence/model",
+          "sha256": "7fbbce1dfd9f5f0de23421064b2d72729543f43450b6932fc2cca1357c44fce9"
+        },
+        {
+          "path": "tasks/research/evidence/model.py",
+          "sha256": "4f38aa82fc8f444774303f3a9556bfeb38c507603122dd5db7ad9ab611d65ada"
+        },
+        {
+          "path": "tasks/research/evidence/raw",
+          "sha256": "b68ea9b6dbd4eae67d6d6f08fb183aeda866843ec67ad027f49430da83bd831e"
+        },
+        {
+          "path": "tasks/research/evidence/read.py",
+          "sha256": "9a1fd5d099599d3ebed2d45258c492936a176947319a8281e45eab5bcc1e6629"
+        },
+        {
+          "path": "tasks/research/evidence/refs",
+          "sha256": "3df557c600fefb8f04f8c0c677fc80b8085e313cb16ea8db72f09273c5908fe1"
+        },
+        {
+          "path": "tasks/research/evidence/refs.py",
+          "sha256": "a24d95d8c44170a7c59b92cace78953cd0bf3aed88d23399522e505a6c8c1d2d"
+        }
+      ]
+    }
+  ],
+  "summary": "固定版本与主张映射可交设计。仅 L1，L2 未取得，L3 未执行。"
+}

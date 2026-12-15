@@ -1,70 +1,48 @@
-# 01A · 超时以后，订单到底成功了吗？
+# W01 · 01A《超时以后，订单到底成功了吗？》
 
-**Verified · S8 已完成。** [下载独立课件](01A.html) 后，直接用浏览器打开 HTML 即可断网学习。启用 JavaScript 可操作订单回放。此文件仅供独立预览，正式进度仍为 0/96，未启用调度。
+**Verified · S8 完成**　[独立离线预览](01A.html) 下载后用浏览器直接打开。仅 L1 教学推演，L2 未取得，L3 未执行。正式发布仍为 0/96，未启动后续课程或调度。
 
-[交付审查](reports/delivery-2cbcf7b895c6.json) · [运行记录](run.json) · [双仓对照](dual.md) · [文件校验](SHA256SUMS) · [主控手册](../../production/controller.md)
+[运行记录](run.json) · [文件校验](SHA256SUMS) · [上一版验收及历史阻断](verified-lds010/README.md)
 
-## 页尾键盘焦点
+[前置](reports/preflight.json) · [来源](reports/research.json) · [设计](reports/design.json) · [自检](reports/author.json) · [教学](reports/teaching-cfc2297931ec.json) · [技术](reports/technical-a27f39f774f4.json) · [构建](reports/build-e9b7e719f365.json) · [功能](reports/functional-b46b4e0eb277.json) · [视觉](reports/visual-a461b9f5700d.json) · [交付](reports/delivery-eed147a8ec9d.json)
 
-在“源码与证据”连续按四次 Tab 进入最后一个 RUN 开关。旧版已经滚到页尾，开关本身可操作，但底部焦点线超出视口约 4 像素。功能席 I18 与视觉席 V18 指向同一问题，对应旧账本 I2、I3。新运行保留两条原始发现，并将修订合并为一次。原两席及裁定按 P2 记账，独立工程复核将旧页风险评为 P1。两者均要求实测关闭并通过 D04。
+## 阅读与操作
 
-启用脚本时，模板在正文末尾为 2 像素外框及 3 像素偏移留出 6 像素。禁用脚本时仍保留原有的 8 像素。上轮[隔离试修](blocked-runfocus/reports/isolated-trial.json)发现，两种模式一律使用 8 像素会影响桌面端滚动后重新聚焦时的目录跟踪，因此本轮分别验证焦点与目录。
+[首屏](screenshots/1440-top.png) · [订单系统图](screenshots/1440-map.png) · [504 对照](screenshots/1440-timeline.png) · [放大](screenshots/markdown-1366x768-original-1.png) · [实验](screenshots/1440-lab.png) · [结果](screenshots/1440-result1.png) · [窄屏时序](screenshots/320-timeline.png) · [手机工作台](screenshots/390-lab.png) · [页尾焦点](screenshots/markdown-320x900-focus.png) · [原生 200%](screenshots/markdown-zoom-200.png)
 
-[模板样式](../../../templates/lesson/components/build-markdown.mjs) · [RUN 焦点回归](../../../tests/test_run_focus.mjs) · [历史导航回归](../../../tests/test_mbi_history.mjs) · [无脚本回归](../../../tests/test_noscript_focus.mjs) · [工程复核](reports/engineering-review.md)
+两图使用 280 单位宽的纵向画布，固有宽 350px。系统图保留节点与边标识，标清当前写入与未来投影。甲乙共用同一 600ms 截止线，按首次终态后、重试前的新会话读数区分结果。正文、订单回放、来源与实验原件保持不变。T07-01 作为 P3 建议保留。
 
-专项测试在旧页开启脚本时 6 组均失败，禁用脚本时 6 组通过。新页 12 组全部通过。下表为 RUN 闭合时，焦点框下沿到视口底部的距离。负值表示被裁切。
+## 离线连续滚动
 
-| 视口宽度 × 高度 | 旧页，CSS 像素 | 本页，CSS 像素 |
-|---|---:|---:|
-| 320 × 900 | −4.203 | +1.797 |
-| 390 × 900 | −3.516 | +2.484 |
-| 1440 × 900 | −4.172 | +1.828 |
+功能席实测，长度单位为 CSS px。中心偏差取所有采样帧最大绝对值。最小字号按正文内实际图宽 × 15 / 280 计算，图宽依次为订单图和时序图。折叠目录按紧凑布局验收。
 
-桌面端上滚 8 像素后反向再正向 Tab，原位聚焦时目录仍指向“源码与证据”。展开 RUN 会使页面变长，目录可能暂时跟随视口切回上一章，Tab 进入代码后回到末章。另有一项既有边界，在 320 × 300 的极矮屏禁用脚本时，系统图滚动区域首次聚焦后需要向下滚动才能看到完整下边线。图可横滚，焦点可继续移动。见[工程复核](reports/engineering-review.md)。
+| 视口 | 帧数 | 吸附目录极差 | 中心偏差 | 系统图 / 时序图宽 | 最小字号 | 关闭回位偏差 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1920×1080 | 141 | 0 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 1536×864 | 167 | 0 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 1440×900 | 161 | 0 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 1366×768 | 183 | 0 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 1280×720 | 193 | 0 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 1024×768 | 181 | 折叠 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 390×900 | 225 | 折叠 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 390×844 | 235 | 折叠 | 0.0 | 350 / 350 | 18.75 | 0 |
+| 320×900 | 249 | 折叠 | 0.0 | 288 / 287.984 | 15.43 | 0 |
 
-## 独立验收
+## 版本及复核
 
-两席在同一份真实单文件的不同副本上使用断网 Chromium 测试。范围包括 320、390、1440 像素、断点、原生 200% 缩放、键盘、无脚本、减少动效、图表、独立讲义、答案和源码折叠、五组订单回放。L1 是教学推演，未取得 L2，未执行 L3。
+- 基线 `994dce02e044d7a255e7699beae15e11faed6ee09f5c2282564628bd96069cda`，工程与构建 `9e6cc9b5f556bc90d1db7c5cdfda40fc8915a35e9aaf2c24d8feb41f3a5f68fd`。
+- 候选 `cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4`，页面 `6f67498f11ad3f3ba3c3fe8e7b08ed26b1e582b83fe271bdd0ef5f3abc490f3c`。
+- LDS 0.1.0 ZIP `3e724e782c93faa0575ed8d1bdb22e01ad6c8f836cc9193019b22f1c4977923a` → [0.2.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.2.0) ZIP `54d36bc54af4c9c6b14a74d0bb7c7c8fd549b9b81a822049ca931079f67f5a12`。回滚须一起还原基线的锁、模板、构建输入与验证工具，详见工程包 lds/README.md。
+- HTML 156714 字节，两次构建 SHA-256 均为 `99d46584e3f7335447083eefa499eecc70dc35e402e1ec8e5a7bb5e91c9a7a48`。运行记录 SHA-256 为 `37352e3121f810dcd5402de384395dd5166065221f732227c98de459192f059b`。
+- 正式构建由独立构建席运行 `npm ci`、`python3 -B scripts/course.py build --controller /root --root /workspace/work/runs --run mbi-01A-lds020 --task build-e9b7e719f365 --execute`。命令、版本、独立输出及逐项日志见运行包 `tasks/build-e9b7e719f365/evidence/build.json`。仅在一次性副本内跑 npm test。功能验收按 [S7](../../production/domain.md#s7-页面验收) 和 [MBI CLI](../../production/mbi-cli.md) 复查。
+- 工程阶段修复过期夹具参数及无普通图时的超宽负例误阻。原始失败与新席复验均保留。内容整改 0/3，页面整改 0/3。首次功能席误见历史摘要后停止，见 `tasks/functional-4b862ac8d081/evidence/isolation.md`。新席在隔离规范副本重新取证。原任务没有签署，重派未重置预算。
 
-[preflight · 6 项](reports/preflight.json) · [page-fix · 1 项](reports/page-fix-b194e8b73f3e.json) · [build · 6 项](reports/build-e75496709a1c.json) · [functional · 33 项](reports/functional-29fac88e1c7e.json) · [visual · 21 项](reports/visual-1f807f1812e5.json) · [delivery · 34 项](reports/delivery-2cbcf7b895c6.json)
+## 证据包
 
-| 审查角色 | 问题 | 级别与判断 | 依据 |
-|---|---|---|---|
-| functional | I18 | P2 · fixed | 由页首逐 Tab 和片段两路径复验。直达三宽有脚本 RUN 初达、Enter 展开和 Space 收起底边分别余 1.797、2.484、1.828px，禁脚本余 3.938、3.641、3.609px。四边均完整。反向自长代码经链接返回，讲义与历史 17+7 无回归。 |
-| functional | V18 | P2 · fixed | 实看三宽 2px 轮廓、3px 偏移，按 Tab 四次到 RUN，开合与返回完整。上滚 8px 时主动移出，Shift+Tab 再 Tab 后三宽底边余 0.797、0.484、0.828px，宽屏目录随正文从理解验收回到源码与证据。原生 200% 开关脚本再聚焦余 0.555、2.727px。 |
-| visual | I18 | P2 · fixed | 三宽从页首和直达各走开关脚本两种，共12组全部通过。JS底部留白6px，禁脚本8px。1440上滚8px后当前项暂回理解验收，Shift+Tab到DDL再Tab至RUN时当前项回源码与证据，底余0.828px。17+7历史及8组无脚本讲义均通过。 |
-| visual | V18 | P2 · fixed | 直达四Tab，三宽JS底余1.797/2.484/1.828px，禁脚本3.938/3.641/3.609px。到达、展开、返回、关闭、再次前进四边均非负。上滚8px再聚焦后JS底余0.797/0.484/0.828px，390原图底色线仍完整占898、899两行。原生200%亦见完整四像素线。 |
+同类 ZIP 分卷分别解压到同一目录。报告引用以 `mbi-01A-lds020/` 为根。完整截图与帧在 `tasks/functional-b46b4e0eb277/evidence/` 及 `tasks/visual-a461b9f5700d/evidence/`。本地文件摘要与真实派工回执可回查，无外部平台签名。运行包保留失败与重派记录，排除未作为证据引用的临时浏览器配置目录。工程包另含升级、原图、故障样本、复审及测试记录，排除依赖、临时仓库及重复的上游 ZIP。
 
-构建席完成 C01–C06。36 项隔离回归全部通过。生产入口两次生成的预览与独立工程复核生成的 HTML 字节相同。工程复核另跑 44 条 RUN 路径。整改席的附加缩放探针首次未确认断网，故保留失败日志，重新断网实测后计入结果。
+[evidence-01.zip](evidence-01.zip) · [evidence-02.zip](evidence-02.zip)
 
-**交付复核更正**　S6 报告摘要误写为 14 个页内链接。原始输出与 S8 复核均为 13 个，全部有效。已保留原报告及复算证据。S8 的 34 项检查全部通过，包含按较高风险复核 I18、V18。完成后重复执行 report 与 resume，运行记录摘要未变，未重复派工。
+[engineering-01.zip](engineering-01.zip) · [engineering-02.zip](engineering-02.zip)
 
-## 版本与授权
-
-| 运行 | 页面整改次数与限额 | 当时的结果 |
-|---|---|---|
-| [初次运行](blocked-runfocus/blocked-20261215/blocked-20261214/run.json) | 3/3 | S7 Blocked，I15、I16 |
-| [历史导航与键盘](blocked-runfocus/blocked-20261215/run.json) | 1/1 | I15、I16 已关闭，无脚本问题 I17 阻断 |
-| [无脚本焦点](blocked-runfocus/run.json) | 1/1 | 已关闭 I17，启用脚本时 RUN 底边裁切，D04 未通过 |
-| [mbi-01A-runfocus-20261215](run.json) | 1/1 | I18、V18 经重建与独立双审关闭，S8 完成 |
-
-[上次验收](blocked-runfocus/README.md)与其下各层记录按原字节保留，历史仓库相对链接按[原提交](https://github.com/linko-zhao/modern-backend-infrastructure/tree/caf94b029c3983b6bc490b9cef4df1128909787c6c5e552a1135c3c62c110a44/docs/acceptance/01A)及各次记录指向的版本解析。S1 重核授权、主线与 15 项内容输入。[教学审查](blocked-runfocus/blocked-20261215/blocked-20261214/reports/teaching-4f1aa78447dc.json)和[技术审查](blocked-runfocus/blocked-20261215/blocked-20261214/reports/technical-2355743d1bd0.json)对应同一 Content Ready 候选。保留历史教学建议 T-DING-01。正文、绑定、图解、Source v1、实验、页面脚本、固定 LDS v0.1.0 和正式入口均未修改。
-
-| 对象 | 标识 |
-|---|---|
-| main | `db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403` |
-| 候选提交 | `822aae37a10acb4384746e0555433e4c024c9821e391d664de631f20adaec186` |
-| 候选 ID | `da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47` |
-| 重建提交 | `053f96b4b2daebae7ca9f9e91e4e18f69278f465742bfba051be14d46fa2c1aa` |
-| 当前页面 ID | `d34ae14172ba6af8eef94b0c5626bd2bc3c70de82b3f239421bb62640192f07a` |
-| 当前 HTML SHA-256 | `9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24` |
-| 字节数 | 148709 |
-| 运行记录 SHA-256 | `dfd1d941f0b5860c64a8e4acab71747dc1ef2eccdf2cc6454ff155bfa8d79f73` |
-
-## 证据与复核
-
-将[原始证据包](evidence.zip)和所有截图包解压到同一目录。报告中的相对路径从 `mbi-01A-runfocus-20261215/` 起算。收件记录、脚本与命令保留于证据包。旧版复现与专项测试材料见 `regression/`，工程复核见 `code-review/`，双仓对照见 `parity/`。在本目录运行 `sha256sum -c SHA256SUMS` 可核对所有交付文件。
-
-[截图包 1，313 张](captures-01.zip) · [截图包 2，316 张](captures-02.zip) · [截图包 3，306 张](captures-03.zip) · [截图包 4，192 张](captures-04.zip)
-
-由同一 Codex 主控在仓外执行一次性[锁交接与授权核查](reports/automation.md)，保留旧运行、冻结新预算并调用仓内 Session 派发整改。触发追加授权的操作未实现为通用 CLI 子命令。后续收件、构建、双审汇合与交付由现有生产入口核验，派工回执按平台实际返回登记，无平台签名。仓外脚本是本次记录，禁止重复初始化。原环境可用 `python3 scripts/course.py status --root /workspace/work/supplement --run mbi-01A-runfocus-20261215` 查询。跨环境请依据封存文件、版本和摘要复核。
+在本目录执行 `sha256sum -c SHA256SUMS`，可另在 verified-lds010 子目录校验原版。历史相对地址以原基线解析。

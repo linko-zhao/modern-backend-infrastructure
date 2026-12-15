@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-01A-lds020",
+  "lessonId": "01A",
+  "taskId": "design",
+  "role": "design",
+  "agentId": "/root/design",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "objectives",
+      "status": "pass",
+      "command": "cd /workspace/mbi && R=$R bash \"$R/tasks/design/evidence/check.sh\" 并人工核对 design.md 对应章节",
+      "environment": "Linux x86_64 Python 3.12.14",
+      "evidence": [
+        {
+          "path": "tasks/design/artifacts/design.md",
+          "sha256": "6514ddfc9e619632af141c786bbb937817e013cb9565f8603d5b488000dcfa7d"
+        },
+        {
+          "path": "tasks/design/evidence/check.sh",
+          "sha256": "43ef6af158a75a84087235ae1ea3a89261968c3ee0d04fc6bc78c598ffa43cb5"
+        },
+        {
+          "path": "tasks/design/evidence/raw",
+          "sha256": "41d80969882c37276dbac307e4bde64979aa9d7819a7f67fa94f95f4e382a9d5"
+        }
+      ],
+      "reason": "正文 3–174 行对照 objectives，预期逐项可验，实见三题与讲义覆盖三目标及七段职责，退出 0"
+    },
+    {
+      "checkId": "figures",
+      "status": "pass",
+      "command": "cd /workspace/mbi && R=$R bash \"$R/tasks/design/evidence/check.sh\" 并人工核对 design.md 对应章节",
+      "environment": "Linux x86_64 Python 3.12.14",
+      "evidence": [
+        {
+          "path": "tasks/design/artifacts/design.md",
+          "sha256": "6514ddfc9e619632af141c786bbb937817e013cb9565f8603d5b488000dcfa7d"
+        },
+        {
+          "path": "tasks/design/evidence/check.sh",
+          "sha256": "43ef6af158a75a84087235ae1ea3a89261968c3ee0d04fc6bc78c598ffa43cb5"
+        },
+        {
+          "path": "tasks/design/evidence/raw",
+          "sha256": "41d80969882c37276dbac307e4bde64979aa9d7819a7f67fa94f95f4e382a9d5"
+        }
+      ],
+      "reason": "核两 SVG 和绑定，预期解释横移并保留语义，旧宽 800/960，已交 280 纵排与双轴横带方案，退出 0"
+    },
+    {
+      "checkId": "evidence",
+      "status": "pass",
+      "command": "cd /workspace/mbi && R=$R bash \"$R/tasks/design/evidence/check.sh\" 并人工核对 design.md 对应章节",
+      "environment": "Linux x86_64 Python 3.12.14",
+      "evidence": [
+        {
+          "path": "tasks/design/artifacts/design.md",
+          "sha256": "6514ddfc9e619632af141c786bbb937817e013cb9565f8603d5b488000dcfa7d"
+        },
+        {
+          "path": "tasks/design/evidence/check.sh",
+          "sha256": "43ef6af158a75a84087235ae1ea3a89261968c3ee0d04fc6bc78c598ffa43cb5"
+        },
+        {
+          "path": "tasks/design/evidence/raw",
+          "sha256": "41d80969882c37276dbac307e4bde64979aa9d7819a7f67fa94f95f4e382a9d5"
+        }
+      ],
+      "reason": "研究交接与 replay 对照，预期保留 L1 五组，实见甲乙首读 0/0 与 1/1，丙缺丁异常，退出 0"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/design/artifacts/design.md",
+      "sha256": "6514ddfc9e619632af141c786bbb937817e013cb9565f8603d5b488000dcfa7d"
+    },
+    {
+      "path": "tasks/design/evidence/check.sh",
+      "sha256": "43ef6af158a75a84087235ae1ea3a89261968c3ee0d04fc6bc78c598ffa43cb5"
+    },
+    {
+      "path": "tasks/design/evidence/raw",
+      "sha256": "41d80969882c37276dbac307e4bde64979aa9d7819a7f67fa94f95f4e382a9d5"
+    }
+  ],
+  "summary": "01A 三目标与 L1 对照已映射，交两图及绑定优化设计。新版页面待实测，L2 未取得，L3 未执行。"
+}

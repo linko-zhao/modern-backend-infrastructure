@@ -1,203 +1,126 @@
 {
   "version": "1.0.0",
-  "runId": "mbi-01A-runfocus-20261215",
+  "runId": "mbi-01A-lds020",
   "lessonId": "01A",
   "taskId": "preflight",
   "role": "preflight",
-  "agentId": "/root/runfocus_preflight",
+  "agentId": "/root/preflight",
   "candidateId": null,
   "pageId": null,
   "round": 0,
   "result": "pass",
   "checks": [
     {
-      "checkId": "S1-auth",
+      "checkId": "authorization",
       "status": "pass",
-      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，核对授权末段与当前生产锁。",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "要求单课独立授权与独占锁。交接前后持有者、旧运行摘要、实锁、任务头、回执与授权相符。旧卷停止且无在途写入。本次只有 01A 页尾 RUN 焦点一轮修复与预览复验，新增范围为 build-markdown.mjs 内 CSS、tests/test_run_focus.mjs、docs/acceptance/01A 和 content/STATUS.md。原工程差异的校验范围不扩大写权。禁止改候选、旧卷、锁定 LDS、正式区及调度。 命令退出 0。",
+      "command": "sha256sum authorization/*（运行根）",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "原文摘要相符。仅本分支 01A 离线预览，内容和页面各三轮，禁止发布、调度、下一课、改历史及上游。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
         },
         {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
         },
         {
-          "path": "authorization/preview.json",
-          "sha256": "e753e2a45a52bbc9f241a9d5dc0f134d71cabc68661fd458808a447781caaf54"
-        },
-        {
-          "path": "authorization/implementation.txt",
-          "sha256": "112fd7953ff1b89edaccb417a0c222badcc5a641c6847f28ff00c49d07d8f098"
-        },
-        {
-          "path": "authorization/handover.json",
-          "sha256": "e3e494a402624c998e3c7dc77cb530e3b835110561801911729c6274662d7e13"
-        },
-        {
-          "path": "authorization/old-owner.json",
-          "sha256": "99a85d3a9068f22b86052cbd8c047a8a30d7e34fdf2f953499ec4164f9623be5"
-        },
-        {
-          "path": "authorization/new-owner.json",
-          "sha256": "5deedd6adf29efd5dce5c1b5f57154fef73868cb1493bb736ef12f36dbff5826"
-        },
-        {
-          "path": "tasks/preflight/header.json",
-          "sha256": "76db86c1479561f4fb8d1c8d0ca6e1462fe2d008f86f8bb5d5599a73c7d16a54"
-        },
-        {
-          "path": "tasks/preflight/dispatch.json",
-          "sha256": "bd00d1c482d266efb0024c7b801aa28b6905d5032f18b7d73b9d1e7824356ba5"
-        },
-        {
-          "path": "tasks/preflight/receipt.json",
-          "sha256": "0bfc65bbebe64d6ae0c70c724cfee585851801c160f430ccf0279c71e8d64b55"
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
         }
       ]
     },
     {
-      "checkId": "S1-main",
+      "checkId": "baseline",
       "status": "pass",
-      "command": "bash \"$R/tasks/preflight/evidence/s1.sh\" 和 python3 -B \"$R/tasks/preflight/evidence/check.py\"",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "要求主线最新、工程分支同步、差异已授权。git ls-remote 证实 main 与授权、origin/main 均为 db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403，是当前工程提交 caf94b029c3983b6bc490b9cef4df1128909787c6c5e552a1135c3c62c110a44 的祖先。远端工程分支一致。变更在原 writeRoots 内，工作树干净，忽略项仅 node_modules。 命令退出 0。",
+      "command": "git ls-remote origin refs/heads/main && git diff --stat origin/main HEAD",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "远端 main、origin/main 与派发一致。HEAD 等于 BASE。工作区并发变更限已说明的工程输入。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/s1.sh",
-          "sha256": "a7b32f0dcab0b97e40f3b627a35834e8490e68d36813c73196d20a25a0301b9b"
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
         },
         {
-          "path": "tasks/preflight/evidence/s1.log",
-          "sha256": "ac79875ba4ba418e51b8f88ff3384f8905f68a94d13a18ee64ce5e9c7eb0c74c"
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
         },
         {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
-        },
-        {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
-        },
-        {
-          "path": "authorization/main.txt",
-          "sha256": "42a1039956530055a4b1f60ad2d3bfc634ea66832afe801038dd837c86e92542"
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
         }
       ]
     },
     {
-      "checkId": "S1-release",
+      "checkId": "selection",
       "status": "pass",
-      "command": "bash \"$R/tasks/preflight/evidence/s1.sh\"，核对索引第 169、374 行与 01a.html 兼容页。",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "要求正式区、原件与调度无变更。索引检查 32 周、0/96、5 个旧跳转、234 个归档文件通过，01A 仍为跳转。相对授权基线 index.html、lessons、archive、.github/workflows、labs 与 vendor/lds 无差异，旧三卷无发布记录。 命令退出 0。",
+      "command": "cat content/STATUS.md && head -9 knowledge-map.md && sed -n \"169,180p;374,376p\" index.html",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "唯一授权选项 W01 A。K01 无先修，从超时后查订单提交真值开始。Envoy 1.40.2 对照 1.39、MySQL 8.4/9.7，沿 Go 上下文、Kafka outbox、Redis 投影和多副本入口辨界。后续 K02/K04/K05，回访 W04/13/20/30。旧 S7 阻断后已有 Completed Verified 预览。旧 15 项冻结文件均匹配原提交，HEAD 仅元数据状态不同。旧双审摘要、身份及候选相符，仅适用原件。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/s1.sh",
-          "sha256": "a7b32f0dcab0b97e40f3b627a35834e8490e68d36813c73196d20a25a0301b9b"
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
         },
         {
-          "path": "tasks/preflight/evidence/s1.log",
-          "sha256": "ac79875ba4ba418e51b8f88ff3384f8905f68a94d13a18ee64ce5e9c7eb0c74c"
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
         },
         {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
-        },
-        {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
         }
       ]
     },
     {
-      "checkId": "S1-prerequisites",
+      "checkId": "protection",
       "status": "pass",
-      "command": "bash \"$R/tasks/preflight/evidence/s1.sh\" 和 python3 -B \"$R/tasks/preflight/evidence/check.py\"，对照课程总规格、W01 路线、K01 与 K02、导读及来源。",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "显式 01A 与 next 的唯一选择均为 W01 A 课，K01 无先修。读者从 Go/C++ 请求经验进入，区分 Envoy 超时、Go 取消及 MySQL 事务终态，同键核对订单与 outbox，异步投影属背景。Envoy 1.39.0/1.40.2、MySQL 8.4.8/9.7.4 源码对照，未推定 MySQL 9.7.4.1 镜像等价。L1 教学，L2 未取得，L3 未执行。01B 取证、01C 取舍、W02 K02 后继，W04/13/20/30 回访。 命令退出 0。",
+      "command": "python3 -B scripts/test-release-index.py",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "32 周 0/96，5 跳转和 234 归档原件单列。当前只有 01A 候选，未发布。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/s1.sh",
-          "sha256": "a7b32f0dcab0b97e40f3b627a35834e8490e68d36813c73196d20a25a0301b9b"
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
         },
         {
-          "path": "tasks/preflight/evidence/s1.log",
-          "sha256": "ac79875ba4ba418e51b8f88ff3384f8905f68a94d13a18ee64ce5e9c7eb0c74c"
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
         },
         {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
-        },
-        {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
         }
       ]
     },
     {
-      "checkId": "S1-inputs",
+      "checkId": "matrix",
       "status": "pass",
-      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，另从 docs/acceptance/01A 及逐层 blocked-20261215、blocked-20261214 目录分别执行 sha256sum --check SHA256SUMS。",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "旧三卷 24+5+8 份任务报告与独立回执、适用输入、原始检查和问题证据、决策和断点核验通过，三份封存清单无失败。候选 da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47 全部 15 项与 Git 原件一致，元数据仅顶层状态逐步推进。已重核 S1，旧研究设计、作者冻结、同版 teaching-4f1aa78447dc 与 technical-2355743d1bd0 的 10+11 项双审及 S5 决策有效，保留 T-DING-01 P3。六个不同旧页与构建输入一致，末页 c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b 的 42 项与现场相符。旧三卷仍 S7 Blocked，预算分别 3/3、1/1、1/1。 命令退出 0。",
+      "command": "ls content labs/week-01 && cat content/STATUS.md",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "S2 研究核版本、七件实验原件与反例，设计核 K01、图解和 L1 推演。L2 未取得、L3 未运行，不支持实机断言。S3 作者检查正文、绑定、图解、资源及重放后重冻。S4 教学与技术独立复核新摘要。S6 构建核 LDS 0.2.0 锁和离线产物。S7 功能与视觉核 T12、地图、窄屏、键盘焦点、离线交互及截图。S8 交付核摘要、保护范围和发布状态。以上后续与浏览器实测本席未执行。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
         },
         {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
         },
         {
-          "path": "tasks/preflight/evidence/seals.log",
-          "sha256": "903c82d2a1eab31157e5cb76e089b80cdaa7d9fb67ed11e33eba94aff1150f37"
-        }
-      ]
-    },
-    {
-      "checkId": "S1-matrix",
-      "status": "pass",
-      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，核读上轮台账、功能席 reverseOn/Off 原始记录、design.md D04 与 build-markdown.mjs 第 76–79 行。",
-      "environment": "Linux 6.18.64 x86_64，Git 2.56.1，Python 3.12.14。2026-12-15 UTC，source /workspace/work/focusend/env.sh 后于 MBI 仓根运行，HEAD caf94b0。",
-      "reason": "I17 已关闭。台账 I2/I3 分别来自 functional-3738f4f7d0ff/I18、visual-703c6cfa9ef5/V18，均 P2 open，同一 RUN 焦点下缘裁切触及 D04。历史实测三宽 320/390/1440 的到达、展开、收起、再进入底部余量分别为 −4.203/−3.516/−4.172px，禁脚本均正。页尾留白限无脚本，属非候选呈现输入。授权矩阵原样交接。新 page-fix 首次可写派工计 1/1，独立 build 验 C01–06，双席全面复验 C07–08、适用 T/D 和九类浏览器条件。重点对照三宽开关脚本、页首与深链、轮廓四边、长代码、I15–17 和历史边界。通过后独立 S8 复核四卷、审查索引、交付字节和保护区。S1 未执行新修复、构建或浏览器验收。 命令退出 0。",
-      "evidence": [
-        {
-          "path": "tasks/preflight/evidence/s1.sh",
-          "sha256": "a7b32f0dcab0b97e40f3b627a35834e8490e68d36813c73196d20a25a0301b9b"
-        },
-        {
-          "path": "tasks/preflight/evidence/s1.log",
-          "sha256": "ac79875ba4ba418e51b8f88ff3384f8905f68a94d13a18ee64ce5e9c7eb0c74c"
-        },
-        {
-          "path": "tasks/preflight/evidence/check.py",
-          "sha256": "095e988989aadc6ba3e15fd9f5d70b7b6c27a76b51c3ea5d64a0b3df363b1719"
-        },
-        {
-          "path": "tasks/preflight/evidence/check.log",
-          "sha256": "d589a9d518fad5dc1694dad703428ce7aba9ee02d8ba4a50fc0c237eeb7b5674"
-        },
-        {
-          "path": "authorization/matrix.json",
-          "sha256": "747593e880e54182f04e5dedc8342efe92747809e13b01a9fd4167982c2bea2f"
-        },
-        {
-          "path": "tasks/preflight/artifacts/matrix.json",
-          "sha256": "747593e880e54182f04e5dedc8342efe92747809e13b01a9fd4167982c2bea2f"
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
         }
       ]
     }
   ],
   "artifacts": [
     {
-      "path": "tasks/preflight/artifacts/matrix.json",
-      "sha256": "747593e880e54182f04e5dedc8342efe92747809e13b01a9fd4167982c2bea2f"
+      "path": "tasks/preflight/artifacts/findings.md",
+      "sha256": "efd3d470fc566537fec992b489c1e3e023a61cf4f7772f5ea7af905794a41cc9"
     }
   ],
-  "summary": "仅 01A 同候选可续，Content Ready 依据有效。三次旧 S7 阻断均保留。I18/V18 同一页尾焦点问题获追加一轮呈现修复授权，须重建并独立重验 S6–S8，未达 Verified。"
+  "summary": "S1 未见阻断。01A 为唯一授权选项，历史双审不覆盖改图后的候选，须重冻及重新独立审查。"
 }

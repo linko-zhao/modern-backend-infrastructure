@@ -187,7 +187,7 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
   min-inline-size: 0;
   padding-inline: var(--layout-gutter);
 }
-.lds-page-content { min-inline-size: 0; grid-area: 1 / 1; }
+.lds-page-content { min-inline-size: 0; }
 .lds-local-scroll { max-inline-size: 100%; overflow: auto; }
 .lds-toc {
   inline-size: 100%;
@@ -206,37 +206,64 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-toc nav { padding-block-end: var(--space-3); }
 .lds-toc ul { margin: 0; padding: 0; list-style: none; }
 .lds-toc li + li { margin-block-start: var(--space-1); }
-.lds-toc a { display: block; padding: var(--space-1) var(--space-2); border-inline-start: 2px solid transparent; }
-.lds-toc a[aria-current="location"] { border-color: var(--text-heading); color: var(--text-heading); font-weight: var(--font-weight-heading); text-decoration-thickness: 2px; }
-.lds-page-content, .lds-page-content [id] { scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4)); }
+.lds-toc a {
+  display: grid;
+  align-items: center;
+  min-block-size: var(--control-min);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--space-1) solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: var(--control-font);
+  line-height: var(--font-leading-ui);
+  text-decoration: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .lds-toc a:hover { background: var(--bg-hover); }
+}
+.lds-toc a[aria-current="location"] {
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  border-inline-start-color: currentColor;
+}
+/* Keep the focus ring inside the scrolling rail, clear of the current marker. */
+.lds-toc :is(summary, a):focus-visible {
+  outline-offset: calc(-1 * (var(--space-1) + var(--focus-width)));
+}
+.lds-toc :is(summary, a), .lds-page-content, .lds-page-content [id] { scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4)); }
 @media (min-width: 48rem) {
   .lds-toc { max-inline-size: var(--layout-reading); }
 }
 @media (min-width: 75rem) and (height > 40rem) {
   .lds-page-shell {
     display: grid;
-    --toc-width: min(var(--layout-toc), calc(50% - var(--layout-reading) / 2 - var(--layout-toc-gap) - var(--layout-gutter)));
-    --toc-safe-wide: calc(var(--layout-reading) + var(--layout-toc-gap));
+    container: lds-shell / inline-size;
   }
-  .lds-page-shell:has(> .lds-toc) :is(.lds-wide, .lds-workbench):not(:is(.lds-reading, .lds-handout, .lds-wide, .lds-workbench) *) {
-    max-inline-size: min(var(--container-max), var(--toc-safe-wide));
-  }
-  .lds-page-shell[data-lds-wide-avoidance] {
-    --toc-safe-wide: calc(100% - 2 * (var(--toc-width) + var(--layout-toc-gap)));
-  }
-  .lds-toc {
-    --toc-reading-start: calc(50% - var(--layout-reading) / 2 - var(--layout-toc-gap));
-    position: sticky;
-    inset-block-start: calc(var(--lds-header-height) + var(--space-4));
-    grid-area: 1 / 1;
-    align-self: start;
-    justify-self: start;
-    inline-size: var(--toc-width);
-    max-block-size: calc(100vh - var(--lds-header-height) - var(--space-8));
-    margin: var(--space-6) 0 0;
-    margin-inline-start: max(0px, calc(var(--toc-reading-start) - var(--toc-width) - max(0px, (var(--lds-adjacent-width, 0px) - var(--layout-reading)) / 2)));
-    overflow: auto;
-    overscroll-behavior: contain;
+  /* Root text enlargement can leave less space than the viewport media query implies. */
+  @container lds-shell (min-width: calc(75rem - 2 * 2rem)) {
+    .lds-page-content { grid-area: 1 / 1; }
+    /* The rail ends one safe gap before Reading. Reserve the same space on both sides. */
+    .lds-page-shell:has(> .lds-toc) .lds-page-content :is(.lds-wide, .lds-workbench) {
+      max-inline-size: min(var(--container-max), var(--layout-reading));
+    }
+    .lds-page-shell > .lds-toc {
+      --toc-edge: calc((100% - var(--layout-reading)) / 2 - var(--layout-toc-gap));
+      --toc-width: min(var(--layout-toc), var(--toc-edge));
+      position: sticky;
+      inset-block-start: calc(var(--lds-header-height) + var(--space-4));
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: start;
+      inline-size: var(--toc-width);
+      max-block-size: calc(100vh - var(--lds-header-height) - var(--space-8));
+      margin: var(--space-6) 0 0;
+      margin-inline-start: calc(var(--toc-edge) - var(--toc-width));
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
   }
 }
 @media (max-height: 40rem) {
@@ -399,12 +426,13 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-figure-header { margin-bottom: var(--space-3); }
 .lds-figure-header h3 { margin: 0; }
 .lds-figure-number { margin-bottom: var(--space-1); }
-.lds-figure-media { min-inline-size: 0; text-align: center; }
+/* Reading images shrink proportionally. Only explicit, named wide regions scroll. */
+.lds-figure-media { min-inline-size: 0; max-inline-size: 100%; }
 .lds-figure-media > img,
 .lds-figure-media > svg { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
-.lds-figure-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
-.lds-figure-scroll > img,
-.lds-figure-scroll > svg { display: block; max-inline-size: none; block-size: auto; }
+.lds-figure-scroll { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.lds-figure-scroll:not(.lds-figure-media) > img,
+.lds-figure-scroll:not(.lds-figure-media) > svg { display: block; max-inline-size: none; block-size: auto; }
 .lds-figure-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--font-size-support); line-height: var(--font-leading-ui); }
 .lds-figure-legend li { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }
 .lds-figure-legend svg { flex: none; inline-size: var(--icon-lg); block-size: var(--icon-lg); }
@@ -438,6 +466,45 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-diagram-marker { fill: var(--graph-neutral); }
 .lds-diagram-marker-current { fill: var(--architecture-text); }
 .lds-diagram-marker-error { fill: var(--warning-text); }
+
+.lds-figure-open {
+  display: flex;
+  margin: var(--space-2) auto 0;
+  scroll-margin-block-start: calc(var(--lds-header-height, 0px) + var(--space-4));
+}
+html.lds-viewing { overflow: hidden; }
+html.lds-viewing-gutter { scrollbar-gutter: stable; }
+.lds-viewer {
+  inline-size: 96vw;
+  block-size: 94dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: min(2vw, var(--space-3));
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.lds-viewer::backdrop { background: color-mix(in srgb, var(--text-heading) 65%, transparent); }
+.lds-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.lds-viewer > div:first-child { display: flex; gap: var(--space-2); }
+.lds-viewer .lds-button { padding: 0 var(--space-1); }
+.lds-viewer .lds-button:last-child { margin-inline-start: auto; }
+.lds-viewer [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+.lds-viewer-stage, .lds-viewer-caption { overflow: auto; overscroll-behavior: contain; }
+.lds-viewer-stage { display: flex; }
+.lds-viewer-stage > * { display: block; flex: none; margin: auto; object-fit: contain; }
+.lds-viewer-caption {
+  max-block-size: 20dvh;
+  font-size: var(--font-size-support);
+  line-height: var(--font-leading-ui);
+  overflow-wrap: anywhere;
+}
 
 .lds-guide, .lds-objectives, .lds-mechanism, .lds-source, .lds-evidence, .lds-comparison, .lds-handout-article, .lds-review, .lds-lesson-nav {
   min-inline-size: 0;
@@ -479,12 +546,13 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-lesson-nav a { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-inline-size: 0; overflow-wrap: anywhere; }
 .lds-lesson-nav a[rel="next"] { margin-inline-start: auto; text-align: end; }
 
+.lds-workbench, .lds-workbench-panel { overflow-wrap: anywhere; }
 .lds-workbench-panel { min-inline-size: 0; margin-block: var(--space-8); }
 .lds-workbench-panel > h3:first-child { margin-top: 0; }
 .lds-workbench-section { padding-block: var(--space-4); border-block-start: var(--border-width) solid var(--border-default); }
 .lds-workbench-section > h4 { margin-top: 0; }
 .lds-workbench-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
-.lds-workbench-field { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
+.lds-workbench-field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); min-inline-size: 0; }
 .lds-workbench-field > label { font-size: var(--font-size-support); font-weight: var(--font-weight-medium); }
 .lds-workbench-field input, .lds-workbench-field select {
   min-inline-size: 0;
@@ -498,8 +566,11 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
   font: var(--font-weight-regular) var(--font-size-body)/var(--font-leading-ui) var(--font-text);
 }
 .lds-workbench-prediction { padding: var(--space-4); border-block-start: 0; border-inline-start: 3px solid var(--practice-border); background: var(--practice-bg); }
+.lds-workbench-panel :is(button, input, select) { scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4)); }
 .lds-workbench-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .lds-workbench-controls button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   min-block-size: var(--control-min);
   padding: var(--space-2) var(--space-4);
   border: var(--border-width) solid var(--border-control);
@@ -530,13 +601,10 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-workbench-metrics dd { margin: 0; font-family: var(--font-code); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .lds-workbench-explanation { margin-block: var(--space-4) 0; }
 .lds-workbench-feedback { min-block-size: 1.5em; margin-block: var(--space-2) 0; color: var(--text-secondary-tinted); font-size: var(--font-size-support); }
+.lds-local-scroll > .lds-workbench-matrix { min-inline-size: 27rem; }
 .lds-workbench-matrix { inline-size: 100%; border-collapse: collapse; font-size: var(--font-size-support); }
 .lds-workbench-matrix th, .lds-workbench-matrix td { padding: var(--space-2); border-block-end: var(--border-width) solid var(--border-default); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 
-/* Keep outlines inside the sticky TOC scrollport and below the page header. */
-.lds-toc :is(summary, a) { scroll-margin-block-start: var(--lds-header-height); }
-.lds-toc summary { padding-inline: var(--space-2); }
-.lds-toc :is(summary, a):focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
 @media (scripting: enabled) {
   /* Allow for the last focus ring and scroll rounding within the TOC's end threshold. */
   .lds-page-content { padding-block-end: calc(var(--focus-offset) + var(--focus-width) + var(--border-width)); }
@@ -552,7 +620,6 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
     scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4) + var(--control-min) + var(--space-12));
   }
 }
-.lds-figure-scroll > img { margin-inline: auto; }
 .lds-scroll-cue { margin-block-end: var(--space-2); }
 .lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }
 </style>
@@ -583,9 +650,8 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 </blockquote>
 <p>下课时交一张双时间线，标出两笔事务各自的结局、原因和观察位置。用首轮证据反驳一次「超时就没买成」的判断，再说清什么时候能用原业务键重试，哪些副作用仍需查证。也可单独读<a href="#本课讲义">本课讲义</a>，再回到<a href="#理解验收">理解验收</a>。</p>
 <h2 id="成功指哪一步" data-mbi-toc-heading data-mbi-section-kind="orientation">成功指哪一步</h2>
-</section>
-<figure class="lds-figure lds-wide" data-system-map><figcaption>一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。</figcaption><p id="mbi:figure-3-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p><div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="本周写请求从客户端经 Envoy 和 Go 到 MySQL。缓存读取及从 outbox 经发布器、Kafka、Worker 到缓存的投影不参与。" aria-describedby="mbi:figure-3-scroll"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMjU4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+6K6i5Y2V5YaZ5YWl5LiO5ZCO57ut5oqV5b2xPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+5a6e57q/5Li65pys5ZGo5YaZ6Lev5b6E44CC6Jma57q/55qE6K+75Y+W5ZKM5byC5q2l5oqV5b2x5Z2H5pyq5ZCv55So44CCPC9kZXNjPgogIDxkZWZzPjxtYXJrZXIgaWQ9ImFycm93IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzIiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0wIDBMNiAzTDAgNloiIGZpbGw9IiM1MjUyNTIiLz48L21hcmtlcj48L2RlZnM+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIj4KICAgIDxwYXRoIGlkPSJjbGllbnQtZW52b3kiIGQ9Ik0xNjQgNDlIMjEwIi8+CiAgICA8cGF0aCBpZD0iZW52b3ktYXBpIiBkPSJNMzY0IDQ5SDQxMCIvPgogICAgPHBhdGggaWQ9ImFwaS1teXNxbCIgZD0iTTU2NCA0OUg2MTAiLz4KICAgIDxnIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCI+CiAgICAgIDxwYXRoIGlkPSJhcGktY2FjaGUiIGQ9Ik00ODcgODJWMTIwSDg3VjE3NCIvPgogICAgICA8cGF0aCBpZD0ibXlzcWwtcHVibGlzaGVyIiBkPSJNNjk5IDgyVjE3NCIvPgogICAgICA8cGF0aCBpZD0icHVibGlzaGVyLWthZmthIiBkPSJNNjEwIDIwN0g1NjQiLz4KICAgICAgPHBhdGggaWQ9ImthZmthLXdvcmtlciIgZD0iTTQxMCAyMDdIMzY0Ii8+CiAgICAgIDxwYXRoIGlkPSJ3b3JrZXItY2FjaGUiIGQ9Ik0yMTAgMjA3SDE2NCIvPgogICAgPC9nPgogIDwvZz4KICA8ZyBzdHJva2U9IiM1MzZCNTgiIGZpbGw9IiNFRkYyRUYiPgogICAgPHJlY3QgaWQ9ImNsaWVudCIgeD0iMTAiIHk9IjE2IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImVudm95IiB4PSIyMTAiIHk9IjE2IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImFwaSIgeD0iNDEwIiB5PSIxNiIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJteXNxbCIgeD0iNjEwIiB5PSIxNiIgd2lkdGg9IjE3OCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjNzM3MzczIiBmaWxsPSIjRjRGNEY0Ij4KICAgIDxyZWN0IGlkPSJjYWNoZSIgeD0iMTAiIHk9IjE3NCIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJ3b3JrZXIiIHg9IjIxMCIgeT0iMTc0IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImthZmthIiB4PSI0MTAiIHk9IjE3NCIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJwdWJsaXNoZXIiIHg9IjYxMCIgeT0iMTc0IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogIDwvZz4KICA8ZyB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE3IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzM4MzgzOCI+CiAgICA8dGV4dCB4PSI4NyIgeT0iNTUiPuWuouaIt+errzwvdGV4dD48dGV4dCB4PSIyODciIHk9IjU1Ij5FbnZveTwvdGV4dD48dGV4dCB4PSI0ODciIHk9IjU1Ij5HbyDorqLljZUgQVBJPC90ZXh0PgogICAgPHRleHQgeD0iNjk5IiB5PSI0MiI+TXlTUUwg5Li75bqTPC90ZXh0Pjx0ZXh0IHg9IjY5OSIgeT0iNjUiPuiuouWNlSArIG91dGJveDwvdGV4dD4KICAgIDx0ZXh0IHg9IjI4NyIgeT0iMTEwIj7lkIzmraXor7vnvJPlrZggwrcg5pyq5ZCv55SoPC90ZXh0Pjx0ZXh0IHg9IjU2NyIgeT0iMTU1Ij7lvILmraXlj5HluIPkuI7mipXlvbEgwrcg5pyq5ZCv55SoPC90ZXh0PgogICAgPHRleHQgeD0iODciIHk9IjIxMyI+UmVkaXMgLyBWYWxrZXk8L3RleHQ+PHRleHQgeD0iMjg3IiB5PSIyMTMiPuaKleW9sSBXb3JrZXI8L3RleHQ+PHRleHQgeD0iNDg3IiB5PSIyMTMiPkthZmthPC90ZXh0Pjx0ZXh0IHg9IjY5OSIgeT0iMjEzIj7kuovku7blj5HluIPlmag8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="本周写请求从客户端经 Envoy 和 Go 到 MySQL。缓存读取及从 outbox 经发布器、Kafka、Worker 到缓存的投影不参与。" title="一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。" style="min-inline-size:50rem"></div></figure>
-<section class="lds-reading"><p>沿实线看一次 <code>POST /orders</code>。Envoy 经 DNS 找到 Go 订单 API，处理器把两条记录写进同一个 MySQL 服务，响应沿原路返回。W01 没有多副本切换或控制面更新。（SYS、ENV、CFG、API）</p>
+<figure class="lds-figure" data-system-map><div class="lds-figure-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNTAiIGhlaWdodD0iNzAwIiB2aWV3Qm94PSIwIDAgMjgwIDU2MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMzgzODM4Ij4KICA8dGl0bGUgaWQ9InRpdGxlIj7orqLljZXlhpnlhaXkuI7lkI7nu63mipXlvbE8L3RpdGxlPgogIDxkZXNjIGlkPSJkZXNjIj7lrp7nur/kuLrmnKzlkajlhpnot6/lvoTjgILomZrnur/nmoTor7vlj5blkozlvILmraXmipXlvbHlnYfmnKrlkK/nlKjjgII8L2Rlc2M+CiAgPGRlZnM+PG1hcmtlciBpZD0iYXJyb3ciIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIHJlZlg9IjYiIHJlZlk9IjMiIG9yaWVudD0iYXV0byI+PHBhdGggZD0iTTAgMEw2IDNMMCA2WiIgZmlsbD0iIzUyNTI1MiIvPjwvbWFya2VyPjwvZGVmcz4KICA8cGF0aCBkPSJNMTIgMTZINDIiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNDgiIHk9IjIxIj7mnKzlkajlhpnlhaU8L3RleHQ+CiAgPHBhdGggZD0iTTE0OCAxNkgxNzgiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz4KICA8dGV4dCB4PSIxODQiIHk9IjIxIj7lsJrmnKrlkK/nlKg8L3RleHQ+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIj4KICAgIDxwYXRoIGlkPSJjbGllbnQtZW52b3kiIGQ9Ik0xMDggNzJWOTYiLz4KICAgIDxwYXRoIGlkPSJlbnZveS1hcGkiIGQ9Ik0xMDggMTM0VjE1OCIvPgogICAgPHBhdGggaWQ9ImFwaS1teXNxbCIgZD0iTTEwOCAxOTZWMjIwIi8+CiAgICA8ZyBzdHJva2UtZGFzaGFycmF5PSI2IDQiPgogICAgICA8cGF0aCBpZD0iYXBpLWNhY2hlIiBkPSJNMjAyIDE3N0gyNTZWNTMzSDIwMiIvPgogICAgICA8cGF0aCBpZD0ibXlzcWwtcHVibGlzaGVyIiBkPSJNMTA4IDI4MFYzMjgiLz4KICAgICAgPHBhdGggaWQ9InB1Ymxpc2hlci1rYWZrYSIgZD0iTTEwOCAzNjZWMzkwIi8+CiAgICAgIDxwYXRoIGlkPSJrYWZrYS13b3JrZXIiIGQ9Ik0xMDggNDI4VjQ1MiIvPgogICAgICA8cGF0aCBpZD0id29ya2VyLWNhY2hlIiBkPSJNMTA4IDQ5MFY1MTQiLz4KICAgIDwvZz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjNTM2QjU4IiBmaWxsPSIjRUZGMkVGIj4KICAgIDxyZWN0IGlkPSJjbGllbnQiIHg9IjE0IiB5PSIzNCIgd2lkdGg9IjE4OCIgaGVpZ2h0PSIzOCIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJlbnZveSIgeD0iMTQiIHk9Ijk2IiB3aWR0aD0iMTg4IiBoZWlnaHQ9IjM4IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImFwaSIgeD0iMTQiIHk9IjE1OCIgd2lkdGg9IjE4OCIgaGVpZ2h0PSIzOCIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJteXNxbCIgeD0iMTQiIHk9IjIyMCIgd2lkdGg9IjE4OCIgaGVpZ2h0PSI2MCIgcng9IjgiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjNzM3MzczIiBmaWxsPSIjRjRGNEY0Ij4KICAgIDxyZWN0IGlkPSJwdWJsaXNoZXIiIHg9IjE0IiB5PSIzMjgiIHdpZHRoPSIxODgiIGhlaWdodD0iMzgiIHJ4PSI4Ii8+CiAgICA8cmVjdCBpZD0ia2Fma2EiIHg9IjE0IiB5PSIzOTAiIHdpZHRoPSIxODgiIGhlaWdodD0iMzgiIHJ4PSI4Ii8+CiAgICA8cmVjdCBpZD0id29ya2VyIiB4PSIxNCIgeT0iNDUyIiB3aWR0aD0iMTg4IiBoZWlnaHQ9IjM4IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImNhY2hlIiB4PSIxNCIgeT0iNTE0IiB3aWR0aD0iMTg4IiBoZWlnaHQ9IjM4IiByeD0iOCIvPgogIDwvZz4KICA8ZyB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2Ij4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iNTkiPuWuouaIt+errzwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iMTIxIj5FbnZveTwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iMTgzIj5HbyDorqLljZUgQVBJPC90ZXh0PgogICAgPHRleHQgeD0iMTA4IiB5PSIyNDUiIGZvbnQtd2VpZ2h0PSI3MDAiPk15U1FMIOS4u+W6kzwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iMjY3IiBmb250LXNpemU9IjE1Ij7lkIzkuIDkuovliqHlhpnorqLljZXlkowgb3V0Ym94PC90ZXh0PgogICAgPHRleHQgeD0iMTA4IiB5PSIzNTMiPuS6i+S7tuWPkeW4g+WZqDwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iNDE1Ij5LYWZrYTwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwOCIgeT0iNDc3Ij5HbyDmipXlvbEgV29ya2VyPC90ZXh0PgogICAgPHRleHQgeD0iMTA4IiB5PSI1MzkiPlJlZGlzIC8gVmFsa2V5PC90ZXh0PgogIDwvZz4KICA8dGV4dCB4PSIxMTgiIHk9IjMwOSI+5byC5q2l5Y+R5biD5LiO5oqV5b2xPC90ZXh0PgogIDx0ZXh0IHg9IjIxMSIgeT0iMjAyIj7lkIzmraU8L3RleHQ+CiAgPHRleHQgeD0iMjExIiB5PSIyMjMiPuivu+WPljwvdGV4dD4KICA8dGV4dCB4PSIyMTEiIHk9IjI0NCI+57yT5a2YPC90ZXh0Pgo8L3N2Zz4K" alt="本周写请求从客户端经 Envoy 和 Go 到 MySQL。缓存读取及从 outbox 经发布器、Kafka、Worker 到缓存的投影不参与。" title="一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。"></div><figcaption>一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。</figcaption></figure>
+<p>沿实线看一次 <code>POST /orders</code>。Envoy 经 DNS 找到 Go 订单 API，处理器把两条记录写进同一个 MySQL 服务，响应沿原路返回。W01 没有多副本切换或控制面更新。（SYS、ENV、CFG、API）</p>
 <p>虚线画出后续课程的两条路径。读请求命中缓存就用投影，未命中再回主库。投影来自发布器送到 Kafka 的事件，由 Go Worker 按业务版本更新到 Redis 或 Valkey。一笔刚写进主库的订单可能还没有投影，缓存查空不能判它失败。（SYS）</p>
 <p>本课判定下单成功，要求主库已在同一事务中为这个 <code>request_id</code> 对应的购买意图提交订单和待发布事件。后者叫 outbox，相当于交给发布器的一条待办。即便待办已在库里，也没有证明 Kafka 收到消息，更没有证明投影或扣款发生一次。这是 W13 要重新查的边界。</p>
 <p>把一次购买和一次网络尝试分开。<code>X-Order-Request-ID</code> 随购买意图保持不变。<code>X-Lab-Attempt</code> 区分第一次和第二次客户端请求。<code>X-Run-ID</code> 标记实验轮次。换一次连接不等于换一笔生意。</p>
@@ -603,9 +669,8 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 <p><code>Commit()</code> 返回 nil 才记 <code>commit_ok</code>，然后才会尝试写 HTTP 创建成功响应。若返回错误，处理器保守地记 <code>commit_unknown</code> 并尝试回 503。比如数据库已经提交而确认在途中丢失，此时再执行清理用的 <code>defer tx.Rollback()</code> 也不能撤销已提交的订单。反过来，连提交命令都没送达也可能报错。缺的是确认，不能把错误统一翻译成已回滚。</p>
 <h2 id="两条时间线" data-mbi-toc-heading data-mbi-section-kind="mechanism">两条时间线</h2>
 <p><strong>L1 纸面推演。</strong> 每组用不同的新键，商品 <code>sku-01</code>、数量 1，每次客户端请求只发起一次上游尝试。假定写入快，独立读看不到未提交的数据，没有并发写者和后续删除。甲乙两组都假定代理先于首个响应头超时，客户端收到了 504，取消随后唤醒处理器。甲在提交前等待，乙把等待移到提交成功之后。先预测哪条线会出现 <code>commit_called</code>。哪条线能靠取消通知本身证明回滚？分别写下重试前订单和待办的行数，再看图。</p>
-</section>
-<figure class="lds-figure lds-wide"><figcaption>为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。</figcaption><p id="mbi:figure-4-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p><div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="甲在 504 后显式回滚，重试前查到 0 行订单和 0 行待办。乙在 504 前已提交，查到各 1 行。" aria-describedby="mbi:figure-4-scroll"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiMzODM4MzgiPgogIDx0aXRsZSBpZD0idGl0bGUiPuWQjOS4gOadoSA1MDQg5oiq5q2i57q/77yM5Lik56eN5LqL5Yqh57uT5bGAPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+55Sy5Zyo5o+Q5Lqk5YmN5pqC5YGc77yM5YWl5Y+j6LaF5pe25ZCO5pi+5byP5Zue5rua44CC5LmZ5Zyo5o+Q5Lqk5oiQ5Yqf5ZCO5omN5pqC5YGc77yM6LaF5pe25pe25Lik6KGM5bey5o+Q5Lqk44CC5Lik6L655Z2H5Zyo6aaW5qyh5bCd6K+V57uI5oCB5ZCO54us56uL5p+l6K+i44CCPC9kZXNjPgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0idGlwIiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzIiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0wIDBMNiAzTDAgNloiIGZpbGw9IiM1MzY5NzkiLz48L21hcmtlcj4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9Ijk1OCIgaGVpZ2h0PSI1NDgiIHJ4PSIxMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjRDRENEQ0Ii8+CiAgPHBhdGggZD0iTTQ4MCAxOFY1MzAiIHN0cm9rZT0iI0Q0RDRENCIvPgogIDxnIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgPGcgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCI+CiAgICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzYiPueUsiDCtyDlnKjmj5DkuqTliY3mmoLlgZw8L3RleHQ+PHRleHQgeD0iNzIwIiB5PSIzNiI+5LmZIMK3IOWcqOaPkOS6pOWQjuaaguWBnDwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1MzY5NzkiIGZvbnQtd2VpZ2h0PSI3MDAiPgogICAgICA8dGV4dCB4PSI4MCIgeT0iNzYiPkVudm95PC90ZXh0Pjx0ZXh0IHg9IjIyNCIgeT0iNzYiPkdvIEFQSTwvdGV4dD48dGV4dCB4PSI0MDgiIHk9Ijc2Ij5NeVNRTDwvdGV4dD4KICAgICAgPHRleHQgeD0iNTYwIiB5PSI3NiI+RW52b3k8L3RleHQ+PHRleHQgeD0iNzA0IiB5PSI3NiI+R28gQVBJPC90ZXh0Pjx0ZXh0IHg9Ijg4OCIgeT0iNzYiPk15U1FMPC90ZXh0PgogICAgPC9nPgogICAgPHBhdGggZD0iTTgwIDg4VjMyME0yMjQgODhWNDY2TTQwOCA4OFY0NjZNNTYwIDg4VjMyME03MDQgODhWNDY2TTg4OCA4OFY0NjYiIHN0cm9rZT0iIzc3Nzc3NyIgc3Ryb2tlLWRhc2hhcnJheT0iNCA1Ii8+CiAgICA8ZyBmaWxsPSIjRURGMUY0Ij4KICAgICAgPHJlY3QgeD0iMTgiIHk9Ijk5IiB3aWR0aD0iMTI0IiBoZWlnaHQ9IjM2IiByeD0iNiIvPjxyZWN0IHg9IjQ5OCIgeT0iOTkiIHdpZHRoPSIxMjQiIGhlaWdodD0iMzYiIHJ4PSI2Ii8+CiAgICAgIDxyZWN0IHg9IjE0OCIgeT0iMTc4IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjEwNCIgcng9IjYiLz48cmVjdCB4PSI2MjgiIHk9IjI0NCIgd2lkdGg9IjE1MiIgaGVpZ2h0PSIzOCIgcng9IjYiLz4KICAgIDwvZz4KICAgIDxnIGZvbnQtc2l6ZT0iMTYiPgogICAgICA8dGV4dCB4PSI4MCIgeT0iMTIyIj7mlLbpvZDvvIzorqHml7Y8L3RleHQ+PHRleHQgeD0iNTYwIiB5PSIxMjIiPuaUtum9kO+8jOiuoeaXtjwvdGV4dD4KICAgICAgPHRleHQgeD0iMzE2IiB5PSIxMTkiPuWGmeiuouWNleWSjOW+heWKnjwvdGV4dD48dGV4dCB4PSI3OTYiIHk9IjExOSI+5YaZ6K6i5Y2V5ZKM5b6F5YqePC90ZXh0PgogICAgICA8dGV4dCB4PSIyMjQiIHk9IjIyMiI+562J5Y+W5raI5oiW5Yiw5pyfPC90ZXh0Pjx0ZXh0IHg9IjIyNCIgeT0iMjUwIj7lsJrmnKrlj5Hotbfmj5DkuqQ8L3RleHQ+CiAgICAgIDx0ZXh0IHg9Ijc5NiIgeT0iMTYxIj5DT01NSVQ8L3RleHQ+PHRleHQgeD0iNzk2IiB5PSIyMDYiPuaPkOS6pOaIkOWKnzwvdGV4dD4KICAgICAgPHRleHQgeD0iNzA0IiB5PSIyNjkiPuetieWPlua2iOaIluWIsOacnzwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzUzNjk3OSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjdGlwKSI+CiAgICAgIDxwYXRoIGQ9Ik0yMjQgMTMwSDQwOCIvPjxwYXRoIGQ9Ik03MDQgMTMwSDg4OCIvPgogICAgICA8cGF0aCBkPSJNNzA0IDE3MUg4ODgiLz48cGF0aCBkPSJNODg4IDIxNkg3MDQiLz4KICAgICAgPHBhdGggZD0iTTIyNCAzOTRINDA4Ii8+PHBhdGggZD0iTTQwOCA0NDJIMjI0Ii8+CiAgICA8L2c+CiAgICA8cmVjdCB4PSIxNiIgeT0iMzAwIiB3aWR0aD0iOTI4IiBoZWlnaHQ9IjQ4IiByeD0iNiIgZmlsbD0iI0Y0RUVFQyIvPgogICAgPHBhdGggZD0iTTE2IDMwMEg5NDQiIHN0cm9rZT0iIzhCNjE1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZyBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOEI2MTU5Ij4KICAgICAgPHRleHQgeD0iMjQwIiB5PSIzMzAiPjYwMCBtcyDCtyBFbnZveSDph43nva7kuIrmuLjvvIzov5Tlm54gNTA0PC90ZXh0PgogICAgICA8dGV4dCB4PSI3MjAiIHk9IjMzMCI+NjAwIG1zIMK3IEVudm95IOmHjee9ruS4iua4uO+8jOi/lOWbniA1MDQ8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBmb250LXNpemU9IjE2Ij4KICAgICAgPHRleHQgeD0iMzE2IiB5PSIzODQiPlJPTExCQUNLPC90ZXh0Pjx0ZXh0IHg9IjMxNiIgeT0iNDMyIj7lm57mu5rmiJDlip88L3RleHQ+CiAgICAgIDxyZWN0IHg9IjYxNCIgeT0iMzczIiB3aWR0aD0iMTgwIiBoZWlnaHQ9Ijc4IiByeD0iNiIgZmlsbD0iI0VERjFGNCIvPgogICAgICA8dGV4dCB4PSI3MDQiIHk9IjQwNSI+562J5b6F5Zug5Y+W5raI57uT5p2fPC90ZXh0Pjx0ZXh0IHg9IjcwNCIgeT0iNDMwIj7kuI3lho3lhpnmiJDlip/lk43lupQ8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIj4KICAgICAgPHJlY3QgeD0iMjAiIHk9IjQ3NCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI1NCIgcng9IjYiIGZpbGw9IiNGNEY0RjQiLz4KICAgICAgPHJlY3QgeD0iNTAwIiB5PSI0NzQiIHdpZHRoPSI0NDAiIGhlaWdodD0iNTQiIHJ4PSI2IiBmaWxsPSIjRUZGMkVGIi8+CiAgICAgIDx0ZXh0IHg9IjI0MCIgeT0iNTA3Ij7ph43or5XliY3ni6znq4vor7vvvJrorqLljZUgMCDooYwgwrcg5b6F5YqeIDAg6KGMPC90ZXh0PgogICAgICA8dGV4dCB4PSI3MjAiIHk9IjUwNyI+6YeN6K+V5YmN54us56uL6K+777ya6K6i5Y2VIDEg6KGMIMK3IOW+heWKniAxIOihjDwvdGV4dD4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPgo=" alt="甲在 504 后显式回滚，重试前查到 0 行订单和 0 行待办。乙在 504 前已提交，查到各 1 行。" title="为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。" style="min-inline-size:60rem"></div></figure>
-<section class="lds-reading"><p>从上往下读，箭头只表示 API 与库的交接，不按比例。图选了一种合法顺序，不是跨机器时钟对齐的日志。入口发出 504 与客户端读到它也不是同一瞬间。两种等待都用 <code>select</code> 监听请求取消和本地 2 秒定时器，按选中的分支记 <code>request_canceled</code> 或 <code>fault_wait_elapsed</code>。两者同时就绪时，不能凭日志断定谁先到。等待可以提前结束，Go 收到取消的时刻也可能晚于图中的 600 毫秒截止线。</p>
+<figure class="lds-figure"><div class="lds-figure-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNTAiIGhlaWdodD0iNjQwIiB2aWV3Qm94PSIwIDAgMjgwIDUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InRpdGxlIGRlc2MiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMzgzODM4Ij4KICA8dGl0bGUgaWQ9InRpdGxlIj7lkIzkuIDmnaEgNTA0IOaIquatoue6v++8jOS4pOenjeS6i+WKoee7k+WxgDwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPueUsuWcqOaPkOS6pOWJjeaaguWBnO+8jOWFpeWPo+i2heaXtuWQjuaYvuW8j+Wbnua7muOAguS5meWcqOaPkOS6pOaIkOWKn+WQjuaJjeaaguWBnO+8jOi2heaXtuaXtuS4pOihjOW3suaPkOS6pOOAguS4pOi+ueWdh+WcqOmmluasoeWwneivlee7iOaAgeWQjueLrOeri+afpeivouOAgjwvZGVzYz4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMjc4IiBoZWlnaHQ9IjUxMCIgcng9IjEyIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNENEQ0RDQiLz4KICA8cGF0aCBkPSJNMTIgMTA5VjM4OE0xNDkgMTA5VjM4OCIgc3Ryb2tlPSIjNTM2OTc5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNSIvPgogIDxnIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgPHRleHQgeD0iMTQwIiB5PSIyNiI+TDEg5YGH6K6+IMK3IOaXtumXtOWQkeS4i++8jOS4jeaMieavlOS+izwvdGV4dD4KICAgIDx0ZXh0IHg9IjE0MCIgeT0iNTMiPkVudm95IOaUtum9kOivt+axgu+8jOW8gOWni+iuoeaXtjwvdGV4dD4KICAgIDx0ZXh0IHg9IjE0MCIgeT0iNzYiPkFQSSDihpIgTXlTUUzjgIDlhpnorqLljZXlkozlvoXlip48L3RleHQ+CiAgICA8ZyBmaWxsPSIjRURGMUY0Ij4KICAgICAgPHJlY3QgeD0iNSIgeT0iOTEiIHdpZHRoPSIxMzMiIGhlaWdodD0iMzYiIHJ4PSI2Ii8+CiAgICAgIDxyZWN0IHg9IjE0MiIgeT0iOTEiIHdpZHRoPSIxMzMiIGhlaWdodD0iMzYiIHJ4PSI2Ii8+CiAgICA8L2c+CiAgICA8ZyBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNDA1ODZCIj4KICAgICAgPHRleHQgeD0iNzEiIHk9IjExNCI+55SyIMK3IOaPkOS6pOWJjeetiTwvdGV4dD4KICAgICAgPHRleHQgeD0iMjA5IiB5PSIxMTQiPuS5mSDCtyDmj5DkuqTlkI7nrYk8L3RleHQ+CiAgICA8L2c+CiAgICA8dGV4dCB4PSI3NiIgeT0iMTUzIj7kuKTooYzlt7LlhpnlhaU8L3RleHQ+CiAgICA8dGV4dCB4PSI3NiIgeT0iMTc2Ij7lsJrmnKrmj5DkuqQ8L3RleHQ+CiAgICA8dGV4dCB4PSIyMTMiIHk9IjE1MyI+QVBJIOKGkiDlupMg5o+Q5LqkPC90ZXh0PgogICAgPHRleHQgeD0iMjEzIiB5PSIxNzYiPuW6kyDihpIgQVBJIOaIkOWKnzwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc2IiB5PSIyMDciPkFQSSDnrYnlj5bmtog8L3RleHQ+CiAgICA8dGV4dCB4PSI3NiIgeT0iMjI5Ij7miJblrprml7blmajliLDmnJ88L3RleHQ+CiAgICA8dGV4dCB4PSIyMTMiIHk9IjIwNyI+QVBJIOetieWPlua2iDwvdGV4dD4KICAgIDx0ZXh0IHg9IjIxMyIgeT0iMjI5Ij7miJblrprml7blmajliLDmnJ88L3RleHQ+CiAgICA8cmVjdCB4PSIyIiB5PSIyNDYiIHdpZHRoPSIyNzYiIGhlaWdodD0iNjIiIGZpbGw9IiNGNEVFRUMiLz4KICAgIDxwYXRoIGQ9Ik0yIDI0NkgyNzgiIHN0cm9rZT0iIzhCNjE1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZyBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNzU0ODNFIj4KICAgICAgPHRleHQgeD0iMTQwIiB5PSIyNzEiPjYwMCBtcyDCtyBFbnZveSDph43nva7kuIrmuLjmtYE8L3RleHQ+CiAgICAgIDx0ZXh0IHg9IjE0MCIgeT0iMjk0Ij7kuKTnu4TlrqLmiLfnq6/lnYfmlLbliLAgNTA0PC90ZXh0PgogICAgPC9nPgogICAgPHRleHQgeD0iNzYiIHk9IjMzNCI+5Y+W5raI5ZSk6YaSIEFQSTwvdGV4dD4KICAgIDx0ZXh0IHg9IjIxMyIgeT0iMzM0Ij7lj5bmtojllKTphpIgQVBJPC90ZXh0PgogICAgPHRleHQgeD0iNzYiIHk9IjM2MCI+QVBJIOKGkiDlupMg5Zue5ruaPC90ZXh0PgogICAgPHRleHQgeD0iNzYiIHk9IjM4MyI+5bqTIOKGkiBBUEkg5oiQ5YqfPC90ZXh0PgogICAgPHRleHQgeD0iMjEzIiB5PSIzNjAiPuaPkOS6pOS7jeacieaViDwvdGV4dD4KICAgIDx0ZXh0IHg9IjIxMyIgeT0iMzgzIj7kuI3lhpnmiJDlip/lk43lupQ8L3RleHQ+CiAgICA8dGV4dCB4PSIxNDAiIHk9IjQxNiI+6aaW5qyh5bCd6K+V57uI5oCB5ZCO44CB6YeN6K+V5YmNPC90ZXh0PgogICAgPHRleHQgeD0iMTQwIiB5PSI0MzkiPuS4u+W6k+aWsOS8muivneafpeihjOaVsO+8iOiuouWNlSAvIOW+heWKnu+8iTwvdGV4dD4KICAgIDxyZWN0IHg9IjYiIHk9IjQ1NCIgd2lkdGg9IjEzMSIgaGVpZ2h0PSI0OCIgcng9IjYiIGZpbGw9IiNGNEY0RjQiLz4KICAgIDxyZWN0IHg9IjE0MyIgeT0iNDU0IiB3aWR0aD0iMTMxIiBoZWlnaHQ9IjQ4IiByeD0iNiIgZmlsbD0iI0VGRjJFRiIvPgogICAgPGcgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIxOCI+CiAgICAgIDx0ZXh0IHg9IjcxIiB5PSI0ODQiPueUsuOAgDAgLyAwPC90ZXh0PgogICAgICA8dGV4dCB4PSIyMDkiIHk9IjQ4NCI+5LmZ44CAMSAvIDE8L3RleHQ+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K" alt="甲在 504 后显式回滚，重试前查到 0 行订单和 0 行待办。乙在 504 前已提交，查到各 1 行。" title="为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。"></div><figcaption>为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。</figcaption></figure>
+<p>从上往下读，箭头只表示 API 与库的交接，不按比例。图选了一种合法顺序，不是跨机器时钟对齐的日志。入口发出 504 与客户端读到它也不是同一瞬间。两种等待都用 <code>select</code> 监听请求取消和本地 2 秒定时器，按选中的分支记 <code>request_canceled</code> 或 <code>fault_wait_elapsed</code>。两者同时就绪时，不能凭日志断定谁先到。等待可以提前结束，Go 收到取消的时刻也可能晚于图中的 600 毫秒截止线。</p>
 <p>甲的关键是 <code>before</code> 分支<strong>不论因何结束等待，都显式尝试回滚并返回</strong>，不走提交。回滚出错要保留 <code>rollback_unconfirmed</code>。乙的关键是 <code>after</code> 只有成功提交才进入，它把首个响应推迟到了提交之后。若醒来时请求未取消，仍可能记 <code>response_write_attempt</code>。这个标记在写之前，随后 <code>reply</code> 还忽略了编码错误，所以要看客户端是否真的收到响应。正常对照跳过等待，及时写回时才预期看到 200 和 <code>created</code>。（API）</p>
 <p>即使甲乙的入口症状相同，数据库也能给出相反答案。试着只把代理预算改成 3 秒。甲仍会尝试回滚，乙也赶不上客户端的 1.5 秒。因为乙若等到 2 秒定时器触发才写，客户端已经放弃。若因取消提前醒来，又不会写成功响应。想让乙及时返回，可以另做一组对照，只缩短提交后的等待，让整个响应赶在两道期限前完成。放宽预算会多占用资源，仍修不好确认丢失。不要从 600 毫秒推导生产阈值。</p>
 <h2 id="按证据改变判断" data-mbi-toc-heading data-mbi-section-kind="experiment">按证据改变判断</h2>
@@ -1239,25 +1304,31 @@ def main():
 })();
 </script>
 <script>(() => {
-  function mbiFragment(hash) {
-    try { return decodeURIComponent(hash.slice(1)); } catch { return ''; }
-  }
   const shell = document.querySelector('.lds-page-shell:has(> .lds-toc)');
   if (!shell) return;
   const toc = shell.querySelector(':scope > .lds-toc');
-  const content = shell.querySelector(':scope > .lds-page-content');
-  const wide = ['lds-wide', 'lds-workbench'].map(name => content.getElementsByClassName(name));
-  const sticky = matchMedia('(min-width: 75rem) and (height > 40rem)');
-  let adjacentWidth = 0;
-
   const summary = toc.querySelector('summary');
   const links = [...toc.querySelectorAll('a[href^="#"]')];
-  const entries = links.map(link => ({ link, target: document.getElementById(mbiFragment(link.hash)) })).filter(({ target }) => target);
+  function fragmentTarget(hash) {
+    const fragment = hash.slice(1);
+    const literal = document.getElementById(fragment);
+    if (literal || !fragment.includes('%')) return literal;
+    try {
+      return document.getElementById(decodeURIComponent(fragment.replace(/%(?![a-f0-9]{2})/gi, '%25')));
+    } catch {
+      // A malformed escape must not disable the rest of the TOC.
+      return null;
+    }
+  }
+  const entries = links.map(link => ({ link, target: fragmentTarget(link.hash) })).filter(({ target }) => target);
   for (const { target } of entries) target.tabIndex = -1;
   const desktop = matchMedia('(min-width: 75rem)');
   const header = document.querySelector('.lds-page-header');
   const viewport = document.documentElement;
-  const hashTarget = () => entries.find(({ target }) => target.id === mbiFragment(location.hash))?.target || document.getElementById(mbiFragment(location.hash))?.closest('[data-mbi-toc-parent]');
+  function hashTarget() {
+    const element = fragmentTarget(location.hash);
+    return entries.find(({ target }) => target === element)?.target || element?.closest('[data-mbi-toc-parent]');
+  }
   const offset = target => parseFloat(getComputedStyle(target).scrollMarginBlockStart);
   let anchored;
   let pinnedScroll;
@@ -1280,30 +1351,16 @@ def main():
     }
   }
 
-  function avoidWide() {
-    if (!sticky.matches) return;
-    const { top, bottom } = toc.getBoundingClientRect();
-    let width = 0;
-    for (const blocks of wide) {
-      for (const block of blocks) {
-        const rect = block.getBoundingClientRect();
-        if (rect.bottom >= top - 8 && rect.top <= bottom + 8) width = Math.max(width, rect.width);
-      }
-    }
-    if (width !== adjacentWidth) {
-      adjacentWidth = width;
-      toc.style.setProperty('--lds-adjacent-width', `${width}px`);
-    }
-  }
-
   function updateCurrent() {
     pendingFrameId = 0;
     if (anchored) {
       const max = Math.max(0, viewport.scrollHeight - innerHeight);
-      const expected = pinnedScroll ?? scrollY + anchored.getBoundingClientRect().top - offset(anchored);
-      // While pinned, CSS suppresses automatic scroll anchoring. A changed scroll position
-      // therefore takes precedence over a resize, except when the viewport clamps it.
-      if ((pinnedScroll !== undefined || !realign) && Math.abs(scrollY - Math.min(max, Math.max(0, expected))) > 2) {
+      const moved = pinnedScroll !== undefined && Math.abs(scrollY - Math.min(max, pinnedScroll)) > 2;
+      // Native fragment scrolling can follow a layout shift after the first frame.
+      // Keep that new position only if the target is still aligned.
+      const destination = scrollY + anchored.getBoundingClientRect().top - offset(anchored);
+      const away = Math.abs(scrollY - Math.min(max, Math.max(0, destination))) > 2;
+      if (away && (moved || (pinnedScroll === undefined && !realign))) {
         track(undefined);
       } else {
         if (realign) anchored.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -1324,7 +1381,6 @@ def main():
       }
     }
     if (current) setCurrent(current.dataset.mbiTocParent || current.id);
-    avoidWide();
   }
 
   function scheduleUpdate() {
@@ -1372,6 +1428,18 @@ def main():
       });
     });
   }
+  window.addEventListener('popstate', () => {
+    // Same-fragment navigation can scroll without a hashchange. Record the native
+    // destination now, before another resize can change it ahead of the next frame.
+    const target = hashTarget();
+    if (target && !anchored) {
+      track(target);
+      realign = false; // Let updateCurrent verify the browser's restored position.
+      scheduleUpdate();
+    } else if (anchored && target === anchored && pinnedScroll !== undefined) {
+      pinnedScroll = scrollY + anchored.getBoundingClientRect().top - offset(anchored);
+    }
+  });
   window.addEventListener('hashchange', () => {
     if (hashTarget() !== anchored) {
       track(hashTarget());
@@ -1381,11 +1449,8 @@ def main():
   });
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', scheduleReflow);
-  shell.setAttribute('data-lds-wide-avoidance', '');
-  const observer = new ResizeObserver(scheduleUpdate);
-  observer.observe(toc);
-  observer.observe(content);
-  new MutationObserver(scheduleUpdate).observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  // Content can grow or shrink at the bottom of the page without a scroll event.
+  new ResizeObserver(scheduleUpdate).observe(shell);
   if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     track(hashTarget());
     realign = Boolean(anchored);
@@ -1395,6 +1460,178 @@ def main():
     new ResizeObserver(updateHeaderHeight).observe(header);
   }
   scheduleUpdate();
+})();
+</script>
+<script>(() => {
+  if (!window.HTMLDialogElement?.prototype.showModal) return;
+
+  function button(label) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'lds-button';
+    control.textContent = label;
+    return control;
+  }
+
+  // Keep the original in flow. Local SVG references must resolve inside the copy.
+  function copyImage(image) {
+    const copy = image.cloneNode(true);
+    copy.removeAttribute('id');
+    if (copy instanceof HTMLImageElement) {
+      copy.loading = 'eager';
+      if (image.currentSrc) {
+        copy.removeAttribute('srcset');
+        copy.src = image.currentSrc;
+      }
+      return copy;
+    }
+    const ids = new Map();
+    let serial = 0;
+    for (const node of copy.querySelectorAll('[id]')) {
+      let id;
+      do { id = 'lds-view-' + ++serial; } while (document.getElementById(id));
+      ids.set(node.id, id);
+      node.id = id;
+    }
+    for (const node of [copy, ...copy.querySelectorAll('*')]) {
+      for (const attr of node.attributes) {
+        if (['aria-labelledby', 'aria-describedby'].includes(attr.name)) {
+          attr.value = attr.value.split(/\s+/).map(id => ids.get(id) || id).join(' ');
+        } else if (attr.localName === 'href' && attr.value.startsWith('#')) {
+          const id = ids.get(attr.value.slice(1));
+          if (id) attr.value = '#' + id;
+        } else if (attr.value.includes('url(')) {
+          attr.value = attr.value.replace(/url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g,
+            (value, id) => ids.has(id) ? 'url(#' + ids.get(id) + ')' : value);
+        }
+      }
+    }
+    return copy;
+  }
+
+  // A viewBox-only SVG in an img gets a browser default naturalWidth (often 300).
+  function originalWidth(image) {
+    if (image instanceof SVGSVGElement) {
+      return image.width.baseVal.unitType === SVGLength.SVG_LENGTHTYPE_PERCENTAGE
+        ? image.viewBox.baseVal.width : image.width.baseVal.value;
+    }
+    const src = image.currentSrc || image.src;
+    if (/^data:image\/svg\+xml[;,]/i.test(src)) {
+      try {
+        const comma = src.indexOf(',');
+        const data = decodeURIComponent(src.slice(comma + 1));
+        const xml = /;base64$/i.test(src.slice(0, comma)) ? atob(data) : data;
+        const svg = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
+        if (!svg.hasAttribute('width') || svg.getAttribute('width').endsWith('%')) {
+          return svg.viewBox.baseVal.width || image.naturalWidth;
+        }
+      } catch { /* Fall back to the browser's intrinsic size. */ }
+    }
+    return image.naturalWidth;
+  }
+
+  function figureSource(figure) {
+    for (let owner = figure; owner; owner = owner.parentElement?.closest('.lds-figure')) {
+      const source = owner.querySelector(':scope > .lds-figure-source');
+      if (source) return source.textContent.trim();
+    }
+  }
+
+  let activeViewer;
+  function openViewer(trigger, image, title, description) {
+    if (activeViewer?.open) return;
+    const { scrollX, scrollY, innerWidth, innerHeight } = window;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'lds-viewer';
+    dialog.setAttribute('aria-label', title);
+    const toolbar = document.createElement('div');
+    const fit = button('适屏');
+    const original = button('原始尺寸');
+    const close = button('关闭');
+    toolbar.append(fit, original, close);
+    const stage = document.createElement('div');
+    stage.className = 'lds-viewer-stage';
+    stage.tabIndex = 0;
+    stage.setAttribute('role', 'region');
+    stage.setAttribute('aria-label', '图解，原始尺寸下可滚动');
+    const copy = copyImage(image);
+    stage.append(copy);
+    const caption = document.createElement('div');
+    caption.className = 'lds-viewer-caption';
+    caption.textContent = description;
+    caption.tabIndex = 0;
+    dialog.append(toolbar, stage, caption);
+
+    function resize(fitted) {
+      fit.setAttribute('aria-pressed', String(fitted));
+      original.setAttribute('aria-pressed', String(!fitted));
+      copy.style.width = fitted ? '100%' : (originalWidth(image) || image.clientWidth) + 'px';
+      copy.style.height = fitted ? '100%' : 'auto';
+      stage.scrollTo(0, 0);
+    }
+    fit.onclick = () => resize(true);
+    original.onclick = () => resize(false);
+    close.onclick = () => dialog.close();
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const end = caption.tabIndex === 0 ? caption : stage;
+      // Clicking or resizing can leave focus on the caption even with tabindex="-1".
+      const atEnd = event.target === end || event.target === caption;
+      // Clicking toolbar whitespace or padding can focus the dialog itself.
+      if (event.target === dialog || (event.shiftKey ? event.target === fit : atEnd)) {
+        event.preventDefault();
+        (event.shiftKey ? end : fit).focus();
+      }
+    });
+    dialog.onclick = event => {
+      if (event.target !== dialog) return;
+      const { top, bottom, left, right } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    };
+    const observer = new ResizeObserver(() => {
+      caption.tabIndex = caption.scrollHeight > caption.clientHeight ? 0 : -1;
+    });
+    dialog.onclose = () => {
+      observer.disconnect();
+      dialog.remove();
+      // A new viewer may already be open when the queued close event arrives.
+      if (activeViewer !== dialog) return;
+      activeViewer = null;
+      document.documentElement.classList.remove('lds-viewing', 'lds-viewing-gutter');
+      trigger.focus({ preventScroll: true });
+      if (innerWidth === window.innerWidth && innerHeight === window.innerHeight) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+      } else {
+        trigger.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    };
+    document.body.append(dialog);
+    if (document.documentElement.clientWidth < innerWidth) document.documentElement.classList.add('lds-viewing-gutter');
+    document.documentElement.classList.add('lds-viewing');
+    resize(true);
+    activeViewer = dialog;
+    dialog.showModal();
+    observer.observe(caption);
+  }
+
+  for (const media of document.querySelectorAll('.lds-figure > :is(.lds-figure-media, .lds-figure-scroll)')) {
+    const image = media.querySelector(':scope > :is(img, svg)');
+    if (!image) continue;
+    const figure = media.parentElement;
+    const caption = figure.querySelector(':scope > figcaption')?.textContent.trim();
+    const title = figure.querySelector('.lds-figure-header :is(h3,h4)')?.textContent.trim()
+      || image.alt || image.querySelector('title')?.textContent || caption || '图解';
+
+    const trigger = button('放大查看');
+    trigger.classList.add('lds-figure-open');
+    trigger.setAttribute('aria-label', '放大查看 ' + title);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.onclick = () => {
+      const current = media.querySelector(':scope > :is(img, svg)');
+      if (current) openViewer(trigger, current, title, [caption, figureSource(figure)].filter(Boolean).join(' '));
+    };
+    media.after(trigger);
+  }
 })();
 </script>
 <script>// Keep loading controls focusable without allowing pointer, Enter, or Space activation.
@@ -1444,10 +1681,17 @@ document.addEventListener('change', event => {
       step.textContent = `${index} / ${steps.length - 1} 步`;
       explanation.textContent = snapshot.explanation;
       feedback.textContent = message || (motion.matches ? '减少动态效果：自动播放不可用，请使用下一步。' : defaultFeedback);
+      const focused = document.activeElement;
       controls.previous.disabled = index === 0 || playback === 'running';
       controls.next.disabled = index === steps.length - 1 || playback === 'running';
       controls.play.disabled = index === steps.length - 1 || motion.matches;
       controls.play.textContent = playback === 'running' ? '暂停' : '播放';
+      // Native buttons lose focus when disabled at a playback boundary.
+      if (Object.values(controls).includes(focused) && focused.disabled) {
+        const target = [controls.next, controls.previous, controls.reset].find(button => !button.disabled);
+        // Playback can finish after the reader has scrolled away.
+        target?.focus({ preventScroll: focused === controls.play });
+      }
       onChange(snapshot, { index, state });
     }
     function stopPlayback() {
@@ -1531,19 +1775,6 @@ document.addEventListener('change', event => {
     const status = root.querySelector('[data-workbench-status]');
     const feedback = root.querySelector('[data-workbench-feedback]');
     const next = root.querySelector('[data-workbench-next]');
-    const previous = root.querySelector('[data-workbench-previous]');
-    const play = root.querySelector('[data-workbench-play]');
-
-    // LDS uses native disabled buttons. Wait until all controls have been
-    // updated before moving focus, and never reclaim it after a user Tab.
-    root.addEventListener('focusout', ({target}) => {
-      if (!target.matches('button:disabled')) return;
-      queueMicrotask(() => {
-        if (document.activeElement !== document.body) return;
-        const destination = [previous, next, play].find(button => !button.disabled);
-        destination?.focus();
-      });
-    });
 
     let final;
     const showPrediction = () => {

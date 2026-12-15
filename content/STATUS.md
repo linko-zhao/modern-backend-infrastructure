@@ -4,9 +4,11 @@
 
 | 课号 | 内容状态与依据 | 构建与页面验收 | 工程实验 | 正式发布 |
 |---|---|---|---|---|
-| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [原复核记录](01A/review.md) | Built · [T12 通过，Verified](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
+| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [内容复审记录](01A/review.md) | Built · [T12 通过，Verified](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 保留同一 Content Ready 候选。I15、I16、I17 及页尾 RUN 焦点问题 I18、V18 已复验关闭。[独立离线预览](../docs/acceptance/01A/01A.html) · [最新验收](../docs/acceptance/01A/README.md) · [三次阻断与试修记录](../docs/acceptance/01A/blocked-runfocus/README.md)
+01A 已按 LDS 0.2.0 重绘系统图与 504 事务对照，重新冻结内容并通过教学、技术双审。两次独立输出字节一致，功能与视觉双审复验了 I15、I16、I17、I18、V18 和页尾 RUN 焦点。S8 已完成，仅交付预览。
+
+[独立离线预览](../docs/acceptance/01A/01A.html) · [实测数据、截图和报告](../docs/acceptance/01A/README.md) · [LDS 0.1.0 验收与历史阻断](../docs/acceptance/01A/verified-lds010/README.md)
 
 ## 如何更新
 

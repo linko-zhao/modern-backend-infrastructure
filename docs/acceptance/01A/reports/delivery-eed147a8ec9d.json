@@ -1,0 +1,865 @@
+{
+  "agentId": "/root/delivery",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "6f67498f11ad3f3ba3c3fe8e7b08ed26b1e582b83fe271bdd0ef5f3abc490f3c",
+  "role": "delivery",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "delivery-eed147a8ec9d",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "review-index",
+      "status": "pass",
+      "reason": "review.md 第3、7、9行及历史段所有 Markdown 链接均按相对位置打开，逐项见 audit.log。无片段链接，历史基线 §3.2 确认固定演练不等于实测。26 项来源逐条对照技术席固定原文和行段，SYS 全文差在第71行后，未影响34–62。两份索引报告与封存字节相等。S1 单一授权，S2 研究设计，S3 15 项冻结，S4 两席10/11项，S5 只变顶层状态与独立记录，S6 双构建，S7 两份有效报告，派工回执、身份和摘要通过。旧功能席接触历史摘要后停审，无签署，保留失败记录，新席独立重走全项。无生产整改派工，两类均用0/3。工程 P2 已经9e6cc9b修复并由独立工程复审在无图、全宽及实课重验。仅余教学 T07-01 P3。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "protection",
+      "status": "pass",
+      "reason": "按 domain S8 实跑保护命令均退出0，远端 main 同 db9ad744，基线994dce0至构建提交逐路径在授权内，工作树干净。正式区、归档、实验、工作流、STATUS 和旧验收 HTML 未动。仅准主控保留旧记录后按原字节同步预览。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "reason": "导读给35分钟和客服504问题，双时间线、反例和重试边界三项可验。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "reason": "八个目录章节从客服问题到源码证据覆盖七段职责，机制嵌入两条时间线前，讲义独立。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "reason": "K01 无先修，系统图写入至 MySQL，虚线投影未启用，缓存空不判单，后续复习可定位。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "reason": "谁在等谁区分客户端、网关、事务的终止权，600ms 截断响应与提交可并存，放宽预算受客户端和连接占用限制。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "reason": "order 与 timeline 的图注分别问权威记录、同码异果，图中文字和虚实路径以及甲乙计数与正文相符。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "reason": "源码段对照 Router、Tx 与会话及实验源码，核提交、取消和冲突编号。probe 全文比较为假，extra 按 Go 27–209、DDL 1–19、Python 15–181 实际选段核对全匹配。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "reason": "逐证轨迹五组24步，基线101、甲202后建、乙303查回，丙早读，丁404缺待办。预测可回看，切换清空。T07-01 初态可补提示，第二步已有正常计数要求，保留建议。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "reason": "甲首轮0/0，乙1/1，丙终态双null，丁报告1/0标异常。L1 单位与轮次可辨，L2 未取得、L3 未执行。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "reason": "01B 验证任务分新键、前后故障、重试、冲突、恢复和留证。只核设计，未运行服务。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "reason": "本课讲义默认收起，两入口定位同一份，独读可解释等待、提交与末次查库遮蔽首轮。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "reason": "理解验收题面可见，机制、异常、迁移均有答案与反证，参考答案独立折叠。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "reason": "S6 单文件 UTF-8 与 S7 离线实测同摘要，脚本、图、数据内嵌，200%与无脚本可读；旧路径历史、讲义和RUN复验17/8/12通过。仅签 Chromium 预览及L1。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "reason": "01A 机制、预测和首个信号可验，真实订单验证明确留01B。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "reason": "核验对象为 run.pages[-1].html 的99d46584原件，目标 docs/acceptance/01A/01A.html 待主控同步后再验摘要。未授权发布、调度或下一课。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "reason": "成品唯一标题，八项一级导航与正文锚点一致，三级定位映射父章。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "reason": "正文代码角色、来源和三个折叠摘录行号与声明相符。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "reason": "答案及讲义各一份，题面外露，折叠操作未重置实验。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "reason": "双图、来源下载摘要与原件相等，五组数据绑定工作台且静态段可读。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "reason": "回读隔离负例28种错误及保护路径拒绝，既有输出未覆盖。几何注入另在216和0处按预期失败。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "reason": "两次构建字节相同，重算候选和页面ID、输入提交和HTML摘要一致，保护命令通过。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "reason": "双席 file 离线实测同页，重算两套九组帧，主流程、缩放和焦点截图可复核。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "reason": "正文、讲义、源码、答案和轨迹保留首轮与重试区分，缺失和异常各有文字说明。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D01",
+      "status": "pass",
+      "reason": "25色校验通过，正式0.2.0 ZIP 与工程原包一致，vendor lock和静态内嵌校验通过。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D02",
+      "status": "pass",
+      "reason": "首屏双层标题与普通段落连续，16/28.8正文、桌面640行宽，窄屏操作换行。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "reason": "两席各九组帧目录漂移、中心误差及整页溢出均0。641降至640改流内且焦点仍可见，Esc回摘要，旧席强制关闭假设不成立。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "reason": "I15历史滚离返回、I16反向Tab、I17禁脚本讲义、I18/V18页尾RUN同页重验。17/8/12通过，1366底部轮廓余0.15625px，截图完整。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D05",
+      "status": "pass",
+      "reason": "320宽图适配288，两图分别有文字、方向、实虚和ms标注。共享窗原尺寸局部移40，遮罩退出回原按钮和滚动位。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "reason": "初态静止，步进、暂停、预测、复位、减少动态可用。模拟隐藏未触发，native实际hidden暂停，visible保持0/4。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "reason": "讲义、答案和源码键盘开合正常，来源可下载，长表代码局部滚动。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "reason": "功能席contrast探针API错误退出1，未作为通过证据。视觉席最终色对正文7.486、失败4.628、焦点6.918，低对比仅禁用；320与原生200%可读。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "reason": "断网仅请求本地预览，CSP禁连接，图和工作台离线，禁脚本保留静态解释，外链仅主动查证。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "reason": "视觉改动保留机制、图例、证据、计数与问题，未改变业务实验或发布进度。 本席复算退出0。",
+      "command": "python -B /workspace/work/runs/mbi-01A-lds020/tasks/delivery-eed147a8ec9d/evidence/audit.py 并对照 readback.txt 所列原始记录、inspect.jpg 和本项所述位置",
+      "environment": "Linux /workspace/mbi Python 3.12.14 Node 24.22.3，回读 Chromium 151.0.7922.34 离线记录",
+      "evidence": [
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.log",
+          "sha256": "0e0d8c6bc1ed9190f1f6e064f1a3842e78223e2f8362067139b0cf7d96896734"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/audit.py",
+          "sha256": "3d0b6f9bba7ca574eebc1e3aca8d72327080737a6cb9e3f9c7c481a18abd2460"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/inspect.jpg",
+          "sha256": "5c4b5508a5a22462347d7bda27e2d70f7aeb89d07649d6111772140794595f7a"
+        },
+        {
+          "path": "tasks/delivery-eed147a8ec9d/evidence/readback.txt",
+          "sha256": "0ce6559971a9ca6300eed210290f7ff1f1742b45c8d5f3b120b05d566d9ca1eb"
+        }
+      ]
+    }
+  ],
+  "findings": []
+}

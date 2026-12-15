@@ -166,7 +166,7 @@ class AdapterTests(unittest.TestCase):
                            budgets=dict(page=dict(used=0, limit=3)), **dict.fromkeys(course.AXES))
         session.state = dict(packets={}, valid=[], issues=[], rules=[], matrix={"page-fix": ["page-fix"]})
         with patch.object(course, "REPO", self.repo), patch.object(course_engine, "REPO", self.repo):
-            session.remediate("page", [])
+            session.remediate("page")
             task, = session.current()
             directory = session.root / "tasks" / task["taskId"]
             packet = course.load(directory / "packet.json")

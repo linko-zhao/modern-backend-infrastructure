@@ -15,7 +15,7 @@ REPOSITORY = f"https://github.com/linko-zhao/{PROJECT}"
 LESSONS = tuple(f"{week:02}{part}" for week in range(1, 33) for part in "ABC")
 STATUS = {"Draft": "draft", "Reviewed": "reviewed", "Content Ready": "content-ready"}
 LOCK = "vendor/lds/vendor-lock.json"
-ZIP = "vendor/lds/learning-design-system-0.1.0.zip"
+ZIP = "vendor/lds/learning-design-system-0.2.0.zip"
 # The preview uses render.mjs for escaping and the order topology. Other V2
 # components and regression fixtures are read-only, even under templates/lesson.
 PAGE_FIX_INPUTS = frozenset({

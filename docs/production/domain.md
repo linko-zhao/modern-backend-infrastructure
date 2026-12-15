@@ -83,7 +83,7 @@ S4 初审与每轮 S5 复审，`technical` 均须从冻结快照自行列出并�
 
 ## S6 构建与静态检查
 
-`build` 在获准的隔离检出中核对 Content Ready 对应的候选与实际构建输入。按[转换契约](../markdown-render-contract.md#构建与校验)使用 Node.js 22+、npm、Python 3.9+、Git、unzip、cmp 和 SHA-256 工具。先按依赖锁准备环境，离线构建时不下载资源。`OUT` 是本任务获准的全新仓外产物目录。保存脚本、模板、Adapter、依赖锁、固定 LDS v0.1.0 ZIP 与 vendor lock 的版本和摘要，另列实际读取的 `review.md` 及状态变更后的元数据。校验与构建均不得改候选。
+`build` 在获准的隔离检出中核对 Content Ready 对应的候选与实际构建输入。按[转换契约](../markdown-render-contract.md#构建与校验)使用 Node.js 22+、npm、Python 3.9+、Git、unzip、cmp 和 SHA-256 工具。先按依赖锁准备环境，离线构建时不下载资源。`OUT` 是本任务获准的全新仓外产物目录。保存脚本、模板、Adapter、依赖锁、固定 LDS v0.2.0 ZIP 与 vendor lock 的版本和摘要，另列实际读取的 `review.md` 及状态变更后的元数据。校验与构建均不得改候选。
 
 ```sh
 set -eu
@@ -92,8 +92,8 @@ node --version
 npm --version
 python3 --version
 npm ci
-node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.1.0.zip
-sha256sum package-lock.json vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.1.0.zip
+node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.2.0.zip
+sha256sum package-lock.json vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.2.0.zip
 npm test
 node scripts/build-lesson.mjs --source "$SRC" --output "${OUT:?}/one.html"
 node scripts/build-lesson.mjs --source "$SRC" --output "$OUT/two.html"
@@ -102,7 +102,7 @@ sha256sum "$OUT/one.html" "$OUT/two.html"
 python3 -B scripts/validate-lesson.py "$OUT/one.html"
 ```
 
-`npm test` 包含 V2 模板、`node --test scripts/test-markdown.mjs` 合成回归、发布索引和 `node scripts/verify-design-tokens.cjs`，不含浏览器。逐项保留 C01 标题/目录/锚点、C02 语义和代码角色、C03 折叠与单份内容、C04 资源/源码/工作台、C05 错误输入拒绝且不覆盖、C06 字节一致与保护检查。负例在隔离夹具验证，正向检查另对照本课实际输入与 HTML，含真实课目录下的专业静态门禁。封存一份验收 HTML，不将 Git 忽略的 `previews/` 当成已共享的交付。
+`npm test` 包含 V2 模板、`node --test scripts/test-markdown.mjs` 合成回归、发布索引和 `node scripts/verify-design-tokens.cjs`。设置非空 `MBI_PLAYWRIGHT_MODULE` 时另跑合成夹具 C07，不能代替 S7。逐项保留 C01 标题/目录/锚点、C02 语义和代码角色、C03 折叠与单份内容、C04 资源/源码/工作台、C05 错误输入拒绝且不覆盖、C06 字节一致与保护检查。负例在隔离夹具验证，正向检查另对照本课实际输入与 HTML，含真实课目录下的专业静态门禁。封存一份验收 HTML，不将 Git 忽略的 `previews/` 当成已共享的交付。
 
 ## S7 页面验收
 
@@ -114,10 +114,21 @@ npm install --prefix "${PW_DIR:?}" --no-audit --no-fund playwright-core@1.56.1
 export MBI_PLAYWRIGHT_MODULE="$PW_DIR/node_modules/playwright-core"
 export PLAYWRIGHT_BROWSERS_PATH="$PW_DIR/browsers"
 "$PW_DIR/node_modules/.bin/playwright-core" install chromium
-MBI_SCREENSHOT_DIR="${SHOTS:?}" node scripts/smoke-markdown.mjs "${HTML:?}"
+sha256sum "${HTML:?}"
+MBI_SCREENSHOT_DIR="${SHOTS:?}" node scripts/smoke-markdown.mjs "$HTML"
+node scripts/test-markdown-geometry.mjs "$HTML"
+sha256sum "$HTML"
 ```
 
 不带合成专用 `--fixture`。完整脚本须成功退出，必须有真实 200% 缩放结果。按[设计清单](../../design.md#9-视觉交互验收清单对应教学-t12)和锁定 LDS 规格执行 C07、T12、适用 D01–D10。两席均用断网 `file://` 覆盖 320/390 CSS px、宽屏、适用断点两侧、浏览器原生 200%、键盘、减少动效与无 JS，留存操作和观察记录。按以下侧重补足脚本未覆盖项。
+
+按 [#23](https://github.com/linko-zhao/modern-backend-infrastructure/issues/23) 对每课执行以下检查。功能席保留两条脚本的命令、输出和退出码，视觉席独立复核真实页面。缺测、正例失败或负例漏检均不得进入 Verified。
+
+1. 离线加载 1920×1080、1536×864、1366×768、1280×720、1024×768、390×844、320 CSS px 宽的页面。等字体加载、图片解码完成，另测 LDS 宽度 75/48/30rem 和高度 40rem 断点两侧。按实际侧栏或流内布局判定，覆盖短视口、200% 字号与原生缩放后的重排。
+2. 从页首至页尾再返回，连续慢滚和快速滚动均跨过正文、每幅图、每个工作台及其前后边界。用 `requestAnimationFrame` 逐帧记录方向、速度档、滚动位置、可用视口宽、目录 left、正文中心和图像、工作台边界。同一视口桌面吸附目录 left 极差 ≤1 CSS px，正文中心与可用视口中心偏差 ≤1 CSS px。目录与内容不得重叠，页面无横向溢出，普通图等比且不越过正文。实看缩小后的文字、箭头和图例。
+3. 目录卡片圆角可见、无下划线，当前项唯一。紧凑模式用键盘开合、Esc 返回、选章收纳并聚焦标题，跨断点不丢焦点。跳至页尾并用 Tab / Shift+Tab 往返，检查末章高亮以及最后可操作项的焦点环完整、无遮挡。逐图键盘打开共享放大窗，核对图注、来源、适屏与原始尺寸、方向键局部滚动。分别用关闭按钮、Esc 和遮罩退出，焦点回触发按钮，视口不变时阅读位置恢复。无 JS 复核图与文字替代。
+4. 逐工作台核对重排前后控件、焦点、参数、结果和诊断，按下表实操。01A 另对照源文件核查订单系统地图、504 事务状态对照图及订单实验。保留来源链接、锚点、离线 CSP 和领域行为检查。
+5. `test-markdown-geometry.mjs` 在隔离页面分别引入目录横移和普通图超宽，逐项确认对应断言能拦截，验收 HTML 前后摘要一致。按视口保存帧坐标、关键截图和操作日志，失败时标出复现步骤、方向、帧、滚动位置、元素及实测值与阈值。
 
 | 席位 | 实际操作和验收证据 |
 | --- | --- |

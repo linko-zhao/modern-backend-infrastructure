@@ -1,0 +1,406 @@
+{
+  "agentId": "/root/technical",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "technical",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "technical-a27f39f774f4",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "command": "逐边读 order.svg、正文5–23、127，核知识地图7–8、路线13和SYS、ENV、CFG",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "预期K01贯穿真实写路径。三服务与缓存、投影边界清楚，K02及四次回访对应。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/SYS.txt",
+          "sha256": "1e61c196a934382447ae78247a3d709e1b8d3fad45e88496b1aff49407e72af3"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ENV.txt",
+          "sha256": "1a4bc10b6271b6dac6e7adf1559131feb377a9660d012b0202dec7c9f794ad30"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/CFG.txt",
+          "sha256": "16d15f5fc4521d84b193419d9588ef87293e4bba1f98f87f129fe45b2ec7cf8d"
+        }
+      ]
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "command": "python3 -B evidence/local.py，逐项核两张 SVG、正文15–21、51–59及API",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。拓扑8节点8边与图例匹配。时间图以600 ms区分已提交与未提交，取消后甲回滚乙不写回，重试前行数正确。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/API.txt",
+          "sha256": "07e8fde6d849213354d774977567504a4e00f112602e0be0b1e5da6549741ff9"
+        }
+      ]
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "command": "python3 -B evidence/audit.py，逐窗比读正文29–59、95、149–169、179–188及 notes 主张表",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。确认定时器、取消、事务所有权、确认丢失与重复键失败路径。测试只读，版本边界明确。源码绑定默认折叠按契约，实际页面待验。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/log",
+          "sha256": "9c57846ff5b894c52f00d1b68d6648bdac4937680f29ed53657beb42436bdc52"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/API.txt",
+          "sha256": "07e8fde6d849213354d774977567504a4e00f112602e0be0b1e5da6549741ff9"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/RUN.txt",
+          "sha256": "269b6536c28e2e9829cb23ebc5e5c609818aeb4a037f07d399abe97d9f970eb2"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GS.txt",
+          "sha256": "9b40551d3b2e21e68923b08e16858b3c5aa62f6c657fc739124c48bb2a5abf3d"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ER.txt",
+          "sha256": "c84629344e2ceefa6a0364175d88bbc4e5f06b293f4bb0ce6bba8f3dfc6dcfce"
+        }
+      ]
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "command": "python3 -B evidence/local.py，按63–91、131–139逐步预判并对照replay.json",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。五场景24步，预测先于终态，甲乙仅移等待位置，复位保留场景并清预测。静态规则符合，播放与切换实操留S7。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        }
+      ]
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "command": "逐步重算 replay.json 指标并读 RUN query、records 和 main",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "每键每尝试单次读，计数与毫秒、次数单位匹配。丙早读0/0与终态缺失分列，丁1/0是矛盾输入。仅L1，无真实统计外推。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/RUN.txt",
+          "sha256": "269b6536c28e2e9829cb23ebc5e5c609818aeb4a037f07d399abe97d9f970eb2"
+        }
+      ]
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "command": "比读正文59、79–109与API、RUN、ENV、DDL",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "预期实验设计可区分等待与终态。路由3秒反例及异载荷409成立，有恢复组和保卷清理。L2未取得，L3未执行，只验设计。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/API.txt",
+          "sha256": "07e8fde6d849213354d774977567504a4e00f112602e0be0b1e5da6549741ff9"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/RUN.txt",
+          "sha256": "269b6536c28e2e9829cb23ebc5e5c609818aeb4a037f07d399abe97d9f970eb2"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ENV.txt",
+          "sha256": "1a4bc10b6271b6dac6e7adf1559131feb377a9660d012b0202dec7c9f794ad30"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/DDL.txt",
+          "sha256": "eda9ad73cba5db6bd289f809c48d660945e2194a66bd245f8c4d004ba9c22917"
+        }
+      ]
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "command": "按7–11、111–141试答并核讲义145–173",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "A课可画双线、作未知预测，用乙反证，指出首次attempt_end与独立读，迁移时保留原键。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        }
+      ]
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "command": "python3 -B evidence/local.py，核 packet 目标与输入路径、标题和状态",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。preview、01A draft 与标题匹配，15份输入复核不变，无页面身份，仅写本席。正式入口和基线回归留交付席。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/inputs",
+          "sha256": "8699dc66ac89b43a56fdba2ffad5773171eb06f340574ac365b7c0bc25b1a655"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local.py",
+          "sha256": "e80f7937cdfbf779fbafb2010b9bb36bd48c3703f2393ec429abc2f19dc6c98c"
+        }
+      ]
+    },
+    {
+      "checkId": "links",
+      "status": "pass",
+      "command": "python3 -B evidence/local.py，逐处打开 content.md 链接并查 SVG 内部引用",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。3处H2落点与7处文件均唯一，SVG marker及标题描述可解析，讲义、答案无额外链接。清单见local。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local.py",
+          "sha256": "e80f7937cdfbf779fbafb2010b9bb36bd48c3703f2393ec429abc2f19dc6c98c"
+        }
+      ]
+    },
+    {
+      "checkId": "sources",
+      "status": "pass",
+      "command": "python3 -B evidence/audit.py，逐一读 ID.txt 含附加行窗，核 notes 主张映射",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。26个ID、32个窗口有效。8份git原件符合固定摘要，SYS与冻结规格仅窗外差异，18个上游条目逐项核标签提交及全文。log记录读取日期与核验类别。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/audit.py",
+          "sha256": "5d7bb8dcfb15a418ec3f69673a5e7696170d7f5b593a745a7191290b2e516b77"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/log",
+          "sha256": "9c57846ff5b894c52f00d1b68d6648bdac4937680f29ed53657beb42436bdc52"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/sys.md",
+          "sha256": "6703a3f20af5d86803b61df8b4395367d5241c9f600a13971c6b68fd5b3fbcc2"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/BUILD.txt",
+          "sha256": "5e6a457c54368c53c85418de4664a7b29445c149542591f599d515441b07c17a"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GS.txt",
+          "sha256": "9b40551d3b2e21e68923b08e16858b3c5aa62f6c657fc739124c48bb2a5abf3d"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/MH.txt",
+          "sha256": "c92c529fe8d7882559943f48d64ffd3e0484fcd152ecded9d3a418a45ec3f232"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/M97.txt",
+          "sha256": "5c9d58dc342c4c0ba219b31d8646509d739590954866f75e932929075875b1ac"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GC.txt",
+          "sha256": "5327eac6a1b8b7d7ad3d60d7b50e9710759776dbca7bfd808ff2042e7c8a5a0a"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/CFG.txt",
+          "sha256": "16d15f5fc4521d84b193419d9588ef87293e4bba1f98f87f129fe45b2ec7cf8d"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/DDL.txt",
+          "sha256": "eda9ad73cba5db6bd289f809c48d660945e2194a66bd245f8c4d004ba9c22917"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/EA.txt",
+          "sha256": "a4be6ff8a63132a834ee9e63d9269820238ad87c2f7f6b04dbf61fa2765c7d51"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/E39.txt",
+          "sha256": "471d789d5717629fe6d2a8fbff93e64fb91644518490309a359ca762f63318cb"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/HTTP.txt",
+          "sha256": "704d7e709ca864a5025264c2c309300661520169f7760bf0675f713a2c2e81f4"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/EH.txt",
+          "sha256": "96eb9041a07eb547146f74ca5bbeeaf21dbf29d44e398eaa5152cb53109d558e"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ENV.txt",
+          "sha256": "1a4bc10b6271b6dac6e7adf1559131feb377a9660d012b0202dec7c9f794ad30"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ER.txt",
+          "sha256": "c84629344e2ceefa6a0364175d88bbc4e5f06b293f4bb0ce6bba8f3dfc6dcfce"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/MOD.txt",
+          "sha256": "ff77162fd126018c47f7b8f6c635e38c4a74931923bbc1e8fc4d8d7b7a56f920"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GW.txt",
+          "sha256": "85d5b8dde012c0d8da54ece0bb0da2837a89621d4a8722fef1d7661179b03908"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/RUN.txt",
+          "sha256": "269b6536c28e2e9829cb23ebc5e5c609818aeb4a037f07d399abe97d9f970eb2"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GB.txt",
+          "sha256": "801a6396752009d106fc11b1918ef6fc34fb326bcc4d83f11cb6ae83eee52cb3"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GT.txt",
+          "sha256": "f86101a93f98b55601fc40f9a1af46e992b1764e95b181ecb2b833dff372a31d"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/ET.txt",
+          "sha256": "d919a44c4570545ca1c0aa2742d6ee99cc43da8562f7e48a5f7fef3863d8af35"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/DRV.txt",
+          "sha256": "fbd7d80b3331e1a6d3dfd49ed23e9f42902f3cd8301959b5e7ed0d911b1567d6"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/GP.txt",
+          "sha256": "a7cde73bd8c7672bfa2559f60fcbc1384bbc6f4c1eba565b54b727fa834e2254"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/E40.txt",
+          "sha256": "49d25b487d60e9049de2cab5553cfa561aed2e557c0031bfb40a4fccdee25f48"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/CONN.txt",
+          "sha256": "265bfdd55dc67d0981c4d8cb0b7bfb87c55e9a391e35089d28c36c16e2c146b0"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/API.txt",
+          "sha256": "07e8fde6d849213354d774977567504a4e00f112602e0be0b1e5da6549741ff9"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/M84.txt",
+          "sha256": "78d280f8270fc621524dba4889730224b8647abe7a1044b6521f42464a7c3477"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/SYS.txt",
+          "sha256": "1e61c196a934382447ae78247a3d709e1b8d3fad45e88496b1aff49407e72af3"
+        }
+      ]
+    },
+    {
+      "checkId": "resources",
+      "status": "pass",
+      "command": "python3 -B evidence/local.py，逐项test -f并核 lesson-source、render 与文件内容",
+      "environment": "S4 task/input 只读，Linux x86_64，Python 3.12.14，Git 2.56.1，curl 8.14.1",
+      "reason": "退出0。7资源均在候选或实验目录，来源与类型匹配。讲义答案各一、工作台一、源码三均唯一。两普通图无宽图绑定需求。",
+      "evidence": [
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/notes",
+          "sha256": "143ea9521b8db10d785bff280d28e0b872de3884b344ca6f43555f3d1c1eb763"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local",
+          "sha256": "c453d8692f505439ba0e7bf8a99dd098a25f900ecbed73ccee7c5f46f5a22f14"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/inputs",
+          "sha256": "8699dc66ac89b43a56fdba2ffad5773171eb06f340574ac365b7c0bc25b1a655"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/local.py",
+          "sha256": "e80f7937cdfbf779fbafb2010b9bb36bd48c3703f2393ec429abc2f19dc6c98c"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/API.txt",
+          "sha256": "07e8fde6d849213354d774977567504a4e00f112602e0be0b1e5da6549741ff9"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/DDL.txt",
+          "sha256": "eda9ad73cba5db6bd289f809c48d660945e2194a66bd245f8c4d004ba9c22917"
+        },
+        {
+          "path": "tasks/technical-a27f39f774f4/evidence/RUN.txt",
+          "sha256": "269b6536c28e2e9829cb23ebc5e5c609818aeb4a037f07d399abe97d9f970eb2"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "result": "pass"
+}

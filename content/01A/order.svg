@@ -1,35 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="700" viewBox="0 0 280 560" role="img" aria-labelledby="title desc" font-family="sans-serif" font-size="15" fill="#383838">
   <title id="title">订单写入与后续投影</title>
   <desc id="desc">实线为本周写路径。虚线的读取和异步投影均未启用。</desc>
   <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#525252"/></marker></defs>
+  <path d="M12 16H42" stroke="#525252" stroke-width="2"/>
+  <text x="48" y="21">本周写入</text>
+  <path d="M148 16H178" stroke="#525252" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="184" y="21">尚未启用</text>
   <g fill="none" stroke="#525252" stroke-width="2" marker-end="url(#arrow)">
-    <path id="client-envoy" d="M164 49H210"/>
-    <path id="envoy-api" d="M364 49H410"/>
-    <path id="api-mysql" d="M564 49H610"/>
+    <path id="client-envoy" d="M108 72V96"/>
+    <path id="envoy-api" d="M108 134V158"/>
+    <path id="api-mysql" d="M108 196V220"/>
     <g stroke-dasharray="6 4">
-      <path id="api-cache" d="M487 82V120H87V174"/>
-      <path id="mysql-publisher" d="M699 82V174"/>
-      <path id="publisher-kafka" d="M610 207H564"/>
-      <path id="kafka-worker" d="M410 207H364"/>
-      <path id="worker-cache" d="M210 207H164"/>
+      <path id="api-cache" d="M202 177H256V533H202"/>
+      <path id="mysql-publisher" d="M108 280V328"/>
+      <path id="publisher-kafka" d="M108 366V390"/>
+      <path id="kafka-worker" d="M108 428V452"/>
+      <path id="worker-cache" d="M108 490V514"/>
     </g>
   </g>
   <g stroke="#536B58" fill="#EFF2EF">
-    <rect id="client" x="10" y="16" width="154" height="66" rx="8"/>
-    <rect id="envoy" x="210" y="16" width="154" height="66" rx="8"/>
-    <rect id="api" x="410" y="16" width="154" height="66" rx="8"/>
-    <rect id="mysql" x="610" y="16" width="178" height="66" rx="8"/>
+    <rect id="client" x="14" y="34" width="188" height="38" rx="8"/>
+    <rect id="envoy" x="14" y="96" width="188" height="38" rx="8"/>
+    <rect id="api" x="14" y="158" width="188" height="38" rx="8"/>
+    <rect id="mysql" x="14" y="220" width="188" height="60" rx="8"/>
   </g>
   <g stroke="#737373" fill="#F4F4F4">
-    <rect id="cache" x="10" y="174" width="154" height="66" rx="8"/>
-    <rect id="worker" x="210" y="174" width="154" height="66" rx="8"/>
-    <rect id="kafka" x="410" y="174" width="154" height="66" rx="8"/>
-    <rect id="publisher" x="610" y="174" width="178" height="66" rx="8"/>
+    <rect id="publisher" x="14" y="328" width="188" height="38" rx="8"/>
+    <rect id="kafka" x="14" y="390" width="188" height="38" rx="8"/>
+    <rect id="worker" x="14" y="452" width="188" height="38" rx="8"/>
+    <rect id="cache" x="14" y="514" width="188" height="38" rx="8"/>
   </g>
-  <g text-anchor="middle" font-size="17" font-family="sans-serif" fill="#383838">
-    <text x="87" y="55">客户端</text><text x="287" y="55">Envoy</text><text x="487" y="55">Go 订单 API</text>
-    <text x="699" y="42">MySQL 主库</text><text x="699" y="65">订单 + outbox</text>
-    <text x="287" y="110">同步读缓存 · 未启用</text><text x="567" y="155">异步发布与投影 · 未启用</text>
-    <text x="87" y="213">Redis / Valkey</text><text x="287" y="213">投影 Worker</text><text x="487" y="213">Kafka</text><text x="699" y="213">事件发布器</text>
+  <g text-anchor="middle" font-size="16">
+    <text x="108" y="59">客户端</text>
+    <text x="108" y="121">Envoy</text>
+    <text x="108" y="183">Go 订单 API</text>
+    <text x="108" y="245" font-weight="700">MySQL 主库</text>
+    <text x="108" y="267" font-size="15">同一事务写订单和 outbox</text>
+    <text x="108" y="353">事件发布器</text>
+    <text x="108" y="415">Kafka</text>
+    <text x="108" y="477">Go 投影 Worker</text>
+    <text x="108" y="539">Redis / Valkey</text>
   </g>
+  <text x="118" y="309">异步发布与投影</text>
+  <text x="211" y="202">同步</text>
+  <text x="211" y="223">读取</text>
+  <text x="211" y="244">缓存</text>
 </svg>

@@ -10,14 +10,6 @@
       "kind": "answers"
     },
     {
-      "target": "order.svg",
-      "kind": "wide-figure"
-    },
-    {
-      "target": "timeline.svg",
-      "kind": "wide-figure"
-    },
-    {
       "target": "replay.json",
       "kind": "workbench",
       "adapter": "mbi.order-replay"

@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-20261214",
+  "lessonId": "01A",
+  "taskId": "author",
+  "role": "author",
+  "agentId": "/root/mbi_author",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "artifacts": [
+    {
+      "path": "tasks/author/artifacts/changes.diff",
+      "sha256": "3d81653cebc8fb8f64fda97252e90647df98d8bdfcc02394bb0f7a0561db794a"
+    },
+    {
+      "path": "tasks/author/artifacts/files.json",
+      "sha256": "d799a2290117c7befe1bc0350ce6a6e794d9076624658c4e3a7e23e3ed4b4084"
+    },
+    {
+      "path": "tasks/author/artifacts/handoff.md",
+      "sha256": "852bd2252ef19ffedbaa0b04ffa1a541d6c951526f92d9a9bb77d9d033702d7c"
+    }
+  ],
+  "summary": "01A 按 S2 交接修订正文、讲义、答案、回放、来源与元数据，保留原审查记录。草稿清单共 15 件，待主控冻结并独立双审。仅 L1，未构建或发布。",
+  "checks": [
+    {
+      "checkId": "author",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --lesson 01A --state Draft 输出至本任务 evidence/state-only.json 后核对并替换。按 artifacts/handoff.md 回读 S2 原件及两条阅读路径。在仓根执行 bash /workspace/work/runs/mbi-20261214/tasks/author/evidence/check.sh",
+      "environment": "Linux x86_64, Python 3.12.14, Node v24.22.3, Git 2.56.1, /workspace/modern-backend-infrastructure",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/audit.py",
+          "sha256": "02909b4cda7a0ed25aa520a81a3c42586636ae51aabecfc495c271c749e8880f"
+        },
+        {
+          "path": "tasks/author/evidence/check.log",
+          "sha256": "9b46fb71b2341b25143f583cd41982ccb0f22795c1db93760a155fc5c3d75024"
+        },
+        {
+          "path": "tasks/author/evidence/check.sh",
+          "sha256": "400fc7e1e0568c0fd645c5404b135c2c21ff11453a6c5cc91d552df0c0699e3c"
+        },
+        {
+          "path": "tasks/author/evidence/draft.log",
+          "sha256": "b92eb172e783f65a39db7e22fc4b21ca71d1ba76aa34df54e2f8e02720543660"
+        },
+        {
+          "path": "tasks/author/evidence/first.log",
+          "sha256": "b9f868992773a2557f00c996e5598046fd5049876f8d20f5c1c64f07e000a72d"
+        },
+        {
+          "path": "tasks/author/evidence/first.py",
+          "sha256": "dcac2616351332e01fb010a941b5735c59894e032eb11ddca4a0cba44fff33cf"
+        },
+        {
+          "path": "tasks/author/evidence/initial.log",
+          "sha256": "d81224ca7c4fce60d865f5ef15b6bd1f46f972971ab632993b2e7f241b75fc43"
+        },
+        {
+          "path": "tasks/author/evidence/state-only.json",
+          "sha256": "93aeca6ee45be923348014bbbd09cdd38c8119203aef73d3a9c606273650335e"
+        }
+      ],
+      "reason": "应保持 Source v1 草稿、正文与全部附件和来源一致，且发布路径不变。状态输出退出 0。补充检查器初次遗漏 ER 末尾空行，修正分行逻辑后完整检查退出 0。10 个 H2、8 项绑定、7 个附件、26 条来源、两图及 5 组 24 步通过静态核查。七份 labs 与固定对象一致，SYS 引用窗口相同。丁 1/0 明确区分人工待核与脚本重试。保护路径无差异，索引为 0/96。"
+    }
+  ]
+}

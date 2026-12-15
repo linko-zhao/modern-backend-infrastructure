@@ -1,0 +1,725 @@
+{
+  "config": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "offline": true,
+    "javaScriptEnabled": false,
+    "deviceScaleFactor": 1
+  },
+  "requests": [
+    "file:///workspace/work/plus/noscript/S6/preview.html"
+  ],
+  "errors": [],
+  "steps": [
+    {
+      "step": "start",
+      "key": null,
+      "shot": "S6-1440x900-off-start.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 0,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "BODY.",
+      "name": null,
+      "activeRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 8702.390625,
+        "top": 0,
+        "right": 1440,
+        "bottom": 8702.390625,
+        "left": 0
+      },
+      "focus": false,
+      "visiblePseudo": false,
+      "open": false,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": 7901.6875,
+        "width": 640,
+        "height": 44,
+        "top": 7901.6875,
+        "right": 1040,
+        "bottom": 7945.6875,
+        "left": 400
+      },
+      "outline": "rgb(56, 56, 56) none 3px",
+      "outlineOffset": "0px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 7993.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 7993.6875,
+        "right": 1040,
+        "bottom": 8027.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        }
+      ]
+    },
+    {
+      "step": "skip",
+      "key": "Tab",
+      "shot": "S6-1440x900-off-skip.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 0,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "A.lds-skip-link",
+      "name": "跳到正文",
+      "activeRect": {
+        "x": 8,
+        "y": 8,
+        "width": 80.015625,
+        "height": 44.796875,
+        "top": 8,
+        "right": 88.015625,
+        "bottom": 52.796875,
+        "left": 8
+      },
+      "focus": false,
+      "visiblePseudo": false,
+      "open": false,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": 7901.6875,
+        "width": 640,
+        "height": 44,
+        "top": 7901.6875,
+        "right": 1040,
+        "bottom": 7945.6875,
+        "left": 400
+      },
+      "outline": "rgb(56, 56, 56) none 3px",
+      "outlineOffset": "0px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 7993.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 7993.6875,
+        "right": 1040,
+        "bottom": 8027.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        }
+      ]
+    },
+    {
+      "step": "shortcut",
+      "key": "Tab",
+      "shot": "S6-1440x900-off-shortcut.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 0,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "A.",
+      "name": "本课讲义",
+      "activeRect": {
+        "x": 1183.984375,
+        "y": 17.59375,
+        "width": 64.015625,
+        "height": 28.796875,
+        "top": 17.59375,
+        "right": 1248,
+        "bottom": 46.390625,
+        "left": 1183.984375
+      },
+      "focus": false,
+      "visiblePseudo": false,
+      "open": false,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": 7901.6875,
+        "width": 640,
+        "height": 44,
+        "top": 7901.6875,
+        "right": 1040,
+        "bottom": 7945.6875,
+        "left": 400
+      },
+      "outline": "rgb(56, 56, 56) none 3px",
+      "outlineOffset": "0px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 7993.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 7993.6875,
+        "right": 1040,
+        "bottom": 8027.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7902.1275,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7923.6875,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 7945.2475,
+          "top": "undefined.undefined",
+          "header": false
+        }
+      ]
+    },
+    {
+      "step": "entered",
+      "key": "Enter",
+      "shot": "S6-1440x900-off-entered.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html#本课讲义",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 7914,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "BODY.",
+      "name": null,
+      "activeRect": {
+        "x": 0,
+        "y": -7914,
+        "width": 1440,
+        "height": 11007.609375,
+        "top": -7914,
+        "right": 1440,
+        "bottom": 3093.609375,
+        "left": 0
+      },
+      "focus": false,
+      "visiblePseudo": false,
+      "open": true,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": -12.3125,
+        "width": 640,
+        "height": 44,
+        "top": -12.3125,
+        "right": 1040,
+        "bottom": 31.6875,
+        "left": 400
+      },
+      "outline": "rgb(56, 56, 56) none 3px",
+      "outlineOffset": "0px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 79.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 79.6875,
+        "right": 1040,
+        "bottom": 113.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": -11.8725,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 9.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 406.4,
+          "y": 31.247500000000002,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 720,
+          "y": -11.8725,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 9.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 720,
+          "y": 31.247500000000002,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 1033.6,
+          "y": -11.8725,
+          "top": "undefined.undefined",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 9.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 1033.6,
+          "y": 31.247500000000002,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        }
+      ]
+    },
+    {
+      "step": "reverse",
+      "key": "Shift+Tab",
+      "shot": "S6-1440x900-off-reverse.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html#本课讲义",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 7902,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "SUMMARY.",
+      "name": "本课讲义",
+      "activeRect": {
+        "x": 400,
+        "y": -0.3125,
+        "width": 640,
+        "height": 44,
+        "top": -0.3125,
+        "right": 1040,
+        "bottom": 43.6875,
+        "left": 400
+      },
+      "focus": true,
+      "visiblePseudo": true,
+      "open": true,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": -0.3125,
+        "width": 640,
+        "height": 44,
+        "top": -0.3125,
+        "right": 1040,
+        "bottom": 43.6875,
+        "left": 400
+      },
+      "outline": "rgb(73, 89, 103) solid 2px",
+      "outlineOffset": "3px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 91.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 91.6875,
+        "right": 1040,
+        "bottom": 125.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": 0.1275,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 406.4,
+          "y": 21.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 406.4,
+          "y": 43.2475,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 720,
+          "y": 0.1275,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 720,
+          "y": 21.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 720,
+          "y": 43.2475,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 1033.6,
+          "y": 0.1275,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 1033.6,
+          "y": 21.6875,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        },
+        {
+          "x": 1033.6,
+          "y": 43.2475,
+          "top": "DIV.lds-header-inner",
+          "header": true
+        }
+      ]
+    },
+    {
+      "step": "space",
+      "key": "Space",
+      "shot": "S6-1440x900-off-space.png",
+      "url": "file:///workspace/work/plus/noscript/S6/preview.html#本课讲义",
+      "online": false,
+      "jsDisabled": true,
+      "noscript": "回放需要 JavaScript；可直接打开静态轨迹与证据。",
+      "scrollY": 7802,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "active": "SUMMARY.",
+      "name": "本课讲义",
+      "activeRect": {
+        "x": 400,
+        "y": 99.6875,
+        "width": 640,
+        "height": 44,
+        "top": 99.6875,
+        "right": 1040,
+        "bottom": 143.6875,
+        "left": 400
+      },
+      "focus": true,
+      "visiblePseudo": true,
+      "open": false,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 65,
+        "top": 0,
+        "right": 1440,
+        "bottom": 65,
+        "left": 0
+      },
+      "headerPos": "sticky",
+      "summary": {
+        "x": 400,
+        "y": 99.6875,
+        "width": 640,
+        "height": 44,
+        "top": 99.6875,
+        "right": 1040,
+        "bottom": 143.6875,
+        "left": 400
+      },
+      "outline": "rgb(73, 89, 103) solid 2px",
+      "outlineOffset": "3px",
+      "margin": "0px",
+      "target": {
+        "x": 400,
+        "y": 191.6875,
+        "width": 640,
+        "height": 33.59375,
+        "top": 191.6875,
+        "right": 1040,
+        "bottom": 225.28125,
+        "left": 400
+      },
+      "targetMargin": "80px",
+      "hits": [
+        {
+          "x": 406.4,
+          "y": 100.1275,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 121.6875,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 406.4,
+          "y": 143.2475,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 100.1275,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 121.6875,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 720,
+          "y": 143.2475,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 100.1275,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 121.6875,
+          "top": "SUMMARY.",
+          "header": false
+        },
+        {
+          "x": 1033.6,
+          "y": 143.2475,
+          "top": "SUMMARY.",
+          "header": false
+        }
+      ]
+    }
+  ]
+}

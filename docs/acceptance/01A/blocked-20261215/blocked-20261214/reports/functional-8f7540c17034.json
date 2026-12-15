@@ -1,0 +1,922 @@
+{
+  "agentId": "/root/mbi_functional",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": "2ebe5630b8f9a059bfdc24fa2fb838cedced00e7a07132e580ce3c3e1a7adbfa",
+  "role": "functional",
+  "round": 0,
+  "runId": "mbi-20261214",
+  "taskId": "functional-8f7540c17034",
+  "version": "1.0.0",
+  "result": "fail",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "fail",
+      "command": "MBI_SCREENSHOT_DIR=\"$TASK/evidence/smoke\" node scripts/smoke-markdown.mjs \"$TASK/page/preview.html\"，在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何，执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/browser.json",
+          "sha256": "a01edfa74a309392dcd86c834ed425c8e9a564995c692bdebfe93413ea5fde76"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/smoke.log",
+          "sha256": "b7e4d92fcb613e7ff0d04429665e0a55fe11d61de498a0ac9ee1703b186d1ec7"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/screens.json",
+          "sha256": "25beea36baed76e7ebc974d35e75c17ab8d3172dc942ac49d1f499ad3f7b1fef"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/observed.json",
+          "sha256": "37cc563877e2d4db46a748650098f38af1bf1fcf3bc6b57234955335b4f61b1a"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/zoom.json",
+          "sha256": "bc7c1d299b2aa65559b0c72c15b7e989842834d21b890722d24226decc149e6d"
+        }
+      ],
+      "reason": "完整 smoke 退出 0，但课程补验发现两张图未形成可横滚区域，另有刷新与同片段焦点问题。以实测综合判失败。"
+    },
+    {
+      "checkId": "C08",
+      "status": "fail",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/identity.json",
+          "sha256": "02c27c5c551465655400128ccdc24dfcd662742c080a707ddfbc1d38042006b5"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/shell.diff",
+          "sha256": "0498ea3268df2f4e02abf51c26c8e39d93502b49a2b17ce44d7d46f3515ad33b"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        }
+      ],
+      "reason": "候选与页面字节逐项符合 packet。固定 ZIP 哈希 3e724e78…7923a，样式和工作台同包，目录适配差异限解码和父节。105 单元、8 绑定、24 步与 3 段源码保真，页面 T12 尚未通过。独立包不含 S6 全局清单，未代签构建复算。"
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        }
+      ],
+      "reason": "导读 L3–11 围绕两次 504 能否判单，35 分钟分段合计一致，画图、反证、重试条件三个目标均可检查。"
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        }
+      ],
+      "reason": "十个 H2 显示文字和顺序一致。L3 导读、13 定位、25/49 机制及实现、61 交互、93 验证取舍、111 验收，175 补源码，解释先于操作。"
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-1440-0.png",
+          "sha256": "fb7ceff467a92d87d2c9fdd2b47753f4a964369a8cd5b5b81a20a38c7243722d"
+        }
+      ],
+      "reason": "按 W01、知识地图 K01/K02 及 L13、L111 核对。无前置，写入 Envoy→Go→MySQL 同事务，读缓存和异步投影未启用，W02 接排队，W04/13/20/30 回访。"
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        }
+      ],
+      "reason": "收起讲义和证据，L25–59 可复述 600 ms 总预算与客户端 1.5 秒分离，取消不等于回滚，事务另设 5 秒。L93 后唯一键解决并发重复，仍须核对意图和库外副作用。"
+    },
+    {
+      "checkId": "T05",
+      "status": "fail",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-0.png",
+          "sha256": "34bc0e3b1402dde40a52106a4dee0a69c5db519a08ef772cd13a5bb204190dae"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-1.png",
+          "sha256": "2d298b493c39420bfc665b92097b9be2a8086b091ff6465c1cf89ad00a022bc4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-390-1.png",
+          "sha256": "72cb2e20e919ca58c3440bf4514bc327522736e9cc65c5dc786d76ea6bc55ecd"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/zoom.json",
+          "sha256": "bc7c1d299b2aa65559b0c72c15b7e989842834d21b890722d24226decc149e6d"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-figure-1.png",
+          "sha256": "58ece32ed3d064bfd76140cacc4769bf59ecf0d59e1bf1a41d55b0c92818a8c7"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        }
+      ],
+      "reason": "原图与内嵌图逐字节一致。桌面可辨同步实线、背景虚线，甲显式回滚与乙先提交的带状比较和模型边界保持。窄屏无法辨识关键交接文字，F01。"
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/nojs-3.png",
+          "sha256": "1ce3bfe2585f49dfa77ff7c6eeead428e21aab328e9a41e70c2920470f324c44"
+        }
+      ],
+      "reason": "L25–47、L175 起与附件核对。API 27–209、DDL 1–19、RUN 15–181 与 d96b8c8e…44c77 原件行窗相同，初态关闭。提交未知、重复键、左连查询及结果集合均保留。上游版本与核查状态随索引传递，未联网执行上游测试。"
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "command": "执行 node \"$E/replay.cjs\"、node \"$E/paused.cjs\"，逐个与 replay.json 核对",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/paused.json",
+          "sha256": "89dbc2edfb37d10bfbc819a77410b8008965a1ff4d4fabde4feb48fdc6b77d82"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/before-end.png",
+          "sha256": "3c7939fce7e8e569fb90ddf2ce8c236e42f8e4db4a95011de04b71c976d72c8f"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/after-end.png",
+          "sha256": "b59e211798fc851892c063e88b58463ad78f5b2076a07846bb6a8332bda2a88a"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/unknown-end.png",
+          "sha256": "c5a4053a8d507101e20456e590f668e7698da7b18f665e5db977787314d6ec8b"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/mismatch-end.png",
+          "sha256": "ed1ef0389022e9a62179823d4eef543a6e0ace9d8638faa410b16156a387dbd6"
+        }
+      ],
+      "reason": "五场景各先选预测，逐步进至末、回退、清空、重试、播放暂停继续及播放中切换。24 个快照逐项命中，首步禁止后退，末步禁止推进和播放。甲首轮 0/0、乙 1/1，重试同为 1/1。丙缺失与丁异常未混为零。允许暂不预测，无自由文本参数。"
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/unknown-end.png",
+          "sha256": "c5a4053a8d507101e20456e590f668e7698da7b18f665e5db977787314d6ec8b"
+        }
+      ],
+      "reason": "L49、61、交给 01B 与工作台均区分 L1、L2 未取得、L3 未执行。轮次、键与尝试号限定计数，丙早读 0/0 与终态未记录并列，时间单位按快照显示，未把模型当实测。"
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        }
+      ],
+      "reason": "L93–110 对照 normal、before、after、conflict、recover，单移等待点区分提交，冲突 409、编号不变、恢复新键与清理均是后续计划。只验设计和推演，未跑 L3。"
+    },
+    {
+      "checkId": "T10",
+      "status": "fail",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout.png",
+          "sha256": "7c95ff5132381ccf5738daff1e7c6c58ff127ac2675bf518f18bb95278a9fc94"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout-repeat.png",
+          "sha256": "5a5a956c9877bccde479870b8fcde4bf5bd5bb1a2c79f85cf2b37da66b2985ea"
+        }
+      ],
+      "reason": "L143–174 独读从三处确认到等待点、最终查询，能解释确认丢失、原键重试与投影边界。展开不改实验。首次快捷入口正常，同 hash 再次激活丢 summary 焦点，见 F03。"
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/answer.png",
+          "sha256": "5d86fae723e2c8eba02d8e779427de809986b2d473e1a585c98abddf25169866"
+        }
+      ],
+      "reason": "L111–142 默认隐藏答案，三题可独立作答。第二次回滚不撤销原单，缓存未命中应按原键核主库。K01 复习卡选择复制成功，理解与实机分列。"
+    },
+    {
+      "checkId": "T12",
+      "status": "fail",
+      "command": "MBI_SCREENSHOT_DIR=\"$TASK/evidence/smoke\" node scripts/smoke-markdown.mjs \"$TASK/page/preview.html\"，执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例，在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/browser.json",
+          "sha256": "a01edfa74a309392dcd86c834ed425c8e9a564995c692bdebfe93413ea5fde76"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/smoke.log",
+          "sha256": "b7e4d92fcb613e7ff0d04429665e0a55fe11d61de498a0ac9ee1703b186d1ec7"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        }
+      ],
+      "reason": "单文件 UTF-8，离线资源、无 JS、工作台和减少动效通过。功能回归另见 F01–03，不能放行。仅核本次预览，旧课及正式入口保护由交付流程另验。"
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        }
+      ],
+      "reason": "A 课交付双时间线和首轮预测。仅凭 504 判断失败会被乙反驳，第一条实证是同键首次 attempt_end.result 及相邻阶段，再核独立主库读。讲义、答案与回放一致。"
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/identity.json",
+          "sha256": "02c27c5c551465655400128ccdc24dfcd662742c080a707ddfbc1d38042006b5"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/top-1440.png",
+          "sha256": "ec932e2f75a174cf613bb3a7bf9bd127c38a9ae61e9496bcff4b99e0040f8289"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        }
+      ],
+      "reason": "packet.target 为 preview，单文件页首 01A 预览（未发布），H1 与元数据一致。只验隔离副本，没有正式入口操作。正式索引及基线保护归 S8。"
+    },
+    {
+      "checkId": "D03",
+      "status": "fail",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何，执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/work-1200-900.png",
+          "sha256": "539f16085dc802d3825ea67383e9498aa113a6a259805c12f1f124e33a92eeb3"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-1.png",
+          "sha256": "2d298b493c39420bfc665b92097b9be2a8086b091ff6465c1cf89ad00a022bc4"
+        }
+      ],
+      "reason": "20 组视窗初态、切换、工作台中心误差最大 0，桌面最小间隙 40。LDS 轻顶栏 65，短视窗回流。宽图局部滚动未成立，F01。"
+    },
+    {
+      "checkId": "D04",
+      "status": "fail",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/source.png",
+          "sha256": "c027e776ac76fa492b845ea77dc920d4370f0b60b1b80c30ed7e8ce5bfe02005"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/source-reload.png",
+          "sha256": "595ecf5c7fcd8ef3c4649c80a08c6f5ecf0bfbe1bd11d12cb935c8056887d969"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout-repeat.png",
+          "sha256": "5a5a956c9877bccde479870b8fcde4bf5bd5bb1a2c79f85cf2b37da66b2985ea"
+        }
+      ],
+      "reason": "八项目录逐一定位，子节映射正确，Esc 和断点收起焦点返回。普通片段历史正常，紧凑目录回到此前卷动到页首的位置。F02、F03 出现不可见或丢失焦点。"
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "command": "执行 node \"$E/replay.cjs\"、node \"$E/paused.cjs\"，逐个与 replay.json 核对",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/paused.json",
+          "sha256": "89dbc2edfb37d10bfbc819a77410b8008965a1ff4d4fabde4feb48fdc6b77d82"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/reduce.png",
+          "sha256": "30166042d7c2ed54b61a05ab0b1088941edfa3ec300e82556a74ae8bb1e2283c"
+        }
+      ],
+      "reason": "唯一操作区在画布前，五场景 24 步同步，切换与复位后等待超过 800 ms 未串步。CDP 真切页 hidden=true 后暂停，返回 1.2 秒仍为 0。减少动效保留步进。无导入及独立模式按钮。"
+    },
+    {
+      "checkId": "D07",
+      "status": "fail",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout.png",
+          "sha256": "7c95ff5132381ccf5738daff1e7c6c58ff127ac2675bf518f18bb95278a9fc94"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout-repeat.png",
+          "sha256": "5a5a956c9877bccde479870b8fcde4bf5bd5bb1a2c79f85cf2b37da66b2985ea"
+        }
+      ],
+      "reason": "六个原生折叠初始关闭，空格打开 Enter 关闭，重开均保留预测和步次。页首重复讲义入口丢失焦点，F03。"
+    },
+    {
+      "checkId": "D08",
+      "status": "fail",
+      "command": "执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/text-200.png",
+          "sha256": "51c3106cc6bed9031aa773d6d53492555fbe8b7ba7dac4237a546b8ead9950e8"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-figure-1.png",
+          "sha256": "58ece32ed3d064bfd76140cacc4769bf59ecf0d59e1bf1a41d55b0c92818a8c7"
+        }
+      ],
+      "reason": "抽测普通文本与底色对比至少 5.04，链接下划线，焦点 2px。正文 32px 时页面仍宽 320。两图缩字及焦点问题影响阅读，F01–03。未作实体读屏认证。"
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "command": "node \"$E/fidelity.cjs\" 和 MBI_SCREENSHOT_DIR=\"$TASK/evidence/smoke\" node scripts/smoke-markdown.mjs \"$TASK/page/preview.html\"",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/browser.json",
+          "sha256": "a01edfa74a309392dcd86c834ed425c8e9a564995c692bdebfe93413ea5fde76"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/paused.json",
+          "sha256": "89dbc2edfb37d10bfbc819a77410b8008965a1ff4d4fabde4feb48fdc6b77d82"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/smoke.log",
+          "sha256": "b7e4d92fcb613e7ff0d04429665e0a55fe11d61de498a0ac9ee1703b186d1ec7"
+        }
+      ],
+      "reason": "断网打开同一 file，HTML 与内嵌 SVG 以外无加载请求，控制台、运行异常为空。来源索引下载摘要一致，禁 JS 仍可阅读。"
+    },
+    {
+      "checkId": "D10",
+      "status": "fail",
+      "command": "逐段复读 input/content/01A/content.md、成品 main 和独立讲义，按 compare.py 与 fidelity.cjs 核对 DOM、来源及绑定",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/compare.json",
+          "sha256": "723dcb6f628c95314fd5577b2521ad425a732af97404fabe8fa567481c5e2400"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        }
+      ],
+      "reason": "章节、业务、代码、L1 快照和答案内容不变，T05、T10、T12 的呈现与焦点缺口仍在。"
+    },
+    {
+      "checkId": "smoke",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=\"$TASK/evidence/smoke\" node scripts/smoke-markdown.mjs \"$TASK/page/preview.html\"",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/smoke.log",
+          "sha256": "b7e4d92fcb613e7ff0d04429665e0a55fe11d61de498a0ac9ee1703b186d1ec7"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/browser.json",
+          "sha256": "a01edfa74a309392dcd86c834ed425c8e9a564995c692bdebfe93413ea5fde76"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/smoke/markdown-zoom-200.png",
+          "sha256": "25d46073e20bac29d43b0cdb2a8907e1e384797d1ac447598748950e3164f52c"
+        }
+      ],
+      "reason": "未加 fixture，实际 Chromium 151.0.7922.34 两段均 PASS，退出码 0，原生缩放 640→320。"
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "command": "node \"$E/fidelity.cjs\"",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/identity.json",
+          "sha256": "02c27c5c551465655400128ccdc24dfcd662742c080a707ddfbc1d38042006b5"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/browser.json",
+          "sha256": "a01edfa74a309392dcd86c834ed425c8e9a564995c692bdebfe93413ea5fde76"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        }
+      ],
+      "reason": "单文件目录，offline 上下文 navigator.onLine 为 false。无外部请求，来源 URL 仅核目标。"
+    },
+    {
+      "checkId": "width-320",
+      "status": "fail",
+      "command": "执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/top-320.png",
+          "sha256": "324a527dc00ded5a4eb6641a7e6584423a8020840c428530b817568d3eecd690"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-1.png",
+          "sha256": "2d298b493c39420bfc665b92097b9be2a8086b091ff6465c1cf89ad00a022bc4"
+        }
+      ],
+      "reason": "320×900 测得页面无横溢，目录默认收起。两张图同时被压至 288px，局部按键不能滚动，F01。"
+    },
+    {
+      "checkId": "width-390",
+      "status": "fail",
+      "command": "执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/top-390.png",
+          "sha256": "6e7d411baa7c719055029bdbbca191d6c299ee659f47da5c3b91b0d848f408ff"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-390-1.png",
+          "sha256": "72cb2e20e919ca58c3440bf4514bc327522736e9cc65c5dc786d76ea6bc55ecd"
+        }
+      ],
+      "reason": "390×900 测得页面无横溢，目录默认收起。两张图同时被压至 358px，局部按键不能滚动，F01。"
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/top-1440.png",
+          "sha256": "ec932e2f75a174cf613bb3a7bf9bd127c38a9ae61e9496bcff4b99e0040f8289"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-1440-1.png",
+          "sha256": "ddc420e088d6f8a6dfb33f0fdda8a7054a4583190f3c149b55a77d5488879351"
+        }
+      ],
+      "reason": "1440×900 目录默认打开，正文居中，宽图 832 像素。1280/1600/1920/2560 均无横溢。"
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/collapsed.png",
+          "sha256": "c64cae2485e1457cef5bea7c0c2012cfc41f6932cce23d68558a45ef7c6ff3c3"
+        }
+      ],
+      "reason": "1200/1199、768/767、481/480/479 以及高 641/640/639 两侧，宽窄默认收展和 640 高度回流均符合 LDS。"
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "fail",
+      "command": "执行 node \"$E/extras.cjs\"、node \"$E/zoom.cjs\"，读图并测方向键位移与 SVG 比例",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/zoom.json",
+          "sha256": "bc7c1d299b2aa65559b0c72c15b7e989842834d21b890722d24226decc149e6d"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-before.png",
+          "sha256": "54c090e5a2867d43a168d4ef038453fecdb2142e6bb5d8e3ace70c7d9ba83785"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-after.png",
+          "sha256": "25d46073e20bac29d43b0cdb2a8907e1e384797d1ac447598748950e3164f52c"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-figure-1.png",
+          "sha256": "58ece32ed3d064bfd76140cacc4769bf59ecf0d59e1bf1a41d55b0c92818a8c7"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-next.png",
+          "sha256": "ff53d0234b423fd1442701d9653cd158d74c901d21446e0a29ffe9a2abc1a59f"
+        }
+      ],
+      "reason": "原生 tabs.setZoom(2)，DPR 1→2，视口 640→320，步进可用，页面无横溢。图随视口缩小，F01。"
+    },
+    {
+      "checkId": "keyboard",
+      "status": "fail",
+      "command": "在本席执行 node \"$E/navigation.cjs\" 和 node \"$E/history.cjs\"，核对按键与目标几何，node \"$E/fidelity.cjs\"",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/navigation.json",
+          "sha256": "17bcc8de83504d3e0f1cf1c2d85a9a1e35c82077801509b721526880887bcf8e"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/keyboard.png",
+          "sha256": "5d86fae723e2c8eba02d8e779427de809986b2d473e1a585c98abddf25169866"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/scroll-1.png",
+          "sha256": "47a7362df16e99780e0093f4eaa508633a28c1a134a2a1c9d1a28fe27fce2d11"
+        }
+      ],
+      "reason": "Tab 至目录、Enter 定位、箭头选甲并预测、步进、暂停复位、开关证据、链接答案。表和三段代码右键位移 40，图位移 0。焦点缺口见 F02、F03。"
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "command": "执行 node \"$E/replay.cjs\"、node \"$E/paused.cjs\"，逐个与 replay.json 核对",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/playback.json",
+          "sha256": "60f18891eec712c653f9f4eb04754fec184c0181dbb48e1194897d997a124608"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/reduce.png",
+          "sha256": "30166042d7c2ed54b61a05ab0b1088941edfa3ec300e82556a74ae8bb1e2283c"
+        }
+      ],
+      "reason": "播放中切换 reduce，1.2 秒后仍为第 0 步，播放禁用并提示，手动下一步可推进至 1。"
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "command": "node \"$E/fidelity.cjs\"",
+      "environment": "本席只读包 01A / Linux / Node 24.22.3 / Playwright Core 1.56.1 / Chromium 151.0.7922.34 完整版 / 断网 file:///workspace/work/runs/mbi-20261214/tasks/functional-8f7540c17034/page/preview.html / LDS 0.1.0",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/fidelity.json",
+          "sha256": "3cd8034b37ce78ceca426c9a228b8a73d4e14de08f13f3ab20601f5c74c78c02"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/nojs-0.png",
+          "sha256": "16b10fe35fd488fc3c91100616fba2015c1cd3882d59decfe15f00083c2acc49"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/nojs-1.png",
+          "sha256": "9c291e273c7d9a7435b20cabc0449ed115886122c009c54dff30feef88879370"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/nojs-2.png",
+          "sha256": "ee12876f2cbf3984c4c8a100b63c1a07c2db44c92e39c3125625dc9ece586959"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/nojs-3.png",
+          "sha256": "1ce3bfe2585f49dfa77ff7c6eeead428e21aab328e9a41e70c2920470f324c44"
+        }
+      ],
+      "reason": "320×900 禁 JS 重开，正文及静态提示可读，交互按钮 0。Enter 打开六个折叠，24 步解释、诊断、单位逐一相同。"
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "F01",
+      "severity": "P1",
+      "location": "page:preview.html L564、584 两个 .lds-figure-scroll > img",
+      "problem": "320 与 390 下两个仅有 viewBox 的 SVG 被压到 288 与 358 px。时间线最小字折合 4.8 与 5.97 CSS px，订单图为 6.12 与 7.61 px。具名区域可聚焦，但 scrollWidth 等于 clientWidth，按右方向键位移 0，无法读清箭头与标签。",
+      "recommendation": "在宽图渲染时为只有 viewBox 的 SVG 设置可读内在宽度，如按本例 800、960 输出 img 宽，保留等比高度和局部 overflow。320、390 和原生 200% 分别对两图断言区域有溢出、按右键 scrollLeft 增长、图字可读且页面不溢出。",
+      "reason": "两图均为理解主线所需，design §4.2、§6、D03、D08 要求保留可读字号或重排。现有 smoke 仅在已溢出时测试滚动，不能覆盖此失效。源码与内嵌图摘要相同，修复可限于生成层。",
+      "disposition": "open",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/extras.json",
+          "sha256": "c85c4856c289357a505838a8f3e72af9094780e4c037f095521019df56e4a5b4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-0.png",
+          "sha256": "34bc0e3b1402dde40a52106a4dee0a69c5db519a08ef772cd13a5bb204190dae"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-320-1.png",
+          "sha256": "2d298b493c39420bfc665b92097b9be2a8086b091ff6465c1cf89ad00a022bc4"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/figure-390-1.png",
+          "sha256": "72cb2e20e919ca58c3440bf4514bc327522736e9cc65c5dc786d76ea6bc55ecd"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/zoom.json",
+          "sha256": "bc7c1d299b2aa65559b0c72c15b7e989842834d21b890722d24226decc149e6d"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/z-figure-1.png",
+          "sha256": "58ece32ed3d064bfd76140cacc4769bf59ecf0d59e1bf1a41d55b0c92818a8c7"
+        }
+      ]
+    },
+    {
+      "findingId": "F02",
+      "severity": "P2",
+      "location": "page:preview.html L1088–1112、1259–1268 #源码与证据 刷新",
+      "problem": "320×900 依次导航到 #参考答案 和 #源码与证据，保留答案展开后刷新。答案默认关闭使布局变化，焦点仍在源码 H2，顶边由 81.45 变为 −482.33 px，首段与入口跳出视口。",
+      "recommendation": "当刷新恢复的焦点就是目标且布局变化使其离屏时，按标题偏移恢复到可见位置。复验同序列，确认焦点在顶栏下，另核读者主动滚离后的历史恢复不被强制重置。",
+      "reason": "直接刷新普通章节正常。该顺序下浏览器保留旧滚动量而折叠已收起，影响键盘定位，尚可反向滚动找回。",
+      "disposition": "open",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/source.png",
+          "sha256": "c027e776ac76fa492b845ea77dc920d4370f0b60b1b80c30ed7e8ce5bfe02005"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/source-reload.png",
+          "sha256": "595ecf5c7fcd8ef3c4649c80a08c6f5ecf0bfbe1bd11d12cb935c8056887d969"
+        }
+      ]
+    },
+    {
+      "findingId": "F03",
+      "severity": "P2",
+      "location": "page:preview.html L540、561、1088–1112 #本课讲义",
+      "problem": "页首 Enter 打开讲义，关闭 summary 后在同一 hash 再次通过页首 Enter 打开。原生折叠展开，焦点丢到 BODY，summary 在视口上方，无法直接按空格关闭。",
+      "recommendation": "同片段重复激活也应执行展开及 summary 聚焦和可见定位，不新增多余历史。320、1440 以页首与正文入口各开关两次，复验每次焦点可见且 空格 可立即收起。",
+      "reason": "首次有 hashchange 时正常，重复激活未触发该处理器。D04、D07 和 design §4.3 要求快捷入口聚焦 summary。",
+      "disposition": "open",
+      "evidence": [
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/history.json",
+          "sha256": "419fef808ef7509fd03e4c3ce4cb41a775c21010da14e287b9df5bf674e01b39"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout.png",
+          "sha256": "7c95ff5132381ccf5738daff1e7c6c58ff127ac2675bf518f18bb95278a9fc94"
+        },
+        {
+          "path": "tasks/functional-8f7540c17034/evidence/handout-repeat.png",
+          "sha256": "5a5a956c9877bccde479870b8fcde4bf5bd5bb1a2c79f85cf2b37da66b2985ea"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "agentId": "/root/mbi_build4",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 3,
+  "runId": "mbi-20261214",
+  "taskId": "build-52e432e54f26",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "/workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute && node /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/actual.cjs && node tests/test_mbi_history.mjs --html /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/artifacts/preview.html",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.cjs",
+          "sha256": "a130a05dfee7d110ede069a9ce7a5db062d9d80fddef3e88ebe77e366a42e6cf"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.log",
+          "sha256": "9db5c90a340cbc2d002a969f84b6308a6e0eb072d67951a023cf9c780ce823d6"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/history.log",
+          "sha256": "aba4a18d14025ed3d06ba84bd7d3638f956eb8ae8e87908be7134688dec973d2"
+        }
+      ],
+      "reason": "page:preview.html 标题及导航应与 Source v1 对齐。实见唯一 H1 匹配，10 个 H2 按声明顺序排列，8 项目录覆盖五类可见职责，13 个页内链接可解析，32 个 ID 唯一。三档宽度键盘、折叠及滚动历史导航 9 项通过。本项命令退出码均为 0。"
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "/workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute && node /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/actual.cjs",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.cjs",
+          "sha256": "a130a05dfee7d110ede069a9ce7a5db062d9d80fddef3e88ebe77e366a42e6cf"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.log",
+          "sha256": "9db5c90a340cbc2d002a969f84b6308a6e0eb072d67951a023cf9c780ce823d6"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html 代码和表格应保留语义与可达性。实际表格有四列列头，具名可聚焦，段落内 117 个代码节点，三处 source 可聚焦。真实文稿无角色围栏，四种代码角色由隔离合成回归覆盖。本项命令退出码均为 0。"
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "/workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute && node /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/actual.cjs",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.cjs",
+          "sha256": "a130a05dfee7d110ede069a9ce7a5db062d9d80fddef3e88ebe77e366a42e6cf"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.log",
+          "sha256": "9db5c90a340cbc2d002a969f84b6308a6e0eb072d67951a023cf9c780ce823d6"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html 讲义、答案应各有一份并默认收起。实见各一处独立折叠，页首讲义入口与答案链接均存在，目录不重复收录。三个源码窗口亦收起。本项命令退出码均为 0。"
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "/workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute && node /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/actual.cjs && python3 -B /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/verify.py",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.cjs",
+          "sha256": "a130a05dfee7d110ede069a9ce7a5db062d9d80fddef3e88ebe77e366a42e6cf"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/actual.log",
+          "sha256": "9db5c90a340cbc2d002a969f84b6308a6e0eb072d67951a023cf9c780ce823d6"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/verify.py",
+          "sha256": "3e550ad88277bce24b289c732d9247b1a285b185d3a33547acfcba18b36c7b97"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/verify.log",
+          "sha256": "387d7e134103aecc5a189a463e76bf2871eb63c0fbe9eed69355f371daa525f2"
+        }
+      ],
+      "reason": "page:preview.html 内嵌附件与源码须匹配原件。两幅 SVG 与 sources.json 字节一致，26 个唯一来源，8 份本地固定原件核验通过，SYS 整文件有差异但 34–62 行相同。18 条外部来源仅核定位格式，未联网。API 27–209、DDL 1–19、RUN 15–181 逐行一致。五组 L1 共 24 步的配置与静态说明、诊断及数值单位相符，丙终态保留缺失，丁保留 1/0 异常。本项命令退出码均为 0。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "/workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute (python3 -B scripts/course_domain.py --regress, npm test in disposable copy)",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/build.json",
+          "sha256": "e2864cabb426541a0a35e61d871e17e87fbd4f718950ba58296b52fa1fb75315"
+        }
+      ],
+      "reason": "page:preview.html 隔离夹具应拒绝错误输入并保全有效预览。实见 C05 共 27 项通过，含绑定歧义、坏摘要、固定源码被改、路径逃逸及保护输出。Markdown 合成测试共 36 项，无失败或跳过。本项命令退出码均为 0。"
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "npm ci && /workspace/work/py/bin/python3 -B scripts/course.py build --root /workspace/work/runs --run mbi-20261214 --controller /root --task build-52e432e54f26 --execute && python3 -B /workspace/work/runs/mbi-20261214/tasks/build-52e432e54f26/evidence/verify.py; git diff --check db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403; git diff --exit-code (protection.log); git status --short --untracked-files=all; python3 -B scripts/test-release-index.py; cmp preview.html repeat.html (artifacts)",
+      "environment": "Linux x86_64, Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1, LDS v0.1.0, Chromium 151.0.7922.34, MBI_BROWSER_EXECUTABLE=/workspace/work/mar-domain/browsers/chromium-1234/chrome-linux64/chrome, MBI_PLAYWRIGHT_MODULE=/workspace/work/pw/node_modules/playwright-core",
+      "evidence": [
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-7.log",
+          "sha256": "45dd3d08c6d69d48a1ad4a5a2c9ef2e20a967b9c709107990205c166aa06dcc1"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/install.log",
+          "sha256": "ca7e91822f64ade08de561590057fca66f3f971b9a6c9770d4b55f1f37e4e096"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-4.log",
+          "sha256": "fe76509b2aece6930739d84bebd3af03673b7a57c2c87fb1109e4cef350dbca0"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-5.log",
+          "sha256": "3ae2de179bc56dd2e0d255fcd26eda4fecfa428b231531960481b63e7a7bb5c0"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-6.log",
+          "sha256": "2e8efeb961bddd4c1aead4e7d9b38c6c8f3eaae707db073cfe6ce3097156b684"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-11.log",
+          "sha256": "cb3b208df5fe7cc3a9560a60510ad947d03c95670b18a5a5cf6bb7f889e7a2da"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/build.json",
+          "sha256": "e2864cabb426541a0a35e61d871e17e87fbd4f718950ba58296b52fa1fb75315"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/verify.log",
+          "sha256": "387d7e134103aecc5a189a463e76bf2871eb63c0fbe9eed69355f371daa525f2"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/verify.py",
+          "sha256": "3e550ad88277bce24b289c732d9247b1a285b185d3a33547acfcba18b36c7b97"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/protection.log",
+          "sha256": "79a921107173ecac2268591e2156fc2cc5ce58b443e8396b5d5c133deae6ed1a"
+        },
+        {
+          "path": "tasks/build-52e432e54f26/evidence/execute.log",
+          "sha256": "eaa914507753e191a46c834c423e6180749c8818388b8fd8f223871b9d9ef900"
+        }
+      ],
+      "reason": "page:preview.html 构建应可重现且保护区无变化。候选 15 项核实，三态只有 status 改动。构建输入 42 项含实读元数据、review.md、模板与锁。LDS SHA256 与锁一致。两次产物逐字节一致，SHA256 3925af2add521feb488b613a601317a4db9f6ffab697203727504609b865ebec。独立静态校验与保护检查通过，基线下保护区无变更或遗留，索引 0/96，归档 234 文件通过校验。本项命令退出码均为 0。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-52e432e54f26/artifacts/preview.html",
+      "sha256": "3925af2add521feb488b613a601317a4db9f6ffab697203727504609b865ebec"
+    },
+    {
+      "path": "tasks/build-52e432e54f26/artifacts/repeat.html",
+      "sha256": "3925af2add521feb488b613a601317a4db9f6ffab697203727504609b865ebec"
+    },
+    {
+      "path": "tasks/build-52e432e54f26/evidence/build.json",
+      "sha256": "e2864cabb426541a0a35e61d871e17e87fbd4f718950ba58296b52fa1fb75315"
+    }
+  ],
+  "summary": "01A S6 第 3 轮预览独立双构建一致，C01–C06 及 320/390/1440px 浏览器历史导航回归通过。L1 为模拟，未取得 L2，未执行 L3。完整 S7 双审另验，未发布。"
+}

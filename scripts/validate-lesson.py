@@ -285,6 +285,17 @@ class Lesson(HTMLParser):
                 raise ValueError('LDS archive SHA-256 mismatch')
             with ZipFile(archive) as zip_file:
                 expected_root = zip_file.read('styles/tokens.css').decode('utf8')
+                styles = ['styles/layout.css', 'styles/controls.css', 'diagrams/figure.css']
+                runtimes = ['runtime/figure.js']
+                if self.workbenches:
+                    styles.append('workbench/workbench.css')
+                    runtimes.extend(['runtime/controls.js', 'workbench/workbench.js'])
+                for name in styles:
+                    self.check(all_css.count(zip_file.read(name).decode('utf8')) == 1,
+                               'Expected one pinned LDS stylesheet: ' + name)
+                for name in runtimes:
+                    self.check(self.scripts.count(zip_file.read(name).decode('utf8')) == 1,
+                               'Expected one pinned LDS runtime: ' + name)
             self.check(all_css.startswith(expected_root), 'CSS must start with pinned LDS tokens')
         else:
             for action in ('prev','next','play','reset','save','clear'):

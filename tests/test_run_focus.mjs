@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Run with --html PATH (a standalone file in its own directory).
 // Optionally set MBI_SCREENSHOT_DIR to save viewport screenshots outside that directory.
+import {loadOffline, verifyOffline} from './offline.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, readdirSync, lstatSync} from 'node:fs';
@@ -97,6 +98,7 @@ async function run(width,javaScriptEnabled,route) {
   const errors = [];
   const page = await browser.newPage({offline:true,javaScriptEnabled,viewport:{width,height}});
   page.setDefaultTimeout(5000);
+  await verifyOffline(page);
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => {
     if (r.url().split('#')[0]!==url) errors.push('Unexpected request '+r.url());
@@ -131,7 +133,7 @@ async function run(width,javaScriptEnabled,route) {
     return state;
   }
   try {
-    await page.goto(url+(direct ? '#'+encodeURIComponent(source) : ''));
+    await loadOffline(page, url+(direct ? '#'+encodeURIComponent(source) : ''));
     const start = await step('load',null,null,false,false);
     check(direct ? start.headingVisible && start.y>0 : start.y===0,'wrong initial position');
     if (!direct) {

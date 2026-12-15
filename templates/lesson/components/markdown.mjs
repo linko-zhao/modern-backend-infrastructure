@@ -138,7 +138,7 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     const label = child.type === 'image' ? plain(child.children || []) : plain(occurrence.parent.children.slice(occurrence.parent.children.indexOf(child) + 1, occurrence.end));
     const kind = occurrence.binding?.kind || (child.type === 'image' ? 'image' : 'attachment');
     try {
-      return renderResource({resource: occurrence.resource, kind, label, title: child.attrGet('title') || undefined, link, index: occurrence.index, inline, adapter: occurrence.binding?.adapter});
+      return renderResource({resource: occurrence.resource, kind, label, title: child.attrGet('title') || undefined, link, index: occurrence.index, inline, alternative: occurrence.alternative, adapter: occurrence.binding?.adapter});
     } catch (error) {
       fail(`${occurrence.resource.href}: ${error.message}`, occurrence.parent);
     }
@@ -204,6 +204,16 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
       const children = tokens[i + 1].children, first = children[0], occurrence = first && occurrences.get(first);
       if (occurrence?.standalone && (occurrence.image || occurrence.binding)) {
         const link = occurrence.image ? '' : renderInline(children.slice(1, occurrence.end));
+        if (occurrence.binding?.kind === 'wide-figure') {
+          // Preserve the author's equivalent paragraph once, initially visible.
+          const description = tokens[i + 4];
+          if (tokens[i + 3]?.type !== 'paragraph_open' || description?.type !== 'inline' ||
+              !plain(description.children).trim() || description.children.some(t => t.type === 'image' || occurrences.get(t)?.binding)) {
+            fail('wide-figure requires an adjacent text alternative', token);
+          }
+          occurrence.alternative = renderInline(description.children);
+          i += 3;
+        }
         const block = resourceHtml(first, occurrence, link);
         if (['wide-figure', 'workbench'].includes(occurrence.binding?.kind)) {
           if (special) fail('wide resources cannot be inside a folded section', token);

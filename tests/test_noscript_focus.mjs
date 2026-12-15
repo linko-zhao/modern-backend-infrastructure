@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Run with --html PATH (a standalone file in its own directory).
 // Optionally set MBI_SCREENSHOT_DIR to save viewport screenshots outside that directory.
+import {loadOffline, verifyOffline} from './offline.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, readdirSync, lstatSync} from 'node:fs';
@@ -87,6 +88,7 @@ async function run(width, route, key) {
   const errors = [];
   const page = await browser.newPage({...options,viewport:{width,height:900}});
   page.setDefaultTimeout(5000);
+  await verifyOffline(page);
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => {
     if (/^https?:/.test(r.url())) errors.push('external request ' + r.url());
@@ -107,7 +109,7 @@ async function run(width, route, key) {
   }
   try {
     const direct = route==='source';
-    await page.goto(url+(direct ? '#'+encodeURIComponent('源码与证据') : ''));
+    await loadOffline(page, url+(direct ? '#'+encodeURIComponent('源码与证据') : ''));
     const start = await step('load');
     check(!start.open,'initially expanded');
     if (direct) {

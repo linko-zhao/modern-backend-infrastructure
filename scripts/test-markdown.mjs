@@ -82,6 +82,13 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
       assert.equal(html.split(`id="${id}"`).length, 2);
     }
   });
+  await t.test('C02: one shared Shell and viewer, explicit wide region with visible equivalent', () => {
+    assert.equal(html.split('function fragmentTarget(hash)').length, 2);
+    assert.equal(html.split('function openViewer(').length, 2);
+    assert(html.indexOf('.lds-icon-button') < html.indexOf('.lds-figure-open'));
+    assert.match(html, /<figure class="lds-figure lds-wide">[\s\S]*?class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="请求流转示意" aria-describedby="[^"]+ (mbi:figure-\d+-text)">[\s\S]*?<details class="lds-figure-alternative" open><summary>图解文字说明<\/summary><p id="\1">图中实线[\s\S]*?<figcaption>请求执行与确认<\/figcaption><\/figure>/);
+    assert.equal(html.split('图中实线').length, 2);
+  });
   await t.test('C02: only wide SVGs without a fixed width derive a minimum from the root viewBox', () => {
     const original = read(svg);
     const scalable = original.replace('width="780" height="90" ', '').replace('0 0 780 90', '-3, 0, 824, 90');
@@ -121,6 +128,19 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
         const value = page.locator(`[id="${await prediction.getAttribute('data-value-output')}"]`);
         assert.equal(await value.textContent(), await prediction.inputValue());
         await press(next);
+        const snapshot = () => page.locator('[data-mbi-workbench]').evaluate(root => ({
+          scenario:root.querySelector('[data-mbi-scenario]').value,
+          prediction:root.querySelector('[data-mbi-prediction]').value,
+          step:root.querySelector('[data-workbench-step]').textContent,
+          focused:document.activeElement === root.querySelector('[data-workbench-next]')
+        }));
+        const advanced = await snapshot();
+        assert(advanced.focused && advanced.prediction);
+        for (const width of [1280, 320]) {
+          await page.setViewportSize({width,height:900});
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          assert.deepEqual(await snapshot(), advanced);
+        }
         await press(next);
         assert(await page.locator(next).isDisabled());
         assert(await page.locator(previous + ':focus').count());
@@ -155,6 +175,8 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     ['unknown fence role', source, text.replace('bash command', 'bash source'), /code fence/],
     ['raw HTML', source, text + '\n<span>不可用</span>\n', /HTML/],
     ['dangerous URI', source, text + '\n[坏链接](javascript:alert%281%29)\n', /unsafe destination/],
+    ['missing wide equivalent', source, text.replace(/图中实线.*?。/, '## 继续'), /wide-figure requires/],
+    ['missing image alt', source, text.replace('请求流转示意', ''), /resource label/],
     ['remote image', source, text + '\n![远程](https://example.com/a.svg)\n', /image must be local/],
     ['missing fragment', source, text + '\n[找不到](#不存在)\n', /unknown fragment/],
     ['invalid heading hierarchy', source, text.replace('### 状态_', '#### 状态_'), /heading hierarchy/],
@@ -206,7 +228,8 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     build();
     const plain = read('previews/fixture.html');
     assert.match(plain, /<h2 id="mbi-content" data-mbi-toc-heading>/);
-    assert.match(plain, /<figure class="lds-figure">/);
+    assert.match(plain, /<section class="lds-reading">[\s\S]*?<figure class="lds-figure"><div class="lds-figure-media"><img [^>]+ alt="请求流转示意"[^>]*><\/div><figcaption>请求执行与确认<\/figcaption><\/figure>/);
+    assert.doesNotMatch(plain, /class="lds-figure-scroll|class="lds-figure lds-wide/);
     assert.match(plain, /download="scenario\.json"/);
     assert.doesNotMatch(plain, /data-mbi-workbench-config/);
     write(source, text);
@@ -232,9 +255,11 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     const nodes = orderTopology.nodes.map(n => `<g id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="52" fill="#eee"/><text x="${n.x+5}" y="${n.y+28}">${n.name}</text></g>`);
     const edges = orderTopology.edges.map(e => `<path id="${e.id}" d="${e.d}" fill="none" stroke="#777"/>`);
     write(`${lesson}/assets/flow.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 292">${edges.join('')}${nodes.join('')}</svg>`);
+    write(`${lesson}/render.json`, bind(x => { x.bindings = x.bindings.filter(b => b.kind !== 'wide-figure'); }));
     const result = course();
     assert.equal(result.status, 0, result.stderr);
     const accepted = read(generated);
+    assert.match(accepted, /<figure class="lds-figure" data-system-map><div class="lds-figure-media"><img /);
     const bad = bind(x => { x.bindings = x.bindings.filter(b => b.kind !== 'answers'); });
     write(`${lesson}/render.json`, bad);
     assert.match(course().stderr, /independent handout and hidden answers/);

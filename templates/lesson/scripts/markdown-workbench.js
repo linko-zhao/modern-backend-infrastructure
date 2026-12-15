@@ -8,19 +8,6 @@
     const status = root.querySelector('[data-workbench-status]');
     const feedback = root.querySelector('[data-workbench-feedback]');
     const next = root.querySelector('[data-workbench-next]');
-    const previous = root.querySelector('[data-workbench-previous]');
-    const play = root.querySelector('[data-workbench-play]');
-
-    // LDS uses native disabled buttons. Wait until all controls have been
-    // updated before moving focus, and never reclaim it after a user Tab.
-    root.addEventListener('focusout', ({target}) => {
-      if (!target.matches('button:disabled')) return;
-      queueMicrotask(() => {
-        if (document.activeElement !== document.body) return;
-        const destination = [previous, next, play].find(button => !button.disabled);
-        destination?.focus();
-      });
-    });
 
     let final;
     const showPrediction = () => {

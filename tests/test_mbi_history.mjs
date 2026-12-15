@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import {loadOffline, verifyOffline} from './offline.mjs';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 
@@ -142,7 +143,7 @@ async function scrolledHistory(page) {
     `Back should preserve manual scroll at y=${saved.y}, got ${restored.y}`);
 }
 
-const localFigure = 'main figure:not([data-system-map]) .lds-figure-scroll';
+const localFigure = 'main figure:not([data-system-map])';
 
 // Check real keyboard focus, including its outline and any sticky header.
 // No locator.focus/scroll calls: the page and browser own navigation here.
@@ -161,8 +162,8 @@ async function activeFocus(page) {
       tag:el.tagName, id:el.id, top, bottom, header, ring, visible,
       handout:el.matches('[data-handout] > summary'),
       download:el.matches('main a[download]') ? el.download : null,
-      // A large figure may extend beyond the viewport after Tab.
-      figure:el === document.querySelector(selector) && top < innerHeight && bottom > header
+      // Reading images stay in flow. Tab should reach the shared viewer trigger.
+      figure:visible && el === document.querySelector(selector + ' > .lds-figure-open')
     };
   }, localFigure);
 }
@@ -237,8 +238,9 @@ async function unanchoredBackEnter(page) {
   await page.mouse.move(width / 2, height / 2);
   await page.mouse.wheel(0, distance);
   await page.waitForFunction(selector => {
-    const {top, bottom} = document.querySelector(selector).getBoundingClientRect();
-    return top < 0 && bottom > innerHeight / 2;
+    const {top, bottom, height} = document.querySelector(selector).getBoundingClientRect();
+    // Keep at least half the image or half a viewport in view, whichever is smaller.
+    return top < 0 && bottom > Math.min(height, innerHeight) / 2;
   }, localFigure);
   const readingY = async () => {
     await page.waitForFunction(() => {
@@ -329,7 +331,8 @@ try {
       const page = await browser.newPage({offline:true, viewport:{width, height:900}});
       page.setDefaultTimeout(5000);
       try {
-        await page.goto(url);
+        await verifyOffline(page);
+        await loadOffline(page, url);
         await test(page);
         console.log(`PASS ${width}px ${test.name}`);
       } catch (error) {

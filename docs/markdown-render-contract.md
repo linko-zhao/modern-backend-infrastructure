@@ -22,7 +22,7 @@
 | --- | --- |
 | 表格 | LDS Table，语义列标题，键盘可达的局部滚动区 |
 | 围栏 `语言 角色` | 保留代码字符、空白和语言类，具名局部滚动。`command`/`signature`/`run-data` 可见，`pseudocode` 默认收起；只有角色时语言为 `text`。未指定或未知角色、无角色的缩进代码阻断 |
-| 独立图片 | Figure，alt 说明内容，可用 Markdown 图片 title 作为图注；把图例、依据及可读替代写在正文 |
+| 独立图片 | Reading 内的 Figure，图片直接置于 `.lds-figure-media`，保持固有比例并居中缩小。alt 必填，图末图注取 Markdown 图片 title，省略时取 alt。图例、依据及文字替代写在正文 |
 | 链接 | 本页锚点、本地附件内嵌下载，或由读者主动打开的 HTTP(S) 查证链接 |
 
 ## 五种绑定
@@ -34,10 +34,18 @@
 | `handout` | H2 | 至下一个 H2 的连续独立讲义，默认关闭，不入目录，独立页首链接 |
 | `answers` | H2 | 默认关闭，不入目录，保留题面链接与原深链，答案只渲染一次 |
 | `source` | 独立本地文件或固定来源链接 | 保留查证链接，默认关闭的源码及精确行号。把解释写在附近的可见正文 |
-| `wide-figure` | 独立本地图片 | 居中宽幅 Figure，具名局部滚动；在正文保留文字等价路径 |
+| `wide-figure` | 独立本地图片 | 仅限必须按原尺寸阅读的例外。显式 Wide、具名局部滚动、键盘提示及完整文字说明 |
 | `workbench` | 独立本地数据链接 | 已登记领域 Adapter 和 LDS 控件；正文仍说明静态输入、预测、结果与证据边界 |
 
 使用真实 `details/summary`。启用 JS 时深链打开目标祖先的折叠；无 JS 仍可手动展开。不要折叠主教学机制。宽幅图和工作台置于可见正文，不放入绑定的讲义或答案。
+
+### 插图与放大
+
+普通图无需 `render.json` 绑定。统一订单图靠资源 ID 识别，保留 `data-system-map`、图内节点和路径。以单文件中实际显示尺寸检查文字和箭头，在 640px 正文及 390、320px 视口用「原字号 × 显示宽度 ÷ viewBox 宽度」估算标签字号，目标至少 14 CSS px。过密时分段重排、换行或移出图例。放大用于看细节，默认视图仍须可读。
+
+`wide-figure` 后必须紧跟一个完整说明各分支的文字段落，可用 Markdown 换行和强调。Builder 将这段原文保留一次，放在图后、图注前的原生 `details` 中，默认展开，通过 `aria-describedby` 与滚动区关联。缺少说明、仅有图片或紧接另一绑定时阻断。文字是否等价须逐图复核。显式宽幅 SVG 提供固有宽度，只有 viewBox 时取其宽度。Tab 聚焦后以左右方向键验证滚动。
+
+页面依次内嵌共享 `styles/controls.css` 和 `diagrams/figure.css`，正文后只加载一次 `runtime/figure.js`。共享对话框提供适屏、原始尺寸、关闭和焦点返回。禁脚本时保留原图、图注及文字路径。场景和预测沿用同一组控件，工作台随容器换行，不因尺寸改变重建场景或清空预测，按钮禁用时由共享工作台接管焦点。
 
 ## MBI 领域适配与附件
 
@@ -56,7 +64,7 @@ node scripts/build-lesson.mjs --source samples/markdown-contract/content.md --ou
 python3 scripts/validate-lesson.py previews/markdown-contract.html
 ```
 
-[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定，依照[该版本 LDS 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.1.0/docs/integration.md)先校验，再解压到每次构建专用目录。运行时不读相邻文件，不走 CDN。Unicode 目录片段在固定 Shell 接入处解码；项目脚本只揭示折叠和呈现订单诊断，不运行旧目录或旧工作台控制器。更新／回滚同时切换锁和 ZIP，再跑转换、视觉和模型回归；已生成的历史 HTML 不重建。
+[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定，依照[该版本 LDS 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.2.0/docs/integration.md)先校验，再解压到每次构建专用目录。运行时不读相邻文件，不走 CDN。LDS 0.2.0 的圆角目录和 Unicode 片段解析由唯一的共享 Shell 处理，构建时只适配 H3/H4 深链到所属 H2 的高亮。项目脚本保留折叠、历史焦点恢复和领域诊断。更新／回滚同时切换锁、ZIP、生产输入清单、模板、脚本引用及校验器，回退至 0.1.0 时同步移除放大入口并恢复旧版片段适配，再跑转换、视觉和模型回归；已生成的历史 HTML 不重建。
 
 Markdown 入口只允许预览：输出到本仓 `previews/` 或授权的隔离目录，不接受 `--formal` / `--replace`，不覆盖非本入口生成的现有文件。输入错误、绑定失败、坏摘要或静态检查失败非零退出且不替换上次有效预览。构建不联网；相同输入、固定依赖与资产重复生成字节一致的 UTF-8 HTML，不注入构建时间或绝对路径。
 

@@ -21,30 +21,22 @@ function withVendor(root, render) {
   execFileSync(process.execPath, [path.join(root, 'scripts/vendor/verify-vendor.mjs'), lock, archive]);
   const directory = fs.mkdtempSync(path.join(tmpdir(), 'mbi-lds-'));
   try {
-    execFileSync('unzip', ['-q', archive, ...CSS, 'runtime/page-shell.js', ...WORKBENCH, '-d', directory]);
+    execFileSync('unzip', ['-q', archive, ...CSS, 'runtime/page-shell.js', 'runtime/figure.js', ...WORKBENCH, '-d', directory]);
     return render(file => fs.readFileSync(path.join(directory, file), 'utf8'));
   } finally {
     fs.rmSync(directory, {recursive:true, force:true});
   }
 }
 
-function unicodeShell(runtime) {
-  // The pinned Shell compares browser-encoded fragments against decoded DOM IDs.
-  for (const hash of ['link.hash', 'location.hash']) {
-    const needle = `${hash}.slice(1)`;
-    assert(runtime.includes(needle), 'Review the fragment adapter for this LDS upgrade');
-    runtime = runtime.replace(needle, `mbiFragment(${hash})`);
-  }
-  const entry = 'entries.find(({ target }) => target.id === mbiFragment(location.hash))?.target';
+// Keep the shared Shell's fragment parser and scroll tracking. Only H2s have
+// TOC entries, so a deep link to H3/H4 highlights its owning H2.
+function sectionShell(runtime) {
+  const entry = 'entries.find(({ target }) => target === element)?.target';
   const current = 'setCurrent(current.id)';
   assert(runtime.includes(entry) && runtime.includes(current), 'Review the child heading adapter for this LDS upgrade');
-  runtime = runtime
-    .replace(entry, `${entry} || document.getElementById(mbiFragment(location.hash))?.closest('[data-mbi-toc-parent]')`)
+  return runtime
+    .replace(entry, `${entry} || element?.closest('[data-mbi-toc-parent]')`)
     .replace(current, 'setCurrent(current.dataset.mbiTocParent || current.id)');
-  return runtime.replace('(() => {', `(() => {
-  function mbiFragment(hash) {
-    try { return decodeURIComponent(hash.slice(1)); } catch { return ''; }
-  }`);
 }
 
 export function buildMarkdown(root, source) {
@@ -57,7 +49,7 @@ export function buildMarkdown(root, source) {
     const template = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
     const workbench = html.includes(' data-mbi-workbench');
     const css = [...CSS, ...(workbench ? ['workbench/workbench.css'] : [])].map(asset).join('\n');
-    const scripts = [template('../scripts/markdown-fragments.js'), unicodeShell(asset('runtime/page-shell.js'))];
+    const scripts = [template('../scripts/markdown-fragments.js'), sectionShell(asset('runtime/page-shell.js')), asset('runtime/figure.js')];
     if (workbench) scripts.push(asset('runtime/controls.js'), asset('workbench/workbench.js'), template('../scripts/markdown-workbench.js'));
     const anchor = ({id, title:label}) => `<a href="#${esc(id)}">${esc(label)}</a>`;
     return `<!doctype html>
@@ -69,10 +61,6 @@ export function buildMarkdown(root, source) {
 <meta name="generator" content="mbi-markdown-lds-v1">
 <title>${esc(title)} · Modern Backend Infrastructure Engineering</title>
 <style>${css}
-/* Keep outlines inside the sticky TOC scrollport and below the page header. */
-.lds-toc :is(summary, a) { scroll-margin-block-start: var(--lds-header-height); }
-.lds-toc summary { padding-inline: var(--space-2); }
-.lds-toc :is(summary, a):focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
 @media (scripting: enabled) {
   /* Allow for the last focus ring and scroll rounding within the TOC's end threshold. */
   .lds-page-content { padding-block-end: calc(var(--focus-offset) + var(--focus-width) + var(--border-width)); }
@@ -88,7 +76,6 @@ export function buildMarkdown(root, source) {
     scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4) + var(--control-min) + var(--space-12));
   }
 }
-.lds-figure-scroll > img { margin-inline: auto; }
 .lds-scroll-cue { margin-block-end: var(--space-2); }
 .lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }
 </style>

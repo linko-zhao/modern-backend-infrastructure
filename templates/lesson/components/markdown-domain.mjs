@@ -143,10 +143,10 @@ export function readLesson(root, source) {
     if (!resources.has(file)) throw Error(`${destination}: resource must be declared`);
     return {key:JSON.stringify([file, fragment]),kind:'local',href:destination,path:file,fragment};
   }
-  function renderResource({resource, kind, label, title, link, index, adapter, inline}) {
+  function renderResource({resource, kind, label, title, link, index, adapter, inline, alternative}) {
     const attrTitle = title ? ` title="${esc(title)}"` : '';
     const item = resource.kind === 'local' ? resources.get(resource.path) : null;
-    if (!label.trim() && kind !== 'image') throw Error(`${resource.href}: a visible resource label is required`);
+    if (!label.trim()) throw Error(`${resource.href}: a visible resource label is required`);
     if (kind === 'source') {
       let entry, file;
       if (item) {
@@ -267,8 +267,13 @@ ${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).jo
         : wide && svgWidth ? ` style="min-inline-size:${svgWidth / 16}rem"` : '';
       const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}${sizing}>`;
       if (inline) return img;
-      const cue = `mbi:figure-${index}-scroll`;
-      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''}>${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
+      const key = `mbi:figure-${index}`;
+      const media = wide
+        ? `<p id="${key}-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动或聚焦后按左右方向键查看。</p>
+<div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${key}-scroll ${key}-text">${img}</div>
+<details class="lds-figure-alternative" open><summary>图解文字说明</summary><p id="${key}-text">${alternative}</p></details>`
+        : `<div class="lds-figure-media">${img}</div>`;
+      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''}>${media}<figcaption>${esc(title || label)}</figcaption></figure>`;
     }
     if (kind !== 'attachment') throw Error(`${resource.href}: unsupported binding ${kind}`);
     return `<a href="${data}" download="${esc(path.basename(resource.path))}"${attrTitle}>${link}</a>`;

@@ -1,57 +1,27 @@
-# I15、I16 独立工程审查
+# 01A I17 独立工程复核
 
-2026-12-15 UTC，审查范围为 Markdown 片段导航及补充回归。**本轮工程审查通过。** 对以下确切字节未发现仍能复现的 I15、I16 或原门禁削弱。结论只覆盖所列版本与路径，正式构建及两席 S7 全量验收另行执行。
+**结论为通过本次禁用脚本的修复。** I17 原问题会导致盲操作，按 P1 对待，建议以最终版本关闭。另有启用脚本时的页尾轮廓裁切 V01，判 P2，保留待修。以下结论仅用于工程复核，未代签 S6、S7 或交付。
 
-## 对象与依据
+## 对象与边界
 
-仓库基线 3ef2c3f074bde6beaa1ab1cbba3af8bc84d5b818c9a68c58c91a17127feddb0c。查阅 AGENT.md、design.md 的 §8.2、D04、D08、生产契约与 docs/acceptance/01A/audit/mbi-focus-adjudication.md。未修改仓库、开发副本或既有报告。下列文件相对 /workspace/work/plus/code-review，原始记录和截图可用 sha256sum -c checksums.txt 核实。
+- 基线 `7ca68cd125992300cc5c309f8ec25fc90acd0683c73af0392000901be3344daf` 至 `57d12da987b74abea461d63329406f0920396336e8d0ec1f9d4530f39302ecfe` 只变更 `templates/lesson/components/build-markdown.mjs`。最终审查的工作树差异与该提交差异逐字节相同，`git diff --check` 退出 0。见 code-review 下 `identity.log`、`final.diff`。构建组件 SHA-256 为 `4419942e7cdd7148a3730ee13f8ea716625bf468444bcbaf92488ca20b29c6b1`。
+- 旧页取 build-cb309902e59c，SHA-256 为 `6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf`。独立重建的中间页为 `d662c1fa6904c0c4487694a6236c1a881558f713185694ed90ef96d03ae00e58`，最终页为 `b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2`。对应单文件副本依次为 `baseline/preview.html`、`after/preview.html`、`final/preview.html`。中间页用于证明单靠 scroll-margin 不能预留页尾空间。
+- 单独审查仓外原件 `/workspace/work/plus/static-check/test_noscript_focus.mjs`，SHA-256 为 `2d00a8fb827181a06857c1b23170469a0e2758fd90c78dcf49f26af286d15e9d`。此测试不在上述两个提交的差异内。未改仓库、调用生产控制器、读作者报告、提交或推送。
 
-| 对象 | SHA-256 |
-|---|---|
-| 基线 templates/lesson/scripts/markdown-fragments.js | 58992155072f60cd9581d2bf65bf1ca93bfcd43f26ebc9cc0cc082caf864226e |
-| 基线 tests/test_mbi_history.mjs | 7aa06dd4bc660f6f6459307d66d30bce459b2ba5a52966588f4889b4e14cc521 |
-| 原页 base/page/preview.html | 3925af2add521feb488b613a601317a4db9f6ffab697203727504609b865ebec |
-| v5/markdown-fragments.js | 9f250f02a409bf229d5e92b5ad7b4aec3861d93e29bdc192f3b421bb2fde9fe7 |
-| v5/test_mbi_history.mjs | a52f3358c7db6ebb482f9662f6dedfa543198b205b9ce2173aed4a22356ca9b0 |
-| v5/page/preview.html | 6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf |
+## 核验与证据
 
-最终独立执行时重取 fix-dev/repo 的源码、fix-dev/v5/page 单文件与 plain-test 的脚本，确认源码文本逐字嵌入该页面，测后复算以上三份摘要相同。开发中另发现 v1 的部分轮廓遮挡和 v2/v3 的三级标题返回误下载，已及时告知主控及开发并对上述最终字节复验。
+从仓根加载 `/workspace/work/staticplus/env.sh`，EV 为 `/workspace/work/staticplus/code-review`。Linux x86_64，Node v24.22.3，Python 3.12.14，Playwright 1.56.1，完整 Chrome for Testing 151.0.7922.34，默认缩放，浏览器上下文 offline，file://。先对旧页运行独立探针，再审查修改与专项测试。所有操作由浏览器键盘事件触发，探针只读，未以编程聚焦或滚动代替键盘。
 
-## 实现核查
+1. `TMPDIR="$EV" node scripts/build-lesson.mjs --source content/01A/content.md --output "$EV/final/preview.html"` 退出 0，含静态校验。中间页同命令输出到 `$EV/candidate.html`。见 `final-build.log`、`build.log`。另执行 `node scripts/verify-design-tokens.cjs` 退出 0，见 `tokens.log`。逐字节剔除新增 565 字节 CSS 后最终页等于旧页，未变更正文、脚本、DOM、LDS 锁和资源。
+2. 在 EV 执行 `node probe.cjs "$HTML" "$LABEL"`，标签 old、candidate、final 对应原旧页、中间页、最终页，退出均为 0。见各标签的 .log、.json 及同名前缀截图。依次验证 Tab 两次 → Enter → Shift+Tab → Space → Enter，然后同页切换源码与验收片段，逐项展开、向前访问、倒退返回、恢复。11 组 CSS 像素视口为 320×640、390×844、1440×900、320×260、640×320、1440×280、390×667、320×568、768×480、1199×560、1200×560。每组启用及禁用脚本各一次，偏好减少动效，未观察到非文件请求、脚本异常或页面横向溢出。最终页禁用脚本共 275 次 summary 观测，含答案、讲义和 API、DDL、RUN 三项源码，实线 2px、偏移 3px、四边在可见范围、中心命中。启用脚本时逐步记录去除截图路径后与旧页相同。探针退出 0 代表运行完成，判据结果另见 `python3 -B verify.py` 与 `verify.log`，退出 0。
+3. `node fragments.cjs` 每次新开页，避免沿用讲义展开状态。旧、终两版各以 #本课讲义、#参考答案 和 #源码与证据 进入，前两条 Shift+Tab，第三条先 Tab 至来源索引再 Shift+Tab，随后 Space、Enter。320/390/1440×900 及 320×260、390×640、390×641 共 36 例，见 `fragments.log`，退出 0。最终版均可见并可往返切换。320×260 的讲义和答案标题纵坐标 171.66–205.25，顶栏已转静态，标题未被挤出可见区。640/641 两侧均能看到焦点。
+4. `node /workspace/work/plus/static-check/test_noscript_focus.mjs --html "$EV/$DIR/preview.html"` 在 baseline、after、final 下依次运行。见 `baseline-test.log`、`after-test.log`、`final-test.log`。旧页 8/8 失败、退出 1，其余均 8/8 通过、退出 0，输入摘要不变。320×900 旧页倒退后讲义 summary 顶部 −0.34，中心命中顶栏 SPAN，按键仍能改变开合。终版顶部 79.66，外框上边 74.66，高于顶栏底部坐标 65 约 9.66px，中心命中 SUMMARY。另目视对照 `old-390x844_off-handout.png` 与 `final-390x844_off-handout.png`、`final-320x260_off-answer.png`。
+5. `node bottom.cjs` 在旧页与中间页发现页尾裁切，见 `bottom.log`。最终以 `node last.cjs` 复验旧、终两版，320×900、390×844、1440×900、320×260、390×640、390×641，启用与禁用脚本共 24 例。均退出 0。见 `last.log`、`final-last-390x844-false-4.png`、`final-last-390x844-true-4.png` 与同组 6 号截图。在 #源码与证据 后 Tab 四次到 RUN，Enter 展开，Tab 落在来源链接，Shift+Tab 回到 RUN，Space 收起。390×844 禁用脚本时页尾净余量由 −4.36 变为 +3.64px。三条外边及底边均可见。
 
-- L37–63 按实际顶栏底边、轮廓宽度和偏移计算。正文普通键盘焦点通过 focusin 校正，保留原生 Tab、Shift+Tab、Space 和 Enter，排除 tabindex 为负的恢复目标。没有新增全局按键拦截、主动点击、外部依赖或网络访问。
-- L65–90 在下一帧只处理仍未更换、已不可完整看见的旧焦点。优先选择当前可见标题，再选择当前可见的阅读块，排除隐藏折叠内容，讲义选择容器，图可从中段继续。preventScroll 及负 tabindex 不新增普通 Tab 停靠点。无可用落点时清除旧焦点。
-- L94–123 将原有折叠高度变化校准和续读焦点分开。手动位置偏离、没有片段或非目录深链均能清理旧章节的屏外控件。未按题目、中文标题、具体像素滚动量或文件名编写修复。
-- 脚本与基线差异仅抽取原折叠定位逻辑、对 900 高视口将鼠标 y=450 等价写成高度一半、增加场景及注册。原来的检查、离线新页面、超时、失败退出逻辑均保留。原三档各三项共 9 项，加 1440 宽 4 项及 320/390 宽各 2 项，实跑 17 项全过。新增用例区分 Tab、Space、Enter，核对阅读位置、目录、激活状态及浏览器下载事件，含无锚点首记录。普通反向 Tab 同时检查可见讲义能开关、可见来源链接能下载。图定位断言允许大型图只露一部分，另有独立 H3 路径检查图的轮廓及中心命中。
+## 工程判断与遗留
 
-## 离线实测与复跑
+- 新样式只在 `@media (scripting: none)` 生效。正文键盘目标增加块方向滚动边距，折叠内首个 h2 的片段定位另计 summary 与间隔，页末 8px 内边距为外框提供实际空间。与原 LDS 的 64px 顶栏变量、真实 65px 边界及 5px 外框在本课所测范围匹配。未覆盖不支持 scripting 媒体查询的引擎、任意长的跨行讲义摘要、用户自定义字号或原生 200% 缩放。未做完整 smoke、其他课、实机或业务验收。
+- **V01，P2，启用脚本时仍存在。** 390×844 的 RUN 底部 842.52，外框超出视口约 3.52px，320×900 和 1440×900 约 4.2px，旧页相同。左右与顶部轮廓、文本、开合三角仍可见，中心命中，下一项来源链接和逆向切换正常。下缘不完整影响局部辨认，不构成盲操作。启用脚本的改动不在本席授权，建议后续获权后给脚本模式页尾同样留白并复测历史定位，未将该项计作关闭。
+- **P3，测试补强建议。** 专项脚本核对单文件摘要、实际禁用脚本与断网、片段、Tab 落点、命中、轮廓四边、切换前后状态与恢复，能拒绝旧页。只测 900 高与讲义主路径，对中间版本页尾问题无断言，且跳转时仅检查目标可见，没有明确要求 `open` 为真。宜增加 RUN 页尾、答案、640/641 高度以及讲义到达时展开断言。独立复核已覆盖这些行为，未更改测试原件。
 
-Node v24.22.3、Chromium 151.0.7922.34、Playwright，普通缩放，独立 file:// 单文件、offline:true。附加探针只读取 DOM，输入为实际键鼠、导航及历史操作。脚本、原始日志与退出码均保留。复验时另设输出目录，避免覆盖证据。
-
-```sh
-source /workspace/work/plus/env.sh
-cd /workspace/work/plus/code-review/v5
-node --check markdown-fragments.js && node --check test_mbi_history.mjs
-node test_mbi_history.mjs --html page/preview.html
-node ../focus-boundary.cjs page/preview.html "$(mktemp -d)"
-node ../focus-immediate.cjs
-node ../examine2.cjs
-```
-
-页面复验席可直接从自有目录运行 `node /workspace/work/plus/code-review/focus-boundary.cjs "$HTML" "$SHOTS"`，环境变量同上，第二个参数为自有截图目录。原始对照是从 base 目录各执行一次 focus-boundary.cjs 与 examine2.cjs。
-
-| 证据 | 结果 |
-|---|---|
-| v5/syntax.exit、history.log、history.exit | 语法及 17 项退出均为 0 |
-| base/boundary.log、boundary.exit | 7 项中 H3 及两档宽度的 −77、−80 共 5 项失败，可见对照 −84 两项通过，退出 1 |
-| v5/boundary.log、boundary.exit、images/ | 同一探针 7 项全过，退出 0，无外部请求或页面错误。观测值包括活动元素、轮廓、顶栏、中心命中、实际下载和讲义状态 |
-| v5/immediate.log、immediate.exit | 目录点源码立即 Tab，500 毫秒后来源索引仍有焦点。反向 Tab 至讲义的上边为 99.47、70.28、5.80，顶栏底边为 65、65、0，轮廓 5。依次为 1440×900、390×900、320×500，退出 0 |
-| base 和 v5 的 continuation.log、continuation.exit | 手动比对诊断日志，脚本退出 0 仅表示采样完成。原页工作台、H3、时间线均有误下载事件，v5 无。工作台滚动 800 后返回 y=4973，下一 Tab 就地到表格 |
-
-**H3 路径。** 1440×900 打开首章、三级标题「为什么取消不能替事务做决定」，后退再前进，滚轮下移 410，点源码目录，Tab 至来源索引，后退、Enter、Tab。原版仍从屏外下载 sources.json。修订版恢复至 y=2363 的可见段落，Enter 未下载，Tab 到本节时间线图，图轮廓可见。
-
-**顶栏临界值。** 320 和 390×900，先打开参考答案再打开源码，滚轮分别向上 77、80、84，后退、Tab 至讲义、前进、Space。前两组讲义上沿约 64.6、67.6，顶栏底边 65、轮廓 5，分别压住控件或轮廓。修订版焦点回源码标题，Space 正常滚页且讲义保持关闭。最后一组讲义上沿约 71.6，轮廓仍完整，保留原焦点且 Space 能展开。实际查看 v5/images/390-80-restored.png 与 320-84-restored.png，分别看到源码标题和讲义的清晰轮廓。
-
-## 已知边界
-
-首载直接以 #两条时间线 或上述 H3 为地址，跳过首次历史往返，手滚 410、切至源码、Tab、后退，在此浏览器原页及修订版均回到片段位置 2792/1953，未保留 3202/2363。此路径没有误激活，下一 Tab 到时间线图。证据见两份 continuation.log 的 direct 和 childdirect。与已建立历史记录后能恢复手动位置的路径须区分。没有验证其他浏览器，也未在本工程任务重跑完整 S7 或对上线作裁定。
+证据均在同级 `code-review/`。相对路径清单见 `checksums.txt`，不含清单自身。

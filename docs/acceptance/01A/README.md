@@ -1,56 +1,92 @@
 # 01A · 超时以后，订单到底成功了吗？
 
-**S7 Blocked · 未达到 Verified · 未进入 S8。** [诊断 HTML](01A.html) 仅用于复现。正式进度仍为 0/96，未发布，未启用调度。
+**S7 Blocked，未达到 Verified。** [独立 HTML](01A.html) 供断网复现。正式进度仍为 0/96，未启用调度。
 
-[运行记录](run.json) · [无脚本独立裁定](reports/noscript-adjudication.md) · [文件校验](SHA256SUMS) · [主控手册](../../production/controller.md)
+[运行记录](run.json) · [独立交付核查](reports/final-audit.md) · [双仓对照](dual.md) · [文件校验](SHA256SUMS) · [主控手册](../../production/controller.md)
 
-启用 JavaScript 时，I15 和 I16 的历史导航与反向 Tab 专项均已通过。禁用脚本时，讲义的原生折叠控件仍会在被顶栏遮挡时响应空格。D04、D08 和 T12 未通过。此问题需要独立于脚本的呈现修复，本轮页面授权 1/1 已使用。原始审查按各自意见保留。
+本轮关闭了 I17。启用脚本时，页尾最后一个 RUN 的 44px 开关仍可见、可操作，但焦点框的下边线超出视口。D04 要求焦点不被裁剪，本轮未通过对应的 T12。详见[独立裁定](reports/outline.md)。本轮授权限无脚本焦点，未将脚本模式的实验改动带入候选，未进入 S8。
 
-## 本轮变更与实测
+## 从键盘复现到复验
 
-| 原问题 | 修复目标 | 复验路径 |
+禁用 JavaScript 后，从页首用两次 Tab 和 Enter 进入讲义，再按 Shift+Tab。上版的焦点会落在被顶栏遮挡的讲义开关，按空格会在看不到开关时折叠正文。小屏从“源码与证据”深链进入也能复现。该问题编号 I17，对应上轮运行的内部编号 I3。
+
+模板只在禁用脚本时调整控件的滚动边距，给讲义开关、标题间隔和页尾焦点框留出空间。原生切换后焦点仍在开关上。整改席在三档宽度下测得讲义焦点框与顶栏的间距为 9.66–10.13 CSS 像素。额外刷新测试在并发下等待 100 毫秒时有 5 组未观察到展开状态。原日志保留，延长等待至 800 毫秒后，同样 12 组检查均通过。
+
+| 路径 | 检查内容 | 结果 |
 |---|---|---|
-| I15 | 保留手动阅读位置，返回后不再触发其他章节的屏外控件 | 时间线滚动后跨章，后退再分别按 Tab、空格、Enter，核查下一焦点、折叠状态与下载事件 |
-| I16 | 让键盘焦点和轮廓避开粘性顶栏 | 320、390 宽度下各测刷新后前进及普通反向 Tab，核对实际焦点、可见性与原生激活 |
+| 无脚本，320、390、1440 像素 | 页首跳转、反向 Tab、空格或 Enter 两次切换、继续 Tab 至来源下载 | 6 项通过 |
+| 无脚本，320、390 像素 | 直接打开源码深链，从下载链接反向 Tab，开合后继续阅读 | 2 项通过 |
+| 启用脚本 | I15、I16 历史导航、返回后键盘操作、焦点边界与深链 | 17 项回归与 7 项补充检查通过 |
 
-[呈现脚本](../../../templates/lesson/scripts/markdown-fragments.js) · [历史导航回归](../../../tests/test_mbi_history.mjs) · [整改前实测](reports/original-17.log) · [工程复核](reports/engineering-review.md)
+[CSS 所在模板](../../../templates/lesson/components/build-markdown.mjs) · [无脚本回归](../../../tests/test_noscript_focus.mjs) · [上版 8 项失败日志](reports/original-noscript.jsonl) · [脚本回归](../../../tests/test_mbi_history.mjs) · [独立工程复验](reports/engineering-review.md)
 
-旧版原有 9 项通过，新增 8 项均失败，含无锚点入口的误下载。修订版 17 项全部通过。另有 7 项扩展测试检查了 H3 深链与焦点轮廓的部分遮挡。首次直接从带片段的地址进入，滚动、切章再后退时，本次 Chromium 在原版和修订版都会先定位到标题。这个原生定位行为保留，未发现误下载。页面核查覆盖断网单文件、320、390、1440、原生 200% 缩放、无脚本、减动、目录、折叠、图表、键盘和五组订单回放。L1 为教学推演，未取得 L2，未执行 L3。
+两席独立核对真实单文件的断网阅读、窄屏、桌面、原生 200% 缩放、键盘焦点、减动、无脚本、目录、折叠、图表与订单回放。五组回放是 L1 教学推演。未取得 L2，未执行 L3。
 
-## 独立报告
+## 仍未通过的检查
 
-[preflight · 6 项](reports/preflight.json) · [page-fix · 1 项](reports/page-fix-afedf75a70bb.json) · [build · 6 项](reports/build-cb309902e59c.json) · [functional · 33 项](reports/functional-39aa499b99db.json) · [visual · 21 项](reports/visual-2c89e2578797.json)
+启用 JavaScript，直接定位到“源码与证据”，连续按四次 Tab 到 RUN。按 Enter 展开，继续 Tab 至下载链接和长代码，反向返回并用空格合上。控件文字与开合箭头可辨，键盘可操作。受影响的是焦点轮廓的下边线，未发现 I17 的盲操作重现。
 
-| 席位 | 问题 | 级别与判断 | 原始依据 |
+| 宽度 | 交付页 | 隔离试修 8px | 隔离试修 6px |
+|---|---:|---:|---:|
+| 320 | −4.203 | +3.797 | +1.797 |
+| 390 | −3.516 | +4.484 | +2.484 |
+| 1440 | −4.172 | +3.828 | +1.828 |
+
+数值为 900 像素高的视口底部与焦点外框间的净余量，单位为 CSS 像素。负数表示裁切。上轮 V01 为 P3 建议。本轮功能 I18、视觉 V18 分别对应本次账本 I2、I3，保留两条原始记录，按同一根因合并试修。独立裁定为 P2。阻断依据是适用的 D04 焦点不裁剪检查失败。主控据此保留失败的检查和各席意见。
+
+两份副本仅改变启用脚本时的末尾留白，均通过历史、边界、无脚本专项和原生 200% 缩放 smoke。1440 宽时，从页首 Tab 到 RUN、上滚 8 像素再反向和正向 Tab，8px 方案的目录仍指上一章，6px 方案恢复末章。所有版本展开 RUN 时目录均有短暂回到上一章的现象，Tab 至代码后恢复。后续建议优先评估 6px 方案，重建并复测目录、短视口、字号缩放及完整双审。两份试修均未写回交付页。见[试修记录](reports/isolated-trial.json)与证据包中 `tasks/page-fix-ccaf979dc7d4/evidence/` 下的差异、构建、测试命令与截图。
+
+## 本轮独立报告
+
+两轮页面双审分别执行 33 项功能检查和 21 项视觉检查。第一轮检查 I17，第二轮在隔离试修后复核交付页，四份单文件副本与 S6 输出逐字节一致。各席对同一裁切影响的汇总范围略有不同。下表保留每份报告中未通过的项目，不能把自动 smoke 成功折算为整项通过。
+
+| 审查任务 | 未通过的检查 |
+|---|---|
+| functional-3738f4f7d0ff | C07、C08、T12、D04、D10、keyboard |
+| visual-703c6cfa9ef5 | C07、T12、D04、keyboard |
+| functional-b55a1afeb37f | C08、T12、D04、D08、D10、width-320、width-390、wide、keyboard |
+| visual-9065433b5f08 | C07、T12、D04、D08、D10、keyboard |
+
+`page-fix-ccaf979dc7d4` 的 pass 表示隔离实验和风险记录完成。复验仍按交付文件判断。受阻后，本次主控分别执行 status、report、resume，未新增派工，运行记录摘要保持不变。
+
+[preflight · 6 项 · pass](reports/preflight.json) · [page-fix-f518c5758a29 · 1 项 · pass](reports/page-fix-f518c5758a29.json) · [build-9320ffa66234 · 6 项 · pass](reports/build-9320ffa66234.json) · [functional-3738f4f7d0ff · 33 项 · fail](reports/functional-3738f4f7d0ff.json) · [visual-703c6cfa9ef5 · 21 项 · fail](reports/visual-703c6cfa9ef5.json) · [page-fix-ccaf979dc7d4 · 1 项 · pass](reports/page-fix-ccaf979dc7d4.json) · [functional-b55a1afeb37f · 33 项 · fail](reports/functional-b55a1afeb37f.json) · [visual-9065433b5f08 · 21 项 · fail](reports/visual-9065433b5f08.json)
+
+| 席位 | 问题 | 级别与判断 | 依据 |
 |---|---|---|---|
-| functional | I15 | P1 · fixed | 1440×900 启脚本，点击、键盘和片段三路均保存并恢复 3202，焦点在当前图容器。Tab 到图滚动区，页面移至 3086，框顶 70.875。Space 到 3989 未展开，Enter 保持 3202 零下载。无锚点 3202 不变，H3 回到 2363，Enter 无下载，Tab 到图。 |
-| functional | I16 | P1 · fixed | 启脚本，320/390 源码 H2 顶 80.58/80.70，Space 不开，另一路 Tab 到来源。反向 Tab 可见、Space 开、Enter 关、再 Tab 和 Enter 真下载。-77 部分遮挡及 -80 只遮轮廓均转标题，-84 净距 1.58/1.70 时保留讲义可操作。另见禁脚本 I17。 |
-| functional | I17 | P1 · open | 两种入口复测，页首路径 summary 高 44，三宽顶分别 −0.34、0.125、−0.31，中心命中 header 后代，焦点环和文字全不可见，仍可触发。源码反向路径启脚本窄屏净距 0.80/0.28，禁脚本变为 −70.34/−69.88。原生折叠焦点不应依赖运行时，违反 LDS DESIGN.md 和 D04、D08。 |
-| visual | I15 | P1 · fixed | 1440×900 按原路径在时间线手动下移 410 再经源码后退。鼠标、键盘均留在 3202，阅读起点为相邻图，Tab 到图区 y=3086，框顶 70.875。无锚点返回后 Enter 未误下载，H3 路径保留 2363，焦点移到可见事务段，Enter 无下载，Tab 至邻图。原离屏激活和跳到来源均未重现。 |
-| visual | I16 | P1 · fixed | 320/390×900 答案至源码、刷新、后退、Tab 讲义再前进。焦点在源码 H2，顶分别 80.58 和 80.70，距 65px 顶栏下沿约 16px，下一 Tab 为来源索引。边界偏移 77/80 时摘要轮廓不足，Space 未开讲义。84 时余量 1.58/1.70，保留摘要并能打开。反向 Tab 亦露出整框。 |
-| visual | V01 | P3 · suggestion | 控件本体、全文、三角和三边焦点明确，下一 Tab 落在可见来源链接，逆向返回与 Space 收起正常。属轮廓完整度建议，与 I16 的整项被遮及误操作不同。 |
+| functional-3738f4f7d0ff | I17 | P1 · fixed | header 经 Tab×2、Enter、Shift+Tab，三宽轮廓上缘高于顶栏底的净空分别为 9.66、10.13、9.69px。直达源码经 Tab 与 Shift+Tab 净空分别为 9.66、10.13、21.69px。中心命中、四边完整，收展后可继续至索引。原 17+7 项亦通过。 |
+| functional-3738f4f7d0ff | I18 | P2 · open | 闭合时剩余滚动距离为零，5px 轮廓外扩在三宽分别超出 4.203、3.516、4.172px，focusin 滚动无法创造余量。禁脚本 8px 留白可容纳。正文、中心、另三边仍可见，收展及后续 Tab 均成功，按局部体验问题评 P2。实测仍违反 D04 不裁剪，尚无修复处置，不能通过。 |
+| visual-703c6cfa9ef5 | I17 | P1 · fixed | L540–550 给无脚本摘要和讲义锚点留出空间。三宽页首逆向聚焦环上缘为 74.66、75.13、74.69px，高于顶栏底线的数值 65px。直接源码逆向也命中讲义，1440 另测环上缘 86.69px。收展保持可见，可继续到下载链接。17+7 项历史和临界回归通过。 |
+| visual-703c6cfa9ef5 | V18 | P2 · open | L542 仅禁脚本时留底，JS 模式文末无法继续下滚。禁脚本余量均超过 3.6px。文字和其余三边可见，收展和前后导航均可用，按局部体验定 P2。D04 明确要求不裁剪，本轮未满足，不作残留放行。 |
+| functional-b55a1afeb37f | I2 | P2 · open | 本次只看指定单文件。2px 外框加 3px 偏移，底部净余量依次为 −4.203、−3.516、−4.172px。反向回到摘要时可见，关闭又裁切。页尾剩余滚动量为 0，L542 仅在 scripting:none 下补空白。禁脚本对应余量为正。design.md §9 D04 要求焦点不裁剪，未达到关闭条件。 |
+| functional-b55a1afeb37f | I3 | P2 · open | 本次只看指定单文件。2px 外框加 3px 偏移，底部净余量依次为 −4.203、−3.516、−4.172px。反向回到摘要时可见，关闭又裁切。页尾剩余滚动量为 0，L542 仅在 scripting:none 下补空白。禁脚本对应余量为正。design.md §9 D04 要求焦点不裁剪，未达到关闭条件。 |
+| visual-9065433b5f08 | I2 | P2 · open | 从页首逐次 Tab 复现，展开仍少底边，逆向返回一度完整，Space 收起又裁切。L542 的 8px 留白限于 scripting:none，启脚本时已达滚动极限。黑灰轮廓底线完全落出画面，违反 D04，不可记为非门禁残留。两编号同因。 |
+| visual-9065433b5f08 | I3 | P2 · open | 直接 #源码与证据 后 Tab 四次，三宽 RUN 下余量分别为 −4.203、−3.516、−4.172px，run/open/close/forward 相同。L542 的 8px 留白限于 scripting:none，启脚本时已达滚动极限。黑灰轮廓底线完全落出画面，违反 D04，不可记为非门禁残留。两编号同因。 |
 
 ## 授权与版本
 
-原运行 [mbi-20261214](blocked-20261214/run.json) 仍为 S7 Blocked，预算 3/3。旧版 [诊断 HTML](blocked-20261214/01A.html)、[独立裁定](blocked-20261214/audit/mbi-focus-adjudication.md)及[原提交完整记录](https://github.com/linko-zhao/modern-backend-infrastructure/tree/3ef2c3f074bde6beaa1ab1cbba3af8bc84d5b818c9a68c58c91a17127feddb0c/docs/acceptance/01A)均保留。历史报告中的相对仓库引用按原提交解析。
+| 运行 | 页面整改预算 | 结果 |
+|---|---|---|
+| [原运行](blocked-20261215/blocked-20261214/run.json) | 3/3 | S7 Blocked，I15、I16 |
+| [第一次追加](blocked-20261215/run.json) | 1/1 | I15、I16 已关闭，因 [I17](blocked-20261215/reports/noscript-adjudication.md) 停在 S7 |
+| [mbi-01A-noscript-20261215](run.json) | 1/1 | I17 经重建与双审关闭，启用脚本时的 RUN 焦点框裁切仍待处理 |
 
-本次针对已有 Content Ready 候选追加一次页面整改，运行 `mbi-01A-20261215`，页面预算 1/1。S1 重核原始授权、前置、主线和已封存的 S1–S5 输入及双审。原 [教学审查](blocked-20261214/reports/teaching-4f1aa78447dc.json)和[技术审查](blocked-20261214/reports/technical-2355743d1bd0.json)仍对应同一候选。保留教学 P3 建议 T-DING-01。未修改正文、图解、Source v1、绑定、实验、固定 LDS v0.1.0 或正式入口。
+旧记录逐字节保留。历史仓库相对链接分别按[第一次追加](https://github.com/linko-zhao/modern-backend-infrastructure/tree/7ca68cd125992300cc5c309f8ec25fc90acd0683c73af0392000901be3344daf/docs/acceptance/01A)和[原提交](https://github.com/linko-zhao/modern-backend-infrastructure/tree/3ef2c3f074bde6beaa1ab1cbba3af8bc84d5b818c9a68c58c91a17127feddb0c/docs/acceptance/01A)解析。S1 重新核对前置、主线、候选 15 项输入及已封存的 S1–S5。[教学审查](blocked-20261215/blocked-20261214/reports/teaching-4f1aa78447dc.json)和[技术审查](blocked-20261215/blocked-20261214/reports/technical-2355743d1bd0.json)仍对应同一 Content Ready 候选。保留教学建议 T-DING-01 和上版视觉建议 V01 的原始记录。见[页尾焦点框专项裁定](reports/outline.md)。本次未改正文、图解、Source v1、绑定、实验、脚本、固定 LDS v0.1.0 或正式入口。
 
 | 对象 | 标识 |
 |---|---|
 | main | `db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403` |
 | 候选提交 | `822aae37a10acb4384746e0555433e4c024c9821e391d664de631f20adaec186` |
 | 候选 ID | `da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47` |
-| 重建提交 | `0eff8415faa0de9c7e6d2710a2efccb29a0e5d021c41fa909a96a0dc400b8d4f` |
-| 当前页面 ID | `4ad970c0bee04e5770707638bce43d64eba0acf026699e537471459e93d9b1ca` |
-| 当前 HTML SHA-256 | `6efa08e9bb03e4ae2f906d2da39b7dbf026c2d0db5e999393546783255550bdf` |
-| 字节数 | 147909 |
-| 运行记录 SHA-256 | `950a6b1a571ce35218b0ba00d124b4e8e7bdf53e04fd86be0a1e831f3470784a` |
+| 重建提交 | `d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6` |
+| 当前页面 ID | `c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b` |
+| 当前 HTML SHA-256 | `b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2` |
+| 字节数 | 148474 |
+| 运行记录 SHA-256 | `231c9011a8cbb1181e9c11bcfb4807eab25e031672fe1b7024ccce3802628680` |
 
 ## 证据与复核
 
-页面上的旧版测试日志副本仅去除行末空白，未修改原始证据。禁用脚本的补充复现与测试保存在证据包 supplementary/ 下。将[原始证据包](evidence.zip)和所有截图包解压到同一目录。报告中的相对路径从 `mbi-01A-20261215/` 起算。收件记录、脚本与命令保留于证据包。原运行材料位于 [blocked-20261214](blocked-20261214/)。在本目录运行 `sha256sum -c SHA256SUMS` 可校验交付文件。
+将[原始证据包](evidence.zip)和所有截图包解压到同一目录。报告中的相对路径从 `mbi-01A-noscript-20261215/` 起算。收件记录、脚本与命令保留于证据包。旧页复现材料位于包内 `before/`，工程验证位于 `code-review/`。两次预检派工映射见 `authorization/preflight-dispatch-map.json`，首次因环境中断没有结论，只有重派结果入账。双仓比对脚本、日志与输出保存在 `parity/`，不含临时 Git 仓及缓存。原运行材料位于 [blocked-20261215](blocked-20261215/)。在本目录运行 `sha256sum -c SHA256SUMS` 可校验交付文件。
 
-[截图包 1，327 张](captures-01.zip) · [截图包 2，229 张](captures-02.zip) · [截图包 3，18 张](captures-03.zip)
+[截图包 1，326 张](captures-01.zip) · [截图包 2，352 张](captures-02.zip) · [截图包 3，307 张](captures-03.zip) · [截图包 4，287 张](captures-04.zip) · [截图包 5，164 张](captures-05.zip) · [截图包 6，94 张](captures-06.zip) · [截图包 7，210 张](captures-07.zip) · [截图包 8，39 张](captures-08.zip)
 
-由同一 Codex 主控在仓外执行一次性[锁交接与授权核查](reports/bridge-review.md)，保留旧运行、冻结新预算并调用仓内 Session 派发整改。触发追加授权的操作未实现为通用 CLI 子命令。后续收件、构建、双审汇合按现有生产入口核验，S7 阻断后没有执行 S8，派工回执按平台实际返回登记，无平台签名。仓外脚本是本次记录，禁止重复初始化。原环境可用 `python3 scripts/course.py status --root /workspace/work/supplement --run mbi-01A-20261215` 查询。跨环境请依据封存文件、版本和摘要复核。
+由同一 Codex 主控在仓外执行一次性[锁交接与授权核查](reports/bridge-review.md)，保留旧运行、冻结新预算并调用仓内 Session 派发整改。触发追加授权的操作未实现为通用 CLI 子命令。后续收件、构建、双审汇合与阻断由现有生产入口核验，派工回执按平台实际返回登记，无平台签名。仓外脚本是本次记录，禁止重复初始化。原环境可用 `python3 scripts/course.py status --root /workspace/work/supplement --run mbi-01A-noscript-20261215` 查询。跨环境请依据封存文件、版本和摘要复核。

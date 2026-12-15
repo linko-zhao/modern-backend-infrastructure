@@ -1,10 +1,10 @@
 {
   "version": "1.0.0",
-  "runId": "mbi-01A-20261215",
+  "runId": "mbi-01A-noscript-20261215",
   "lessonId": "01A",
   "taskId": "preflight",
   "role": "preflight",
-  "agentId": "/root/focus_preflight",
+  "agentId": "/root/static_s1_retry",
   "candidateId": null,
   "pageId": null,
   "round": 0,
@@ -13,195 +13,191 @@
     {
       "checkId": "S1-auth",
       "status": "pass",
-      "command": "python3 -B tasks/preflight/evidence/recheck.py /workspace/work/runs/mbi-20261214（运行内脚本从仓根按实际绝对路径执行） 和 python3 -B tasks/preflight/evidence/lock.py",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "预期同课单轮授权且独占锁。原文、preview.json、派工、锁交接与原运行摘要相符。旧任务已停止，无在途写入，现场锁已转至同主控本次运行。仅限 01A I15/I16 一轮及预览，新增路径按 scope 收窄。禁止发布、调度。复核退出 0。",
+      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，核读 authorization/implementation.txt 末段、交接与独占锁。",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "应有独立授权、锁和新身份。核实 01A I17 单轮无脚本焦点修复、重建复验与隔离预览。writeRoots 覆盖原工程差异，本轮新增仅限 build-markdown.mjs 样式、tests/test_noscript_focus.mjs、docs/acceptance/01A 验收材料及 content/STATUS.md。禁止改候选、封存记录、LDS、发布与调度。旧主控无在途写入，课锁已由同一主控转入当前根。中断预检无报告，重派为独立新身份，不消耗预算。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/recheck.py",
-          "sha256": "0c488878c32e28296503fe87eeea9fb6e615e23cc6d2ce8f432ef48713024779"
+          "path": "tasks/preflight/evidence/check.py",
+          "sha256": "0edf9b53c14d44b24838c8d61dd9d784aafed13ed3c930b50bccefa0ec3c20a1"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.log",
-          "sha256": "189273e681b9b068ac836a48a64bb72f4724d09d8312d0495e55d63a86f9f243"
-        },
-        {
-          "path": "tasks/preflight/evidence/lock-start.txt",
-          "sha256": "6e87ba0e6d8933a4ee62f6e46afae596dbd7e284ce4133d2a8e3a5b1d5507fdd"
-        },
-        {
-          "path": "tasks/preflight/evidence/lock.py",
-          "sha256": "94d51efd9270741366d5c5448753145cdca1cd39d27671887848d24b9eb78316"
-        },
-        {
-          "path": "tasks/preflight/evidence/lock.log",
-          "sha256": "b19126a2cc4ceaf84344929dbb5d78bca878760a502e1cacf8e8b416b5ad67b5"
-        },
-        {
-          "path": "authorization/old-owner.json",
-          "sha256": "148e8c8235e0c70e86f51604010fe76f6d99403772712b51647dd7587bf5caad"
-        },
-        {
-          "path": "authorization/new-owner.json",
-          "sha256": "8d59a87ab62e9031eec7be5bccdb6042da4844d8e49f30709770b231553a5cc9"
-        },
-        {
-          "path": "authorization/handover.json",
-          "sha256": "5fe784f25547b5d752f28e90ee2cb767fe8eaf381d93b77ec8b0923e8f5b7e08"
+          "path": "tasks/preflight/evidence/check.log",
+          "sha256": "b149322c268f09be07ad5350a83c6ac546c8920b6cadfae341b4808751177c6a"
         },
         {
           "path": "authorization/preview.json",
-          "sha256": "ddf8657fbc944cabc39dac5df1c9d077c3cae8ffafcebc09d3a5146696719950"
+          "sha256": "71c91f500d1e99ca790c2bd8a09421b248eec8b831f4de86e5db698c058c3aba"
         },
         {
           "path": "authorization/implementation.txt",
-          "sha256": "c858a84393bf2dfff1e7b811dad1f75b39f19bdfe691846afa0852876747868f"
+          "sha256": "34bf570590aa273c626f5fbd0105785199f5bbeb82d82a94a44ae68eab1b7505"
+        },
+        {
+          "path": "authorization/handover.json",
+          "sha256": "df3cd15d286e699135c77aa29b307d1131d2a45c69fafb1671b961631f38390a"
+        },
+        {
+          "path": "authorization/old-owner.json",
+          "sha256": "8d59a87ab62e9031eec7be5bccdb6042da4844d8e49f30709770b231553a5cc9"
+        },
+        {
+          "path": "authorization/new-owner.json",
+          "sha256": "99a85d3a9068f22b86052cbd8c047a8a30d7e34fdf2f953499ec4164f9623be5"
+        },
+        {
+          "path": "authorization/interrupted-preflight/interruption.json",
+          "sha256": "f5a6c887170134795060660525f15a3c99b0035bfdf95a98eef135119c0abeb7"
+        },
+        {
+          "path": "tasks/preflight/dispatch.json",
+          "sha256": "b1c0a8dc1533dcc3b320b6b8476afebaa2058eabc0d6a7542981882d5698955d"
+        },
+        {
+          "path": "tasks/preflight/receipt.json",
+          "sha256": "4bdc8a094f588874c02a8e67fb8a976c1604e318c5c02f448165831621c458db"
+        },
+        {
+          "path": "tasks/preflight/header.json",
+          "sha256": "822a6079a0209b0a90f7c409bb63a788bafc7364a59027998f0b4df3beb57ed7"
         }
       ]
     },
     {
       "checkId": "S1-main",
       "status": "pass",
-      "command": "bash tasks/preflight/evidence/baseline.sh（从仓根按实际绝对路径执行），核对远端、工作区、授权主线及变更范围",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "期望权威主线未漂移。远端 main、origin/main、原及新基线均 db9ad744…3403，工程 HEAD 3ef2c3f0…db0c 与远端工程分支相符。一个工作树，干净，原差异未越界。命令均退出 0。",
+      "command": "bash \"$R/tasks/preflight/evidence/s1.sh\" 和 python3 -B \"$R/tasks/preflight/evidence/check.py\"",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "要求授权基线与最新主线一致且工程差异受控。ls-remote 的 main 与 origin/main、授权同为 db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403，是 HEAD 7ca68cd125992300cc5c309f8ec25fc90acd0683c73af0392000901be3344daf 的祖先。远端工程分支相同。差异均在原 writeRoots，工作树干净，仅忽略 node_modules。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/baseline.sh",
-          "sha256": "04fd4dd9c56a978e79a10cea7315a70b3a07c944fa60a49b2cc0f0e1252fc5c4"
+          "path": "tasks/preflight/evidence/s1.sh",
+          "sha256": "ee8f3fe770d384f2f735c5342161991089671656c6effcc20df1560881b63121"
         },
         {
-          "path": "tasks/preflight/evidence/baseline.log",
-          "sha256": "23127c67f4a21c9d5c35e689a7642d4de30821fa259206ca630b467ff8afa15d"
+          "path": "tasks/preflight/evidence/s1.log",
+          "sha256": "20fa1cef0cc7104ea4d725aeb130fce6affa79fb6bf068ddd655c753e1fba3e2"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.py",
-          "sha256": "0c488878c32e28296503fe87eeea9fb6e615e23cc6d2ce8f432ef48713024779"
+          "path": "tasks/preflight/evidence/check.py",
+          "sha256": "0edf9b53c14d44b24838c8d61dd9d784aafed13ed3c930b50bccefa0ec3c20a1"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.log",
-          "sha256": "189273e681b9b068ac836a48a64bb72f4724d09d8312d0495e55d63a86f9f243"
+          "path": "tasks/preflight/evidence/check.log",
+          "sha256": "b149322c268f09be07ad5350a83c6ac546c8920b6cadfae341b4808751177c6a"
+        },
+        {
+          "path": "authorization/main.txt",
+          "sha256": "42a1039956530055a4b1f60ad2d3bfc634ea66832afe801038dd837c86e92542"
         }
       ]
     },
     {
       "checkId": "S1-release",
       "status": "pass",
-      "command": "bash tasks/preflight/evidence/baseline.sh（从仓根按实际绝对路径执行），核对 index.html、兼容页、进度及保护区",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "预期无当前发布冲突。索引实测 0/96，32 周、5 旧跳转、234 归档文件通过。01A 当前为 Content Ready、Built、S7 Blocked。正式入口、课程、归档、调度、实验及 LDS 保护检查无差异。退出 0。",
+      "command": "bash \"$R/tasks/preflight/evidence/s1.sh\"，比对 index.html 第 169、374 行、旧 01a.html、content/STATUS.md 和受保护目录。",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "要求正式入口及工程原件无变更。索引实测 32 周、0/96、5 跳转、234 归档摘要通过。01A 仅归档跳转，published-lessons 为空。授权基线以来 index.html、lessons、archive、.github/workflows、labs、vendor/lds 均无差异。两次旧运行均无发布事务。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/baseline.sh",
-          "sha256": "04fd4dd9c56a978e79a10cea7315a70b3a07c944fa60a49b2cc0f0e1252fc5c4"
+          "path": "tasks/preflight/evidence/s1.sh",
+          "sha256": "ee8f3fe770d384f2f735c5342161991089671656c6effcc20df1560881b63121"
         },
         {
-          "path": "tasks/preflight/evidence/baseline.log",
-          "sha256": "23127c67f4a21c9d5c35e689a7642d4de30821fa259206ca630b467ff8afa15d"
+          "path": "tasks/preflight/evidence/s1.log",
+          "sha256": "20fa1cef0cc7104ea4d725aeb130fce6affa79fb6bf068ddd655c753e1fba3e2"
+        },
+        {
+          "path": "tasks/preflight/evidence/seals.log",
+          "sha256": "1b1d2830939a9df5995a9705d53abe34a56dbdd0b2b2b56fcb3c11fa2b0831bf"
         }
       ]
     },
     {
       "checkId": "S1-prerequisites",
       "status": "pass",
-      "command": "python3 -B tasks/preflight/evidence/recheck.py /workspace/work/runs/mbi-20261214（运行内脚本从仓根按实际绝对路径执行），对照课程总规格、W01、K01、目录及原研究交接",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "期望授权课号和最早待续课一致。select(01A) 与 select(next) 均返回 01A，无前课依赖。K01 从超时追到事务与重试前真值，A 型 L1 五场景，L2 未取得、L3 未执行。复核退出 0。",
+      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，对照 curriculum-spec.md、路线第 13 行、知识地图第 7–8 行、01A 导读和第 99–109、173–182 行。",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "要求课序和依赖符合。显式和 next 均仅 01A 可续。W01 A 课从 Go/C++ 请求经验起步，K01 无前置。用 Envoy、Go、MySQL 区分 504、取消和事务终态，订单与 outbox 同键核对，Kafka 与 Redis 为背景。Envoy v1.39.0/v1.40.2、MySQL 8.4.8/9.7.4 源码切面，9.7.4.1 镜像未实证。仅 L1，L2 未取得、L3 未执行。01B 取证，01C 取舍，W02 K02 后继，W04/13/20/30 回访。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/baseline.sh",
-          "sha256": "04fd4dd9c56a978e79a10cea7315a70b3a07c944fa60a49b2cc0f0e1252fc5c4"
+          "path": "tasks/preflight/evidence/s1.sh",
+          "sha256": "ee8f3fe770d384f2f735c5342161991089671656c6effcc20df1560881b63121"
         },
         {
-          "path": "tasks/preflight/evidence/baseline.log",
-          "sha256": "23127c67f4a21c9d5c35e689a7642d4de30821fa259206ca630b467ff8afa15d"
+          "path": "tasks/preflight/evidence/s1.log",
+          "sha256": "20fa1cef0cc7104ea4d725aeb130fce6affa79fb6bf068ddd655c753e1fba3e2"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.py",
-          "sha256": "0c488878c32e28296503fe87eeea9fb6e615e23cc6d2ce8f432ef48713024779"
+          "path": "tasks/preflight/evidence/check.py",
+          "sha256": "0edf9b53c14d44b24838c8d61dd9d784aafed13ed3c930b50bccefa0ec3c20a1"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.log",
-          "sha256": "189273e681b9b068ac836a48a64bb72f4724d09d8312d0495e55d63a86f9f243"
+          "path": "tasks/preflight/evidence/check.log",
+          "sha256": "b149322c268f09be07ad5350a83c6ac546c8920b6cadfae341b4808751177c6a"
         },
         {
-          "path": "tasks/preflight/artifacts/matrix.md",
-          "sha256": "91eff7046088f918c80c0afd63fbd6123d02986bea75211791c2b65a6ec47d00"
+          "path": "tasks/preflight/evidence/seals.log",
+          "sha256": "1b1d2830939a9df5995a9705d53abe34a56dbdd0b2b2b56fcb3c11fa2b0831bf"
         }
       ]
     },
     {
       "checkId": "S1-inputs",
       "status": "pass",
-      "command": "python3 -B tasks/preflight/evidence/recheck.py /workspace/work/runs/mbi-20261214（运行内脚本从仓根按实际绝对路径执行），对照原运行、Git 对象、状态投影、双席包和原始证据",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "候选 da6fe34b…da47 共 15 项，三状态仅顶层值不同。原 S1–S3 四席及 S4 两席绑定一致，原 S5 先 Reviewed 后 Content Ready。初查误将 P3 建议视为须无发现而退出 1，核实 T-DING-01 为有依据的 suggestion，按原门禁复查退出 0。仅保留有效内容结论。",
+      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，另在 docs/acceptance/01A 与其 blocked-20261214 子目录各执行 sha256sum --check SHA256SUMS。",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "要求同版、同候选、证据完整。旧两根 24+5 任务报告、独立回执、可见输入、检查与发现引用、决策和断点摘要通过。候选 da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47 的 15 项与冻结提交一致，唯一状态差异按三步逐字节复核。S1 本轮重核，原 S2 研究设计、S3 冻结、S4 同版教学和技术双通过及 S5 Content Ready 有效，保留 T-DING-01 P3。5 个不同旧页和构建提交一致，末页 4ad970c0bee04e5770707638bce43d64eba0acf026699e537471459e93d9b1ca 的 42 项与现场一致。旧 S7 Blocked 3/3、1/1 保留，均未 Verified。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/evidence/recheck.py",
-          "sha256": "0c488878c32e28296503fe87eeea9fb6e615e23cc6d2ce8f432ef48713024779"
+          "path": "tasks/preflight/evidence/check.py",
+          "sha256": "0edf9b53c14d44b24838c8d61dd9d784aafed13ed3c930b50bccefa0ec3c20a1"
         },
         {
-          "path": "tasks/preflight/evidence/recheck.log",
-          "sha256": "189273e681b9b068ac836a48a64bb72f4724d09d8312d0495e55d63a86f9f243"
+          "path": "tasks/preflight/evidence/check.log",
+          "sha256": "b149322c268f09be07ad5350a83c6ac546c8920b6cadfae341b4808751177c6a"
         },
         {
-          "path": "tasks/preflight/evidence/verify.py",
-          "sha256": "4b3e1b2b35df035e6c2032975002d29c21a1f74887f18f5d77ba2cb9970519ba"
-        },
-        {
-          "path": "tasks/preflight/evidence/verify.log",
-          "sha256": "7ecff6f917f4446aa912baaf7e52f0e92ffd6021f1ad307b7bdb1bc1ab1ae3cb"
-        },
-        {
-          "path": "tasks/preflight/evidence/baseline.sh",
-          "sha256": "04fd4dd9c56a978e79a10cea7315a70b3a07c944fa60a49b2cc0f0e1252fc5c4"
-        },
-        {
-          "path": "tasks/preflight/evidence/baseline.log",
-          "sha256": "23127c67f4a21c9d5c35e689a7642d4de30821fa259206ca630b467ff8afa15d"
+          "path": "tasks/preflight/evidence/seals.log",
+          "sha256": "1b1d2830939a9df5995a9705d53abe34a56dbdd0b2b2b56fcb3c11fa2b0831bf"
         }
       ]
     },
     {
       "checkId": "S1-matrix",
       "status": "pass",
-      "command": "逐项比对 authorization/matrix.json、domain.md、mbi-cli.md、原独立裁定及追加检查表",
-      "environment": "Linux x86_64，Python 3.12.14，jsonschema 4.26.0，Git 2.56.1，MBI 工程分支 3ef2c3f0，UTC 2026-12-15",
-      "reason": "原 3/3 断点保留，旧页面不得放行。两项 P1 仅涉及呈现，需新页面整改、S6、S7 完整双审及 S8。专项测试另派工程任务。已列各席门禁、实测条件与证据，后续检查未执行。手工核查无退出码。",
+      "command": "python3 -B \"$R/tasks/preflight/evidence/check.py\"，比对 authorization/matrix.json、mbi-cli.md 各席矩阵、旧台账和三宽 reverse-*-off.json。",
+      "environment": "2026-12-15 UTC，Linux x86_64，Git 2.56.1，Python 3.12.14，source /workspace/work/staticplus/env.sh 后自 MBI 仓根执行，HEAD 7ca68cd。",
+      "reason": "要求检查与归属可落实。I15/I16 双席 fixed，V01 为 P3。台账 I3 源自 functional-39aa499b99db/I17，P1 open。历史实测页首路径 320/390/1440 的 44px 讲义摘要均被 65px 顶栏完全遮住，源码反向路径两窄屏同样失败。CSS 属非候选呈现输入。新授权仅一轮，首次可写派工计 1/1。由新 page-fix 留前后证据，独立 build 重走 C01–06，双席离线实测 C07–08、适用 T/D、九种浏览器条件，三宽查两入口焦点环、命中和收展，回归 I15/I16 与历史专项。通过才可独立 S8 核对三根、审查索引和保护。S1 未执行本轮修复、构建与浏览器验收。 检查退出 0。",
       "evidence": [
         {
-          "path": "tasks/preflight/artifacts/matrix.md",
-          "sha256": "91eff7046088f918c80c0afd63fbd6123d02986bea75211791c2b65a6ec47d00"
+          "path": "tasks/preflight/evidence/check.py",
+          "sha256": "0edf9b53c14d44b24838c8d61dd9d784aafed13ed3c930b50bccefa0ec3c20a1"
+        },
+        {
+          "path": "tasks/preflight/evidence/check.log",
+          "sha256": "b149322c268f09be07ad5350a83c6ac546c8920b6cadfae341b4808751177c6a"
+        },
+        {
+          "path": "tasks/preflight/evidence/seals.log",
+          "sha256": "1b1d2830939a9df5995a9705d53abe34a56dbdd0b2b2b56fcb3c11fa2b0831bf"
         },
         {
           "path": "authorization/matrix.json",
           "sha256": "747593e880e54182f04e5dedc8342efe92747809e13b01a9fd4167982c2bea2f"
         },
         {
-          "path": "tasks/preflight/evidence/baseline.sh",
-          "sha256": "04fd4dd9c56a978e79a10cea7315a70b3a07c944fa60a49b2cc0f0e1252fc5c4"
-        },
-        {
-          "path": "tasks/preflight/evidence/baseline.log",
-          "sha256": "23127c67f4a21c9d5c35e689a7642d4de30821fa259206ca630b467ff8afa15d"
-        },
-        {
-          "path": "tasks/preflight/evidence/recheck.py",
-          "sha256": "0c488878c32e28296503fe87eeea9fb6e615e23cc6d2ce8f432ef48713024779"
-        },
-        {
-          "path": "tasks/preflight/evidence/recheck.log",
-          "sha256": "189273e681b9b068ac836a48a64bb72f4724d09d8312d0495e55d63a86f9f243"
+          "path": "tasks/preflight/artifacts/matrix.json",
+          "sha256": "590a791544d123179c0e3580cdaeb468adabbe21bd75e49083766f13ffcc4a7a"
         }
       ]
     }
   ],
   "artifacts": [
     {
-      "path": "tasks/preflight/artifacts/matrix.md",
-      "sha256": "91eff7046088f918c80c0afd63fbd6123d02986bea75211791c2b65a6ec47d00"
+      "path": "tasks/preflight/artifacts/matrix.json",
+      "sha256": "590a791544d123179c0e3580cdaeb468adabbe21bd75e49083766f13ffcc4a7a"
     }
   ],
-  "summary": "S1 仅 01A 同候选可续验。原 S1–S5 证据有效，原 S7 Blocked 3/3 保持不变。主控已交接独占锁。本次仅追加一轮 I15/I16 页面修订，须新建构建、页面双审与交付审查。未判 Verified，未发布。"
+  "summary": "仅 01A 可续，原候选及 S2–S5 依据有效。旧两轮运行仍分别 S7 Blocked 3/3、1/1。I17 无脚本焦点获独立一轮 CSS 修复授权，需重走 S6–S8，不沿用旧页验收。"
 }

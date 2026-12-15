@@ -1,8 +1,0 @@
-[
-  {
-    "findingId": "I14",
-    "before": "page:preview.html 1106–1158、1283–1304。旧页与封存输入字节相同。依次用目录 Enter 至首章、两条时间线，后退再前进，320/390/1440 下焦点仍在首章，top 约 −4551/−3917/−2637 px。打开参考答案，转源码，刷新后退，焦点仍在源码，top 约 1591/1389/928 px，Tab 越过讲义。",
-    "after": "page:templates/lesson/scripts/markdown-fragments.js restoreHeading。原逻辑只恢复普通章节滚动位置。把答案 H2 纳入已有按条目对齐的恢复路径。仅在命中已记住的标题且旧焦点仍在屏外、用户未转移焦点时，按需补 tabindex=-1，用 preventScroll 将 Tab 起点归还标题。讲义专用处理、原生滚动与无脚本路径保留。",
-    "regression": "临时预览三宽键盘、跨折叠和手动滚动原测试串行 9/9，通过 nav、traversal、end 及截图确认前进后 Tab 到时间线图，回到答案后 Tab 到讲义摘要。同 hash 讲义重开、用户转移焦点和手动滚离 410 px 均另测。无 fixture 的 C07 离线、无 JS、键盘及原生 200% 通过。修复只在 Chromium 实测，待独立构建和完整双审。"
-  }
-]

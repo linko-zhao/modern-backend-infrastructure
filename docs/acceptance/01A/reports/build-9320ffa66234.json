@@ -1,0 +1,259 @@
+{
+  "agentId": "/root/static_build",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 1,
+  "runId": "mbi-01A-noscript-20261215",
+  "taskId": "build-9320ffa66234",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html L557–573、574–719。H1 与元数据一致，按源顺序核验 10 个 H2 和 8 个正文 H3。目录仅含 8 个普通 H2，讲义独立入口、答案深链正确，32 个 ID 唯一，13 个片段链接均有落点。合成 Unicode 和重复标题回归通过。退出 0。"
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html L573–940。独立 CommonMark + 表格解析后比对 60 段、3 条引用、10 个列表项、19 处加粗、134 处行内代码、4 个列头和 12 个数据格，顺序、出现次数一致。图、表与源码共 6 个局部滚动区有焦点、名称和提示。实课无围栏，四种围栏角色由合成样例覆盖。退出 0。"
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html L698、704、727、914、937。参考答案 6 块和独立讲义 15 块按原顺序各一份，有原生 summary，均默认关闭，3 个源码窗口默认关闭。合成样例核对伪代码及唯一内容。退出 0。"
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:preview.html L583–603、610–629、720–1106。order.svg、timeline.svg、sources.json 内嵌原字节一致。main.go 27–209、schema.sql 1–19、run.py 15–181 的链接、行号、文本和本地整文件 SHA-256 与来源索引匹配。L1 预测与选项、5 个场景共 24 步字段一致，静态轨迹逐条含解释和诊断。此处只核转换，不复签上游来源和实机结果。退出 0。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "page:scripts/test-markdown.mjs L140–199、215–246。隔离副本 27 组 C05 子检查通过，26 种变异均断言返回 1、匹配报错且保留原预览，另查逃逸链接、受保护输出、正式参数和已有文件。专业闸门另拒拓扑、章节和答案绑定异常。外层回归退出 0。未改真实课负测。"
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "source /workspace/work/staticplus/env.sh && TASK=\"$R/tasks/build-9320ffa66234\" && python3 -B \"$TASK/evidence/execute.py\" before db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/execute.py\" after db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403 && python3 -B \"$TASK/evidence/inspect_static.py\"",
+      "environment": "Linux 6.18.64 x86_64 / Node.js v24.22.3 / npm 11.19.1 / Python 3.12.14 / lxml 6.1.1 / Git 2.56.1 / LDS 0.1.0 / markdown-it 15.0.3 / saxes 6.0.0 / Chromium 151.0.7922.34 + Playwright 1.56.1（仅合成回归）。构建提交 d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6",
+      "evidence": [
+        {
+          "path": "tasks/build-9320ffa66234/evidence/static.log",
+          "sha256": "32274315727de4fa59faf898ffd9763c46abd4c4a88779264c1e7ff21403871c"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/inspect_static.py",
+          "sha256": "b6982bbe63b806cb587110f44d0099e0afa8db7b2ba6683032d2e69cccdc88f4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/build.json",
+          "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/execute.py",
+          "sha256": "2629079d3dcce9f68f783842fd445aca49f5e41835e565107da24601e4e8598f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-7.log",
+          "sha256": "1fc1e91aede886b256a5a5b0e9e7021f6ba2d9b700980cc437425161d1d33467"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/before.log",
+          "sha256": "f7dd25d182ed88f843040f646355486e58d3407e717675d1fd5986e8b1c9a7c4"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/after.log",
+          "sha256": "6e586527c32fdee59a6e75c591127f9a866a6f89ccdaa92fb93490327a072def"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-4.log",
+          "sha256": "fe76509b2aece6930739d84bebd3af03673b7a57c2c87fb1109e4cef350dbca0"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-5.log",
+          "sha256": "3ae2de179bc56dd2e0d255fcd26eda4fecfa428b231531960481b63e7a7bb5c0"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-6.log",
+          "sha256": "2e8efeb961bddd4c1aead4e7d9b38c6c8f3eaae707db073cfe6ce3097156b684"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-8.log",
+          "sha256": "56eac62c43dcec85fc7db096af347a5117e2a834b34bb6abfab6c7a50fbd4f1f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-9.log",
+          "sha256": "f99c2847fac8192c91e19521963f28a596a6f6e0e0aadfe5ccf78af8bdb5d42f"
+        },
+        {
+          "path": "tasks/build-9320ffa66234/evidence/command-11.log",
+          "sha256": "dcb9ec36bbf5f472477184c38682756f03f224403864211b142b5cfd82e3188f"
+        }
+      ],
+      "reason": "page:artifacts/preview.html 与 repeat.html。派工与回执匹配，15 项冻结输入核查通过，唯一元数据变化是顶层状态 draft 到 content-ready。离线 npm ci 安装 9 包退出 0。核实 42 项构建输入含 review.md、状态版元数据和 LDS v0.1.0 ZIP 与锁。13 条命令全为 0。隔离 V2、Markdown 36/36、目录与 159 组规定对比度通过，另有 15 组受限配色不计入通过。两次产物各 148474 字节，cmp 退出 0，SHA-256 一致。前后 git diff --check、保护区及发布索引检查均为 0，目录仍为 0/96，忽略项仅 node_modules，仓内无预览。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-9320ffa66234/artifacts/preview.html",
+      "sha256": "b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2"
+    },
+    {
+      "path": "tasks/build-9320ffa66234/artifacts/repeat.html",
+      "sha256": "b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2"
+    },
+    {
+      "path": "tasks/build-9320ffa66234/evidence/build.json",
+      "sha256": "382093c472e18a37e3bfa6d5d3db938413f12411224d8662f411221405c1ebac"
+    }
+  ],
+  "summary": "01A S6 预览构建通过 C01–C06。双构建同为 b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2。仅完成静态与合成回归，实际课件无脚本焦点、交互及视觉留待 S7 双审，未取得 L2、未执行 L3，未发布。"
+}

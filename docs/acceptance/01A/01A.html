@@ -537,6 +537,17 @@ figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); fo
 .lds-toc :is(summary, a) { scroll-margin-block-start: var(--lds-header-height); }
 .lds-toc summary { padding-inline: var(--space-2); }
 .lds-toc :is(summary, a):focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+@media (scripting: none) {
+  /* Native keyboard scrolling must clear the header and the focus ring. */
+  .lds-page-content { padding-block-end: var(--space-2); }
+  .lds-page-content :is(summary, a, [tabindex], pre) {
+    scroll-margin-block: calc(var(--lds-header-height) + var(--space-4)) var(--space-2);
+  }
+  /* A disclosure fragment targets the heading below the summary and its gap. */
+  .lds-disclosure-content > h2[id]:first-child {
+    scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4) + var(--control-min) + var(--space-12));
+  }
+}
 .lds-figure-scroll > img { margin-inline: auto; }
 .lds-scroll-cue { margin-block-end: var(--space-2); }
 .lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }

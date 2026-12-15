@@ -1,0 +1,231 @@
+{
+  "agentId": "/root/runfocus_build",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 1,
+  "runId": "mbi-01A-runfocus-20261215",
+  "taskId": "build-e75496709a1c",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute && python3 -B \"$TASK/evidence/check.py\"",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-8.log",
+          "sha256": "40240af9367dfa27e2f65333e411c2cf147c24c1fdac1a6a0a1c3c463d07b404"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "content/01A/content.md 对 preview.html，H1 唯一且等于元数据，10 个 H2 顺序与章节表吻合，8 个普通 H2 按序进目录，讲义与答案独立。8 个原稿 H3 逐一在页内，32 个 ID 唯一，14 处页内链接均命中。真实课专业门禁、合成重名与 Unicode 锚点回归通过；实跑命令均退出 0。"
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute && python3 -B \"$TASK/evidence/check.py\"",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        }
+      ],
+      "reason": "#按证据改变判断 表格 4 列、3 个数据行，具名滚动区可聚焦。实页 134 个行内代码，3 段 pre 均为 source，原稿未使用其他围栏。合成回归检查 command、signature、run-data、pseudocode 及转义与缩进；实跑命令均退出 0。"
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute && python3 -B \"$TASK/evidence/check.py\"",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        }
+      ],
+      "reason": "#本课讲义 与 #参考答案 各有单独 details 和 summary，正文标记各出现一次，页首有讲义入口。静态轨迹、API、DDL、RUN 和前两项默认关闭，教学章节仍可见；实跑命令均退出 0。"
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute && python3 -B \"$TASK/evidence/check.py\"",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "#成功指哪一步 与 #两条时间线 的宽图及来源索引解码后与原文件逐字节一致。#源码与证据 三窗核对固定 Git 原件、链接及文本，API L27–209、DDL L1–19、RUN L15–181 一致。预测题与选项匹配，五场景 5/6/6/4/3 步原字段完整，静态解释齐备。静态校验通过离线 CSP 和 JS 语法检查；实跑命令均退出 0。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute（内部执行 python3 -B scripts/course_domain.py --regress），复读 scripts/test-markdown.mjs L139–201、215–246",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        }
+      ],
+      "reason": "一次性副本中的 npm test 共通过 36 项 Node 测试，无跳过。逐核 27 项 C05，包括 26 组无效输入对退出 1、错误信息及旧预览原字节的断言，另核路径逃逸与受保护输出拒绝。错绑、缺失附件、源码字节变化与坏 vendor 摘要均被拒。模板、合成 Chromium、发布索引及设计令牌回归完成，15 组受限配色仍限用；实跑命令均退出 0。"
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "npm ci --offline --no-audit --no-fund && python3 -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-e75496709a1c --execute && python3 -B \"$TASK/evidence/check.py\"，构建前后执行 pre.log 与 post.log 所列 Git 保护与索引检查",
+      "environment": "Linux x86_64，Node 24.22.3，npm 11.19.1，Python 3.12.14，lxml 6.1.1，Git 2.56.1，LDS 0.1.0。合成浏览器回归用 Chrome for Testing 151.0.7922.34 与 Playwright 1.56.1。",
+      "evidence": [
+        {
+          "path": "tasks/build-e75496709a1c/evidence/build.json",
+          "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.py",
+          "sha256": "7c0acc167e4204ca3793907ff6cc906b0ba34934481984ce049a102a5806db90"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/check.log",
+          "sha256": "2e14706994922c4ccf255afa4456c0f2aa51c35cce062b4e4a3e1aef45f6746c"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-7.log",
+          "sha256": "23210dfad46bf293bc42a347cc501c963ff8a79ea598626e0aab665b5a04f7a8"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/pre.log",
+          "sha256": "439fcb5fc6aa27e103a919e955a7507c75b573c621956112dbc2d503741f2f5e"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/post.log",
+          "sha256": "0e5db4f7f25d45cfd45b6c840ffe2596b0a1874cdcb53fb8357f4022df3330f1"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/execute.log",
+          "sha256": "415e22307bbcf24d885a3619c7e9b329a585a69f9969ff0270160f4dfc86d352"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-4.log",
+          "sha256": "fe76509b2aece6930739d84bebd3af03673b7a57c2c87fb1109e4cef350dbca0"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-5.log",
+          "sha256": "3ae2de179bc56dd2e0d255fcd26eda4fecfa428b231531960481b63e7a7bb5c0"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-6.log",
+          "sha256": "2e8efeb961bddd4c1aead4e7d9b38c6c8f3eaae707db073cfe6ce3097156b684"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-8.log",
+          "sha256": "40240af9367dfa27e2f65333e411c2cf147c24c1fdac1a6a0a1c3c463d07b404"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-9.log",
+          "sha256": "142f5e7ed867297d7358a50771e92cce8dfb3cd85f47db963074bb30ce735bab"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-11.log",
+          "sha256": "0b07d2481388d3234e7538c1b0e2ad1015553e42af10a984b438aeab42f745c0"
+        },
+        {
+          "path": "tasks/build-e75496709a1c/evidence/command-12.log",
+          "sha256": "2c618b30b54b807773d0c6f744d9c5f12ebf6bfa353eb9819cc182e3916765cd"
+        }
+      ],
+      "reason": "15 个冻结文件核对原提交，现有元数据仅顶层状态从 draft 变为 content-ready。42 个构建输入含 review.md、状态版元数据、模板、适配器、依赖锁、vendor 锁与 LDS ZIP，逐项回读提交一致。ZIP 版本 0.1.0 及哈希与锁吻合。双构建 cmp 相同，页末脚本模式留白已进入 HTML。工作树干净，较 caf94b0 仅预期样式及 tests/test_run_focus.mjs 有提交差异，保护区与授权基线无差异，索引 0/96、234 份归档核对通过；实跑命令均退出 0。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-e75496709a1c/artifacts/preview.html",
+      "sha256": "9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24"
+    },
+    {
+      "path": "tasks/build-e75496709a1c/artifacts/repeat.html",
+      "sha256": "9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24"
+    },
+    {
+      "path": "tasks/build-e75496709a1c/evidence/build.json",
+      "sha256": "c87ae189c338c316cdc707318272a67e0c9a6d989c3b0b5922d2eb2d90d96add"
+    }
+  ],
+  "result": "pass",
+  "summary": "01A 已批准候选的隔离双构建通过 C01–C06。预览 148709 字节，SHA-256 9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24。页末新样式已嵌入。真实焦点、缩放及阅读效果留 S7 两席复验。L1 推演，未取得 L2、未执行 L3，无正式发布和调度。"
+}

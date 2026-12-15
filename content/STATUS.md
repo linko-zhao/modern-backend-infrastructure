@@ -4,9 +4,9 @@
 
 | 课号 | 内容状态与依据 | 构建与页面验收 | 工程实验 | 正式发布 |
 |---|---|---|---|---|
-| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [原复核记录](01A/review.md) | Built · [T12 未通过，S7 Blocked](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
+| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [原复核记录](01A/review.md) | Built · [T12 通过，Verified](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 保留同一 Content Ready 候选。两次单独授权的整改分别解决了启用脚本时的 I15、I16 和禁用脚本时的 I17。启用脚本时页尾 RUN 的焦点框下缘仍被裁切，D04 与 T12 未通过。[当前验收](../docs/acceptance/01A/README.md)、[上次无脚本阻断](../docs/acceptance/01A/blocked-20261215/run.json)和[首次 S7 阻断](../docs/acceptance/01A/blocked-20261215/blocked-20261214/run.json)分开保存。
+01A 保留同一 Content Ready 候选。I15、I16、I17 及页尾 RUN 焦点问题 I18、V18 已复验关闭。[独立离线预览](../docs/acceptance/01A/01A.html) · [最新验收](../docs/acceptance/01A/README.md) · [三次阻断与试修记录](../docs/acceptance/01A/blocked-runfocus/README.md)
 
 ## 如何更新
 

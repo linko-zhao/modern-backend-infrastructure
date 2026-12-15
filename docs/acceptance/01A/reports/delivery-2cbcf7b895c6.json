@@ -1,0 +1,1197 @@
+{
+  "agentId": "/root/runfocus_delivery",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": "d34ae14172ba6af8eef94b0c5626bd2bc3c70de82b3f239421bb62640192f07a",
+  "role": "delivery",
+  "round": 1,
+  "runId": "mbi-01A-runfocus-20261215",
+  "taskId": "delivery-2cbcf7b895c6",
+  "version": "1.0.0",
+  "result": "pass",
+  "findings": [],
+  "checks": [
+    {
+      "checkId": "review-index",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 review-index，bash protect.sh、python matrix.py，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "review.md L3 四链、L11 归档基线 §3.2、L45 双线、L47 重复轨迹均打开，正文十个落点、SVG 引用、七附件、八绑定均有效。四个历史版本可查，旧 18 项来源及 T12 延期只属旧 Markdown。现 26 项逐窗复核，8 个仓内 Git 对象中 SYS 全文虽变，引用段一致，另 18 个标签和提交原文一致。历史作者执行和人工反馈无法据旧摘要认证，当前判断取自新证据。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "protection",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 protection，bash protect.sh、python matrix.py",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "本次授权原文限同一候选末项焦点、专项测试与预览。四轮 MBI 和 MAR 共 66 个互异身份，回执、派工摘要、fork_turns、报告及直接证据均相符，不能证明平台签名或全部读盘行为。原 3/3、追加两次 1/1 阻断保留，本轮 1/1，改动仅共享 Markdown 样式和测试。MBI 远端 main db9ad744 与授权同版，正式区、实验、归档、vendor、工作流无差异或越界输出。索引 0/96。MAR main 159ba6fc、L01 既有候选 7c3f49c6、页面 16ed92b8、HTML c81e9064、Completed Verified 及空 units 复算一致，未重验 MAR 实页。两个证据包摘要和 ZIP 完整性通过。无发布或调度授权。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        }
+      ]
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T01，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "导读 3–11 行只问超时能否判单，35 分钟与画图、反证和原键重试三项目标对应。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T02，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "3–23 导读与定位，25–59 机制及实现解剖，61–91 证据实验，93–109 取舍和后验设计，111–141 题面与判据。正文七项职责可定位，先预测再见轨迹。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T03，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "系统图实线客户端到主库，异步投影未参与，缓存空读不能判失败。路线 K01 无前置，W02 K02 及 W04/13/20/30 回访关联排队与副作用。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T04，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "谁在等谁与双线能独立解释入口先放弃、事务另持连接、显式回滚或已提交。放宽代理至 3 秒仍有 1.5 秒客户端上限，反证充分。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T05，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "系统图实虚路径、时间图 600ms 分界和提交方向与两旁文字相符，箭头不证明跨机先后，图与原 SVG 一致。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T06，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "逐窗读 ER/EA/EH 的定时与重置，HTTP/GC/GP/GB/GW/GS 的取消、池等待与结束权，DRV/CONN 的发送及读结果、M84/M97/MH 的会话范围，核回 API、DDL、RUN 正反分支。ET、GT 仅阅读。镜像与源码等价性仍未知。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T07，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "从初态先预测，再按模型逐步比对计数、状态与诊断。五组 5/6/6/4/3 步原字段保存，切换与复位清预测，保留所选场景。丁初猜不计成绩，终态才见矛盾。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T08，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "101 基线 1/1，甲先 0/0 再建 202，乙 303 两次 1/1，丙早读零终态 null，丁 404 报告 1/0 只提示异常。均为 L1。RUN 以字段存在决定是否继续，不能替代人工对账。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T09，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "01B 计划含基线、只移等待位置、冲突、恢复、失败留证与复位。重试前独立主库读有判别力，末次计数不足。L2 未取得、L3 与实际版本未验证，A 课只验设计。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T10，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "本课讲义独读可推导三处确认、取消竞争、原键与换键风险，页首和正文入口均可用，开合后工作台状态不变。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T11，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "理解验收三题覆盖机制、二次回滚误判、缓存空读迁移，隐藏答案与复习卡分开；允许主库不可用时保留未知。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T12，bash protect.sh、python matrix.py，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "正式区未动。待交付 148709 字节 UTF-8 离线单页，三宽、原生 200%、禁脚本、键盘、减少动效及缩放证据齐备。旧 I15/16 历史、I17 无脚本、I18/V18 页尾均由新页实测通过。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/320-js-source-run.png",
+          "sha256": "b3e48f7e6fa81c1c7fd92074a0e696e46b8b998a6a2b97c8258a382cef7bfb25"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/1440-js-walk-refocus.png",
+          "sha256": "6316cf53ecb51e3378d824021c493ca1d35a19778bb670fdc8495bc26cfd5b7c"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.dir/markdown-zoom-200.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        }
+      ]
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T13，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "A 课产出为双时间线、先验与甲乙反例、首轮 attempt_end.result 及主库复核信号。实机交接 01B，不作运行完成声明。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 T14，bash protect.sh、python matrix.py，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "仅准交付 /workspace/work/focusend/for-delivery/01A.html，SHA-256 9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24。仓内 docs/acceptance/01A/01A.html 当前仍是 b659e0d3 旧卷，主控保留旧卷后仅可同字节归档并回验。未审未来提交、推送和远端分支回读。无正式发布、调度或学习状态变更。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C01，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "H1 等于元数据，十 H2 同序，目录八项，八个文稿 H3 另有工作台标题。S6 理由误写 14 个页内链接，原日志列举、独立解析与功能实测均为 13 个，32 ID 无重复，所有目标唯一命中，按原始证据纠正计数。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C02，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "四列表头三行数据，三段 source 保留缩进与局部滚动，行内代码 134 处。其他代码角色由合成测试覆盖。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C03，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "讲义、答案各一份，默认关闭。静态轨迹与三处源码同为原生折叠，主要推导不依赖展开。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C04，python index.py 比对 content/01A 与交付 HTML，python sources.py 逐项 git show 和 curl 固定原件",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "两图及下载索引解码逐字相同。API 27–209、DDL 1–19、RUN 15–181 与 Git 引用窗口逐行相符，L1 五场景全 24 步比对通过。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/sources.log",
+          "sha256": "43a7527c71c893aee60661c141750e2f8945209ef79bd8ee95ec41fb50c7ee57"
+        }
+      ]
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C05，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "读 S6 隔离回归原日志，36 项 Node 通过，含 27 项负向检查，坏摘要、错误绑定、路径越界及既有输出保护有断言。未在生产检出直接跑 npm test。既有命令文档歧义仍见 parity.md。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C06，bash protect.sh、python matrix.py，python index.py 比对 content/01A 与交付 HTML",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "原始候选 15 件与 S4 两席同版，状态从 draft 到 reviewed 再到 content-ready 只改顶层。重算页面 42 输入含锁及 LDS，13 条构建命令均成功，双 HTML 与交付件逐字相等。对前卷仅启用脚本样式增加 235 字节。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        }
+      ]
+    },
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C07，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "两席 33/21 项同页全过。独立 smoke 断网三宽与原生缩放通过，专项 12 路、历史 17 路、无脚本 8 路复跑无误。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 C08，bash protect.sh、python matrix.py，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "正文、讲义、答案、图、业务编号与证据层级逐处对应。交叉核对功能席 94 文本单元、视觉席分视口观察，核实新增样式不改正文或轨迹。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/protect.log",
+          "sha256": "ce6e6ad43294798dfc4d9b91cc6a1b51634b04ddb9f7e54b3ff76ad370068b7e"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/matrix.log",
+          "sha256": "8529eb57bcafd518f6c042bfd0de122e0447a134852828402f9c641d3250708d"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/files.json",
+          "sha256": "7a2a8d18c57be3b0a81fe20839a4e8cae88e4934cad8092609d0e83e7b795d89"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D01",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D01，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "固定 25 色与 LDS 令牌均通过，159 组要求达标、15 组限制项未误计。视觉席实际 44 个颜色声明及最终按钮组合一致。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D02",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D02，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "首屏及页尾实图标题与正文层次清晰，宽栏 640，正文 16/28.8，主操作高 44px，手机题名自然换行。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D03，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "按 design.md 开篇 LDS 分流，预览顶栏 65px。双席断点对照 1199/1200、640/641，正文与宽区居中偏差零，同高目录净距至少 40px，宽图代码局部滚动。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D04，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "I18/V18 原登记 P2，工程独审按 P1，本席按更高风险复验并确认关闭。断网 320/390/1440 直达及从页首 Tab，脚本下 RUN 底净距 1.797/2.484/1.828px。宽屏离底 8px 回理解验收，再聚焦底余 0.828px、目录回源码与证据，实图底线完整。开关、前后退、无脚本逆序及下一焦点正常。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/320-js-source-run.png",
+          "sha256": "b3e48f7e6fa81c1c7fd92074a0e696e46b8b998a6a2b97c8258a382cef7bfb25"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/1440-js-walk-refocus.png",
+          "sha256": "6316cf53ecb51e3378d824021c493ca1d35a19778bb670fdc8495bc26cfd5b7c"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.dir/markdown-zoom-200.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        }
+      ]
+    },
+    {
+      "checkId": "D05",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D05，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "系统图实虚及文字图例互补。双线区分假设与确认，甲乙计数分明。视觉测图线最低 4.311，宽图可横移。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D06，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "初态静止，五场景步数和反馈一致，暂停、播放结束、切换、复位、隐藏标签停播及减动可控。无外部导入能力。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D07，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "讲义、答案、轨迹与三源码默认关闭，题面可见，键盘可进出 RUN 原件与代码，右键仅移动代码。下载索引摘要一致。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D08，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "实测可用文字最低约 4.63，焦点 6.918，必要边框 4.29，移动及原生 200% 可读。禁用按钮另列。工程报告提示极矮 320×300 无脚本系统图区初焦仅部分轮廓，可滚动补全且焦点不丢，按宽图滚动例外保留 P3 观察。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/320-js-source-run.png",
+          "sha256": "b3e48f7e6fa81c1c7fd92074a0e696e46b8b998a6a2b97c8258a382cef7bfb25"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.dir/1440-js-walk-refocus.png",
+          "sha256": "6316cf53ecb51e3378d824021c493ca1d35a19778bb670fdc8495bc26cfd5b7c"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.dir/markdown-zoom-200.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        }
+      ]
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D09，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "断网 file:// 实页加载，无意外请求或运行异常。无 JS 时正文、静态轨迹及来源折叠正常，外部源码仅主动查证。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "command": "python chain.py、cross.py，回读 S1–S7 报告和原始证据，核对 D10，python index.py 比对 content/01A 与交付 HTML，node scripts/smoke-markdown.mjs /workspace/work/focusend/for-delivery/01A.html，依次 node tests/{test_run_focus,test_mbi_history,test_noscript_focus}.mjs --html /workspace/work/focusend/for-delivery/01A.html",
+      "environment": "Linux x86_64，Git 2.56.1，Python 3.12.14，Node 24.22.3，Playwright 1.56.1，Chromium 151.0.7922.34，MBI 053f96b。审计脚本位于本席 evidence，仓根执行。",
+      "reason": "两条阅读路径保留机制、反例、预测、首轮与重试、未知与异常的差别。T-DING-01 和源码编号重复建议留后续。只签当前预览，未重演跨机恢复、常驻执行、实机、其他浏览器或读屏器。 本席所列检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/chain.log",
+          "sha256": "b326c972be10c47ea081c934098e030d92cc872e8a51ff040ec3ca5f533352e4"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/cross.log",
+          "sha256": "9b0605c759a7e6a8312bae64fa81f1c78089b1e8005d754eb2244c2edcb27ede"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/index.log",
+          "sha256": "24decd624585811262b98049115b519b02c146e9c161db815d227b06e1500ecf"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/build-detail.log",
+          "sha256": "556fd51c7f4d8d9f384f86010838714eb1c9253119c906bc6880d7c23cacf72b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_run_focus.mjs.log",
+          "sha256": "ee4859482667c5270f84a12200e6838a1ee669a92fd07002daca6bd7c603eac6"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/test_mbi_history.mjs.log",
+          "sha256": "df7e914c917f8858c350b82ee9b7d103cc6320075aa8457ff8539ede4ee4e98b"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/noscript.log",
+          "sha256": "8ceb43d78ad68af303a4e0bfa5f35027a7f9d38cc0572f43d61b4c7812ac4fc1"
+        },
+        {
+          "path": "tasks/delivery-2cbcf7b895c6/evidence/smoke-markdown.mjs.log",
+          "sha256": "dc97f6d1b2fb1de612a3dbfe647f48f3f255b8d73f105868d880395aac94a889"
+        }
+      ]
+    }
+  ]
+}

@@ -1,56 +1,70 @@
-# 双仓公共生产流程增量独审
+# 01A 页尾 RUN 整改 · 双仓公共流程独审
 
-**本次未发现新增 P0 或 P1 一致性缺陷。** 两仓公共控制器、预算和恢复规则、发布拒绝行为一致。MBI 两次补充授权由同一主控分别交接，不能据此认定 CLI 支持追加轮次。当前 01A 只核至 S7 已派双席，未判定 I17 关闭、Verified 或 S8 交付。
+**截至本次取证，未发现新增 P0、P1 或 P2 公共流程缺陷。** 两仓现行公共控制器、引擎与共同用例逐字节相同。MBI 从开工提交到重建提交只增加页尾留白样式和一份独立专项回归，未改变生产状态、预算、恢复或发布规则。真实 01A 取证止于 S7 双席已绑定。这里不裁定 I18/V18 关闭、Verified 或 S8 交付。
 
-核验时间为 2026-12-15 01:35 UTC。MBI 取 `d9b78bb347d046527b9bc444ce9dea33b162fd1309f6d170ff7d17c9b1cfbdf6`，MAR 取 `65c97cb0345a5c7ffcfa3bbe91b83470afacb9e1`。历史路径按各自提交解析。下文文件摘要均为 SHA-256。
+## 范围和依据
 
-## 生产入口与权限
+2026-12-15 UTC，依据 MBI 的 AGENT.md、MAR 的 AGENTS.md、两仓 docs/production 下的 production 1.0.0 契约、角色、记录、模式、控制手册与领域说明。对照各自验收目录中的 README、dual、历史独审，特别是 MBI 的 reports/parity.md、bridge-review.md、final-audit.md 与 MAR 的 audit/parity.md、scope-recheck.md、idempotency-recheck.md。历史路径以各自原提交为准。
 
-- MBI 的 AGENT.md、MAR 的 AGENTS.md 均指向 production 1.0.0。两仓 docs/production 下的 README、prompts、records、两个 schema、用例、夹具、检查器和 tests.md 共九份相同。controller.md 仅领域手册链接有别。两仓公共夹具和七份 Python 公共测试相同。scripts/course.py 摘要为 `ddef7e06efe0cd750f3453f9f09181e90e468a0e503eb032d774d1e73ccc52c1`，course_engine.py 为 `26685e732b378f2189ead5cb0c043c11d0a7e6f17a2fdc09fdc215ce3d56bc6a`。
-- 按 course.py 的 start、merge、advance，常规首次运行要求独立 S1–S3 四份交接。S4/S5 同一候选双审汇合后逐次登记 Reviewed、Content Ready。预览须经 S6、S7、S8。两席完整通过并处理开放问题才可 Verified，独立交付审查通过才可 Completed。实际派工、身份与原始授权核验、专业裁判依赖 Codex 主控。MAR 取 R0、Go 和固定场景，MBI 取 Source v1、订单证据和 T/D 门禁，各自通过 course_domain.py 接入，领域检查不互相替代。
-- MBI 从 `3ef2c3f` 至 `7ca68cd` 在验收目录外仅改片段脚本、历史导航专项及 content/STATUS.md。原验收树迁至 blocked-20261214，前后 Git 树同为 `c73fc95ef426672779c8edf82f84c1144cb7bea9e505f0f898db3d64a7d867ce`。其后 `57d12da` 只在 build-markdown.mjs 增加 11 行无脚本 CSS，`d9b78bb` 单独新增 160 行 test_noscript_focus.mjs。未改控制器、适配器、规范、候选、LDS 或旧门禁。MAR 无对应增量。
-- 两仓 `git diff --check origin/main...HEAD` 均无输出。本地 origin/main 与各运行 mainCommit 一致，分别为 MBI `db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403`、MAR `159ba6fcda64f2e17c89404b90fff258d98acc86`。两仓相对主线的正式入口、发布清单、归档、工作流及 MBI labs、MAR Runtime 未见变更。MBI published-lessons 为空对象，MAR manifest.units 为空数组。四份运行均为 preview，发布与调度位均为假，publicationStatus 均为空。import_auth 拒绝 publish，restore 遇发布记录要求先对账，course_engine.workspace 核授权与保护路径。
+| 对象 | 核验提交 | 本地 origin/main |
+|---|---|---|
+| MBI | `053f96b4b2daebae7ca9f9e91e4e18f69278f465742bfba051be14d46fa2c1aa` | `db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403` |
+| MAR | `65c97cb0345a5c7ffcfa3bbe91b83470afacb9e1` | `159ba6fcda64f2e17c89404b90fff258d98acc86` |
 
-## 运行证据与预算
+MBI 开工点为 `caf94b029c3983b6bc490b9cef4df1128909787c6c5e552a1135c3c62c110a44`。第一笔 `6267b93` 仅在 templates/lesson/components/build-markdown.mjs 第 76–79 行增加启用脚本时的样式。第二笔 `053f96b` 仅新增 193 行 tests/test_run_focus.mjs。该测试独立调用，不接管已有门禁。样式在共享 Markdown 模板上给正文区末尾增加内边距，使用已有描边、偏移与边框变量。作用域覆盖采用该模板且启用脚本的预览，未按课号硬编码。未触碰无脚本规则、运行时脚本、候选、LDS 固定资产、测试旧断言或通用执行代码。实际构建物相对开工版仅插入相同的 235 字节样式。
 
-| 运行 | 截取状态 | 内容 / 页面已用 | 任务回执 | 决策 | run.json 摘要 |
-|---|---|---|---:|---:|---|
-| mar-20261214 | S8 Completed，Verified | 1/3 · 2/3 | 23 | 79 | `13f133ad7690ec2334f5eadff9e8d54514a27b530bd9df3056a86ddfb123e909` |
-| mbi-20261214 | S7 Blocked | 0/3 · 3/3 | 24 | 77 | `e52498ea6b3da22fc8e1e0ff7cee5944541220fbf1be1b39fb69e2dd225f157b` |
-| mbi-01A-20261215 | S7 Blocked | 0/3 · 1/1 | 5 | 17 | `950a6b1a571ce35218b0ba00d124b4e8e7bdf53e04fd86be0a1e831f3470784a` |
-| mbi-01A-noscript-20261215 | S7 Running，Built，双席未汇合 | 0/3 · 1/1 | 5 | 13 | `1e6f0f8b5dd826e6ea2b614557c9beb2071f92f6678d394a4df702ce351188c7` |
+## 两仓行为与保护
 
-从各运行根读取原件，当前行按 history/ 下同摘要快照复核。四份运行均通过 Draft 2020-12 模式校验。复算全部候选与页面身份、清单所指 Git 字节、HTML、checkpoint、授权清单、决策引用、任务产物及报告中检查与发现的直接证据摘要，均吻合。四份任务表中 57 份回执的派工摘要、标识及 fork_turns 均对应，57 个身份互异。前三份运行原件与封存副本相符，在对应提交的 L01、01A/blocked-20261214、01A 目录执行 `sha256sum -c SHA256SUMS`，分别 72、89、131 项通过。
+- 两仓 docs/production 中 README、prompts、records、tests、两份 schema、cases、record-fixtures 与 check.py 共九份相同，controller.md 只差领域操作手册链接。公共夹具和七份公共 Python 测试相同。scripts/course.py 的 SHA-256 为 `ddef7e06efe0cd750f3453f9f09181e90e468a0e503eb032d774d1e73ccc52c1`，course_engine.py 为 `26685e732b378f2189ead5cb0c043c11d0a7e6f17a2fdc09fdc215ce3d56bc6a`。MBI 以 Source v1、订单证据和 T/C/D 为专业输入，MAR 以 R0、Go 证据和固定场景接入。领域适配器及实测需各自核证。
+- course.py 的 start、merge、advance 与 course_engine.report 要求普通新运行导入独立 S1–S3 四项前置，冻结候选并汇合双席，依次登记 Reviewed、Content Ready。预览必须完成 S6 双构建，S7 同一页面双席通过且无未处置开放问题才能记 Verified。S8 交付独审通过才记 Completed。仅内容目标跳过 S6、S7。
+- 由根因决定修订预算。remediate 优先处理候选，页面可写集只取适配器许可的非候选输入，再与授权求交并排除保护区。repaired 将派工后差异和非忽略未跟踪项与任务包逐项比对。可写轮在派发时扣减，补派、重建与复验不重扣。P0 必须先止险。达到上限仍可复验，P0/P1 不得借用另一类预算。仅剩 P2 时允许空写集隔离试修，同一问题试修后仍开放即阻断。
+- act、restore、audit、recover 与 run_command 核对同一控制者或交接凭据、运行摘要、授权、预算、主线、输入与历史证据。拒收后补派须换任务和身份，不能丢弃未解决的发现。失败构建保留原尝试与日志。受保护的未决问题先恢复原件，其他变化从最早失效点重审。止险凭证顺序重交时，同一阻断与状态不重复写决策。
+- import_auth 对 publish 直接拒绝，restore 对含发布状态或发布决策的运行要求只读对账。实际夹具 test_14 在 allowPublish 为真时仍得到 S1 Blocked、退出码 3、无待派。workspace 检查主线差异、非忽略未跟踪项及保护区忽略项。两仓 git diff --check 通过。核验提交相对各自主线的正式入口、归档、工作流及 MBI labs、vendor、MAR Runtime 无差异，所查保护区无未跟踪或忽略输出。MBI published-lessons 为空对象，MAR manifest.units 为空数组。未查询在线调度。
 
-MBI 三次均锁定 `822aae3` 的 15 项候选，ID 为 `da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47`。原三轮可写整改后另有一次同轮 trial，写集为空。第一次追加只给 page-fix-afedf75a70bb 片段脚本写权，I15/I16 经复验关闭后留下 I17。第二次只给 page-fix-f518c5758a29 的 build-markdown.mjs 写权。两次均单独派发，round 1、trial false，测试提交与整改分开。
+## 真实运行与本次授权
 
-本轮 build-9320ffa66234 的 13 条命令退出码和日志摘要均核对通过。两份输出字节相同，148474 字节，摘要 `b659e0d3fb17770dd94e7acbffe543c7dd57ea6f2edc535993248071d03324d2`。与上轮末页相比，42 个构建输入只变更上述 CSS 所在文件。functional-3738f4f7d0ff、visual-703c6cfa9ef5 分别取得 33、21 项检查，同绑页面 `c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b`、同一候选及 I17 P1，均无仓内写权。检查数量仅表示派工要求。
+取证脚本为证据包中 parity/audit.py，运行记录回读见 checkpoint.log，audit.log 另存 S6 中间状态。五个运行均通过 run.schema.json 校验，均限 preview，发布、调度权限为假，发布状态为空。复算历史快照、断点与授权、任务包、决策引用、已收件报告的直接证据、候选和页面 ID、对应 Git 输入及 HTML 摘要。65 个入账回执的身份字段互异，派工摘要和 fork_turns 均匹配。该检查不能认证平台身份或独立上下文。
 
-## 一次性授权与恢复
+| 运行 | 截取状态 | 内容与页面用量 | 任务 / 决策 |
+|---|---|---|---|
+| mar-20261214 | S8 Completed，Verified | 1/3、2/3 | 23 / 79 |
+| mbi-20261214 | S7 Blocked | 0/3、3/3 | 24 / 77 |
+| mbi-01A-20261215 | S7 Blocked | 0/3、1/1 | 5 / 17 |
+| mbi-01A-noscript-20261215 | S7 Blocked | 0/3、1/1 | 8 / 26 |
+| mbi-01A-runfocus-20261215 | S7 Running，Built，待汇合 | 0/3、1/1 | 5 / 13 |
 
-course.py 的 restore 拒绝给已有运行重定授权、目标或轮数。handoff 用于同一运行更换主控。两次补充均由原主控在事务锁下转移课锁、重新核证 S1，并以同版同候选的有效证据保留内容结论。本轮授权原件摘要为 `34bf570590aa273c626f5fbd0105785199f5bbeb82d82a94a44ae68eab1b7505`。authorization/handover.json、preflight/transition.json 与旧断点记录了停写、无在途、旧预算和原发现 functional-39aa499b99db/I17 对应旧台账 I3。仓外 start.py 建立独立记录，显式记入本轮 0→1 并调用 Session.dispatch、save，后续绑定、收件及构建使用原生 CLI。旧运行保持只读。
+前三次 MBI 运行及 MAR 的 run.json 与 HTML 均与固定提交封存字节一致。按 Git 原件核对 SHA256SUMS，MAR 72 项、MBI 开工版及其两层历史分别 161、131、89 项，嵌套清单分开统计。四次 MBI 运行共用 `822aae3` 的 15 项候选，ID 为 `da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47`。每次追加都保留上一页面身份和独立旧账。
 
-恢复须指明本轮 runId，保留原环境、锁和三根证据，不能重跑一次性初始化。新断点不递归重验全部旧运行，交付席应按原根复核引用。writeRoots 包含相对主线的既有工程差异，单靠它无法表达仅 CSS 的追加授权。应同时核对原文、任务包、实际差异及仓外收件限制。内容 0/3 不授予内容写权。c.py 遇开放内容根因会在收件前停止，主控仍需保留阻断记录。若本轮 P1 未清，页面 1/1 下不得再开可写整改。
+本次授权原件摘要为 `112fd7953ff1b89edaccb417a0c222badcc5a641c6847f28ff00c49d07d8f098`。核对 authorization/handover.json、preflight/transition.json 与仓外 lock.py、start.py、c.py。原主控在事务锁下移交课锁，记录旧运行停止且无在途写入，重核 S1 与同版内容结论，沿用原教学和技术报告。上轮 I17 已关闭，I2、I3 分别对应功能 I18 与视觉 V18，共同进入一轮整改。原运行未被重定义，追加预算依赖主控一次性衔接，通用 CLI 无此命令。
 
-## 隔离复测与历史对照
+初次派工快照 `6e332aa2c415ff60d34f2f98cfebf75af8ca0620a194b3213fdb1d9c38f3bddc` 已登记唯一 fix 和页面 1/1。page-fix-b194e8b73f3e 的 round 为 1，trial 为 false，写权仅上述模板。专项测试不在整改席写集内。S6 的 build-e75496709a1c 中 13 条命令退出码和日志摘要均符合记录。42 个构建输入中仅上述模板有变化。两次输出相同，148709 字节，摘要 `9680ae8a047e85a6c473fd384ab039cc154302320a481edafde29ca8f78edf24`，页面 ID 为 `d34ae14172ba6af8eef94b0c5626bd2bc3c70de82b3f239421bb62640192f07a`。本席只回读构建证据。
 
-分别从指定提交导出公共脚本、测试及生产规范，按 MAR SHA-1、MBI SHA-256 初始化独立临时仓库。使用 Python 3.12.14、jsonschema 4.26.0 和 `COURSE_TEST_TRACE=1`，用 `python3 -B` 执行以下项目。两仓均退出 0，标准输出逐字节相同，且与 final-regression/outputs.zip 对应输出或同名测试行相符。
+2026-12-15 02:20 UTC 取证锁定 history/ 下 `75b8ebd3f8f1be22b08362624bb1bdde78516069ff8b0bc8966a8589572e514e.json`。functional-29fac88e1c7e、visual-1f807f1812e5 各有 15 份候选输入及同版单文件，均无仓内写权，分别要求 33 和 21 项检查，并复核 I18、V18。数字仅表示任务要求。此后结论以最新运行及独立报告为准。
 
-| 本轮项目 | 结果 | 标准输出行数 | SHA-256 |
-|---|---|---:|---|
-| docs/production/check.py | 102 条参考判定通过，另含结构校验 | 171 | `ca7ef62604180a5f8baa63390d97ee89524672b0fb029cfb4a42add02c7f8cb3` |
-| tests/test_production_contract.py | 77 条可比，25 条跳过 | 102 | `c87875c85e51eabe47c20f10a496b7ad544f6f5a0bbc835fb289dd47f4a69467` |
-| tests/test_budget_guard.py | 3 项通过 | 58 | `690ad5e6f5e3d5417fcaa342a9593cc50453c5be49c4acfd5208a367e13c3523` |
-| tests/test_course_recovery.py 选测 | 3 项通过 | 23 | `aca67caf2405dd21873736dd1dd4858d0f1912b2b00ddb8dfe28e0bfb910dc25` |
-| tests/test_course_cli.py 选测 | 1 项通过 | 2 | `3c051f5afce99ca5d8e91e4140618af0ca4fc79b3498ae672d4c138696804e2a` |
+## 隔离复跑与历史数据
 
-恢复选测为 Recovery.test_earlier_seat_invalidated_once_after_repair、test_lock_identity_and_documented_handoff、test_recover_preflight_only_after_restoring_original。发布选测为 CourseCLI.test_14_publish_unsupported_even_when_allowed，授权位为真仍在 S1 返回 3，未派工。预算组覆盖两类超限断点拒绝和达到双上限后正常复验。映射跳过为 C 类上下文和槽位 6 条，G 类外部裁决及无法区分耗尽的拒收 3 条，D05–20 正式发布协议 16 条。
+`parity/run.sh` 从表列核验提交分别 git archive 导出脚本、生产规范及测试。临时外层仓按 MBI SHA-256、MAR SHA-1 初始化，各用例另建隔离仓库和记录根，运行真实控制代码与合成适配器。环境为 Python 3.12.14、jsonschema 4.26.0、Git 2.56.1。以下均使用 `COURSE_TEST_TRACE=1 python3 -B`，入口相对临时仓根。逐组核对退出码、断言与标准输出，CLI 轨迹包含用例、命令、退出码、阶段、运行状态、四轴、双预算和待派角色，排除路径、随机 ID 和计时。
 
-另逐字节对照历史双仓 44 项六组 914 行，以及止险修订后 containment/ 两组 99+90 行。旧 44 项输入摘要中仅 course.py、test_trial_stop.py 与现版不同，修订版 containment/ 的八项输入均匹配现版。此次单独实跑 CLI 共 7 项 83 行，未将历史测试累计为本轮实跑。
+每仓六组独立进程 CLI 共 44 项，逐条 916 行。另做规范自检与控制器映射。两仓各组均退出 0，各对标准输出逐字节一致。逐条计数见 compare.log，实际脚本、输入摘要、标准输出、标准错误与退出码分别保存在 parity/ 下。
 
-## 分级与未核边界
+| 入口 | 每仓结果 | 输出行数 |
+|---|---|---:|
+| tests/test_course_cli.py | 基本流程、拒收及发布保护 14 项 | 327 |
+| tests/test_course_recovery.py | 失效顺序、锁交接与原件恢复 7 项 | 80 |
+| tests/test_course_retry.py | 重试与证据保全 8 项 | 206 |
+| tests/test_budget_guard.py | 内容和页面上限 3 项 | 58 |
+| tests/test_course_followup.py | 残留复验、补证与负面结论 8 项 | 146 |
+| tests/test_trial_stop.py | 隔离试修上限、止险与幂等 4 项 | 99 |
+| docs/production/check.py | 102 条参考判定及模式、结构检查 | 171 |
+| tests/test_production_contract.py | 77 条可比，25 条未完整覆盖 | 102 |
 
-- **既有 P1 写权差异已按范围复核。** 原始 audit/parity.md 所记 MBI 旧三次各 20 项写权仍按历史保留。audit/scope-recheck.md 已复验修复。当前两仓均有 page_fix_inputs，新的两次补充各仅一项写权。
-- **既有 P2 文档歧义仍在。** MBI domain.md 第 97、105 行直接列出 npm test 且称不含浏览器。现行 mbi-cli.md 第 55–59 行和实际构建使用隔离副本的 `python3 -B scripts/course_domain.py --regress`，设置 Playwright 模块时有条件式合成回归。不能在生产检出直接执行旧示例。
-- **P3 记录提示。** 中断前置与补派使用同一前置目录名。已核 authorization/preflight-dispatch-map.json 两次派工、回执和任务头摘要，只有新身份的报告导入。离线核对须按摘要区分，未将中断尝试计作完成任务。
-- 未对真实运行执行 course.py，未启动浏览器、重跑实际构建、查询实时远程主线或验证平台签名和实际隔离。未核本次 S7 实测、S8 结果、全新机器或主控重演、正式发布事务及外部调度。公共夹具替换领域适配器，不能证明课程质量或外部环境能力。
+映射中 C 组 38 条可比，6 条需外部上下文或槽位信息。G 组 23 条可比，2 条缺外部裁定，1 条不能区分耗尽与普通拒收。R 组 12 条可比，在途情形只核先阻断对账。D 组 4 条可比，16 条正式事务缺少本地实现。规范自检与映射共用同一组输入，不能把 25 条跳过当作通过。
+
+另用 history.py 比对两仓历史 final-regression/outputs.zip。旧基线 44 项 914 行，后续修订版 containment/ 两组 99 和 90 行，两仓逐组一致。本轮完整复跑前五组与旧输出吻合，末轮组与修订版 99 行吻合。相比旧 97 行新增同一 P0 止险凭证重交及再恢复两次调用，见两仓 tests/test_trial_stop.py 第 106–115 行。历史行数不并入本轮计数。此前独立脚本的额外故障注入和领域适配器测试仍沿用原报告，未在此重做。
+
+## 分级与未覆盖项
+
+- **既有 P1 在本次派工未复现。** 原 MBI 三轮各 20 个可写路径的历史记录保留。MAR audit/scope-recheck.md 已复验限制写集的工程修复。现行两仓均有 page_fix_inputs，MBI 常规清单限 7 个预览源，MAR 只取生成入口与呈现模块。MBI 历次三轮补充授权各仅一项实际整改写权。旧原运行与无脚本轮各一次末轮隔离试修，均为零写权。
+- **既有 P2 文档歧义仍在。** MBI docs/production/domain.md 第 97、105 行直接列 npm test 且称不含浏览器。scripts/test-template.mjs 第 89–96 行会写删旧课地址，scripts/test-markdown.mjs 第 103 行按 Playwright 模块环境启用合成检查。应按 mbi-cli.md 第 55–59 行在一次性副本回归，本次 S6 第八条确为 `python3 -B scripts/course_domain.py --regress`。文档未改，本次未直接运行 npm test。
+- **恢复限制。** writeRoots 覆盖分支相对主线的既有工程差异，无法单靠该字段证明仅改 CSS。本次结合原文、派工包、实际差异与收件封装核对。本轮内容 0/3 不授权内容改写，仓外 c.py 在开放内容根因时先停止收件。页面已用 1/1，不能再开可写轮。恢复须使用同一 runId、环境、锁和有效证据，不能重复初始化。CLI 不递归核证旧运行，须保留历次原根并独立对照。
+- 本席未对真实运行调用 CLI，未重做真实构建、浏览器、领域专业验收、全新主控或跨机恢复，未验证实时远端、平台签名、并发崩溃、正式发布事务或外部调度。未修改两仓或运行原件。历史交付结论仅按封存记录引用。

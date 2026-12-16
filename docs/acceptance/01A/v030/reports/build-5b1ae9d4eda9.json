@@ -1,0 +1,184 @@
+{
+  "agentId": "/root/mbi_build030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "build-5b1ae9d4eda9",
+  "version": "1.0.0",
+  "result": "fail",
+  "summary": "LDS 0.3.0 ZIP 与依赖校验成功，隔离 npm test 的 C07 焦点切换超时，回归退出 1，构建命令退出 3，未生成 01A 预览。",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C01 合成标题、目录和锚点通过，真实页待验。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C01.txt",
+          "sha256": "3ffb45cae0d06e3e38d32c8c68c7cfb13ab16a4d03a8c969949308a9571e4731"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        }
+      ]
+    },
+    {
+      "checkId": "C02",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C02 合成代码角色及 Shell 通过，真实页待验。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C02.txt",
+          "sha256": "6d6f0ac38e86aa32492463d39eaf89f8ca2de4abff078dd96e822558aa81f000"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        }
+      ]
+    },
+    {
+      "checkId": "C03",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C03 合成折叠与单份内容通过，真实页待验。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C03.txt",
+          "sha256": "5a44b40a105641cc9e749a9d4f91dd6fef75a58826c7031c6f585df9a89fc831"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        }
+      ]
+    },
+    {
+      "checkId": "C04",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C04 合成内联附件与工作台通过，真实页待验。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C04.txt",
+          "sha256": "b5a76e4936246838e27cc17f571908dc82502ddff98063641b591f99af876bb1"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        }
+      ]
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C05 29 个拒绝用例均通过，含非法路径、摘要和受保护输出，未覆盖已有预览。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C05.txt",
+          "sha256": "c05332131e162b6c3d7576cf77e96bd1a70bf1aa995e2d2fa490b9f1ee7309f5"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        }
+      ]
+    },
+    {
+      "checkId": "C06",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress 与 python -B \"$T/evidence/protect.py\"",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C06 合成字节一致，候选仅顶层状态变化，正式区和发布索引检查通过，真实页未重复构建。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C06.txt",
+          "sha256": "524357b56e6059d92f768e85d321ce62197b0bede6fe67fcda9531914d9f15cb"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/protect.log",
+          "sha256": "960a288ee7bf8e3a1cb2087d62e6ea1893b9fd636753e71e9e2503daf096f7b3"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/protect.py",
+          "sha256": "90f1e84cfefae4b135388fa47987e47c027fa046e9b6353862541510d5533bc8"
+        }
+      ]
+    },
+    {
+      "checkId": "C07",
+      "status": "fail",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node v24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "reason": "page:scripts/test-markdown.mjs C07 C07 在 1280×900 聚焦目录首链接再缩至 320×900，30 秒内未聚焦 .lds-compact-nav。。整套回归因 C07 退出 1。",
+      "evidence": [
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/C07.txt",
+          "sha256": "458b0675e44bcdc747546c1f56030ab0f419959242a217d5d16358ebabd12780"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/command-7.log",
+          "sha256": "954728749b7bfcb367f8a956c7ddc00efe47863b135991205344a033881ddf3b"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+          "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+        },
+        {
+          "path": "tasks/build-5b1ae9d4eda9/evidence/focus.txt",
+          "sha256": "21f6dd6a69166bd4e2d014c911da784af30815d3a3b7ce419c32cb90b9e9152e"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-5b1ae9d4eda9/artifacts/diagnosis.json",
+      "sha256": "1ba56055195db54081c9a1a54792520734e18094ea6a307df7915259d1574543"
+    },
+    {
+      "path": "tasks/build-5b1ae9d4eda9/evidence/build.json",
+      "sha256": "a6b032e09936b2b2b7cbd87934b457ac4f00355043eee379d40c288db92a5c5f"
+    }
+  ]
+}

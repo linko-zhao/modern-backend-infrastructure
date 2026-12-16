@@ -1,0 +1,235 @@
+{
+  "agentId": "/root/mbi_build_sealed",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 3,
+  "runId": "mbi-01A-lds020",
+  "taskId": "build-a6a5627c8735",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。标题、章节顺序须一致，实测 H1、10 个 H2 与原文相符，8 个正文目录锚点按序匹配。"
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。语义与角色须保留，三段 source 角色源码逐行相符，合成四角色回归通过。"
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。讲义与答案须单份折叠，各一份，三处源码亦默认折叠。"
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。资源应离线完整，两图原字节内嵌，三段源码一致，静态检查确认一个工作台、40 个 ID。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。错误输入不得覆盖预览，隔离夹具 29 项拒绝测试通过，含缺资源及危险路径。"
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "python -B scripts/course.py build --controller /root --root \"$ROOT\" --run \"$RUN\" --task build-a6a5627c8735 --execute && python -B \"$D/evidence/audit.py\"",
+      "environment": "{\"executable\": \"/workspace/work/env/bin/python\", \"git\": \"git version 2.56.1\", \"node\": \"v24.22.3\", \"npm\": \"11.19.1\", \"python\": \"3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]\", \"system\": \"Linux-6.18.64-x86_64-with-glibc2.41\"} LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.py",
+          "sha256": "f26946919f3b837741894709ce83b8d06de3fbfb9e5d095f2bd4b0170e184e23"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/audit.log",
+          "sha256": "3af3099b2e6c05caa1ff66c6d5ccb9668943f1a59c44ae52a5136f3cb83e5ea5"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/build.json",
+          "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-7.log",
+          "sha256": "5f75481e07c23f7a8e71310549aa4df5ccc5b466d0f2a3a08c28d3e558910b3e"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-12.log",
+          "sha256": "679550108ccd14a3d2b04ffc0fa6866bdc07096a6a01eb8dc211966a15e1a67a"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/before.txt",
+          "sha256": "55301ef09eb7bcd6f67b37237957ab5369994b9f1cf8099615cfad7d359427c1"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/after.txt",
+          "sha256": "55301ef09eb7bcd6f67b37237957ab5369994b9f1cf8099615cfad7d359427c1"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-4.log",
+          "sha256": "15ab7e8106a8a425ff4fb5f5eb9e145d15ae1265b860ccf4ef2e6e2e5ed5c991"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-8.log",
+          "sha256": "e36207ed3be1ecbb6639fa93f0d7dff1536f0202f64d0cfcf7fc2bf4ccf06bba"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-9.log",
+          "sha256": "dd1c0e1a73cb7a9406fe1adde787192a201c130f1b639480a8f8a69dcc9ea612"
+        },
+        {
+          "path": "tasks/build-a6a5627c8735/evidence/command-11.log",
+          "sha256": "873c9a80905efe76426c7c5b949bc22c68564fe3f06182951d3065db86060673"
+        }
+      ],
+      "reason": "page:preview.html 本轮实测，退出码 0。构建须可重复并保护正式区，cmp 一致，index、课程和实验前后摘要一致，候选仅顶层状态迁移，LDS ZIP 摘要核对通过。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-a6a5627c8735/artifacts/preview.html",
+      "sha256": "4d9b9b8cb7d4b4f67ca78bf3f952231ab60b69282bef2bfecff39670ec60a9b8"
+    },
+    {
+      "path": "tasks/build-a6a5627c8735/artifacts/repeat.html",
+      "sha256": "4d9b9b8cb7d4b4f67ca78bf3f952231ab60b69282bef2bfecff39670ec60a9b8"
+    },
+    {
+      "path": "tasks/build-a6a5627c8735/evidence/build.json",
+      "sha256": "b9752826fdde5e7fa6ae18d413e5f31d60fd151438ee70da7b054bbe0b294e0f"
+    }
+  ],
+  "result": "pass",
+  "summary": "01A 两次离线构建字节一致，C01–C06 通过，S7 双审另行执行。"
+}

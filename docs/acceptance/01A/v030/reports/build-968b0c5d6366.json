@@ -1,0 +1,199 @@
+{
+  "agentId": "/root/mbi_rebuild030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 1,
+  "runId": "mbi-01A-lds020",
+  "taskId": "build-968b0c5d6366",
+  "version": "1.0.0",
+  "result": "fail",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 标题、目录及锚点。合成夹具通过，实课未生成，无法确认。 整体回归退出 1。"
+    },
+    {
+      "checkId": "C02",
+      "status": "fail",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 语义、代码角色及设计色值。LDS 0.3.0 --text-heading 实测 #20242B，校验器预期 #383838，回归退出 1，阻断 01A 双构建。 整体回归退出 1。"
+    },
+    {
+      "checkId": "C03",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 折叠与单份内容。合成夹具通过，实课未生成，无法确认。 整体回归退出 1。"
+    },
+    {
+      "checkId": "C04",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 资源、源码及工作台。合成夹具通过，实课未生成，无法确认。 整体回归退出 1。"
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 错误输入拒绝与原预览保护。隔离夹具逐项拒绝错误来源摘要、非法 SVG、越界路径等并保留原预览，39 项测试全部通过，失败发生在后续色值审计。 整体回归退出 1。"
+    },
+    {
+      "checkId": "C06",
+      "status": "unverified",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 LDS 0.3.0",
+      "evidence": [
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/build.json",
+          "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-7.log",
+          "sha256": "12719247e952c3cc03ba05c7efb3a9d7fe9f0d2a700c86c8f9667f6cfc543ca6"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/diagnostic.log",
+          "sha256": "eac68faaeee735e5f50c3b39c3c99606fed2eb6c326d0b3b12b998bf540c1a37"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-5.log",
+          "sha256": "7a644b5f30c0f2a785e071c0a5253937ecbbefcd858c6d7e007032879c08f4b3"
+        },
+        {
+          "path": "tasks/build-968b0c5d6366/evidence/command-6.log",
+          "sha256": "af518b1d7cefe65255e0880e0ffb2ff38ed14cc014638ab29a8f670e07cd8595"
+        }
+      ],
+      "reason": "page:01A 双构建字节一致及正式区保护。合成夹具通过，实课未生成，无法确认。git diff --exit-code 994dce02e044d7a255e7699beae15e11faed6ee09f5c2282564628bd96069cda -- index.html lessons archive .github/workflows 与 git status --short --untracked-files=all 均无输出，退出 0。 整体回归退出 1。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/build-968b0c5d6366/artifacts/diagnosis.json",
+      "sha256": "132b903e22f83c10ed15f3c106b6a25bdd672ccf45b59ce3d6752555d33f2639"
+    },
+    {
+      "path": "tasks/build-968b0c5d6366/evidence/build.json",
+      "sha256": "15067a3b358cb6adac07b5dcc0ee4461c63c1794a93d3b078a68757735c065a8"
+    }
+  ],
+  "summary": "LDS 0.3.0 --text-heading 实测 #20242B，校验器预期 #383838，回归退出 1，阻断 01A 双构建。 合成 C07 已通过。未修改仓库或发布。"
+}

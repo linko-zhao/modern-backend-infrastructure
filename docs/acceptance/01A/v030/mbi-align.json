@@ -1,0 +1,104 @@
+[
+  {
+    "file": "lds/showcase/index.html",
+    "width": 1920,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "lds/showcase/index.html",
+    "width": 1440,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "lds/showcase/index.html",
+    "width": 1366,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "lds/showcase/index.html",
+    "width": 768,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "lds/showcase/index.html",
+    "width": 390,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "lds/showcase/index.html",
+    "width": 320,
+    "count": 5,
+    "types": [
+      "checkbox",
+      "radio"
+    ],
+    "maxDeviation": 0.006249999999999645
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 1920,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 1440,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 1366,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 768,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 390,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  },
+  {
+    "file": "/workspace/work/runs/mbi-01A-lds020/tasks/build-a6a5627c8735/artifacts/preview.html",
+    "width": 320,
+    "count": 0,
+    "types": [],
+    "maxDeviation": null
+  }
+]

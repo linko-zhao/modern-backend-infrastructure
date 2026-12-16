@@ -43,7 +43,7 @@ export function buildMarkdown(root, source) {
   return withVendor(root, asset => {
     const {meta, course, text, manifest, resolve, renderResource} = readLesson(root, source);
     const {title, toc, handouts, html} = renderMarkdown(text, {
-      filename:source, manifest, resolve, renderResource, courseSections:course ? meta.sections : undefined
+      filename:source, manifest, resolve, renderResource, objectives:meta.objectives, courseSections:course ? meta.sections : undefined
     });
     assert(title === meta.title, `${source}: H1 must match lesson-source.json title`);
     const template = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -51,6 +51,7 @@ export function buildMarkdown(root, source) {
     const css = [...CSS, ...(workbench ? ['workbench/workbench.css'] : [])].map(asset).join('\n');
     const scripts = [template('../scripts/markdown-fragments.js'), sectionShell(asset('runtime/page-shell.js')), asset('runtime/figure.js')];
     if (workbench) scripts.push(asset('runtime/controls.js'), asset('workbench/workbench.js'), template('../scripts/markdown-workbench.js'));
+    const lab = toc.find(h => h.kind === 'experiment') || toc.find(h => h.workbench);
     const anchor = ({id, title:label}) => `<a href="#${esc(id)}">${esc(label)}</a>`;
     return `<!doctype html>
 <html lang="zh-CN">
@@ -77,17 +78,39 @@ export function buildMarkdown(root, source) {
   }
 }
 .lds-scroll-cue { margin-block-end: var(--space-2); }
-.lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }
+.lds-header-tools { flex-wrap: wrap; }
+.lds-header-tools > a:not(.lds-header-lab) { display: inline-flex; align-items: center; min-block-size: var(--control-min); font-size: var(--font-size-support); }
+h2[data-n] > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.lds-workbench[data-mbi-workbench] { max-inline-size: var(--layout-reading); }
+[data-mbi-interaction][hidden] { display: none; }
+[data-mbi-diagnostic] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--space-2); }
+[data-mbi-diagnostic] > p { margin: 0; }
+[data-mbi-diagnostic] .lds-workbench-slots { flex-wrap: wrap; align-items: center; }
+[data-mbi-diagnostic] .lds-workbench-flow-part { flex-basis: min(5rem, 100%); }
+[data-mbi-diagnostic] .lds-workbench-node { font-size: var(--font-size-support); text-align: center; }
+[data-mbi-diagnostic] .lds-workbench-arrow { padding: 0; }
+[data-mbi-diagnostic] small { margin: 0; text-align: center; }
+[data-mbi-diagnostic] dl { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+[data-mbi-diagnostic] dl div { min-inline-size: 0; }
+[data-mbi-interaction] .lds-workbench-line { display: grid; align-content: start; }
+[data-mbi-interaction] select:disabled { color: var(--text-primary); opacity: 1; }
 </style>
 </head>
 <body>
 <a class="lds-skip-link" href="#mbi:content">跳到正文</a>
 <header class="lds-page-header"><div class="lds-header-inner">
-<span>${esc(meta.id)} · 预览（未发布）</span>${handouts.map(anchor).join(' ')}
+<span class="lds-brand"><strong>${esc(meta.id)}</strong><span>预览（未发布）</span></span>
+<div class="lds-header-tools">
+${handouts.map(h => anchor(handouts.length === 1 ? {...h,title:'讲义'} : h)).join(' ')}
+${lab ? `<a class="lds-header-lab" href="#${esc(lab.id)}">去实验 ↓</a>` : ''}
+${toc.length ? `<select class="lds-compact-nav" aria-label="章节定位" disabled><option value="">目录</option>
+${toc.map(h => `<option value="${esc(h.id)}">${h.number} ${esc(h.title)}</option>`).join('\n')}
+</select>` : ''}
+</div>
 </div></header>
 <div class="lds-page-shell">
 <details class="lds-toc"><summary>目录</summary><nav data-lesson-toc aria-label="目录"><ul>
-${toc.map(heading => `<li>${anchor(heading)}</li>`).join('\n')}
+${toc.map(heading => `<li>${anchor({...heading,title:heading.number + ' ' + heading.title})}</li>`).join('\n')}
 </ul></nav></details>
 <main id="mbi:content" class="lds-page-content" tabindex="-1"${course ? ' data-mbi-course' : ''}>
 ${html}

@@ -44,6 +44,8 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     const toc = html.match(/<nav data-lesson-toc[^>]*>([\s\S]+?)<\/nav>/)[1];
     assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ['运行机制', '运行机制-1', '理解验收']);
     assert.match(html, /<h1 id="示例理解一次请求">示例：理解一次请求<\/h1>/);
+    assert.match(html, /class="lds-guide lds-objectives"[^>]*>.*<li>区分订单执行与响应确认<\/li>/);
+    assert.match(html, /class="lds-header-lab" href="#运行机制-1"/);
     assert.match(html, /href="#状态_与边界"/);
     assert.match(html, /<h3 id="状态_与边界" data-mbi-toc-parent="运行机制">/);
     assert.match(html, /<header[^>]*>[\s\S]*?href="#本课讲义"[\s\S]*?<\/header>/);
@@ -86,7 +88,8 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     assert.equal(html.split('function fragmentTarget(hash)').length, 2);
     assert.equal(html.split('function openViewer(').length, 2);
     assert(html.indexOf('.lds-icon-button') < html.indexOf('.lds-figure-open'));
-    assert.match(html, /<figure class="lds-figure lds-wide">[\s\S]*?class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="请求流转示意" aria-describedby="[^"]+ (mbi:figure-\d+-text)">[\s\S]*?<details class="lds-figure-alternative" open><summary>图解文字说明<\/summary><p id="\1">图中实线[\s\S]*?<figcaption>请求执行与确认<\/figcaption><\/figure>/);
+    assert.match(html, /<figure class="lds-figure lds-wide" aria-labelledby="(mbi:figure-\d+)-title" aria-describedby="\1-caption">\s*<header class="lds-figure-header"><p class="lds-figure-number lds-meta">图 01<\/p><h3 id="\1-title">合成图<\/h3>/);
+    assert.match(html, /class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="请求流转示意" aria-describedby="[^"]+ (mbi:figure-\d+)-text">[\s\S]*?<figcaption><p id="\1-caption" class="lds-figure-caption">请求执行与确认<\/p>\s*<details class="lds-figure-alternative" open><summary>文字说明与来源<\/summary><p id="\1-text">图中实线[\s\S]*?<p class="lds-figure-source">附件：samples\/markdown-contract\/assets\/flow\.svg<\/p><\/details><\/figcaption><\/figure>/);
     assert.equal(html.split('图中实线').length, 2);
   });
   await t.test('C02: only wide SVGs without a fixed width derive a minimum from the root viewBox', () => {
@@ -116,18 +119,44 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
         await page.goto(pathToFileURL(output).href);
         const press = selector => page.locator(selector).press('Enter');
         const summary = '[data-handout] > summary';
+        await press('.lds-header-lab');
+        await page.waitForFunction(() => document.activeElement.id === '运行机制-1');
+        await page.setViewportSize({width:1280,height:900});
+        await page.locator('.lds-toc a').first().focus();
+        await page.setViewportSize({width:320,height:900});
+        await page.waitForSelector('.lds-compact-nav:focus');
+        await page.setViewportSize({width:1280,height:900});
+        await page.waitForSelector('.lds-toc summary:focus');
+        await page.setViewportSize({width:320,height:900});
         for (const entry of ['header', 'main']) {
           await press(`${entry} a[href="#本课讲义"]`);
           await page.waitForSelector(`${summary}:focus`);
           await page.keyboard.press('Space');
           assert.equal(await page.locator('[data-handout][open]').count(), 0);
         }
+        await page.goto(pathToFileURL(output).href + '#' + encodeURIComponent('状态_与边界'));
+        for (const width of [1280,320]) {
+          await page.setViewportSize({width,height:900});
+          await page.waitForFunction(() => {
+            const sub = document.getElementById('状态_与边界');
+            return document.querySelector('.lds-toc [aria-current]')?.getAttribute('href') === '#运行机制' &&
+              Math.abs(sub.getBoundingClientRect().top - parseFloat(getComputedStyle(sub).scrollMarginTop)) < 2;
+          });
+        }
+        await page.locator('.lds-compact-nav').selectOption('运行机制-1');
+        await page.waitForFunction(() => document.activeElement.id === '运行机制-1');
+        await page.goBack();
+        await page.waitForFunction(() => document.querySelector('.lds-toc [aria-current]')?.getAttribute('href') === '#运行机制');
         const next = '[data-workbench-next]', previous = '[data-workbench-previous]';
         const prediction = page.locator('[data-mbi-prediction]');
         await prediction.selectOption({index:1});
         const value = page.locator(`[id="${await prediction.getAttribute('data-value-output')}"]`);
         assert.equal(await value.textContent(), await prediction.inputValue());
+        const actionY = () => page.locator(next).evaluate(el => el.getBoundingClientRect().top + scrollY);
+        const initialY = await actionY();
         await press(next);
+        assert(await prediction.isDisabled());
+        assert.equal(await actionY(), initialY);
         const snapshot = () => page.locator('[data-mbi-workbench]').evaluate(root => ({
           scenario:root.querySelector('[data-mbi-scenario]').value,
           prediction:root.querySelector('[data-mbi-prediction]').value,
@@ -227,9 +256,10 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     write(source, text + '\n## mbi-content\n\n原始作者标题。\n');
     build();
     const plain = read('previews/fixture.html');
-    assert.match(plain, /<h2 id="mbi-content" data-mbi-toc-heading>/);
-    assert.match(plain, /<section class="lds-reading">[\s\S]*?<figure class="lds-figure"><div class="lds-figure-media"><img [^>]+ alt="请求流转示意"[^>]*><\/div><figcaption>请求执行与确认<\/figcaption><\/figure>/);
+    assert.match(plain, /<h2 id="mbi-content" data-mbi-toc-heading data-n="06">/);
+    assert.match(plain, /<section class="lds-reading lds-section">[\s\S]*?<figure class="lds-figure" aria-labelledby="[^"]+" aria-describedby="[^"]+">\s*<header class="lds-figure-header">[\s\S]*?<div class="lds-figure-media"><img [^>]+ alt="请求流转示意"[^>]*><\/div>\s*<figcaption><p id="[^"]+" class="lds-figure-caption">请求执行与确认<\/p>\s*<details class="lds-figure-alternative"><summary>文字说明与来源<\/summary><p [^>]*>请求流转示意<\/p>[\s\S]*?<\/figcaption><\/figure>/);
     assert.doesNotMatch(plain, /class="lds-figure-scroll|class="lds-figure lds-wide/);
+    assert.doesNotMatch(plain, /<a class="lds-header-lab"/);
     assert.match(plain, /download="scenario\.json"/);
     assert.doesNotMatch(plain, /data-mbi-workbench-config/);
     write(source, text);
@@ -259,7 +289,9 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
     const result = course();
     assert.equal(result.status, 0, result.stderr);
     const accepted = read(generated);
-    assert.match(accepted, /<figure class="lds-figure" data-system-map><div class="lds-figure-media"><img /);
+    assert.match(accepted, /class="lds-reading lds-section lds-mechanism"/);
+    assert.match(accepted, /class="lds-reading lds-section lds-review"/);
+    assert.match(accepted, /<figure class="lds-figure" data-system-map aria-labelledby="[^"]+" aria-describedby="[^"]+">\s*<header class="lds-figure-header">[\s\S]*?<div class="lds-figure-media"><img /);
     const bad = bind(x => { x.bindings = x.bindings.filter(b => b.kind !== 'answers'); });
     write(`${lesson}/render.json`, bad);
     assert.match(course().stderr, /independent handout and hidden answers/);

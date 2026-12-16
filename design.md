@@ -1,6 +1,6 @@
 # V2.1 · 独立 HTML 课件 Design System
 
-> Markdown 构建使用 [本仓转换契约](docs/markdown-render-contract.md)与 [vendor lock](vendor/lds/vendor-lock.json) 固定的 LDS；共享 CSS、控件和响应式参数见 [LDS v0.2.0 设计](https://github.com/linko-zhao/learning-design-system/blob/v0.2.0/DESIGN.md)。Markdown 的 H2 目录由作者标题决定，使用 LDS 原生目录及回放控制；项目只扩展订单拓扑、诊断及证据语义。
+> Markdown 构建使用 [本仓转换契约](docs/markdown-render-contract.md)与 [vendor lock](vendor/lds/vendor-lock.json) 固定的 LDS；共享 CSS、控件和响应式参数见 [LDS v0.3.0 设计](https://github.com/linko-zhao/learning-design-system/blob/v0.3.0/DESIGN.md)。Markdown 的 Reading、讲义与实验面板上限均为 43.5rem（默认 696px）。桌面使用竖线目录，紧凑视口使用章节选择和实验入口。订单拓扑、诊断和证据语义由项目提供。下文的 V2 尺寸、目录样式与 token 继续用于独立的 JSON 模板回归，Markdown 页面以固定 LDS 为准。
 >
 > 下列 V2.1 token、布局和 DOM 细节是 `lesson.json` 模板的回归基线。新路径采用 LDS 对应组件规格，不重复内嵌旧样式。两条路径都须保持固定 25 色、独立中心轴、离线、键盘与无 JS 阅读；逐项执行适用的 D01–D10，LDS 与 V2.1 的尺寸或控件差异按各自固定规范验收。
 >

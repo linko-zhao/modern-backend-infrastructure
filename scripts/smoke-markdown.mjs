@@ -69,6 +69,7 @@ async function ready(page) {
 async function sweep(desktop) {
   const root = document.documentElement;
   const rail = document.querySelector('.lds-toc');
+  const compact = document.querySelector('.lds-compact-nav');
   const blocks = [...document.querySelectorAll('main > :is(.lds-reading,.lds-wide,.lds-workbench)')];
   const headings = [...document.querySelectorAll('[data-mbi-toc-heading]')];
   const images = [...document.querySelectorAll('main figure img')];
@@ -110,7 +111,10 @@ async function sweep(desktop) {
     report.maxLeft = Math.max(report.maxLeft, toc.left);
     if (desktop && report.maxLeft - report.minLeft > 1) return 'TOC horizontal drift';
     if (desktop && (getComputedStyle(rail).position !== 'sticky' || toc.top < 0 || toc.bottom > innerHeight + 1)) return 'TOC not sticky';
-    if (rail.open !== desktop || !inside(toc,{left:0,right:width})) return 'TOC state';
+    const mobile = !desktop && compact;
+    if (rail.open !== desktop || !inside(mobile ? bounds(compact) : toc,{left:0,right:width})) return 'TOC state';
+    if (mobile && (toc.right !== toc.left || compact.disabled || compact.value ||
+        compact.title !== '当前章节：' + [...compact.options].find(option => option.value === expected.id)?.textContent)) return 'compact TOC state';
     if (expected && (current.length !== 1 || current[0] !== expected.id)) return 'wrong or duplicate current location';
     if (desktop && expected) {
       const marker = getComputedStyle(links[0]);
@@ -217,22 +221,36 @@ try {
       await viewers(page,name,report);
       for (const fold of folded) await fold.evaluate(el => { el.open = false; });
       await geometry(page);
+      const reading = await page.locator('main > .lds-reading').first().evaluate(el => el.getBoundingClientRect().width);
+      if (width >= 1024) assert.equal(reading,696,'LDS Reading width');
       const summary = page.locator(`${toc} summary`);
       assert.equal(await page.locator(toc).evaluate(el => el.open), desktop);
-      await summary.press('Enter');
-      await geometry(page);
-      assert.equal(await page.locator(toc).evaluate(el => el.open), !desktop);
-      if (desktop) await summary.press('Enter');
-      for (const card of await page.locator(`${toc} a`).all()) {
-        assert(await card.evaluate(a => {
-          const css = getComputedStyle(a);
-          return css.textDecorationLine === 'none' && parseFloat(css.borderRadius) > 0 && css.backgroundColor !== 'rgba(0, 0, 0, 0)';
-        }), 'TOC card style');
+      const compact = page.locator('.lds-compact-nav');
+      if (desktop) {
+        await summary.press('Enter');
+        await geometry(page);
+        assert.equal(await page.locator(toc).evaluate(el => el.open), false);
+        await summary.press('Enter');
+        assert(await page.locator(toc).evaluate(el => el.open));
+        for (const card of await page.locator(`${toc} a`).all()) {
+          assert(await card.evaluate(a => {
+            const css = getComputedStyle(a);
+            return css.textDecorationLine === 'none' && parseFloat(css.borderRadius) === 0 &&
+              parseFloat(css.borderInlineStartWidth) === (a.hasAttribute('aria-current') ? 2 : 1) &&
+              a.getBoundingClientRect().height >= 44;
+          }), 'TOC rail style');
+        }
+      } else if (await compact.count()) {
+        assert(await compact.isVisible() && await compact.isEnabled());
+        assert(await summary.isHidden());
+        assert.deepEqual(await compact.locator('option').evaluateAll(items => items.slice(1).map(item => item.value)),
+          await page.locator('[data-mbi-toc-heading]').evaluateAll(items => items.map(item => item.id)));
       }
       const link = page.locator(`${toc} a`).last();
       if (await link.count()) {
         const target = (await link.getAttribute('href')).slice(1);
-        await link.press('Enter');
+        if (desktop) await link.press('Enter');
+        else await compact.selectOption(target);
         await page.waitForFunction(id => document.activeElement.id === id &&
           document.querySelector('.lds-toc [aria-current="location"]')?.getAttribute('href') === `#${id}`, target);
         assert.equal(await page.locator(toc).evaluate(el => el.open), desktop);
@@ -260,7 +278,7 @@ try {
         await geometry(page);
       }
       await checkDetails(page);
-      const handout = page.locator('header a[href^="#"]').first();
+      const handout = page.locator('.lds-header-tools a:not(.lds-header-lab)').first();
       if (await handout.count()) {
         await handout.press('Enter');
         await page.waitForFunction(() => document.activeElement.matches('[data-handout] > summary'));
@@ -296,6 +314,9 @@ try {
         const play = bench.locator('[data-workbench-play]');
         const next = bench.locator('[data-workbench-next]');
         const reset = bench.locator('[data-workbench-reset]');
+        const rows = bench.locator('.lds-workbench-matrix tbody tr');
+        assert.equal(await rows.count(),await bench.locator('[data-mbi-scenario] option').count());
+        assert.equal(await bench.locator('.lds-workbench-panel').evaluate(el => el.getBoundingClientRect().width), reading);
         const initial = await step.textContent();
         await prediction.selectOption({index:1});
         await next.press('Enter');

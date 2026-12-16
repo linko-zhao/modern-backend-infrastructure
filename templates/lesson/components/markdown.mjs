@@ -7,7 +7,7 @@ const kinds = new Set(['handout', 'answers', 'source', 'wide-figure', 'workbench
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const hasHtml = token => ['html_block', 'html_inline'].includes(token.type) || token.children?.some(hasHtml);
 
-export function renderMarkdown(text, {filename, manifest, resolve, renderResource, courseSections}) {
+export function renderMarkdown(text, {filename, manifest, resolve, renderResource, objectives, courseSections}) {
   const fail = (message, token) => { throw new Error(`${filename}${token?.map ? `:${token.map[0] + 1}` : ''}: ${message}`); };
   const md = new MarkdownIt('commonmark', {html: true}).enable('table');
   // Do not let markdown-it turn dangerous destinations into apparently harmless text.
@@ -159,7 +159,13 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
     }
     return html;
   };
-  md.renderer.rules.fence = (tokens, i) => { const t = tokens[i], {language, role} = t.meta; const pre = `<pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(language)} ${esc(role)}" data-code-kind="${role}"><code class="language-${esc(language)}">${esc(t.content)}</code></pre>`; return role === 'pseudocode' ? `<details class="lds-disclosure" data-pseudocode><summary>教学伪代码</summary><div class="lds-disclosure-content">${pre}</div></details>\n` : pre + '\n'; };
+  let codeCount = 0;
+  md.renderer.rules.fence = (tokens, i) => {
+    const t = tokens[i], {language, role} = t.meta;
+    const cue = `mbi:code-${++codeCount}`;
+    const pre = `<p id="${cue}" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p><pre class="lds-code lds-local-scroll" role="region" aria-describedby="${cue}" tabindex="0" aria-label="${esc(language)} ${esc(role)}" data-code-kind="${role}"><code class="language-${esc(language)}">${esc(t.content)}</code></pre>`;
+    return role === 'pseudocode' ? `<details class="lds-disclosure" data-pseudocode><summary>教学伪代码</summary><div class="lds-disclosure-content">${pre}</div></details>\n` : pre + '\n';
+  };
   let tableCount = 0, contextTitle = headings[0].title;
   md.renderer.rules.table_open = () => {
     const cue = `mbi:table-${++tableCount}-scroll`;
@@ -173,8 +179,9 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
   md.renderer.rules.table_close = () => '</table></div>\n';
 
   const toc = [], handouts = [];
-  let output = '', reading = '', special = null, primary;
-  const flush = () => { if (reading) { output += `<section class="lds-reading">${reading}</section>\n`; reading = ''; } };
+  let output = '', reading = '', special = null, primary, sectionClass = ' lds-section';
+  const sectionRoles = new Map([['mechanism','lds-mechanism'], ['acceptance','lds-review']]);
+  const flush = () => { if (reading) { output += `<section class="lds-reading${sectionClass}">${reading}</section>\n`; reading = ''; } };
   const closeSpecial = () => { if (special) { reading += `</div></details>${special.kind === 'handout' ? '</article>' : ''}`; special = null; } };
   for (let i = 0; i < tokens.length;) {
     const token = tokens[i], heading = headingTokens.get(i);
@@ -182,21 +189,28 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
       contextTitle = heading.title;
       if (heading.level === 2) {
         closeSpecial();
+        flush();
+        sectionClass = ' lds-section' + (sectionRoles.has(heading.kind) ? ' ' + sectionRoles.get(heading.kind) : '');
         primary = undefined;
         const binding = sections.get(`#${heading.id}`);
         if (binding) {
           special = binding;
           if (binding.kind === 'handout') handouts.push(heading);
-          reading += `${binding.kind === 'handout' ? '<article class="lds-handout">' : ''}<details class="lds-disclosure" ${binding.kind === 'handout' ? 'data-handout' : 'data-review-answer'}><summary>${renderInline(tokens[i + 1].children)}</summary><div class="lds-disclosure-content"><h2 id="${esc(heading.id)}">${renderInline(tokens[i + 1].children)}</h2>`;
+          reading += `${binding.kind === 'handout' ? '<article class="lds-handout lds-handout-article">' : ''}<details class="lds-disclosure${binding.kind === 'answers' ? ' lds-answer' : ''}" ${binding.kind === 'handout' ? 'data-handout' : 'data-review-answer'}><summary>${renderInline(tokens[i + 1].children)}</summary><div class="lds-disclosure-content"><h2 id="${esc(heading.id)}">${renderInline(tokens[i + 1].children)}</h2>`;
           i += 3;
           continue;
         }
+        heading.number = String(toc.length + 1).padStart(2, '0');
         toc.push(heading);
         primary = heading.id;
       }
-      const tocAttr = heading.level === 2 ? ' data-mbi-toc-heading' : primary ? ` data-mbi-toc-parent="${esc(primary)}"` : '';
+      const tocAttr = heading.level === 2 ? ` data-mbi-toc-heading data-n="${heading.number}"` : primary ? ` data-mbi-toc-parent="${esc(primary)}"` : '';
       const kindAttr = heading.kind ? ` data-mbi-section-kind="${esc(heading.kind)}"` : '';
-      reading += `<h${heading.level} id="${esc(heading.id)}"${tocAttr}${kindAttr}>${renderInline(tokens[i + 1].children)}</h${heading.level}>\n`;
+      const label = renderInline(tokens[i + 1].children);
+      reading += `<h${heading.level} id="${esc(heading.id)}"${tocAttr}${kindAttr}>${heading.number ? `<span>${label}</span>` : label}</h${heading.level}>\n`;
+      if (heading.level === 1 && objectives?.length) {
+        reading += `<aside class="lds-guide lds-objectives" aria-labelledby="mbi:objectives"><h3 id="mbi:objectives">学习目标</h3><ul>${objectives.map(v => `<li>${esc(v)}</li>`).join('')}</ul></aside>\n`;
+      }
       i += 3;
       continue;
     }
@@ -217,7 +231,10 @@ export function renderMarkdown(text, {filename, manifest, resolve, renderResourc
         const block = resourceHtml(first, occurrence, link);
         if (['wide-figure', 'workbench'].includes(occurrence.binding?.kind)) {
           if (special) fail('wide resources cannot be inside a folded section', token);
-          flush(); output += block + '\n';
+          if (primary && occurrence.binding.kind === 'workbench') toc.at(-1).workbench = true;
+          flush();
+          sectionClass = '';
+          output += block + '\n';
         } else reading += block + '\n';
         i += 3;
         continue;

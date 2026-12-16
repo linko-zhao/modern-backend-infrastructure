@@ -9,6 +9,22 @@
 
 证据等级为 L1 教学推演，L2 未取得，L3 未执行。S8 记录原生 200% 缩放的实测，后台暂停仅以模拟可见性事件核验。原页面整改累计 3/3，内容整改 0/3。
 
+## 重建离线预览
+
+在仓库根目录执行。依赖按锁安装，预览输出到新建的空仓外目录。完整构建检查见 [Markdown 转换契约](../../markdown-render-contract.md#构建与校验)及[领域规则 S6](../../production/domain.md#s6-构建与静态检查)。
+
+```sh
+(
+  set -eu
+  npm ci
+  out="$(mktemp -d /tmp/mbi-01A-build.XXXXXX)"
+  node scripts/build-lesson.mjs --source content/01A/content.md --output "$out/01A.html"
+  python3 -B scripts/validate-lesson.py "$out/01A.html"
+  cmp "$out/01A.html" docs/acceptance/01A/v030/MBI-01A-LDS-0.3.0.html
+  printf '%s\n' "$out/01A.html"
+)
+```
+
 ## 恢复 v030 运行证据
 
 在仓库根目录执行，按顺序解压到新建的仓外目录。v030 分卷补充早期证据并覆盖运行快照。
@@ -31,4 +47,6 @@
 )
 ```
 
-恢复路径可用于核对快照、报告和产物摘要。完整 CLI `report` 回放还需使用原检出路径、`/workspace/work/runs` 和原构建环境，详见 [v030 复核说明](v030/README.md#复核)。
+封存的 [v030 复核说明](v030/README.md#复核)按验收时的目录布局编写。当前归档布局使用上方恢复命令核对快照、报告和产物摘要。
+
+完整 CLI `report` 使用原检出路径、`/workspace/work/runs` 和原构建环境。归档后已在原构建提交和工具链上用恢复的证据执行只读回放，返回 S8 Completed（preview delivery），23 份任务报告均通过核验。

@@ -14,5 +14,7 @@
   "acceptancePath": "docs/acceptance/01A/v030/run.json",
   "archiveIndexPath": "archive/01A/README.md",
   "baselineStatus": "Frozen",
-  "publicationStatus": "Unpublished"
+  "publicationStatus": "Unpublished",
+  "vendorLockPath": "vendor/lds/vendor-lock.json",
+  "deliveryReportPath": "docs/acceptance/01A/v030/reports/delivery-63bd4b73bf83.json"
 }

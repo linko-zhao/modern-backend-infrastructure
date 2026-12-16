@@ -67,7 +67,7 @@ node scripts/build-lesson.mjs --source samples/markdown-contract/content.md --ou
 python3 scripts/validate-lesson.py previews/markdown-contract.html
 ```
 
-[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定。当前构建以 [LDS 0.3.0 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.3.0/docs/integration.md) 为准，先校验，再解压到构建专用目录。运行时不读相邻文件，不走 CDN。生产契约 S6 的 0.2.0 示例在本版本使用以下校验与摘要命令，其他步骤和权限不变。
+[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定。当前构建以 [LDS 0.3.0 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.3.0/docs/integration.md) 为准，先校验，再解压到构建专用目录。运行时不读相邻文件，不走 CDN。[领域规则 S6](production/domain.md#s6-构建与静态检查)给出当前构建步骤。[01A 冻结入口](acceptance/01A/README.md)记录对应的预览、校验与恢复。
 
 ```sh
 node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.3.0.zip

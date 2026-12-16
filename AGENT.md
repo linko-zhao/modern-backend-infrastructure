@@ -17,6 +17,7 @@
 | 路径 | 用途及权威范围 |
 |---|---|
 | [README.md](README.md)、[index.html](index.html) | 当前学习者入口及实际发布目录；新一轮从 **0/96、W01 · 01A** 起步 |
+| [01A 冻结入口](docs/acceptance/01A/README.md) | 当前首课的内容 1.0.0、LDS 0.3.0 离线预览、S8 证据和恢复 |
 | [archive/README.md](archive/README.md)、[归档清单](archive/2026-12-14/ARCHIVE.md) | 旧课、样板、Markdown、批准/验收记录、旧发布索引、原路径映射、固定引用和复跑方式 |
 | [curriculum-spec.md](curriculum-spec.md) | 课程目标、32 周及 A/B/C 节奏、统一业务架构、数据契约、长期实验环境 |
 | [curriculum-roadmap.md](curriculum-roadmap.md)、[knowledge-map.md](knowledge-map.md) | 周主题、重点组件、实验与回访；K 编号、依赖和知识迁移 |

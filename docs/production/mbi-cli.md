@@ -2,6 +2,8 @@
 
 先按[主控交接](controller.md)导入 S1–S3，再由同一主控接续。检查依据见[领域规则](domain.md)，报告和摘要遵循[记录契约](records.md)。生产入口是 `scripts/course.py`。`scripts/course_domain.py` 只提供本仓适配与自检，不能批准或发布。
 
+已完成的首课预览、原始回执及跨环境的证据恢复见 [01A 冻结入口](../acceptance/01A/README.md)。
+
 ## 前置与冻结
 
 `select` 核对授权课号、工程提交、32 周课序、根目录数据、当前进度及此前课号的交接条件。旧 Reviewed 保留为历史，不能跳过 S1–S3。`preflight` 还须实际核查远端、运行与锁、K 依赖、前课证据、正式目录及保护区。当前入口要求已有 Markdown。没有可信先修交接时停止。

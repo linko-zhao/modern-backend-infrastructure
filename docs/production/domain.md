@@ -83,7 +83,7 @@ S4 初审与每轮 S5 复审，`technical` 均须从冻结快照自行列出并�
 
 ## S6 构建与静态检查
 
-`build` 在获准的隔离检出中核对 Content Ready 对应的候选与实际构建输入。按[转换契约](../markdown-render-contract.md#构建与校验)使用 Node.js 22+、npm、Python 3.9+、Git、unzip、cmp 和 SHA-256 工具。先按依赖锁准备环境，离线构建时不下载资源。`OUT` 是本任务获准的全新仓外产物目录。保存脚本、模板、Adapter、依赖锁、固定 LDS v0.2.0 ZIP 与 vendor lock 的版本和摘要，另列实际读取的 `review.md` 及状态变更后的元数据。校验与构建均不得改候选。
+`build` 在获准的隔离检出中核对 Content Ready 对应的候选与实际构建输入。按[转换契约](../markdown-render-contract.md#构建与校验)使用 Node.js 22+、npm、Python 3.9+、Git、unzip、cmp 和 SHA-256 工具。先按依赖锁准备环境，离线构建时不下载资源。`OUT` 是本任务获准的全新仓外产物目录。保存脚本、模板、Adapter、依赖锁、固定 LDS v0.3.0 ZIP 与 vendor lock 的版本和摘要，另列实际读取的 `review.md` 及状态变更后的元数据。校验与构建均不得改候选。首课的锁定版本与验收入口见 [01A 冻结基线](../acceptance/01A/README.md)。
 
 ```sh
 set -eu
@@ -92,9 +92,9 @@ node --version
 npm --version
 python3 --version
 npm ci
-node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.2.0.zip
-sha256sum package-lock.json vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.2.0.zip
-npm test
+node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.3.0.zip
+sha256sum package-lock.json vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.3.0.zip
+python3 -B scripts/course_domain.py --regress
 node scripts/build-lesson.mjs --source "$SRC" --output "${OUT:?}/one.html"
 node scripts/build-lesson.mjs --source "$SRC" --output "$OUT/two.html"
 cmp "$OUT/one.html" "$OUT/two.html"
@@ -102,7 +102,7 @@ sha256sum "$OUT/one.html" "$OUT/two.html"
 python3 -B scripts/validate-lesson.py "$OUT/one.html"
 ```
 
-`npm test` 包含 V2 模板、`node --test scripts/test-markdown.mjs` 合成回归、发布索引和 `node scripts/verify-design-tokens.cjs`。设置非空 `MBI_PLAYWRIGHT_MODULE` 时另跑合成夹具 C07，不能代替 S7。逐项保留 C01 标题/目录/锚点、C02 语义和代码角色、C03 折叠与单份内容、C04 资源/源码/工作台、C05 错误输入拒绝且不覆盖、C06 字节一致与保护检查。负例在隔离夹具验证，正向检查另对照本课实际输入与 HTML，含真实课目录下的专业静态门禁。封存一份验收 HTML，不将 Git 忽略的 `previews/` 当成已共享的交付。
+隔离回归入口在一次性副本执行 `npm test`，包含 V2 模板、`node --test scripts/test-markdown.mjs` 合成回归、发布索引和 `node scripts/verify-design-tokens.cjs`。设置非空 `MBI_PLAYWRIGHT_MODULE` 时另跑合成夹具 C07，不能代替 S7。逐项保留 C01 标题/目录/锚点、C02 语义和代码角色、C03 折叠与单份内容、C04 资源/源码/工作台、C05 错误输入拒绝且不覆盖、C06 字节一致与保护检查。负例在隔离夹具验证，正向检查另对照本课实际输入与 HTML，含真实课目录下的专业静态门禁。封存一份验收 HTML，不将 Git 忽略的 `previews/` 当成已共享的交付。
 
 ## S7 页面验收
 

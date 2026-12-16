@@ -6,9 +6,9 @@
 |---|---|---|---|---|
 | 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [内容复审记录](01A/review.md) | Built · [T12 通过，Verified](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 已按 LDS 0.2.0 重绘系统图与 504 事务对照，重新冻结内容并通过教学、技术双审。两次独立输出字节一致，功能与视觉双审复验了 I15、I16、I17、I18、V18 和页尾 RUN 焦点。S8 已完成，仅交付预览。
+01A 内容 1.0.0 与 LDS 0.3.0 冻结。S8 已完成，仅交付预览。
 
-[独立离线预览](../docs/acceptance/01A/01A.html) · [实测数据、截图和报告](../docs/acceptance/01A/README.md) · [LDS 0.1.0 验收与历史阻断](../docs/acceptance/01A/verified-lds010/README.md)
+[独立离线预览](../docs/acceptance/01A/v030/MBI-01A-LDS-0.3.0.html) · [首课冻结清单、实测与恢复](../docs/acceptance/01A/README.md) · [LDS 0.1.0、0.2.0 的验收与历史阻断](../archive/01A/README.md)
 
 ## 如何更新
 

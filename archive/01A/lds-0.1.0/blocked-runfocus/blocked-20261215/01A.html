@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="mbi-markdown-lds-v1">
+<title>超时以后，订单到底成功了吗？ · Modern Backend Infrastructure Engineering</title>
+<style>:root {
+  color-scheme: light;
+  --bg-page: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F4F4;
+  --bg-hover: #EEEEEE;
+  --text-heading: #383838;
+  --text-primary: #525252;
+  --text-secondary: #737373;
+  --text-disabled: #A3A3A3;
+  --text-secondary-tinted: #666666;
+  --border-default: #E5E5E5;
+  --border-strong: #D4D4D4;
+  --border-control: #777777;
+  --theory-bg: #EFF2EF;
+  --theory-border: #DCE3DC;
+  --theory-text: #536B58;
+  --architecture-bg: #EDF1F4;
+  --architecture-border: #DCE3E9;
+  --architecture-text: #536979;
+  --practice-bg: #F3F0EB;
+  --practice-border: #E5DFD5;
+  --practice-text: #77674F;
+  --warning-bg: #F4EEEC;
+  --warning-border: #E7DAD6;
+  --warning-text: #8B6159;
+  --extension-bg: #F0EDF3;
+  --extension-border: #E2DCE8;
+  --extension-text: #71617F;
+  --action-bg: #454545;
+  --action-hover: #383838;
+  --action-active: #2F2F2F;
+  --action-text: #FFFFFF;
+  --focus-ring: #495967;
+  --link-text: #405B70;
+  --graph-neutral: #666666;
+  --state-success-bg: #EFF2EF;
+  --state-success-text: #536B58;
+  --state-wait-bg: #F3F0EB;
+  --state-wait-text: #77674F;
+  --state-error-bg: #F4EEEC;
+  --state-error-text: #8B6159;
+  --state-unknown-bg: #F4F4F4;
+  --state-unknown-text: #525252;
+  --state-running-bg: #EDF1F4;
+  --state-running-text: #536979;
+  --font-text: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --font-size-page-title: 2rem;
+  --font-size-section: 1.5rem;
+  --font-size-subsection: 1.25rem;
+  --font-size-detail-heading: 1.0625rem;
+  --font-size-body: 1rem;
+  --font-size-article: 1.0625rem;
+  --font-size-support: 0.875rem;
+  --font-size-meta: 0.8125rem;
+  --font-size-code: 0.875rem;
+  --font-size-diagram: 16px;
+  --font-size-diagram-meta: 14px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-heading: 600;
+  --font-weight-page: 650;
+  --font-leading-body: 1.8;
+  --font-leading-article: 1.8;
+  --font-leading-heading: 1.4;
+  --font-leading-page: 1.3;
+  --font-leading-ui: 1.5;
+  --font-leading-code: 1.6;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-small: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --border-width: 1px;
+  --control-min: 2.75rem;
+  --control-compact-min: 2.5rem;
+  --control-font: 0.875rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --icon-stroke: 1.5;
+  --layout-reading: 40rem;
+  --layout-handout: 40rem;
+  --layout-wide: 70rem;
+  --layout-workbench: 70rem;
+  --layout-toc: 14.5rem;
+  --layout-toc-gap: 2.5rem;
+  --layout-gutter: 2rem;
+  --layout-gutter-compact: 1rem;
+  --breakpoint-wide-navigation: 75rem;
+  --breakpoint-compact-navigation: 48rem;
+  --breakpoint-narrow: 30rem;
+  --breakpoint-short-viewport: 40rem;
+  --motion-feedback: 120ms;
+  --motion-state: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+}
+
+html { font-size: 100%; scroll-behavior: auto; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font: var(--font-weight-regular) var(--font-size-body)/var(--font-leading-body) var(--font-text);
+  overflow-wrap: break-word;
+}
+h1, h2, h3, h4 { color: var(--text-heading); font-weight: var(--font-weight-heading); line-height: var(--font-leading-heading); margin: 0 0 var(--space-4); }
+h1 { font-size: var(--font-size-page-title); font-weight: var(--font-weight-page); line-height: var(--font-leading-page); letter-spacing: -0.01em; }
+h2 { font-size: var(--font-size-section); margin-top: var(--space-12); }
+h3 { font-size: var(--font-size-subsection); margin-top: var(--space-8); }
+h4 { font-size: var(--font-size-detail-heading); margin-top: var(--space-4); }
+.lds-section > h2:first-child { margin-top: 0; }
+p { margin: 0 0 var(--space-4); text-wrap: pretty; }
+a { color: var(--link-text); text-underline-offset: .2em; }
+code, pre { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+code { font-size: var(--font-size-code); }
+pre { overflow: auto; margin: 0 0 var(--space-4); padding: var(--space-3); background: var(--bg-subtle); border: var(--border-width) solid var(--border-default); border-radius: var(--radius-small); line-height: var(--font-leading-code); }
+figure { margin: var(--space-8) 0; }
+figure pre { margin-bottom: 0; }
+figcaption { margin-top: var(--space-2); color: var(--text-secondary-tinted); font-size: var(--font-size-support); font-weight: var(--font-weight-medium); line-height: var(--font-leading-ui); }
+:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.lds-section { margin-block: var(--space-12); }
+.lds-meta { color: var(--text-secondary-tinted); font-size: var(--font-size-meta); line-height: var(--font-leading-ui); }
+.lds-callout { padding: var(--space-4); border-inline-start: 3px solid var(--border-strong); }
+.lds-callout[data-tone="theory"] { background: var(--theory-bg); border-color: var(--theory-text); }
+.lds-callout[data-tone="architecture"] { background: var(--architecture-bg); border-color: var(--architecture-text); }
+.lds-callout[data-tone="practice"] { background: var(--practice-bg); border-color: var(--practice-text); }
+.lds-callout[data-tone="warning"] { background: var(--warning-bg); border-color: var(--warning-text); }
+.lds-callout[data-tone="extension"] { background: var(--extension-bg); border-color: var(--extension-text); }
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+:root { --lds-header-height: 4rem; }
+:root[data-lds-anchored] { overflow-anchor: none; }
+.lds-page-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  border-bottom: var(--border-width) solid var(--border-default);
+  background: var(--bg-surface);
+}
+.lds-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 4rem;
+  max-inline-size: var(--layout-wide);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+.lds-skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 3;
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  transform: translateY(-200%);
+}
+.lds-skip-link:focus { transform: none; }
+.lds-page-shell {
+  position: relative;
+  min-inline-size: 0;
+  padding-inline: var(--layout-gutter);
+}
+.lds-page-content { min-inline-size: 0; grid-area: 1 / 1; }
+.lds-local-scroll { max-inline-size: 100%; overflow: auto; }
+.lds-toc {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0 auto var(--space-4);
+  border-bottom: var(--border-width) solid var(--border-default);
+  background: var(--bg-page);
+}
+.lds-toc summary {
+  min-block-size: var(--control-min);
+  padding-block: var(--space-2);
+  color: var(--text-heading);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.lds-toc nav { padding-block-end: var(--space-3); }
+.lds-toc ul { margin: 0; padding: 0; list-style: none; }
+.lds-toc li + li { margin-block-start: var(--space-1); }
+.lds-toc a { display: block; padding: var(--space-1) var(--space-2); border-inline-start: 2px solid transparent; }
+.lds-toc a[aria-current="location"] { border-color: var(--text-heading); color: var(--text-heading); font-weight: var(--font-weight-heading); text-decoration-thickness: 2px; }
+.lds-page-content, .lds-page-content [id] { scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4)); }
+@media (min-width: 48rem) {
+  .lds-toc { max-inline-size: var(--layout-reading); }
+}
+@media (min-width: 75rem) and (height > 40rem) {
+  .lds-page-shell {
+    display: grid;
+    --toc-width: min(var(--layout-toc), calc(50% - var(--layout-reading) / 2 - var(--layout-toc-gap) - var(--layout-gutter)));
+    --toc-safe-wide: calc(var(--layout-reading) + var(--layout-toc-gap));
+  }
+  .lds-page-shell:has(> .lds-toc) :is(.lds-wide, .lds-workbench):not(:is(.lds-reading, .lds-handout, .lds-wide, .lds-workbench) *) {
+    max-inline-size: min(var(--container-max), var(--toc-safe-wide));
+  }
+  .lds-page-shell[data-lds-wide-avoidance] {
+    --toc-safe-wide: calc(100% - 2 * (var(--toc-width) + var(--layout-toc-gap)));
+  }
+  .lds-toc {
+    --toc-reading-start: calc(50% - var(--layout-reading) / 2 - var(--layout-toc-gap));
+    position: sticky;
+    inset-block-start: calc(var(--lds-header-height) + var(--space-4));
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: start;
+    inline-size: var(--toc-width);
+    max-block-size: calc(100vh - var(--lds-header-height) - var(--space-8));
+    margin: var(--space-6) 0 0;
+    margin-inline-start: max(0px, calc(var(--toc-reading-start) - var(--toc-width) - max(0px, (var(--lds-adjacent-width, 0px) - var(--layout-reading)) / 2)));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-height: 40rem) {
+  .lds-page-header { position: static; }
+}
+.lds-reading, .lds-handout, .lds-wide, .lds-workbench {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+.lds-reading { --container-max: var(--layout-reading); }
+.lds-handout {
+  --container-max: var(--layout-handout);
+  font-size: var(--font-size-article);
+  line-height: var(--font-leading-article);
+}
+.lds-wide { --container-max: var(--layout-wide); }
+.lds-workbench { --container-max: var(--layout-workbench); }
+@media (max-width: 30rem) {
+  .lds-page-shell, .lds-header-inner { padding-inline: var(--layout-gutter-compact); }
+}
+
+.lds-button, .lds-icon-button, .lds-input, .lds-select, .lds-segmented label {
+  min-block-size: var(--control-min);
+  min-inline-size: var(--control-min);
+  max-inline-size: 100%;
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-control);
+  font: var(--font-weight-medium) var(--control-font)/var(--font-leading-ui) var(--font-text);
+}
+.lds-button, .lds-icon-button, .lds-select { cursor: pointer; }
+.lds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--action-bg);
+  border-color: var(--action-bg);
+  color: var(--action-text);
+  text-align: center;
+}
+.lds-icon-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-min);
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.lds-icon-button svg { inline-size: var(--icon-md); block-size: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); }
+.lds-input, .lds-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.lds-select { padding-inline-end: var(--space-8); }
+.lds-input::placeholder { color: var(--text-secondary-tinted); opacity: 1; }
+.lds-button:disabled, .lds-icon-button:disabled, .lds-input:disabled, .lds-select:disabled,
+.lds-button[aria-disabled="true"], .lds-icon-button[aria-disabled="true"] {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.lds-button[aria-busy="true"], .lds-icon-button[aria-busy="true"] { border-color: var(--border-control); color: var(--text-primary); cursor: wait; }
+.lds-spinner {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  flex: none;
+  border: calc(var(--icon-stroke) * 1px) solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+.lds-choice { display: inline-flex; align-items: flex-start; gap: var(--space-2); min-block-size: var(--control-min); min-inline-size: var(--control-min); padding-block: var(--space-2); cursor: pointer; }
+.lds-choice input { inline-size: var(--icon-md); block-size: var(--icon-md); flex: none; margin: 0; accent-color: var(--action-bg); cursor: pointer; }
+.lds-choice:has(input:disabled) { color: var(--text-disabled); cursor: not-allowed; }
+.lds-choice input:disabled { cursor: not-allowed; }
+.lds-segmented { display: flex; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.lds-segmented legend { margin-block-end: var(--space-2); padding: 0; font-weight: var(--font-weight-medium); }
+.lds-segmented label { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-2) var(--space-3); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; text-align: center; }
+.lds-segmented input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.lds-segmented input:checked + label { background: var(--action-bg); border-color: var(--action-bg); color: var(--action-text); text-decoration: underline; text-underline-offset: .2em; }
+.lds-segmented input:focus-visible + label { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.lds-segmented input:disabled + label { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-disabled); cursor: not-allowed; }
+.lds-status { display: inline-flex; align-items: center; min-block-size: var(--space-8); padding: var(--space-1) var(--space-3); border: var(--border-width) solid currentColor; border-radius: var(--radius-small); background: var(--state-unknown-bg); color: var(--state-unknown-text); font-size: var(--font-size-support); font-weight: var(--font-weight-medium); line-height: var(--font-leading-ui); }
+.lds-status[data-state="success"] { background: var(--state-success-bg); color: var(--state-success-text); }
+.lds-status[data-state="wait"] { background: var(--state-wait-bg); color: var(--state-wait-text); }
+.lds-status[data-state="error"] { background: var(--state-error-bg); color: var(--state-error-text); }
+.lds-status[data-state="running"] { background: var(--state-running-bg); color: var(--state-running-text); }
+.lds-progress { display: block; inline-size: 100%; block-size: var(--space-3); accent-color: var(--action-bg); }
+@media (hover: hover) {
+  .lds-button:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--action-hover); border-color: var(--action-hover); }
+  .lds-icon-button:hover:not(:disabled):not([aria-disabled="true"]),
+  .lds-segmented input:not(:checked):not(:disabled) + label:hover { background: var(--bg-hover); }
+  .lds-segmented input:checked:not(:disabled) + label:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  .lds-input:hover:not(:disabled), .lds-select:hover:not(:disabled) { border-color: var(--text-heading); }
+}
+.lds-button:active:not(:disabled):not([aria-disabled="true"]),
+.lds-icon-button:active:not(:disabled):not([aria-disabled="true"]),
+.lds-segmented input:not(:disabled) + label:active { background: var(--action-active); border-color: var(--action-active); color: var(--action-text); }
+@media (max-width: 30rem) {
+  .lds-input, .lds-select { font-size: var(--font-size-body); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lds-button, .lds-icon-button, .lds-input, .lds-select, .lds-segmented label { transition: background-color var(--motion-feedback) var(--motion-ease), border-color var(--motion-feedback) var(--motion-ease), color var(--motion-feedback) var(--motion-ease); }
+  .lds-spinner { animation: lds-spin var(--motion-state) linear infinite; }
+}
+@keyframes lds-spin { to { transform: rotate(1turn); } }
+
+.lds-disclosure {
+  border-block-end: var(--border-width) solid var(--border-default);
+}
+.lds-disclosure summary {
+  min-block-size: var(--control-min);
+  padding-block: var(--space-2);
+  color: var(--text-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--font-leading-ui);
+  cursor: pointer;
+}
+.lds-disclosure-content { padding-block: 0 var(--space-4); }
+.lds-disclosure-content > :last-child { margin-block-end: 0; }
+.lds-scroll-cue {
+  margin-block: var(--space-2) 0;
+  color: var(--text-secondary-tinted);
+  font-size: var(--font-size-support);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--font-leading-ui);
+}
+.lds-code, .lds-table-scroll { overscroll-behavior-inline: contain; }
+.lds-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-support);
+  line-height: var(--font-leading-ui);
+  text-align: start;
+}
+.lds-table-scroll > .lds-table {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+.lds-table th, .lds-table td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--border-default);
+  text-align: start;
+  vertical-align: top;
+}
+.lds-table th { color: var(--text-heading); font-weight: var(--font-weight-heading); white-space: nowrap; }
+.lds-table thead th { border-block-end-color: var(--border-strong); }
+.lds-disclosure summary:active { background: var(--bg-subtle); }
+@media (hover: hover) {
+  .lds-disclosure summary:hover { background: var(--bg-hover); }
+}
+
+.lds-figure { min-inline-size: 0; }
+.lds-figure-header { margin-bottom: var(--space-3); }
+.lds-figure-header h3 { margin: 0; }
+.lds-figure-number { margin-bottom: var(--space-1); }
+.lds-figure-media { min-inline-size: 0; text-align: center; }
+.lds-figure-media > img,
+.lds-figure-media > svg { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
+.lds-figure-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.lds-figure-scroll > img,
+.lds-figure-scroll > svg { display: block; max-inline-size: none; block-size: auto; }
+.lds-figure-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--font-size-support); line-height: var(--font-leading-ui); }
+.lds-figure-legend li { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }
+.lds-figure-legend svg { flex: none; inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.lds-figure-alternative { margin-top: var(--space-3); font-size: var(--font-size-support); line-height: var(--font-leading-body); }
+.lds-figure-alternative summary { min-block-size: var(--control-min); padding-block: var(--space-3); cursor: pointer; }
+.lds-figure-source { margin: var(--space-2) 0 0; }
+.lds-figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-6); }
+.lds-figure-grid .lds-figure { margin: 0; }
+
+/* rem-sized SVGs scale the whole viewBox; these tokens use its coordinate units. */
+.lds-diagram { color: var(--graph-neutral); font-family: var(--font-text); font-size: var(--font-size-diagram); }
+.lds-diagram text { fill: var(--text-primary); }
+.lds-diagram .lds-meta { fill: var(--text-secondary-tinted); font-size: var(--font-size-diagram-meta); }
+.lds-diagram-node > rect { fill: var(--bg-surface); stroke: var(--graph-neutral); stroke-width: var(--icon-stroke); }
+.lds-diagram-node[data-state="current"] > rect { fill: var(--architecture-bg); stroke: var(--architecture-text); stroke-width: 2; }
+.lds-diagram-node[data-state="current"] text { fill: var(--architecture-text); }
+.lds-diagram-node[data-state="success"] > rect { fill: var(--theory-bg); stroke: var(--theory-text); }
+.lds-diagram-node[data-state="success"] text { fill: var(--theory-text); }
+.lds-diagram-node[data-state="wait"] > rect { fill: var(--practice-bg); stroke: var(--practice-text); }
+.lds-diagram-node[data-state="wait"] text { fill: var(--practice-text); }
+.lds-diagram-node[data-state="error"] > rect { fill: var(--warning-bg); stroke: var(--warning-text); }
+.lds-diagram-node[data-state="error"] text { fill: var(--warning-text); }
+.lds-diagram-node[data-state="empty"] > rect { fill: var(--bg-subtle); stroke-dasharray: 3 4; }
+.lds-diagram-group { fill: var(--bg-surface); stroke: var(--graph-neutral); stroke-dasharray: 3 4; }
+.lds-diagram-flow, .lds-diagram-lifeline { fill: none; stroke: var(--graph-neutral); stroke-width: 2; }
+.lds-diagram-current { stroke: var(--architecture-text); }
+.lds-diagram-async { stroke-dasharray: 7 5; }
+.lds-diagram-background { stroke-dasharray: 6 5; }
+.lds-diagram-error { stroke: var(--warning-text); stroke-dasharray: 2 4; }
+.lds-diagram-lifeline { stroke: var(--graph-neutral); stroke-dasharray: 3 4; stroke-width: var(--border-width); }
+.lds-diagram-marker { fill: var(--graph-neutral); }
+.lds-diagram-marker-current { fill: var(--architecture-text); }
+.lds-diagram-marker-error { fill: var(--warning-text); }
+
+.lds-guide, .lds-objectives, .lds-mechanism, .lds-source, .lds-evidence, .lds-comparison, .lds-handout-article, .lds-review, .lds-lesson-nav {
+  min-inline-size: 0;
+  margin-block: var(--space-8);
+}
+.lds-guide > h3:first-child, .lds-objectives > h3:first-child, .lds-mechanism > h3:first-child, .lds-evidence > h3:first-child, .lds-handout-article > h3:first-child, .lds-review > h3:first-child { margin-top: 0; }
+.lds-guide {
+  padding: var(--space-4);
+  border-inline-start: var(--border-width) solid var(--border-strong);
+  background: var(--bg-subtle);
+}
+.lds-guide > :last-child, .lds-evidence > :last-child, .lds-comparison-grid > section > :last-child { margin-bottom: 0; }
+.lds-objectives ul, .lds-review ol, .lds-source-annotations { padding-inline-start: var(--space-6); }
+.lds-source, .lds-answer { border-block: var(--border-width) solid var(--border-default); }
+.lds-source > summary, .lds-answer > summary {
+  min-block-size: var(--control-min);
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+.lds-source[open], .lds-answer[open] { padding-block-end: var(--space-4); }
+.lds-source > p:last-child, .lds-answer > p:last-child { margin-bottom: 0; }
+.lds-evidence {
+  padding: var(--space-4);
+  border-inline-start: var(--border-width) solid var(--border-strong);
+  background: var(--bg-surface);
+}
+.lds-evidence-meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-block: var(--space-4); }
+.lds-evidence-meta div { min-inline-size: 0; }
+.lds-evidence-meta dt { color: var(--text-secondary-tinted); font-size: var(--font-size-support); font-weight: var(--font-weight-medium); }
+.lds-evidence-meta dd { margin: 0; }
+.lds-comparison > h3 { margin: 0; }
+.lds-comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-6); }
+.lds-comparison-grid > section { min-inline-size: 0; padding-block-start: var(--space-3); border-block-start: var(--border-width) solid var(--border-strong); }
+.lds-comparison-grid > section > h4 { margin-top: 0; }
+.lds-handout-article { padding-block: var(--space-4); border-block: var(--border-width) solid var(--border-default); }
+.lds-review li + li { margin-block-start: var(--space-4); }
+.lds-answer { margin-block: var(--space-3); }
+.lds-lesson-nav { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between; padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--border-default); }
+.lds-lesson-nav a { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-inline-size: 0; overflow-wrap: anywhere; }
+.lds-lesson-nav a[rel="next"] { margin-inline-start: auto; text-align: end; }
+
+.lds-workbench-panel { min-inline-size: 0; margin-block: var(--space-8); }
+.lds-workbench-panel > h3:first-child { margin-top: 0; }
+.lds-workbench-section { padding-block: var(--space-4); border-block-start: var(--border-width) solid var(--border-default); }
+.lds-workbench-section > h4 { margin-top: 0; }
+.lds-workbench-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
+.lds-workbench-field { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
+.lds-workbench-field > label { font-size: var(--font-size-support); font-weight: var(--font-weight-medium); }
+.lds-workbench-field input, .lds-workbench-field select {
+  min-inline-size: 0;
+  min-block-size: var(--control-min);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-weight-regular) var(--font-size-body)/var(--font-leading-ui) var(--font-text);
+}
+.lds-workbench-prediction { padding: var(--space-4); border-block-start: 0; border-inline-start: 3px solid var(--practice-border); background: var(--practice-bg); }
+.lds-workbench-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.lds-workbench-controls button {
+  min-block-size: var(--control-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-weight-medium) var(--control-font)/var(--font-leading-ui) var(--font-text);
+  cursor: pointer;
+}
+.lds-workbench-controls button[data-workbench-play] { background: var(--action-bg); color: var(--action-text); }
+.lds-workbench-controls button:disabled { border-color: var(--border-default); background: var(--bg-subtle); color: var(--text-disabled); cursor: not-allowed; }
+@media (hover: hover) {
+  .lds-workbench-controls button:not(:disabled):hover { background: var(--bg-hover); }
+  .lds-workbench-controls button[data-workbench-play]:not(:disabled):hover { background: var(--action-hover); }
+}
+.lds-workbench-controls button:active:not(:disabled), .lds-workbench-controls button[data-workbench-play]:active:not(:disabled) { background: var(--action-active); color: var(--action-text); }
+.lds-workbench-status { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; margin-block: var(--space-3); }
+.lds-workbench-status [data-workbench-status] { padding-inline: var(--space-2); border-radius: var(--radius-small); background: var(--state-unknown-bg); color: var(--state-unknown-text); font-weight: var(--font-weight-heading); }
+.lds-workbench-status [data-workbench-step] { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.lds-workbench-panel[data-state="running"] [data-workbench-status] { background: var(--state-running-bg); color: var(--state-running-text); }
+.lds-workbench-panel[data-state="wait"] [data-workbench-status] { background: var(--state-wait-bg); color: var(--state-wait-text); }
+.lds-workbench-panel[data-state="success"] [data-workbench-status] { background: var(--state-success-bg); color: var(--state-success-text); }
+.lds-workbench-panel[data-state="error"] [data-workbench-status] { background: var(--state-error-bg); color: var(--state-error-text); }
+.lds-workbench-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); }
+.lds-workbench-canvas, .lds-workbench-metrics { min-inline-size: 0; margin: 0; }
+.lds-workbench-canvas { padding: var(--space-4); border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-panel); background: var(--bg-surface); }
+.lds-workbench-metrics div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--border-default); }
+.lds-workbench-metrics dd { margin: 0; font-family: var(--font-code); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lds-workbench-explanation { margin-block: var(--space-4) 0; }
+.lds-workbench-feedback { min-block-size: 1.5em; margin-block: var(--space-2) 0; color: var(--text-secondary-tinted); font-size: var(--font-size-support); }
+.lds-workbench-matrix { inline-size: 100%; border-collapse: collapse; font-size: var(--font-size-support); }
+.lds-workbench-matrix th, .lds-workbench-matrix td { padding: var(--space-2); border-block-end: var(--border-width) solid var(--border-default); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+
+/* Keep outlines inside the sticky TOC scrollport and below the page header. */
+.lds-toc :is(summary, a) { scroll-margin-block-start: var(--lds-header-height); }
+.lds-toc summary { padding-inline: var(--space-2); }
+.lds-toc :is(summary, a):focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.lds-figure-scroll > img { margin-inline: auto; }
+.lds-scroll-cue { margin-block-end: var(--space-2); }
+.lds-workbench-field > .lds-meta { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<a class="lds-skip-link" href="#mbi:content">跳到正文</a>
+<header class="lds-page-header"><div class="lds-header-inner">
+<span>01A · 预览（未发布）</span><a href="#本课讲义">本课讲义</a>
+</div></header>
+<div class="lds-page-shell">
+<details class="lds-toc"><summary>目录</summary><nav data-lesson-toc aria-label="目录"><ul>
+<li><a href="#先给客服一句答复">先给客服一句答复</a></li>
+<li><a href="#成功指哪一步">成功指哪一步</a></li>
+<li><a href="#谁在等谁">谁在等谁</a></li>
+<li><a href="#两条时间线">两条时间线</a></li>
+<li><a href="#按证据改变判断">按证据改变判断</a></li>
+<li><a href="#再点一次的代价">再点一次的代价</a></li>
+<li><a href="#理解验收">理解验收</a></li>
+<li><a href="#源码与证据">源码与证据</a></li>
+</ul></nav></details>
+<main id="mbi:content" class="lds-page-content" tabindex="-1" data-mbi-course>
+<section class="lds-reading"><h1 id="超时以后订单到底成功了吗">超时以后，订单到底成功了吗？</h1>
+<h2 id="先给客服一句答复" data-mbi-toc-heading data-mbi-section-kind="orientation">先给客服一句答复</h2>
+<p>W01 · 01A · K01 截止时间、取消与未知结果。本课约 35 分钟，先用 5 分钟预测，再用 8 分钟定位和画图、9 分钟回放和核对代码、5 分钟做反证，最后用 8 分钟口述和作答。没有前置知识节点。回想你处理过的 Go 或 C++ 请求，调用方停止等待时，谁还在工作？</p>
+<p>两位顾客各点了一次「下单」，都收到 HTTP 504。客服问「我能告诉他们没买成，请再点一次吗？」先别翻到时间线。分别写下甲、乙的订单是<strong>存在、不存在、还是尚不能判断</strong>，再写下你愿意据此改口的第一条证据。</p>
+<blockquote>
+<p>甲 ____，乙 ____。我会先按 ____ 找到 ____。如果看到 ____，就改变判断。</p>
+</blockquote>
+<p>下课时交一张双时间线，标出两笔事务各自的结局、原因和观察位置。用首轮证据反驳一次「超时就没买成」的判断，再说清什么时候能用原业务键重试，哪些副作用仍需查证。也可单独读<a href="#本课讲义">本课讲义</a>，再回到<a href="#理解验收">理解验收</a>。</p>
+<h2 id="成功指哪一步" data-mbi-toc-heading data-mbi-section-kind="orientation">成功指哪一步</h2>
+</section>
+<figure class="lds-figure lds-wide" data-system-map><figcaption>一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。</figcaption><p id="mbi:figure-3-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p><div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="本周写请求从客户端经 Envoy 和 Go 到 MySQL。缓存读取及从 outbox 经发布器、Kafka、Worker 到缓存的投影不参与。" aria-describedby="mbi:figure-3-scroll"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMjU4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+6K6i5Y2V5YaZ5YWl5LiO5ZCO57ut5oqV5b2xPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+5a6e57q/5Li65pys5ZGo5YaZ6Lev5b6E44CC6Jma57q/55qE6K+75Y+W5ZKM5byC5q2l5oqV5b2x5Z2H5pyq5ZCv55So44CCPC9kZXNjPgogIDxkZWZzPjxtYXJrZXIgaWQ9ImFycm93IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzIiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0wIDBMNiAzTDAgNloiIGZpbGw9IiM1MjUyNTIiLz48L21hcmtlcj48L2RlZnM+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIj4KICAgIDxwYXRoIGlkPSJjbGllbnQtZW52b3kiIGQ9Ik0xNjQgNDlIMjEwIi8+CiAgICA8cGF0aCBpZD0iZW52b3ktYXBpIiBkPSJNMzY0IDQ5SDQxMCIvPgogICAgPHBhdGggaWQ9ImFwaS1teXNxbCIgZD0iTTU2NCA0OUg2MTAiLz4KICAgIDxnIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCI+CiAgICAgIDxwYXRoIGlkPSJhcGktY2FjaGUiIGQ9Ik00ODcgODJWMTIwSDg3VjE3NCIvPgogICAgICA8cGF0aCBpZD0ibXlzcWwtcHVibGlzaGVyIiBkPSJNNjk5IDgyVjE3NCIvPgogICAgICA8cGF0aCBpZD0icHVibGlzaGVyLWthZmthIiBkPSJNNjEwIDIwN0g1NjQiLz4KICAgICAgPHBhdGggaWQ9ImthZmthLXdvcmtlciIgZD0iTTQxMCAyMDdIMzY0Ii8+CiAgICAgIDxwYXRoIGlkPSJ3b3JrZXItY2FjaGUiIGQ9Ik0yMTAgMjA3SDE2NCIvPgogICAgPC9nPgogIDwvZz4KICA8ZyBzdHJva2U9IiM1MzZCNTgiIGZpbGw9IiNFRkYyRUYiPgogICAgPHJlY3QgaWQ9ImNsaWVudCIgeD0iMTAiIHk9IjE2IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImVudm95IiB4PSIyMTAiIHk9IjE2IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImFwaSIgeD0iNDEwIiB5PSIxNiIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJteXNxbCIgeD0iNjEwIiB5PSIxNiIgd2lkdGg9IjE3OCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjNzM3MzczIiBmaWxsPSIjRjRGNEY0Ij4KICAgIDxyZWN0IGlkPSJjYWNoZSIgeD0iMTAiIHk9IjE3NCIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJ3b3JrZXIiIHg9IjIxMCIgeT0iMTc0IiB3aWR0aD0iMTU0IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogICAgPHJlY3QgaWQ9ImthZmthIiB4PSI0MTAiIHk9IjE3NCIgd2lkdGg9IjE1NCIgaGVpZ2h0PSI2NiIgcng9IjgiLz4KICAgIDxyZWN0IGlkPSJwdWJsaXNoZXIiIHg9IjYxMCIgeT0iMTc0IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjY2IiByeD0iOCIvPgogIDwvZz4KICA8ZyB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE3IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzM4MzgzOCI+CiAgICA8dGV4dCB4PSI4NyIgeT0iNTUiPuWuouaIt+errzwvdGV4dD48dGV4dCB4PSIyODciIHk9IjU1Ij5FbnZveTwvdGV4dD48dGV4dCB4PSI0ODciIHk9IjU1Ij5HbyDorqLljZUgQVBJPC90ZXh0PgogICAgPHRleHQgeD0iNjk5IiB5PSI0MiI+TXlTUUwg5Li75bqTPC90ZXh0Pjx0ZXh0IHg9IjY5OSIgeT0iNjUiPuiuouWNlSArIG91dGJveDwvdGV4dD4KICAgIDx0ZXh0IHg9IjI4NyIgeT0iMTEwIj7lkIzmraXor7vnvJPlrZggwrcg5pyq5ZCv55SoPC90ZXh0Pjx0ZXh0IHg9IjU2NyIgeT0iMTU1Ij7lvILmraXlj5HluIPkuI7mipXlvbEgwrcg5pyq5ZCv55SoPC90ZXh0PgogICAgPHRleHQgeD0iODciIHk9IjIxMyI+UmVkaXMgLyBWYWxrZXk8L3RleHQ+PHRleHQgeD0iMjg3IiB5PSIyMTMiPuaKleW9sSBXb3JrZXI8L3RleHQ+PHRleHQgeD0iNDg3IiB5PSIyMTMiPkthZmthPC90ZXh0Pjx0ZXh0IHg9IjY5OSIgeT0iMjEzIj7kuovku7blj5HluIPlmag8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="本周写请求从客户端经 Envoy 和 Go 到 MySQL。缓存读取及从 outbox 经发布器、Kafka、Worker 到缓存的投影不参与。" title="一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。" style="min-inline-size:50rem"></div></figure>
+<section class="lds-reading"><p>沿实线看一次 <code>POST /orders</code>。Envoy 经 DNS 找到 Go 订单 API，处理器把两条记录写进同一个 MySQL 服务，响应沿原路返回。W01 没有多副本切换或控制面更新。（SYS、ENV、CFG、API）</p>
+<p>虚线画出后续课程的两条路径。读请求命中缓存就用投影，未命中再回主库。投影来自发布器送到 Kafka 的事件，由 Go Worker 按业务版本更新到 Redis 或 Valkey。一笔刚写进主库的订单可能还没有投影，缓存查空不能判它失败。（SYS）</p>
+<p>本课判定下单成功，要求主库已在同一事务中为这个 <code>request_id</code> 对应的购买意图提交订单和待发布事件。后者叫 outbox，相当于交给发布器的一条待办。即便待办已在库里，也没有证明 Kafka 收到消息，更没有证明投影或扣款发生一次。这是 W13 要重新查的边界。</p>
+<p>把一次购买和一次网络尝试分开。<code>X-Order-Request-ID</code> 随购买意图保持不变。<code>X-Lab-Attempt</code> 区分第一次和第二次客户端请求。<code>X-Run-ID</code> 标记实验轮次。换一次连接不等于换一笔生意。</p>
+<h2 id="谁在等谁" data-mbi-toc-heading data-mbi-section-kind="mechanism">谁在等谁</h2>
+<h3 id="入口能终止的是哪段等待" data-mbi-toc-parent="谁在等谁">入口能终止的是哪段等待</h3>
+<p>顾客需要一个有限的等待时间，代理也不能无限占着流。脚本给 curl 整次调用 1.5 秒。Envoy 的路由总预算是 600 毫秒，从完整处理下游请求结束标记起，到上游响应处理完为止。连接上游另有 250 毫秒建连限制，不是给 SQL 的预算，也不能简单与 600 相加。（CFG、RUN、E40）</p>
+<p>在这条路由上，Router 的 <code>Filter::onRequestComplete</code> 记下请求收齐的时间。仍有上游请求、总预算为正且尚未挂上响应定时器时，它通过事件分发器创建并启动定时器。清理时会关闭它。若 <code>onResponseTimeout</code> 先执行，它逐个移除在途上游请求、记录超时并重置流，再走超时终止分支。在 W01 的普通 HTTP 请求中，脚本没要求替代状态码。若还没向下游发送响应头、客户端仍在线，代理可以返回 504。若响应已经开始，代理可能只能重置流。客户端先断开也可能根本收不到 HTTP 码。（ER、EA、EH、ET）</p>
+<p>总预算覆盖所有代理尝试。<code>per_try_timeout</code> 限制单次上游尝试，包括第一次。有剩余总预算并符合重试策略才可能再试。W01 没配重试策略或单次预算，脚本也不发重试控制头。不要把脚本的第二次 POST 算作 Envoy 自动重试。入口日志的 <code>upstream_attempts</code> 才是该次请求实际发起的上游尝试数。</p>
+<h3 id="为什么取消不能替事务做决定" data-mbi-toc-parent="谁在等谁">为什么取消不能替事务做决定</h3>
+<p>Go 处理器既要决定是否还值得等顾客，也要让已开始的事务有明确结局。代理重置上游流后，如果到 Go 的连接随之关闭，服务端请求的上下文就会取消。<code>createOrder</code> 让故障等待监听 <code>r.Context()</code>，却先用 <code>WithoutCancel</code> 切断父取消传播，再给 <code>BeginTx</code> 和写入单设 5 秒上下文。实验这样做是为了观察显式回滚的返回值。代价是调用者离开后事务仍可能占用连接和锁。这个池最多开 8 条连接，后来的请求可能先排队。（API、HTTP、GC、GP）</p>
+<p>先预测正常路径上哪一步能拿到编号，哪一步能告诉顾客已买成。</p>
+<p><code>db</code> 管池，<code>tx</code> 在一条连接上完成两次 INSERT。第一条写订单，拿生成的 <code>order_id</code>。第二条用它写 <code>order-created-&lt;id&gt;</code>、版本 1 的 outbox。<code>both_inserted</code> 只说两条语句都成功了。此时能拿到编号，不代表另一条连接已经能读到订单。若第二条失败，处理器会尝试回滚第一条，避免只接了订单却丢掉发布任务。（DDL、API）</p>
+<p>正常路径在提交前检查一次请求取消。已取消就尝试回滚，未取消才记 <code>commit_called</code>。检查与提交之间仍有空隙。如果事务自己的上下文到期，<code>database/sql</code> 的 <code>awaitDone</code> 也会尝试回滚。<code>Tx.Commit</code> 先检查事务上下文，再和回滚路径争用同一个原子标记 <code>done</code>。胜出只说明在 Go 里取得了结束权。5 秒到期也不能保证服务器上的工作恰好停止。（GB、GW、GS）</p>
+<p>提交方等待活跃查询释放读锁，再持连接锁调用驱动。驱动发现连接缺失或已关闭可直接报错，在可用连接上则发 <code>COMMIT</code> 并读回结果。看 MySQL 的提交入口，<code>trans_commit</code> 通过状态检查后调用 <code>ha_commit_trans</code>，此处处理整个会话事务。单条 INSERT 成功、服务器完成提交和应用收到成功确认，分属三个时点。（GS、DRV、CONN、M97、MH）</p>
+<p><code>Commit()</code> 返回 nil 才记 <code>commit_ok</code>，然后才会尝试写 HTTP 创建成功响应。若返回错误，处理器保守地记 <code>commit_unknown</code> 并尝试回 503。比如数据库已经提交而确认在途中丢失，此时再执行清理用的 <code>defer tx.Rollback()</code> 也不能撤销已提交的订单。反过来，连提交命令都没送达也可能报错。缺的是确认，不能把错误统一翻译成已回滚。</p>
+<h2 id="两条时间线" data-mbi-toc-heading data-mbi-section-kind="mechanism">两条时间线</h2>
+<p><strong>L1 纸面推演。</strong> 每组用不同的新键，商品 <code>sku-01</code>、数量 1，每次客户端请求只发起一次上游尝试。假定写入快，独立读看不到未提交的数据，没有并发写者和后续删除。甲乙两组都假定代理先于首个响应头超时，客户端收到了 504，取消随后唤醒处理器。甲在提交前等待，乙把等待移到提交成功之后。先预测哪条线会出现 <code>commit_called</code>。哪条线能靠取消通知本身证明回滚？分别写下重试前订单和待办的行数，再看图。</p>
+</section>
+<figure class="lds-figure lds-wide"><figcaption>为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。</figcaption><p id="mbi:figure-4-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p><div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="甲在 504 后显式回滚，重试前查到 0 行订单和 0 行待办。乙在 504 前已提交，查到各 1 行。" aria-describedby="mbi:figure-4-scroll"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTUwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiMzODM4MzgiPgogIDx0aXRsZSBpZD0idGl0bGUiPuWQjOS4gOadoSA1MDQg5oiq5q2i57q/77yM5Lik56eN5LqL5Yqh57uT5bGAPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+55Sy5Zyo5o+Q5Lqk5YmN5pqC5YGc77yM5YWl5Y+j6LaF5pe25ZCO5pi+5byP5Zue5rua44CC5LmZ5Zyo5o+Q5Lqk5oiQ5Yqf5ZCO5omN5pqC5YGc77yM6LaF5pe25pe25Lik6KGM5bey5o+Q5Lqk44CC5Lik6L655Z2H5Zyo6aaW5qyh5bCd6K+V57uI5oCB5ZCO54us56uL5p+l6K+i44CCPC9kZXNjPgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0idGlwIiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI2IiByZWZZPSIzIiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0wIDBMNiAzTDAgNloiIGZpbGw9IiM1MzY5NzkiLz48L21hcmtlcj4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9Ijk1OCIgaGVpZ2h0PSI1NDgiIHJ4PSIxMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjRDRENEQ0Ii8+CiAgPHBhdGggZD0iTTQ4MCAxOFY1MzAiIHN0cm9rZT0iI0Q0RDRENCIvPgogIDxnIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgPGcgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjcwMCI+CiAgICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzYiPueUsiDCtyDlnKjmj5DkuqTliY3mmoLlgZw8L3RleHQ+PHRleHQgeD0iNzIwIiB5PSIzNiI+5LmZIMK3IOWcqOaPkOS6pOWQjuaaguWBnDwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1MzY5NzkiIGZvbnQtd2VpZ2h0PSI3MDAiPgogICAgICA8dGV4dCB4PSI4MCIgeT0iNzYiPkVudm95PC90ZXh0Pjx0ZXh0IHg9IjIyNCIgeT0iNzYiPkdvIEFQSTwvdGV4dD48dGV4dCB4PSI0MDgiIHk9Ijc2Ij5NeVNRTDwvdGV4dD4KICAgICAgPHRleHQgeD0iNTYwIiB5PSI3NiI+RW52b3k8L3RleHQ+PHRleHQgeD0iNzA0IiB5PSI3NiI+R28gQVBJPC90ZXh0Pjx0ZXh0IHg9Ijg4OCIgeT0iNzYiPk15U1FMPC90ZXh0PgogICAgPC9nPgogICAgPHBhdGggZD0iTTgwIDg4VjMyME0yMjQgODhWNDY2TTQwOCA4OFY0NjZNNTYwIDg4VjMyME03MDQgODhWNDY2TTg4OCA4OFY0NjYiIHN0cm9rZT0iIzc3Nzc3NyIgc3Ryb2tlLWRhc2hhcnJheT0iNCA1Ii8+CiAgICA8ZyBmaWxsPSIjRURGMUY0Ij4KICAgICAgPHJlY3QgeD0iMTgiIHk9Ijk5IiB3aWR0aD0iMTI0IiBoZWlnaHQ9IjM2IiByeD0iNiIvPjxyZWN0IHg9IjQ5OCIgeT0iOTkiIHdpZHRoPSIxMjQiIGhlaWdodD0iMzYiIHJ4PSI2Ii8+CiAgICAgIDxyZWN0IHg9IjE0OCIgeT0iMTc4IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjEwNCIgcng9IjYiLz48cmVjdCB4PSI2MjgiIHk9IjI0NCIgd2lkdGg9IjE1MiIgaGVpZ2h0PSIzOCIgcng9IjYiLz4KICAgIDwvZz4KICAgIDxnIGZvbnQtc2l6ZT0iMTYiPgogICAgICA8dGV4dCB4PSI4MCIgeT0iMTIyIj7mlLbpvZDvvIzorqHml7Y8L3RleHQ+PHRleHQgeD0iNTYwIiB5PSIxMjIiPuaUtum9kO+8jOiuoeaXtjwvdGV4dD4KICAgICAgPHRleHQgeD0iMzE2IiB5PSIxMTkiPuWGmeiuouWNleWSjOW+heWKnjwvdGV4dD48dGV4dCB4PSI3OTYiIHk9IjExOSI+5YaZ6K6i5Y2V5ZKM5b6F5YqePC90ZXh0PgogICAgICA8dGV4dCB4PSIyMjQiIHk9IjIyMiI+562J5Y+W5raI5oiW5Yiw5pyfPC90ZXh0Pjx0ZXh0IHg9IjIyNCIgeT0iMjUwIj7lsJrmnKrlj5Hotbfmj5DkuqQ8L3RleHQ+CiAgICAgIDx0ZXh0IHg9Ijc5NiIgeT0iMTYxIj5DT01NSVQ8L3RleHQ+PHRleHQgeD0iNzk2IiB5PSIyMDYiPuaPkOS6pOaIkOWKnzwvdGV4dD4KICAgICAgPHRleHQgeD0iNzA0IiB5PSIyNjkiPuetieWPlua2iOaIluWIsOacnzwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzUzNjk3OSIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjdGlwKSI+CiAgICAgIDxwYXRoIGQ9Ik0yMjQgMTMwSDQwOCIvPjxwYXRoIGQ9Ik03MDQgMTMwSDg4OCIvPgogICAgICA8cGF0aCBkPSJNNzA0IDE3MUg4ODgiLz48cGF0aCBkPSJNODg4IDIxNkg3MDQiLz4KICAgICAgPHBhdGggZD0iTTIyNCAzOTRINDA4Ii8+PHBhdGggZD0iTTQwOCA0NDJIMjI0Ii8+CiAgICA8L2c+CiAgICA8cmVjdCB4PSIxNiIgeT0iMzAwIiB3aWR0aD0iOTI4IiBoZWlnaHQ9IjQ4IiByeD0iNiIgZmlsbD0iI0Y0RUVFQyIvPgogICAgPHBhdGggZD0iTTE2IDMwMEg5NDQiIHN0cm9rZT0iIzhCNjE1OSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZyBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOEI2MTU5Ij4KICAgICAgPHRleHQgeD0iMjQwIiB5PSIzMzAiPjYwMCBtcyDCtyBFbnZveSDph43nva7kuIrmuLjvvIzov5Tlm54gNTA0PC90ZXh0PgogICAgICA8dGV4dCB4PSI3MjAiIHk9IjMzMCI+NjAwIG1zIMK3IEVudm95IOmHjee9ruS4iua4uO+8jOi/lOWbniA1MDQ8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBmb250LXNpemU9IjE2Ij4KICAgICAgPHRleHQgeD0iMzE2IiB5PSIzODQiPlJPTExCQUNLPC90ZXh0Pjx0ZXh0IHg9IjMxNiIgeT0iNDMyIj7lm57mu5rmiJDlip88L3RleHQ+CiAgICAgIDxyZWN0IHg9IjYxNCIgeT0iMzczIiB3aWR0aD0iMTgwIiBoZWlnaHQ9Ijc4IiByeD0iNiIgZmlsbD0iI0VERjFGNCIvPgogICAgICA8dGV4dCB4PSI3MDQiIHk9IjQwNSI+562J5b6F5Zug5Y+W5raI57uT5p2fPC90ZXh0Pjx0ZXh0IHg9IjcwNCIgeT0iNDMwIj7kuI3lho3lhpnmiJDlip/lk43lupQ8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIj4KICAgICAgPHJlY3QgeD0iMjAiIHk9IjQ3NCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI1NCIgcng9IjYiIGZpbGw9IiNGNEY0RjQiLz4KICAgICAgPHJlY3QgeD0iNTAwIiB5PSI0NzQiIHdpZHRoPSI0NDAiIGhlaWdodD0iNTQiIHJ4PSI2IiBmaWxsPSIjRUZGMkVGIi8+CiAgICAgIDx0ZXh0IHg9IjI0MCIgeT0iNTA3Ij7ph43or5XliY3ni6znq4vor7vvvJrorqLljZUgMCDooYwgwrcg5b6F5YqeIDAg6KGMPC90ZXh0PgogICAgICA8dGV4dCB4PSI3MjAiIHk9IjUwNyI+6YeN6K+V5YmN54us56uL6K+777ya6K6i5Y2VIDEg6KGMIMK3IOW+heWKniAxIOihjDwvdGV4dD4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPgo=" alt="甲在 504 后显式回滚，重试前查到 0 行订单和 0 行待办。乙在 504 前已提交，查到各 1 行。" title="为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。" style="min-inline-size:60rem"></div></figure>
+<section class="lds-reading"><p>从上往下读，箭头只表示 API 与库的交接，不按比例。图选了一种合法顺序，不是跨机器时钟对齐的日志。入口发出 504 与客户端读到它也不是同一瞬间。两种等待都用 <code>select</code> 监听请求取消和本地 2 秒定时器，按选中的分支记 <code>request_canceled</code> 或 <code>fault_wait_elapsed</code>。两者同时就绪时，不能凭日志断定谁先到。等待可以提前结束，Go 收到取消的时刻也可能晚于图中的 600 毫秒截止线。</p>
+<p>甲的关键是 <code>before</code> 分支<strong>不论因何结束等待，都显式尝试回滚并返回</strong>，不走提交。回滚出错要保留 <code>rollback_unconfirmed</code>。乙的关键是 <code>after</code> 只有成功提交才进入，它把首个响应推迟到了提交之后。若醒来时请求未取消，仍可能记 <code>response_write_attempt</code>。这个标记在写之前，随后 <code>reply</code> 还忽略了编码错误，所以要看客户端是否真的收到响应。正常对照跳过等待，及时写回时才预期看到 200 和 <code>created</code>。（API）</p>
+<p>即使甲乙的入口症状相同，数据库也能给出相反答案。试着只把代理预算改成 3 秒。甲仍会尝试回滚，乙也赶不上客户端的 1.5 秒。因为乙若等到 2 秒定时器触发才写，客户端已经放弃。若因取消提前醒来，又不会写成功响应。想让乙及时返回，可以另做一组对照，只缩短提交后的等待，让整个响应赶在两道期限前完成。放宽预算会多占用资源，仍修不好确认丢失。不要从 600 毫秒推导生产阈值。</p>
+<h2 id="按证据改变判断" data-mbi-toc-heading data-mbi-section-kind="experiment">按证据改变判断</h2>
+<p>以下是按 API、RUN、CFG 和 DDL 构造的 <strong>L1 合成题</strong>，沿用双时间线的输入和读库假设。先做正常基线，再比较甲、乙，最后用丙、丁挑战判断。回放按步展示证据，播放速度与实验时钟无关。按取证顺序逐步看，不要把揭示顺序当成发生顺序。每步写下「已知／还不知道」，在首次查库处停下，保留预测、编号与两项计数，再看重试。每组只用自己的业务键。</p>
+</section>
+<section id="mbi:workbench-5" class="lds-workbench lds-workbench-panel" data-mbi-workbench aria-labelledby="mbi:workbench-5-title">
+<h3 id="mbi:workbench-5-title">逐步诊断五组订单记录</h3><p>L1 · 教学模拟，不是实测。</p>
+<noscript><p>回放需要 JavaScript；可直接打开静态轨迹与证据。</p></noscript>
+<div data-mbi-interaction hidden>
+<div class="lds-workbench-section lds-workbench-fields">
+<div class="lds-workbench-field"><label for="mbi:workbench-5-scenario">场景</label><select class="lds-select" id="mbi:workbench-5-scenario" data-mbi-scenario data-value-output="mbi:workbench-5-scenario-value" aria-describedby="mbi:workbench-5-scenario-value">
+<option value="normal">基线 · 不注入等待</option><option value="before">甲 · 提交前等待</option><option value="after">乙 · 首个响应头前等待</option><option value="unknown">丙 · 只剩一次早读</option><option value="mismatch">丁 · 审查一份可疑记录</option></select>
+<span class="lds-meta" id="mbi:workbench-5-scenario-value"></span></div>
+<form class="lds-workbench-field" data-workbench-predictions><label for="mbi:workbench-5-prediction">首轮结束、同键重试之前，哪项判断最符合这组证据？</label>
+<select class="lds-select" id="mbi:workbench-5-prediction" data-mbi-prediction data-value-output="mbi:workbench-5-prediction-value" aria-describedby="mbi:workbench-5-prediction-value"><option value="">暂不预测</option><option value="订单与待办均存在">订单与待办均存在</option><option value="订单与待办均不存在">订单与待办均不存在</option><option value="订单与待办不一致">订单与待办不一致</option><option value="证据不足">证据不足</option></select>
+<span class="lds-meta" id="mbi:workbench-5-prediction-value"></span></form>
+</div>
+<div class="lds-workbench-section">
+<div class="lds-workbench-controls"><button type="button" data-workbench-previous>上一步</button><button type="button" data-workbench-next>下一步</button><button type="button" data-workbench-play>播放</button><button type="button" data-workbench-reset>复位</button></div>
+<p class="lds-workbench-status"><strong data-workbench-status></strong><span data-workbench-step></span></p>
+<div class="lds-workbench-canvas"><p class="lds-workbench-explanation" data-workbench-explanation></p><div data-mbi-diagnostic></div><p data-mbi-result hidden></p></div>
+<p class="lds-workbench-feedback" role="status" data-workbench-feedback></p>
+</div></div>
+<details class="lds-disclosure"><summary>静态轨迹与证据</summary><ul><li><strong>基线 · 不注入等待</strong><ol><li>初始：新键，sku-01 × 1。假定写入和响应都及时完成。先预测，再沿正常路径寻找三处确认。；客户端</li><li>执行中：客户端收到 200 created，order_id=101（L1 示例编号）。；客户端 → Envoy（HTTP；同步）、Envoy → Go 订单 API（代理；同步）；首次上游尝试：1 次；这是哪一层的确认？记下响应里的订单号，先不要据此断言存在待办。</li><li>执行中：回看 API：both_inserted → commit_called → commit_ok（order_id=101）→ response_write_attempt。结束结果是 commit_ok。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；哪条标记在 HTTP 写入前？把提交日志中的订单号与响应对齐。</li><li>成功：按原键独立读到 order_id=101 和一条关联待办。首轮判断：两者均存在。；MySQL 订单与 Outbox；首轮订单：1 行；首轮待办：1 行；保存两项计数和编号，再预测同键重试会返回什么。</li><li>成功：第二次同键同意图请求返回 200 existing，order_id=101。独立查询仍为 order_id=101。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；重试后订单：1 行；重试后待办：1 行；对齐首次响应、提交日志、两次查库和重试响应。改选甲，只在提交前加入等待。</li></ol></li><li><strong>甲 · 提交前等待</strong><ol><li>初始：新键，sku-01 × 1。两条 INSERT 很快，随后在发起提交前等待。预测重试前的主库结果。；客户端</li><li>未知：Envoy 耗尽路由预算，客户端收到 504。；Envoy、客户端；路由预算：600 ms；首次上游尝试：1 次；先停在入口。只凭这条记录，能排除订单已经提交吗？</li><li>等待：回看 API：both_inserted → before_commit_wait。；Go 订单 API；已生成订单号，但尚无事务终态。找出处理器在等待返回后调用的方法。</li><li>执行中：request_canceled → rollback_ok；attempt_end.result 为 rollback_ok。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；取消只唤醒等待。哪一条记录确认了显式回滚？先写下预期计数。</li><li>空数据：重试前独立查询没有订单号。首轮判断：两者均不存在。；MySQL 订单与 Outbox；首轮订单：0 行；首轮待办：0 行；保留这次空读。预测第二次同键请求是创建还是查回。</li><li>成功：第二次同键、同意图、无故障，200 created，order_id=202（L1 示例编号）。独立读到 order_id=202。首次没有留下订单，第二次才创建。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；重试后订单：1 行；重试后待办：1 行；核对预测用首轮 0 / 0，不用重试后的 1 / 1。切换乙，只移动等待位置。</li></ol></li><li><strong>乙 · 首个响应头前等待</strong><ol><li>初始：另一新键，sku-01 × 1。两条 INSERT 同样很快，把等待移到提交成功与发送响应头之间。；客户端</li><li>未知：仍然是入口超时，客户端收到 504。；Envoy、客户端；路由预算：600 ms；首次上游尝试：1 次；入口信号没有变化。下一条最能区分甲乙的信号在哪里？</li><li>执行中：回看超时前的 API：both_inserted → commit_called → commit_ok（order_id=303，L1 示例编号）。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？</li><li>等待：after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。；Go 订单 API；本次取消阻止了成功响应写回，提交仍然有效。到主库查同键。</li><li>成功：重试前独立查到 order_id=303 和一条关联待办。首轮判断：两者均存在。；MySQL 订单与 Outbox；首轮订单：1 行；首轮待办：1 行；与提交日志核对编号。若同键重试又创建了新订单，你会检查哪条约束？</li><li>成功：第二次同键、同意图，rollback_ok → duplicate_read，200 existing，order_id=303。重试后独立读到 order_id=303。；Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）；重试后订单：1 行；重试后待办：1 行；首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？</li></ol></li><li><strong>丙 · 只剩一次早读</strong><ol><li>初始：新键，sku-01 × 1。客户端没有拿到成功响应，HTTP 码缺失。本题假设提交确认链路故障，不是 W01 注入开关。；客户端</li><li>执行中：另一个会话在事务结束前查到空结果。；MySQL 订单与 Outbox；早读订单：0 行；早读待办：0 行；这是额外的早读，不是采集器的终态查询。还能发生什么？</li><li>未知：commit_called → commit_unknown。没有提交或回滚成功的确认。；Go 订单 API；分别假设 COMMIT 未送达和成功确认丢失。哪一个与早读矛盾？</li><li>未知：首轮判断：证据不足。两种解释都成立。采集器跳过终态查询和第二次请求。；MySQL 订单与 Outbox；首轮终态订单：未记录 行；首轮终态待办：未记录 行；保持待确认，另行追踪原事务是否结束并从主库新会话按原键对账。</li></ol></li><li><strong>丁 · 审查一份可疑记录</strong><ol><li>初始：新键，sku-01 × 1。收到一份声称重复了乙场景的记录。只检验记录能否自洽，不假定它真实。；客户端</li><li>执行中：一次上游尝试，客户端收到 504。API 记有 commit_ok（order_id=404，L1 示例编号）和 after_commit_wait。；Envoy、Go 订单 API；写下应有的两项计数。若对不上，采集器会停吗？你会如何判单？</li><li>失败：记录声称重试前独立查到 order_id=404，却没有关联待办。首轮判断：对账不一致。；MySQL 订单与 Outbox；报告订单：1 行；报告待办：0 行；仅凭阶段日志无法确定是否已重试。若有入口记录、attempt_end.result 为 commit_ok 且查询两字段齐全，脚本仍会发第二次。回放止于疑点。人工暂停判单，复核键、读源、时点、关联和删除。若同一窗口同编号核回 1 / 1，就修正初判。</li></ol></li></ul></details>
+<script type="application/json" data-mbi-workbench-config>{"key":"mbi:workbench-5","scenarios":[{"id":"normal","label":"基线 · 不注入等待","steps":[{"status":"initial","nodes":["client"],"explanation":"新键，sku-01 × 1。假定写入和响应都及时完成。先预测，再沿正常路径寻找三处确认。","topology":"客户端"},{"status":"running","edges":["client-envoy","envoy-api"],"explanation":"客户端收到 200 created，order_id=101（L1 示例编号）。","diagnostic":"这是哪一层的确认？记下响应里的订单号，先不要据此断言存在待办。","metrics":[{"label":"首次上游尝试","value":1,"unit":"次"}],"topology":"客户端 → Envoy（HTTP；同步）、Envoy → Go 订单 API（代理；同步）"},{"status":"running","edges":["api-mysql"],"explanation":"回看 API：both_inserted → commit_called → commit_ok（order_id=101）→ response_write_attempt。结束结果是 commit_ok。","diagnostic":"哪条标记在 HTTP 写入前？把提交日志中的订单号与响应对齐。","topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"},{"status":"success","nodes":["mysql"],"explanation":"按原键独立读到 order_id=101 和一条关联待办。首轮判断：两者均存在。","diagnostic":"保存两项计数和编号，再预测同键重试会返回什么。","metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}],"topology":"MySQL 订单与 Outbox"},{"status":"success","edges":["api-mysql"],"explanation":"第二次同键同意图请求返回 200 existing，order_id=101。独立查询仍为 order_id=101。","diagnostic":"对齐首次响应、提交日志、两次查库和重试响应。改选甲，只在提交前加入等待。","metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}],"topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"}]},{"id":"before","label":"甲 · 提交前等待","steps":[{"status":"initial","nodes":["client"],"explanation":"新键，sku-01 × 1。两条 INSERT 很快，随后在发起提交前等待。预测重试前的主库结果。","topology":"客户端"},{"status":"unknown","nodes":["envoy","client"],"explanation":"Envoy 耗尽路由预算，客户端收到 504。","diagnostic":"先停在入口。只凭这条记录，能排除订单已经提交吗？","metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}],"topology":"Envoy、客户端"},{"status":"wait","nodes":["api"],"explanation":"回看 API：both_inserted → before_commit_wait。","diagnostic":"已生成订单号，但尚无事务终态。找出处理器在等待返回后调用的方法。","topology":"Go 订单 API"},{"status":"running","edges":["api-mysql"],"explanation":"request_canceled → rollback_ok；attempt_end.result 为 rollback_ok。","diagnostic":"取消只唤醒等待。哪一条记录确认了显式回滚？先写下预期计数。","topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"},{"status":"empty","nodes":["mysql"],"explanation":"重试前独立查询没有订单号。首轮判断：两者均不存在。","diagnostic":"保留这次空读。预测第二次同键请求是创建还是查回。","metrics":[{"label":"首轮订单","value":0,"unit":"行"},{"label":"首轮待办","value":0,"unit":"行"}],"topology":"MySQL 订单与 Outbox"},{"status":"success","edges":["api-mysql"],"explanation":"第二次同键、同意图、无故障，200 created，order_id=202（L1 示例编号）。独立读到 order_id=202。首次没有留下订单，第二次才创建。","diagnostic":"核对预测用首轮 0 / 0，不用重试后的 1 / 1。切换乙，只移动等待位置。","metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}],"topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"}]},{"id":"after","label":"乙 · 首个响应头前等待","steps":[{"status":"initial","nodes":["client"],"explanation":"另一新键，sku-01 × 1。两条 INSERT 同样很快，把等待移到提交成功与发送响应头之间。","topology":"客户端"},{"status":"unknown","nodes":["envoy","client"],"explanation":"仍然是入口超时，客户端收到 504。","diagnostic":"入口信号没有变化。下一条最能区分甲乙的信号在哪里？","metrics":[{"label":"路由预算","value":600,"unit":"ms"},{"label":"首次上游尝试","value":1,"unit":"次"}],"topology":"Envoy、客户端"},{"status":"running","edges":["api-mysql"],"explanation":"回看超时前的 API：both_inserted → commit_called → commit_ok（order_id=303，L1 示例编号）。","diagnostic":"记下 commit_ok 的订单号。若只剩 commit_called，判断还成立吗？","topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"},{"status":"wait","nodes":["api"],"explanation":"after_commit_wait → request_canceled；attempt_end.result 为 commit_ok。","diagnostic":"本次取消阻止了成功响应写回，提交仍然有效。到主库查同键。","topology":"Go 订单 API"},{"status":"success","nodes":["mysql"],"explanation":"重试前独立查到 order_id=303 和一条关联待办。首轮判断：两者均存在。","diagnostic":"与提交日志核对编号。若同键重试又创建了新订单，你会检查哪条约束？","metrics":[{"label":"首轮订单","value":1,"unit":"行"},{"label":"首轮待办","value":1,"unit":"行"}],"topology":"MySQL 订单与 Outbox"},{"status":"success","edges":["api-mysql"],"explanation":"第二次同键、同意图，rollback_ok → duplicate_read，200 existing，order_id=303。重试后独立读到 order_id=303。","diagnostic":"首轮是 1 / 1。重试后甲乙都是 1 / 1，仅看末次查询会丢失哪段历史？","metrics":[{"label":"重试后订单","value":1,"unit":"行"},{"label":"重试后待办","value":1,"unit":"行"}],"topology":"Go 订单 API → MySQL 订单与 Outbox（写入 / 回源；同步）"}]},{"id":"unknown","label":"丙 · 只剩一次早读","steps":[{"status":"initial","nodes":["client"],"explanation":"新键，sku-01 × 1。客户端没有拿到成功响应，HTTP 码缺失。本题假设提交确认链路故障，不是 W01 注入开关。","topology":"客户端"},{"status":"running","nodes":["mysql"],"explanation":"另一个会话在事务结束前查到空结果。","diagnostic":"这是额外的早读，不是采集器的终态查询。还能发生什么？","metrics":[{"label":"早读订单","value":0,"unit":"行"},{"label":"早读待办","value":0,"unit":"行"}],"topology":"MySQL 订单与 Outbox"},{"status":"unknown","nodes":["api"],"explanation":"commit_called → commit_unknown。没有提交或回滚成功的确认。","diagnostic":"分别假设 COMMIT 未送达和成功确认丢失。哪一个与早读矛盾？","topology":"Go 订单 API"},{"status":"unknown","nodes":["mysql"],"explanation":"首轮判断：证据不足。两种解释都成立。采集器跳过终态查询和第二次请求。","diagnostic":"保持待确认，另行追踪原事务是否结束并从主库新会话按原键对账。","metrics":[{"label":"首轮终态订单","value":null,"unit":"行"},{"label":"首轮终态待办","value":null,"unit":"行"}],"topology":"MySQL 订单与 Outbox"}]},{"id":"mismatch","label":"丁 · 审查一份可疑记录","steps":[{"status":"initial","nodes":["client"],"explanation":"新键，sku-01 × 1。收到一份声称重复了乙场景的记录。只检验记录能否自洽，不假定它真实。","topology":"客户端"},{"status":"running","nodes":["envoy","api"],"explanation":"一次上游尝试，客户端收到 504。API 记有 commit_ok（order_id=404，L1 示例编号）和 after_commit_wait。","diagnostic":"写下应有的两项计数。若对不上，采集器会停吗？你会如何判单？","topology":"Envoy、Go 订单 API"},{"status":"error","nodes":["mysql"],"explanation":"记录声称重试前独立查到 order_id=404，却没有关联待办。首轮判断：对账不一致。","diagnostic":"仅凭阶段日志无法确定是否已重试。若有入口记录、attempt_end.result 为 commit_ok 且查询两字段齐全，脚本仍会发第二次。回放止于疑点。人工暂停判单，复核键、读源、时点、关联和删除。若同一窗口同编号核回 1 / 1，就修正初判。","metrics":[{"label":"报告订单","value":1,"unit":"行"},{"label":"报告待办","value":0,"unit":"行"}],"topology":"MySQL 订单与 Outbox"}]}],"states":{"initial":"初始","running":"执行中","paused":"已暂停","wait":"等待","success":"成功","error":"失败","empty":"空数据","changed":"参数变化","unknown":"未知"}}</script></section>
+<section class="lds-reading"><p>读 Markdown 时先遮住下表的后两行，逐行揭开。丙、丁见下方自由诊断。附件按场景列出完整步骤。使用回放时，切换场景或复位会清掉预测并回到初态，复位保留所选场景。请把比较记录另写在纸上。</p>
+<blockquote>
+<p>场景 ____。预测 ____。入口 ____。终态及理由 ____。首次订单 / 待办 ____。重试结果 ____。什么证据会让我改口 ____。</p>
+</blockquote>
+<p class="lds-scroll-cue" id="mbi:table-1-scroll">表格较宽时，可横向滚动查看。</p><div class="lds-table-scroll lds-local-scroll" role="region" aria-label="按证据改变判断 · 表格 1" aria-describedby="mbi:table-1-scroll" tabindex="0"><table class="lds-table" aria-label="按证据改变判断 · 表格 1">
+<thead>
+<tr>
+<th scope="col">取证位置</th>
+<th scope="col">甲</th>
+<th scope="col">乙</th>
+<th scope="col">这一层能回答什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客户端与 Envoy</td>
+<td>504，入口超时，一次上游尝试</td>
+<td>同左</td>
+<td>谁停止了等待？尚不能判单</td>
+</tr>
+<tr>
+<td>Go 阶段与结束记录</td>
+<td><code>before_commit_wait</code>，<code>rollback_ok</code></td>
+<td><code>commit_ok</code>，<code>after_commit_wait</code>，结束结果 <code>commit_ok</code></td>
+<td>哪个调用得到确认？核对 <code>attempt_end.result</code>，不要只找最后一条写日志</td>
+</tr>
+<tr>
+<td>首次终态后、重试前的主库新会话</td>
+<td>0 / 0，编号为空</td>
+<td>1 / 1，编号与提交日志相同</td>
+<td>此刻该键对应几笔订单、几条关联事件？</td>
+</tr>
+</tbody>
+</table></div>
+<p>先用 <code>run_id</code> 和客户端尝试号对齐，再逐条核 <code>request_id</code>。入口要读 <code>status</code>、<code>details</code>、<code>flags</code> 和 <code>upstream_attempts</code>，客户端要分开看 <code>curl_exit</code> 和 <code>http_code</code>。脚本筛日志时只按轮次与尝试号，不能替你核业务键。<code>duration_ms</code> 是代理侧时长，<code>elapsed_ms</code> 从处理器内部开始算。不要相减当作网络耗时。（CFG、RUN）</p>
+<p>每个观测窗口对应一轮、一个键、一次客户端尝试，失败也保留。<code>0 / 0</code> 中斜线左边是订单行数，右边是关联事件行数。独立查询从 <code>orders.request_id</code> 找订单，再按 <code>order_id</code> 左连 outbox，数不同订单和非空事件，另取最小订单号。这里选择左连，因为若有订单却缺事件，内连会把异常藏掉。反过来它不扫描游离事件，也没核事件内容。要验完整意图还要另查 <code>intent_hash</code>、商品、数量及事件版本与负载。（RUN、DDL）</p>
+<p><strong>为什么一定在重试前查？</strong> 两个场景第二次都用原键、原负载、不注入故障。按模型，甲到第二次才创建，乙则查回已有编号。若只保留最后的 1 / 1，就丢了区分两种历史的证据。过早的 0 / 0 也一样危险，因为尚未提交的写入可能稍后出现。缺日志、查库出错、终态不确定都记未知，不填零。证据矛盾时先暂停判单，保留首轮记录。</p>
+<p><strong>采集器何时继续？</strong> <code>run.py</code> 看到入口记录后，取同轮同尝试的末条 <code>attempt_end.result</code>。只有 <code>commit_ok</code>、<code>rollback_ok</code>、<code>duplicate_read</code>、<code>conflict</code> 这四种结果才会触发独立查询。查询返回 <code>orders</code> 和 <code>outbox</code> 两个字段，脚本就会自动发第二次请求。它没有比较字段的值，退出成功也不能替你判断业务是否一致。（RUN）</p>
+<h3 id="自由诊断" data-mbi-toc-parent="按证据改变判断">自由诊断</h3>
+<p>丙、丁都是额外构造的记录，实验脚本不提供对应的故障开关。先对照正常路径，再分别判断每份证据是否充分。先写预测，最后看<a href="#参考答案">参考答案</a>。</p>
+<ol>
+<li>丙只留下 <code>both_inserted → commit_called → commit_unknown</code>，另有人在事务结束前查到 0 / 0。客服现在能否承诺没买成？采集器接下来会做什么？</li>
+<li>丁有 <code>commit_ok</code> 阶段日志，报告称主库查到 1 / 0。仅凭这条日志能断定脚本已重试吗？若匹配到入口记录、结束结果也是 <code>commit_ok</code> 且两字段齐全，脚本下一步做什么？你会把丁归入乙吗？哪项证据能改变判断？</li>
+<li>换成客户端先放弃，代理尚未耗完预算。最先失去哪条信号？能否据此排除乙那样的订单？</li>
+</ol>
+<h2 id="再点一次的代价" data-mbi-toc-heading data-mbi-section-kind="evidence">再点一次的代价</h2>
+<p>若要重放同一笔购买，保留原键。<code>orders.request_id</code> 的唯一索引让重复写入争用同一个位置。插入报 1062 时，处理器先确认<strong>本次</strong>回滚，再在事务外读原记录，比较规范化商品与数量的 SHA-256。相同才返回 <code>200 existing</code> 和原编号。同键改数量返回 <code>409 conflict</code> 和原编号。请求取消也可能让查回失败，看到 <code>duplicate_read_error</code> 仍不能宣称订单不存在。这里看到 <code>rollback_ok</code> 可能只是第二次插入失败，最终结果要读 <code>duplicate_read</code> 或 <code>conflict</code>。（API、DDL）</p>
+<p>换键绕过这个约束。只在写前查一次也防不住两个请求同时查空。使用唯一约束仍要保存意图和结果，并处理冲突与等待。<code>event_id</code> 主键和 <code>(order_id, aggregate_version)</code> 唯一约束管的是库内记录，管不到库外消费者。发布器发送后才记状态，若在两步之间退出，恢复后就可能重发。还要按 <code>event_id</code>、<code>order_id</code> 和 <code>aggregate_version</code> 对账。只在确认意图相同、去重有效且有重试预算时考虑原键重放。遇到冲突或对账异常就停下核查。（SYS）</p>
+<h3 id="交给-01b-的验证任务" data-mbi-toc-parent="再点一次的代价">交给 01B 的验证任务</h3>
+<p>本课完成的是 L1 机制推演。历史 W01 留下配置、程序和合成判据，本课未取得可追溯的同场景原始运行包，<strong>L2 未取得。本轮 L3 未执行</strong>。只读源码或上游测试不算运行。若有历史包，先核版本、镜像、配置摘要、日期、运行环境和原始日志，再按上表离线诊断。不要把历史结果填成本轮结果。</p>
+<p>01B 才动用隔离的合成订单环境。请搭档验证以下假设，「若只移动等待位置，入口可以不变，首次终态与两表计数会一起翻转。」第一条待取信号是同键首次 <code>attempt_end.result</code>，连同此前的提交或回滚阶段。若所谓乙没有成功提交就结束，先检查是否真的进入 <code>after_commit_wait</code>，不能把没触发的故障当反证。</p>
+<p>下面是 01B 的复现计划。获授权后，在隔离环境确认 Compose 项目和数据卷专用，再从 <code>labs/week-01</code> 目录用 <code>docker compose up -d --build</code>，核对表定义并确认健康检查通过后，以 <code>python3 run.py normal</code> 预热并确认基线，再分别以 <code>before</code>、<code>after</code>、<code>conflict</code>、<code>recover</code> 替换场景名。</p>
+<p>每轮新键，保存实际发出的所有尝试。<code>before</code> 和 <code>after</code> 仅在首个请求注入等待。<code>conflict</code> 只在第二次把数量改成 2，预期 409、编号不变、仍为 1 / 1。恢复组就是新键正常路径，预期重新及时创建、同键查回、计数保持 1 / 1。异常时保留失败样本，复位后另起一轮，不覆盖原记录。</p>
+<p>保存各轮打印路径中的 <code>evidence.json</code>、可用的解析配置和容器日志，另记主机环境、时间窗、服务版本、镜像 ID 及可得的摘要，脱敏后归档。最后 <code>docker compose down</code> 停专用环境，保留数据卷并记录清理状态。完整执行、重复对照、逐条对账与复位验收归 01B，重试预算及外部副作用取舍归 01C。</p>
+<h2 id="理解验收" data-mbi-toc-heading data-mbi-section-kind="acceptance">理解验收</h2>
+<p>合上图，用 90 秒给客服和当班工程师各说一句，再完成下面三题。先交自己的图，不用把模拟值当作亲手观测。</p>
+<ol>
+<li><strong>机制复述</strong>　在同一张图画出两次 504，分别标出定时器、取消、事务结束和查库位置。哪条边由程序保证，哪条只是你假定的时序？</li>
+<li><strong>异常推演</strong>　第二次请求先记 <code>rollback_ok</code>，随后 <code>duplicate_read</code>，两次查到的编号相同。有人说「第二次把第一次回滚了」。用两条证据反驳，并说出只剩第二次查询时不能回答的问题。</li>
+<li><strong>迁移判断</strong>　读缓存没找到订单，客户端想换键再发。比较等待投影与按原键查主库的代价。如果主库不可用，给出一个不会把未知说成失败的处理办法。</li>
+</ol>
+<p>逐项检查自己的答案。两条线各自闭合到首轮对账。能用一个新反例指出证据缺口和补证位置。能解释同键同意图、同键异意图与换键的不同风险。漏一项就重画对应分支。理解与实机完成度分开记。</p>
+<h3 id="k01-复习卡" data-mbi-toc-parent="理解验收">K01 复习卡</h3>
+<blockquote>
+<p><strong>正面</strong>　超时后只有一个订单号，下一条证据去哪找？</p>
+<p><strong>背面自己填</strong>　等待者 ____。事务确认 ____。同键独立读取的时点与结果 ____。仍未证明 ____。反例 ____。理解 ____。实机 ____。</p>
+</blockquote>
+<p>W02 接 K02，看排队如何吃掉预算。W04 再问重试增加几次尝试。W13 问一条待办能否产生两次副作用。W20 换成实例退出。W30 换成缓存故障回源。每次都先指出谁还可能继续工作。</p>
+<details class="lds-disclosure" data-review-answer><summary>参考答案</summary><div class="lds-disclosure-content"><h2 id="参考答案">参考答案</h2><p><strong>初判与图。</strong> 两笔仅凭 504 都未知。客服可以说「还没确认，请保留原请求编号，先不要重复下单」。工程师先对齐入口和首次尝试，找提交或回滚确认，再用新会话查主库。甲在等待后显式回滚，乙先提交后等待。乙本身就是「超时必回滚」的反例。取消到达的精确时刻不是程序保证，<code>commit_ok</code> 先于 <code>after_commit_wait</code> 才是。</p>
+<p><strong>回放对照。</strong> 正常组是及时收到 <code>200 created</code>，首次查到 1 / 1。甲没有 <code>commit_called</code>，首次 0 / 0。乙有 <code>commit_called</code> 和 <code>commit_ok</code>，首次 1 / 1。两组都不能仅靠取消证明回滚。甲重试才创建，乙重试查回，两者最终都是 1 / 1。丙选证据不足。丁选对账不一致，不能拿异常报告当成一次真实的部分提交。</p>
+<p><strong>自由诊断。</strong> 丙的早读无法排除稍后提交。<code>commit_unknown</code> 不在采集器认可的终态集合内，脚本不作最终查询、不自动发第二次请求。另行追踪原事务结束及同键新读，证据不足继续记未知。</p>
+<p><strong>丁的两种决定。</strong> 单条 <code>commit_ok</code> 不能证明脚本已重试。若入口记录、结束结果与查询字段都满足条件，1 / 0 也会触发第二次请求。题目停在首次矛盾处，没有模拟后续请求。人工应暂停判单，查清键、读源、时间窗、关联条件、其他写者及删除记录。若同一有效窗口重查为同编号 1 / 1，且意图、事件版本和负载都对得上，就应修正「待办缺失」的初判。</p>
+<p><strong>客户端先断。</strong> 此时可能只见本地超时而收不到代理 504，提交仍可能已经完成。</p>
+<p><strong>异常与迁移。</strong> 第二次回滚的是碰到唯一键冲突的新事务。事务外读到原编号，首轮独立查询又已见同号，二者相互印证。只留末次查询就不能给首次提交定时或归因。等投影少打主库，却没有缺失证明。按原键查主库更直接，但要付出连接与负载。权威读不可用时保留原键、展示待确认，限制查证频率并安排恢复后对账。换键可能再建一笔。只要能说明假设、如何证伪与何时停止，也可选其他有界方案。</p>
+</div></details><article class="lds-handout"><details class="lds-disclosure" data-handout><summary>本课讲义</summary><div class="lds-disclosure-content"><h2 id="本课讲义">本课讲义</h2><p>一位顾客只点了一次下单，却看见网关超时。接到电话时，先想一想，假如断线发生在写完订单之后，顾客能看出什么不同？要找回这笔购买，得有个不依赖连接的标识。W01 用 <code>request_id</code> 表示购买意图，用 <code>run_id</code> 认出实验轮次，用 <code>attempt</code> 区分两次客户端请求。建议先请顾客保留原编号、暂勿重复下单。下面用约 8 分钟，从客户端一路查到主库。</p>
+<h3 id="三处确认各能证明什么">三处确认各能证明什么</h3>
+<p>客户端给整次调用 1.5 秒。Envoy 收齐请求，在还有上游工作时，Router 借助事件分发器计时。路由用 600 毫秒等完整响应，所有上游尝试共享这段时间。单次上游尝试还可以另限时间，W01 没有设置它，也没启用自动重试。另有 250 毫秒建连限制，两段预算不能简单相加。总时限先到时，Router 重置在途上游流。以本实验的普通 HTTP 请求为例，若下游响应还没开始，代理可以给仍在等待的顾客回 504。顾客先断线，连这个码也可能收不到。（CFG、RUN、E40、ER、EA、EH）</p>
+<p>持有事务的是 Go 订单处理器。它从池里取得一条连接，先写订单，再用订单编号在同一事务里写一条版本为 1 的待发布事件，叫 outbox。第二条失败就尝试连第一条一起撤回。第一条给出的编号只能说明写入进度。两条都成功后，正常路径再查请求是否取消，已取消就尝试回滚，否则调用提交。检查之后仍可能断线。（API、DDL、GP）</p>
+<p>Go 的 <code>Tx.Commit</code> 检查事务上下文，用原子标记和回滚路径争结束权。成功取得结束权后才会调用驱动。驱动发送 <code>COMMIT</code> 再读结果，MySQL 的提交入口处理的是会话事务。服务器提交和应用得到确认之间仍隔着一次通信。应用收到成功确认才记 <code>commit_ok</code>，随后记录尝试写响应。到底有没有送达，还要看客户端。正常组假定它及时收到 <code>200 created</code>，新会话在主库按键读到一笔订单和一条关联事件，简记为 1 / 1。（GS、DRV、CONN、M97、MH、RUN）</p>
+<h3 id="把等待挪过提交点">把等待挪过提交点</h3>
+<p>以下都是 L1 推演。每组用新键买一件 <code>sku-01</code>，写入快，每个请求只有一次上游尝试，没有其他写者、脏读和后续删除。先预测把等待放在提交之前或之后，哪条线上会留下订单。两组都假定首个响应头前代理超时，客户端收到 504，随后请求取消唤醒 Go 的等待。这个先后关系是模型假设，不能靠跨机时间戳相减来证明。</p>
+<p>甲写完两行就等请求取消或两秒到期。到 Go 的连接关闭可以取消请求。实验用 <code>WithoutCancel</code> 隔开事务，再为事务单设五秒时限，便于观察显式回滚。代价是调用者离开后事务仍可能占连接和锁，池中八个名额用满后别人还要排队。事务自身到期也会触发回滚竞争。无论哪个条件唤醒等待，甲都尝试回滚，不调用提交。核到 <code>rollback_ok</code>，再在重试前从主库新会话查到 0 / 0，才能支持这次没留下订单。回滚未确认时保留未知。（API、HTTP、GC、GB、GW）</p>
+<p>乙在 <code>commit_ok</code> 之后才开始等。即使取消让 Go 放弃写回，按原键仍可查到 1 / 1，订单编号也该和提交日志一致。这就推翻了「超时必回滚」。只把路由放宽到三秒，客户端仍等不到两秒定时器，取消又会让处理器放弃成功响应。另做一组，只缩短提交后等待，让回复赶在两道期限之前，就有可能改变 HTTP 结果而不改变订单。（CFG、RUN、API）</p>
+<h3 id="最后一次查库会掩盖什么">最后一次查库会掩盖什么</h3>
+<p>同键同意图、不再注入等待，甲第二次才创建，乙第二次查回，最后都是 1 / 1。乙的第二次插入碰到唯一约束报 1062，处理器确认新事务回滚，再到事务外读原编号和摘要。规范化商品与数量的摘要一致才回 <code>200 existing</code>，数量变了就回 <code>409 conflict</code>。两者都带原编号。查回失败也不能证明原单不存在。换键则可能又买一笔。（API、DDL）</p>
+<p>还有两份额外的合成记录。丙在事务结束前查到 0 / 0，后来应用只记 <code>commit_unknown</code>。命令没送到和成功确认丢失都说得通。采集器跳过终态查询与重试，两项终态计数都缺失。另行追踪原事务、重新按键读主库，证据不足就继续待确认。</p>
+<p>丁声称提交了 404 号订单，重试前却只查到 1 / 0。采集器从同轮同尝试的日志中找入口记录和末条 <code>attempt_end.result</code>。单条 <code>commit_ok</code> 阶段日志不能证明它已经重试。若结束结果也是 <code>commit_ok</code>、能匹配入口记录且查询含 <code>orders</code> 和 <code>outbox</code> 两字段，脚本即使看到 1 / 0 也会发第二次。题目停在疑点处，人工应暂停判单，复核业务键、读源、时点、左连条件和后续删除，另查意图及事件内容。同一有效窗口若核回同编号 1 / 1，就要修正缺待办的初判。不能据此声称发生了半笔提交。（RUN、DDL）</p>
+<p>主库里有待办，仍不能保证外部只执行一次。后续课程的发布器发送 Kafka 后才记状态，中途退出可能导致重发。用事件号、订单号和业务版本对账，再看 Go Worker 是否按版本更新缓存。等投影节省主库连接，却可能读到旧结果。按原键回主库查得更直接，也会增加负载。主库不可用时保留原键，限制查证频率，恢复后再核对。（SYS）</p>
+<p>把甲乙画在一张纸上，圈出第一处需要实证的地方。01B 先找同键首次 <code>attempt_end.result</code> 和相邻阶段，再把入口记录与重试前后的独立读对上。这里没有可追溯的 L2 包，L3 尚未执行。</p>
+</div></details></article><h2 id="源码与证据" data-mbi-toc-heading data-mbi-section-kind="evidence">源码与证据</h2>
+<p>以下 ID 对应<a href="data:application/json;base64,ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjAiLAogICJzb3VyY2VzIjogWwogICAgewogICAgICAiaWQiOiAiU1lTIiwKICAgICAgInRpdGxlIjogIue7n+S4gOS4muWKoeWunumqjO+8muWGmeWFpeOAgeaKleW9seS4juingua1iyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUvYmxvYi9kOTZiOGM4ZWU3MTEyNTA3MzAzY2FiOTA5OWIxNWY1ZTk2Y2YzZmY2ZWIwZjYyOWExNmM1NWMyODgwYTQ0Yzc3L2N1cnJpY3VsdW0tc3BlYy5tZCNMMzQtTDYyIiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUiLAogICAgICAicmV2aXNpb24iOiAiZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3NyIsCiAgICAgICJwYXRoIjogImN1cnJpY3VsdW0tc3BlYy5tZCIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAiZG9jdW1lbnQtY29uZmlybWVkIiwKICAgICAgInNoYTI1NiI6ICI2NzAzYTNmMjBhZjVkODY4MDNiNjFkZjhiNDM5NTM2N2Q1MjQxYzlmNjAwYTEzOTcxYzZiNjhmZDViM2ZiY2MyIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkFQSSIsCiAgICAgICJ0aXRsZSI6ICJjcmVhdGVPcmRlciDkuI4gd2FpdEZvclJlbGVhc2XvvJrkuovliqHkuIrkuIvmlofjgIHph43lpI3plK7lkozmlYXpmpzliIbmlK8iLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlL2Jsb2IvZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3Ny9sYWJzL3dlZWstMDEvbWFpbi5nbyNMMjctTDIwOSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlIiwKICAgICAgInJldmlzaW9uIjogImQ5NmI4YzhlZTcxMTI1MDczMDNjYWI5MDk5YjE1ZjVlOTZjZjNmZjZlYjBmNjI5YTE2YzU1YzI4ODBhNDRjNzciLAogICAgICAicGF0aCI6ICJsYWJzL3dlZWstMDEvbWFpbi5nbyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJzaGEyNTYiOiAiYTVlYTBmMzVhOTljY2Y1MDk2ZTNkNjdjZTA0NmYyYTVmZDViYmFkZGJkN2M0ZDkzZDQwN2Y3ZjgxNjJjZDk4MCIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJEREwiLAogICAgICAidGl0bGUiOiAiSW5ub0RCIOS4pOihqOeahOWUr+S4gOmUruS4juW8leeUqOe6puadnyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUvYmxvYi9kOTZiOGM4ZWU3MTEyNTA3MzAzY2FiOTA5OWIxNWY1ZTk2Y2YzZmY2ZWIwZjYyOWExNmM1NWMyODgwYTQ0Yzc3L2xhYnMvd2Vlay0wMS9zY2hlbWEuc3FsI0wxLUwxOSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlIiwKICAgICAgInJldmlzaW9uIjogImQ5NmI4YzhlZTcxMTI1MDczMDNjYWI5MDk5YjE1ZjVlOTZjZjNmZjZlYjBmNjI5YTE2YzU1YzI4ODBhNDRjNzciLAogICAgICAicGF0aCI6ICJsYWJzL3dlZWstMDEvc2NoZW1hLnNxbCIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJzaGEyNTYiOiAiMWVlYTM1YWY5NGY5YTA5ODZhYmY0MDg4ZTE3YzFmM2ZmOGE5ZTU3MWZiOTRlN2VhNjNmMmIyN2RiNDdkZWE2YiIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJSVU4iLAogICAgICAidGl0bGUiOiAi6YeH6ZuG44CB5p+l6K+i5LiO5a6J5YWo57uI5oCB6Zeo5qebIiwKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vbGlua28temhhby9tb2Rlcm4tYmFja2VuZC1pbmZyYXN0cnVjdHVyZS9ibG9iL2Q5NmI4YzhlZTcxMTI1MDczMDNjYWI5MDk5YjE1ZjVlOTZjZjNmZjZlYjBmNjI5YTE2YzU1YzI4ODBhNDRjNzcvbGFicy93ZWVrLTAxL3J1bi5weSNMMTUtTDE4MSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlIiwKICAgICAgInJldmlzaW9uIjogImQ5NmI4YzhlZTcxMTI1MDczMDNjYWI5MDk5YjE1ZjVlOTZjZjNmZjZlYjBmNjI5YTE2YzU1YzI4ODBhNDRjNzciLAogICAgICAicGF0aCI6ICJsYWJzL3dlZWstMDEvcnVuLnB5IiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgInNoYTI1NiI6ICIxZGE3NDhiNmQzNWY4MjBlNzIxN2ExMTcyODEwODg0MGQyODI3YjMzM2FiMTNkYjM5MTc1NmZkYWNmODY5MTcwIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkNGRyIsCiAgICAgICJ0aXRsZSI6ICLot6/nlLHpooTnrpfkuI7lhaXlj6Pml6Xlv5ciLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlL2Jsb2IvZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3Ny9sYWJzL3dlZWstMDEvZW52b3kueWFtbCNMMTgtTDUxIiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUiLAogICAgICAicmV2aXNpb24iOiAiZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3NyIsCiAgICAgICJwYXRoIjogImxhYnMvd2Vlay0wMS9lbnZveS55YW1sIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgInNoYTI1NiI6ICI5ODYyZmVmMjhmZDEzNGIyN2NhNWEyY2Q0MGE3MDFjNjRmMmFjZmM4NWIwYmFkMmQ2YjlmYmQwZDgyOTBlM2YxIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkVOViIsCiAgICAgICJ0aXRsZSI6ICLplZzlg4/jgIHkvp3otZblkozmlbDmja7lupPov57mjqUiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlL2Jsb2IvZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3Ny9sYWJzL3dlZWstMDEvY29tcG9zZS55YW1sI0wxLUwzNSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlIiwKICAgICAgInJldmlzaW9uIjogImQ5NmI4YzhlZTcxMTI1MDczMDNjYWI5MDk5YjE1ZjVlOTZjZjNmZjZlYjBmNjI5YTE2YzU1YzI4ODBhNDRjNzciLAogICAgICAicGF0aCI6ICJsYWJzL3dlZWstMDEvY29tcG9zZS55YW1sIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgInNoYTI1NiI6ICIxZTM0ZjRkZTAwNmViN2M5YmQ3ODVmYTY5MDQyMGU5Y2I2YzQwZTBhZjA2OGY3OGU0YTA1Zjc1M2M2NWZlZWE2IgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkJVSUxEIiwKICAgICAgInRpdGxlIjogIkdvIOaehOW7uueOr+WigyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUvYmxvYi9kOTZiOGM4ZWU3MTEyNTA3MzAzY2FiOTA5OWIxNWY1ZTk2Y2YzZmY2ZWIwZjYyOWExNmM1NWMyODgwYTQ0Yzc3L2xhYnMvd2Vlay0wMS9Eb2NrZXJmaWxlI0wxLUw1IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUiLAogICAgICAicmV2aXNpb24iOiAiZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3NyIsCiAgICAgICJwYXRoIjogImxhYnMvd2Vlay0wMS9Eb2NrZXJmaWxlIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgInNoYTI1NiI6ICJhMzU3MzliYmVkYjc3Y2Q4MTQ4ZDlhZWMzMzhhZTkyNTdiYmU3MTM2M2RhYmQzYjkzNjQxMGUwMzc3Y2M4ZGNlIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIk1PRCIsCiAgICAgICJ0aXRsZSI6ICLpqbHliqjniYjmnKzlo7DmmI4iLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9saW5rby16aGFvL21vZGVybi1iYWNrZW5kLWluZnJhc3RydWN0dXJlL2Jsb2IvZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3Ny9sYWJzL3dlZWstMDEvZ28ubW9kI0wxLUw1IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2xpbmtvLXpoYW8vbW9kZXJuLWJhY2tlbmQtaW5mcmFzdHJ1Y3R1cmUiLAogICAgICAicmV2aXNpb24iOiAiZDk2YjhjOGVlNzExMjUwNzMwM2NhYjkwOTliMTVmNWU5NmNmM2ZmNmViMGY2MjlhMTZjNTVjMjg4MGE0NGM3NyIsCiAgICAgICJwYXRoIjogImxhYnMvd2Vlay0wMS9nby5tb2QiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAic2hhMjU2IjogIjQ4YTY0MjU4ZTgyNDNhZWQ4MGQ1YzZiMTc4Nzg1OTdhYTMyOTBiMmNiZTUxZGU3NWZiYTk4Zjc1MzE5NDBhMzgiCiAgICB9LAogICAgewogICAgICAiaWQiOiAiRTM5IiwKICAgICAgInRpdGxlIjogIlJvdXRlQWN0aW9uLnRpbWVvdXQg5LiOIFJldHJ5UG9saWN5LnBlcl90cnlfdGltZW91dCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2Vudm95cHJveHkvZW52b3kvYmxvYi92MS4zOS4wL2FwaS9lbnZveS9jb25maWcvcm91dGUvdjMvcm91dGVfY29tcG9uZW50cy5wcm90byNMMTM3My1MMTM4NCIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95IiwKICAgICAgInJldmlzaW9uIjogInYxLjM5LjAiLAogICAgICAicGF0aCI6ICJhcGkvZW52b3kvY29uZmlnL3JvdXRlL3YzL3JvdXRlX2NvbXBvbmVudHMucHJvdG8iLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAiY29tbWl0IjogIjhlZWEzMjg1ZDZiZGI4OWY4ZWEzNDYzMmNmZTdjZTE2MDhhOGYzNzQiLAogICAgICAiYWRkaXRpb25hbF91cmxzIjogWwogICAgICAgICJodHRwczovL2dpdGh1Yi5jb20vZW52b3lwcm94eS9lbnZveS9ibG9iL3YxLjM5LjAvYXBpL2Vudm95L2NvbmZpZy9yb3V0ZS92My9yb3V0ZV9jb21wb25lbnRzLnByb3RvI0wxNzEwLUwxNzIyIgogICAgICBdCiAgICB9LAogICAgewogICAgICAiaWQiOiAiRTQwIiwKICAgICAgInRpdGxlIjogIlJvdXRlQWN0aW9uLnRpbWVvdXQg5LiOIFJldHJ5UG9saWN5LnBlcl90cnlfdGltZW91dCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2Vudm95cHJveHkvZW52b3kvYmxvYi92MS40MC4yL2FwaS9lbnZveS9jb25maWcvcm91dGUvdjMvcm91dGVfY29tcG9uZW50cy5wcm90byNMMTQxNC1MMTQyNSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95IiwKICAgICAgInJldmlzaW9uIjogInYxLjQwLjIiLAogICAgICAicGF0aCI6ICJhcGkvZW52b3kvY29uZmlnL3JvdXRlL3YzL3JvdXRlX2NvbXBvbmVudHMucHJvdG8iLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAiY29tbWl0IjogImIyZDg5ZTBhZTUzOTE2ZjI4NzcwNzcxZmJkZDQ5YzVjOTljNWM1YTIiLAogICAgICAiYWRkaXRpb25hbF91cmxzIjogWwogICAgICAgICJodHRwczovL2dpdGh1Yi5jb20vZW52b3lwcm94eS9lbnZveS9ibG9iL3YxLjQwLjIvYXBpL2Vudm95L2NvbmZpZy9yb3V0ZS92My9yb3V0ZV9jb21wb25lbnRzLnByb3RvI0wxNzUxLUwxNzYzIgogICAgICBdCiAgICB9LAogICAgewogICAgICAiaWQiOiAiRVIiLAogICAgICAidGl0bGUiOiAiRmlsdGVyOjpvblJlcXVlc3RDb21wbGV0ZSDkuI4gb25SZXNwb25zZVRpbWVvdXQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95L2Jsb2IvdjEuNDAuMi9zb3VyY2UvY29tbW9uL3JvdXRlci9yb3V0ZXIuY2MjTDEzNzAtTDE0NTgiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vZW52b3lwcm94eS9lbnZveSIsCiAgICAgICJyZXZpc2lvbiI6ICJ2MS40MC4yIiwKICAgICAgInBhdGgiOiAic291cmNlL2NvbW1vbi9yb3V0ZXIvcm91dGVyLmNjIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgImNvbW1pdCI6ICJiMmQ4OWUwYWU1MzkxNmYyODc3MDc3MWZiZGQ0OWM1Yzk5YzVjNWEyIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkVUIiwKICAgICAgInRpdGxlIjogIlJvdXRlclRlc3QuVGltZW91dEJ1ZGdldEhpc3RvZ3JhbVN0YXREdXJpbmdHbG9iYWxUaW1lb3V077yI5Y+q6K+777yJIiwKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZW52b3lwcm94eS9lbnZveS9ibG9iL3YxLjQwLjIvdGVzdC9jb21tb24vcm91dGVyL3JvdXRlcl90ZXN0LmNjI0wyMDkwLUwyMTc1IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2Vudm95cHJveHkvZW52b3kiLAogICAgICAicmV2aXNpb24iOiAidjEuNDAuMiIsCiAgICAgICJwYXRoIjogInRlc3QvY29tbW9uL3JvdXRlci9yb3V0ZXJfdGVzdC5jYyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAidGVzdC1yZWFkIiwKICAgICAgImNvbW1pdCI6ICJiMmQ4OWUwYWU1MzkxNmYyODc3MDc3MWZiZGQ0OWM1Yzk5YzVjNWEyIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkdDIiwKICAgICAgInRpdGxlIjogIldpdGhvdXRDYW5jZWwg5LiOIHdpdGhvdXRDYW5jZWxDdHgiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvY29udGV4dC9jb250ZXh0LmdvI0w1ODItTDYxMSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28iLAogICAgICAicmV2aXNpb24iOiAiZ28xLjI3LjQiLAogICAgICAicGF0aCI6ICJzcmMvY29udGV4dC9jb250ZXh0LmdvIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgImNvbW1pdCI6ICI3YjI4ODEwMjRjOTVhMTFkZGI4NjY2M2E2MTYzNDBhYTNhODhiNjdmIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkdTIiwKICAgICAgInRpdGxlIjogIlR4LkNvbW1pdO+8muajgOafpeS4iuS4i+aWh+OAgee7k+adn+adg+WSjOmpseWKqOiwg+eUqCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2dvbGFuZy9nby9ibG9iL2dvMS4yNy40L3NyYy9kYXRhYmFzZS9zcWwvc3FsLmdvI0wyMjkyLUwyMzM0IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL2dvbGFuZy9nbyIsCiAgICAgICJyZXZpc2lvbiI6ICJnbzEuMjcuNCIsCiAgICAgICJwYXRoIjogInNyYy9kYXRhYmFzZS9zcWwvc3FsLmdvIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgImNvbW1pdCI6ICI3YjI4ODEwMjRjOTVhMTFkZGI4NjY2M2E2MTYzNDBhYTNhODhiNjdmIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkRSViIsCiAgICAgICJ0aXRsZSI6ICJteXNxbFR4LkNvbW1pdCDkuI4gUm9sbGJhY2sg55qE6L+e5o6l5YiG5pSvIiwKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZ28tc3FsLWRyaXZlci9teXNxbC9ibG9iL3YxLjEwLjEvdHJhbnNhY3Rpb24uZ28jTDE1LUw0NSIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9nby1zcWwtZHJpdmVyL215c3FsIiwKICAgICAgInJldmlzaW9uIjogInYxLjEwLjEiLAogICAgICAicGF0aCI6ICJ0cmFuc2FjdGlvbi5nbyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJjb21taXQiOiAiN2NhMjZlODAxZDEzMGJlOGJlODRjMWUyNjViZTcxNzg0ZjZmNzBjMSIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJNODQiLAogICAgICAidGl0bGUiOiAidHJhbnNfY29tbWl0IOiwg+eUqCBoYV9jb21taXRfdHJhbnMiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9teXNxbC9teXNxbC1zZXJ2ZXIvYmxvYi9teXNxbC04LjQuOC9zcWwvdHJhbnNhY3Rpb24uY2MjTDIzMy1MMjQ3IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL215c3FsL215c3FsLXNlcnZlciIsCiAgICAgICJyZXZpc2lvbiI6ICJteXNxbC04LjQuOCIsCiAgICAgICJwYXRoIjogInNxbC90cmFuc2FjdGlvbi5jYyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJjb21taXQiOiAiMDg5NmZjZDYxZGVjMTFhMDkwNDE2NjkxMWEwMTI2ZjU5ZGFhYTFiZiIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJNOTciLAogICAgICAidGl0bGUiOiAidHJhbnNfY29tbWl0IOiwg+eUqCBoYV9jb21taXRfdHJhbnMiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9teXNxbC9teXNxbC1zZXJ2ZXIvYmxvYi9teXNxbC05LjcuNC9zcWwvdHJhbnNhY3Rpb24uY2MjTDIzMy1MMjQ3IiwKICAgICAgInJlcG9zaXRvcnkiOiAiaHR0cHM6Ly9naXRodWIuY29tL215c3FsL215c3FsLXNlcnZlciIsCiAgICAgICJyZXZpc2lvbiI6ICJteXNxbC05LjcuNCIsCiAgICAgICJwYXRoIjogInNxbC90cmFuc2FjdGlvbi5jYyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJjb21taXQiOiAiNzgwYjUwNmU4Mjk2YTYxZjJhNzA2N2JmMjA4N2QzMmM3OGUwYmI3NiIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJNSCIsCiAgICAgICJ0aXRsZSI6ICJoYV9jb21taXRfdHJhbnMg55qE5Lya6K+d5LiO6K+t5Y+l6IyD5Zu0IiwKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vbXlzcWwvbXlzcWwtc2VydmVyL2Jsb2IvbXlzcWwtOS43LjQvc3FsL2hhbmRsZXIuY2MjTDE2ODYtTDE3MDgiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vbXlzcWwvbXlzcWwtc2VydmVyIiwKICAgICAgInJldmlzaW9uIjogIm15c3FsLTkuNy40IiwKICAgICAgInBhdGgiOiAic3FsL2hhbmRsZXIuY2MiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAiY29tbWl0IjogIjc4MGI1MDZlODI5NmE2MWYyYTcwNjdiZjIwODdkMzJjNzhlMGJiNzYiCiAgICB9LAogICAgewogICAgICAiaWQiOiAiRUEiLAogICAgICAidGl0bGUiOiAiRmlsdGVyIOeahOabv+S7o+eKtuaAgeeggeOAgea4heeQhuS4jui2heaXtuWTjeW6lCIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95IiwKICAgICAgInJldmlzaW9uIjogInYxLjQwLjIiLAogICAgICAicGF0aCI6ICJzb3VyY2UvY29tbW9uL3JvdXRlci9yb3V0ZXIuY2MiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95L2Jsb2IvdjEuNDAuMi9zb3VyY2UvY29tbW9uL3JvdXRlci9yb3V0ZXIuY2MjTDE1OTEtTDE2MzMiLAogICAgICAiY29tbWl0IjogImIyZDg5ZTBhZTUzOTE2ZjI4NzcwNzcxZmJkZDQ5YzVjOTljNWM1YTIiLAogICAgICAiYWRkaXRpb25hbF91cmxzIjogWwogICAgICAgICJodHRwczovL2dpdGh1Yi5jb20vZW52b3lwcm94eS9lbnZveS9ibG9iL3YxLjQwLjIvc291cmNlL2NvbW1vbi9yb3V0ZXIvcm91dGVyLmNjI0w4MzYtTDg0MCIsCiAgICAgICAgImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95L2Jsb2IvdjEuNDAuMi9zb3VyY2UvY29tbW9uL3JvdXRlci9yb3V0ZXIuY2MjTDEyODgtTDEyOTYiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJFSCIsCiAgICAgICJ0aXRsZSI6ICJ0aW1lb3V0X3Jlc3BvbnNlX2NvZGVfIOeahOm7mOiupOWAvCIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9lbnZveXByb3h5L2Vudm95IiwKICAgICAgInJldmlzaW9uIjogInYxLjQwLjIiLAogICAgICAicGF0aCI6ICJzb3VyY2UvY29tbW9uL3JvdXRlci9yb3V0ZXIuaCIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2Vudm95cHJveHkvZW52b3kvYmxvYi92MS40MC4yL3NvdXJjZS9jb21tb24vcm91dGVyL3JvdXRlci5oI0w2OTQiLAogICAgICAiY29tbWl0IjogImIyZDg5ZTBhZTUzOTE2ZjI4NzcwNzcxZmJkZDQ5YzVjOTljNWM1YTIiCiAgICB9LAogICAgewogICAgICAiaWQiOiAiR1QiLAogICAgICAidGl0bGUiOiAiVGVzdFdpdGhvdXRDYW5jZWzvvIjlj6ror7vvvIkiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vZ29sYW5nL2dvIiwKICAgICAgInJldmlzaW9uIjogImdvMS4yNy40IiwKICAgICAgInBhdGgiOiAic3JjL2NvbnRleHQveF90ZXN0LmdvIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJ0ZXN0LXJlYWQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvY29udGV4dC94X3Rlc3QuZ28jTDg3My1MODg5IiwKICAgICAgImNvbW1pdCI6ICI3YjI4ODEwMjRjOTVhMTFkZGI4NjY2M2E2MTYzNDBhYTNhODhiNjdmIgogICAgfSwKICAgIHsKICAgICAgImlkIjogIkhUVFAiLAogICAgICAidGl0bGUiOiAiUmVxdWVzdC5Db250ZXh0IOeahOacjeWKoeerr+WPlua2iOadoeS7tiIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28iLAogICAgICAicmV2aXNpb24iOiAiZ28xLjI3LjQiLAogICAgICAicGF0aCI6ICJzcmMvbmV0L2h0dHAvcmVxdWVzdC5nbyIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMi0xNCIsCiAgICAgICJ2ZXJpZmljYXRpb24iOiAic291cmNlLWNvbmZpcm1lZCIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL2dvbGFuZy9nby9ibG9iL2dvMS4yNy40L3NyYy9uZXQvaHR0cC9yZXF1ZXN0LmdvI0wzNTQtTDM2MCIsCiAgICAgICJjb21taXQiOiAiN2IyODgxMDI0Yzk1YTExZGRiODY2NjNhNjE2MzQwYWEzYTg4YjY3ZiIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJHUCIsCiAgICAgICJ0aXRsZSI6ICJEQiDov57mjqXmsaDjgIHkuovliqHov57mjqXlkozov57mjqXogJflsL3lkI7nmoTnrYnlvoUiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vZ29sYW5nL2dvIiwKICAgICAgInJldmlzaW9uIjogImdvMS4yNy40IiwKICAgICAgInBhdGgiOiAic3JjL2RhdGFiYXNlL3NxbC9zcWwuZ28iLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvZGF0YWJhc2Uvc3FsL3NxbC5nbyNMNTAzLUw1MTEiLAogICAgICAiY29tbWl0IjogIjdiMjg4MTAyNGM5NWExMWRkYjg2NjYzYTYxNjM0MGFhM2E4OGI2N2YiLAogICAgICAiYWRkaXRpb25hbF91cmxzIjogWwogICAgICAgICJodHRwczovL2dpdGh1Yi5jb20vZ29sYW5nL2dvL2Jsb2IvZ28xLjI3LjQvc3JjL2RhdGFiYXNlL3NxbC9zcWwuZ28jTDEzNjEtTDEzODIiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJHQiIsCiAgICAgICJ0aXRsZSI6ICJCZWdpblR4IOS4iuS4i+aWh+S4juWQr+eUqCBhd2FpdERvbmUiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vZ29sYW5nL2dvIiwKICAgICAgInJldmlzaW9uIjogImdvMS4yNy40IiwKICAgICAgInBhdGgiOiAic3JjL2RhdGFiYXNlL3NxbC9zcWwuZ28iLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvZGF0YWJhc2Uvc3FsL3NxbC5nbyNMMTg2NC1MMTg3NCIsCiAgICAgICJjb21taXQiOiAiN2IyODgxMDI0Yzk1YTExZGRiODY2NjNhNjE2MzQwYWEzYTg4YjY3ZiIsCiAgICAgICJhZGRpdGlvbmFsX3VybHMiOiBbCiAgICAgICAgImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvZGF0YWJhc2Uvc3FsL3NxbC5nbyNMMTkxOC1MMTkzMiIKICAgICAgXQogICAgfSwKICAgIHsKICAgICAgImlkIjogIkdXIiwKICAgICAgInRpdGxlIjogIlR4LmF3YWl0RG9uZSDnmoTlm57mu5rot6/lvoQiLAogICAgICAicmVwb3NpdG9yeSI6ICJodHRwczovL2dpdGh1Yi5jb20vZ29sYW5nL2dvIiwKICAgICAgInJldmlzaW9uIjogImdvMS4yNy40IiwKICAgICAgInBhdGgiOiAic3JjL2RhdGFiYXNlL3NxbC9zcWwuZ28iLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTItMTQiLAogICAgICAidmVyaWZpY2F0aW9uIjogInNvdXJjZS1jb25maXJtZWQiLAogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9nb2xhbmcvZ28vYmxvYi9nbzEuMjcuNC9zcmMvZGF0YWJhc2Uvc3FsL3NxbC5nbyNMMjIxMi1MMjIyNyIsCiAgICAgICJjb21taXQiOiAiN2IyODgxMDI0Yzk1YTExZGRiODY2NjNhNjE2MzQwYWEzYTg4YjY3ZiIKICAgIH0sCiAgICB7CiAgICAgICJpZCI6ICJDT05OIiwKICAgICAgInRpdGxlIjogIm15c3FsQ29ubi5leGVjIOWPkemAgeWRveS7pOWSjOivu+WPlue7k+aenOWktCIsCiAgICAgICJyZXBvc2l0b3J5IjogImh0dHBzOi8vZ2l0aHViLmNvbS9nby1zcWwtZHJpdmVyL215c3FsIiwKICAgICAgInJldmlzaW9uIjogInYxLjEwLjEiLAogICAgICAicGF0aCI6ICJjb25uZWN0aW9uLmdvIiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTEyLTE0IiwKICAgICAgInZlcmlmaWNhdGlvbiI6ICJzb3VyY2UtY29uZmlybWVkIiwKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZ28tc3FsLWRyaXZlci9teXNxbC9ibG9iL3YxLjEwLjEvY29ubmVjdGlvbi5nbyNMNDYwLUw0NzEiLAogICAgICAiY29tbWl0IjogIjdjYTI2ZTgwMWQxMzBiZThiZTg0YzFlMjY1YmU3MTc4NGY2ZjcwYzEiCiAgICB9CiAgXQp9Cg==" download="sources.json">来源索引</a>。索引记录了本仓原件摘要、上游正式标签及所指提交。图和题按分支重构。上游测试只读断言，未运行。</p>
+<ul>
+<li>SYS、CFG、ENV、BUILD、MOD 给出课程契约与实验配置。目标镜像为 Envoy v1.40.2、MySQL 9.7.4.1，构建基础为 Go 1.27.4，模块要求驱动 v1.10.1。实际服务版本、构建结果和镜像 ID 待采集。</li>
+<li>E39、E40 对照 Envoy v1.39.0 与 v1.40.2 的两项配置。路由总时限都默认 15 秒，设 0 禁用，含重试。单次时限未设时用总预算。ER、EA、EH 定位计时、清理、重置和默认超时响应。ET 的 <code>TimeoutBudgetHistogramStatDuringGlobalTimeout</code> 则启用 5xx 重试，总时限 400 毫秒，单次 320 毫秒。模拟 160 毫秒后首次返回 503，再推进 240 毫秒触发总定时器，断言总预算用完、流重置和编码 504。</li>
+<li>HTTP、GC 定位请求取消和取消隔离。GT 的 <code>TestWithoutCancel</code> 检查无期限、<code>Done</code> 和 <code>Err</code> 为空且保留父上下文的值。GP、GB、GW、GS 对应连接池、事务创建、取消后的回滚和结束权。DRV、CONN 分开发送命令与读取结果。</li>
+<li>M84、M97 对照 MySQL 8.4 和 9.7 两条 LTS 线的 8.4.8 与 9.7.4 源码。<code>trans_commit</code> 通过状态检查后都调用 <code>ha_commit_trans(thd, true, …)</code>，MH 定位 9.7.4 的会话范围。未核实与 9.7.4.1 二进制的等价性。刷盘、复制和崩溃恢复留到 W05。</li>
+</ul>
+<details class="lds-disclosure" data-source><summary>API · 两行写入之后，哪条分支会调用提交？ · API</summary><div class="lds-disclosure-content">
+<p><a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/main.go#L27-L209">API · 两行写入之后，哪条分支会调用提交？</a> · 已核查源码 (source-confirmed) · d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77 · labs/week-01/main.go:27-209</p>
+<p id="mbi:source-8-scroll" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p>
+<pre class="lds-code lds-local-scroll" role="region" aria-describedby="mbi:source-8-scroll" tabindex="0" aria-label="API · 两行写入之后，哪条分支会调用提交？" data-code-kind="source" data-path="labs/week-01/main.go" data-start="27" data-end="209"><code>func main() {
+	db, err := sql.Open(&quot;mysql&quot;, os.Getenv(&quot;MYSQL_DSN&quot;))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(8)
+	db.SetMaxIdleConns(4)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	mux := http.NewServeMux()
+	mux.HandleFunc(&quot;GET /healthz&quot;, func(w http.ResponseWriter, r *http.Request) {
+		if err := db.PingContext(r.Context()); err != nil {
+			http.Error(w, &quot;database unavailable&quot;, 503)
+			return
+		}
+		w.WriteHeader(200)
+	})
+	mux.HandleFunc(&quot;POST /orders&quot;, func(w http.ResponseWriter, r *http.Request) {
+		createOrder(db, logger, w, r)
+	})
+	server := &amp;http.Server{Addr: &quot;:8080&quot;, Handler: mux, ReadHeaderTimeout: 2 * time.Second}
+	log.Fatal(server.ListenAndServe())
+}
+
+func reply(w http.ResponseWriter, status int, orderID int64, result string) {
+	w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]any{&quot;order_id&quot;: orderID, &quot;result&quot;: result})
+}
+
+func createOrder(db *sql.DB, logger *slog.Logger, w http.ResponseWriter, r *http.Request) {
+	runID := r.Header.Get(&quot;X-Run-ID&quot;)
+	requestID := r.Header.Get(&quot;X-Order-Request-ID&quot;)
+	attempt := r.Header.Get(&quot;X-Lab-Attempt&quot;)
+	fault := r.Header.Get(&quot;X-Lab-Fault&quot;)
+	if !idPattern.MatchString(runID) || !idPattern.MatchString(requestID) ||
+		(attempt != &quot;1&quot; &amp;&amp; attempt != &quot;2&quot;) {
+		http.Error(w, &quot;invalid lab identifiers&quot;, 400)
+		return
+	}
+	if (fault != &quot;normal&quot; &amp;&amp; fault != &quot;before&quot; &amp;&amp; fault != &quot;after&quot;) ||
+		(attempt == &quot;2&quot; &amp;&amp; fault != &quot;normal&quot;) {
+		http.Error(w, &quot;invalid lab fault&quot;, 400)
+		return
+	}
+	var body intent
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&amp;body); err != nil || body.SKU != &quot;sku-01&quot; || body.Quantity == 0 {
+		http.Error(w, &quot;invalid order&quot;, 400)
+		return
+	}
+	start := time.Now()
+	entry := logger.With(&quot;run_id&quot;, runID, &quot;request_id&quot;, requestID, &quot;attempt&quot;, attempt, &quot;fault&quot;, fault)
+	mark := func(phase string, args ...any) {
+		args = append([]any{&quot;phase&quot;, phase, &quot;elapsed_ms&quot;, time.Since(start).Milliseconds()}, args...)
+		entry.Info(&quot;order&quot;, args...)
+	}
+	result := &quot;error&quot;
+	defer func() { mark(&quot;attempt_end&quot;, &quot;result&quot;, result) }()
+	mark(&quot;received&quot;)
+	normalized, _ := json.Marshal(body)
+	digest := sha256.Sum256(normalized)
+
+	// Bound the teaching transaction independently so explicit hook rollback has
+	// a definite return value. The request context still controls the fault wait.
+	txCtx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
+	defer cancel()
+	tx, err := db.BeginTx(txCtx, nil)
+	if err != nil {
+		mark(&quot;begin_error&quot;, &quot;error&quot;, err.Error())
+		http.Error(w, &quot;begin failed&quot;, 503)
+		return
+	}
+	defer tx.Rollback()
+
+	rollback := func() bool {
+		if err := tx.Rollback(); err != nil {
+			result = &quot;rollback_unconfirmed&quot;
+			mark(&quot;rollback_error&quot;, &quot;error&quot;, err.Error())
+			return false
+		}
+		result = &quot;rollback_ok&quot;
+		mark(&quot;rollback_ok&quot;)
+		return true
+	}
+	res, err := tx.ExecContext(txCtx,
+		&quot;INSERT INTO orders(request_id,intent_hash,sku,quantity) VALUES(?,?,?,?)&quot;,
+		requestID, digest[:], body.SKU, body.Quantity)
+	if err != nil {
+		var duplicate *mysql.MySQLError
+		if errors.As(err, &amp;duplicate) &amp;&amp; duplicate.Number == 1062 {
+			if !rollback() {
+				http.Error(w, &quot;rollback uncertain&quot;, 503)
+				return
+			}
+			var savedHash []byte
+			var id int64
+			// New read outside the failed transaction. The unique index resolves
+			// concurrent insertion of the same request_id.
+			err = db.QueryRowContext(r.Context(), &quot;SELECT order_id,intent_hash FROM orders WHERE request_id=?&quot;, requestID).
+				Scan(&amp;id, &amp;savedHash)
+			if err != nil {
+				result = &quot;duplicate_read_error&quot;
+				mark(result, &quot;error&quot;, err.Error())
+				http.Error(w, &quot;lookup failed&quot;, 503)
+				return
+			}
+			if string(savedHash) != string(digest[:]) {
+				result = &quot;conflict&quot;
+				mark(result, &quot;order_id&quot;, id)
+				reply(w, 409, id, &quot;conflict&quot;)
+				return
+			}
+			result = &quot;duplicate_read&quot;
+			mark(result, &quot;order_id&quot;, id)
+			reply(w, 200, id, &quot;existing&quot;)
+			return
+		}
+		mark(&quot;insert_error&quot;, &quot;error&quot;, err.Error())
+		rollback()
+		http.Error(w, &quot;insert failed&quot;, 503)
+		return
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		rollback()
+		http.Error(w, &quot;id failed&quot;, 503)
+		return
+	}
+	eventID := fmt.Sprintf(&quot;order-created-%d&quot;, id)
+	event, _ := json.Marshal(map[string]any{&quot;order_id&quot;: id, &quot;sku&quot;: body.SKU, &quot;quantity&quot;: body.Quantity})
+	_, err = tx.ExecContext(txCtx,
+		&quot;INSERT INTO outbox(event_id,order_id,aggregate_version,payload) VALUES(?,?,1,?)&quot;,
+		eventID, id, string(event))
+	if err != nil {
+		mark(&quot;outbox_error&quot;, &quot;error&quot;, err.Error())
+		rollback()
+		http.Error(w, &quot;outbox failed&quot;, 503)
+		return
+	}
+	mark(&quot;both_inserted&quot;, &quot;order_id&quot;, id)
+	if fault == &quot;before&quot; {
+		mark(&quot;before_commit_wait&quot;)
+		mark(waitForRelease(r.Context()))
+		rollback()
+		return
+	}
+	if r.Context().Err() != nil {
+		mark(&quot;canceled_before_commit&quot;)
+		rollback()
+		return
+	}
+	mark(&quot;commit_called&quot;)
+	if err := tx.Commit(); err != nil {
+		result = &quot;commit_unknown&quot;
+		mark(result, &quot;error&quot;, err.Error())
+		http.Error(w, &quot;commit outcome unknown&quot;, 503)
+		return
+	}
+	result = &quot;commit_ok&quot;
+	mark(&quot;commit_ok&quot;, &quot;order_id&quot;, id)
+	if fault == &quot;after&quot; {
+		mark(&quot;after_commit_wait&quot;)
+		mark(waitForRelease(r.Context()))
+		if r.Context().Err() != nil {
+			return
+		}
+	}
+	mark(&quot;response_write_attempt&quot;)
+	reply(w, 200, id, &quot;created&quot;)
+}
+
+func waitForRelease(ctx context.Context) string {
+	timer := time.NewTimer(2 * time.Second)
+	defer timer.Stop()
+	select {
+	case &lt;-ctx.Done():
+		return &quot;request_canceled&quot;
+	case &lt;-timer.C:
+		return &quot;fault_wait_elapsed&quot;
+	}
+}</code></pre>
+</div></details>
+<details class="lds-disclosure" data-source><summary>DDL · 哪个键约束订单，哪个键约束事件？ · DDL</summary><div class="lds-disclosure-content">
+<p><a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/schema.sql#L1-L19">DDL · 哪个键约束订单，哪个键约束事件？</a> · 已核查源码 (source-confirmed) · d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77 · labs/week-01/schema.sql:1-19</p>
+<p id="mbi:source-9-scroll" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p>
+<pre class="lds-code lds-local-scroll" role="region" aria-describedby="mbi:source-9-scroll" tabindex="0" aria-label="DDL · 哪个键约束订单，哪个键约束事件？" data-code-kind="source" data-path="labs/week-01/schema.sql" data-start="1" data-end="19"><code>USE order_lab;
+CREATE TABLE IF NOT EXISTS orders (
+  order_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  request_id VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  intent_hash BINARY(32) NOT NULL,
+  sku VARCHAR(64) NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  PRIMARY KEY (order_id),
+  UNIQUE KEY uq_orders_request (request_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS outbox (
+  event_id VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  order_id BIGINT UNSIGNED NOT NULL,
+  aggregate_version BIGINT UNSIGNED NOT NULL,
+  payload JSON NOT NULL,
+  PRIMARY KEY (event_id),
+  UNIQUE KEY uq_outbox_version (order_id, aggregate_version),
+  CONSTRAINT fk_outbox_order FOREIGN KEY (order_id) REFERENCES orders(order_id)
+) ENGINE=InnoDB;</code></pre>
+</div></details>
+<details class="lds-disclosure" data-source><summary>RUN · 什么时候会查库和重试？ · RUN</summary><div class="lds-disclosure-content">
+<p><a href="https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/labs/week-01/run.py#L15-L181">RUN · 什么时候会查库和重试？</a> · 已核查源码 (source-confirmed) · d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77 · labs/week-01/run.py:15-181</p>
+<p id="mbi:source-10-scroll" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p>
+<pre class="lds-code lds-local-scroll" role="region" aria-describedby="mbi:source-10-scroll" tabindex="0" aria-label="RUN · 什么时候会查库和重试？" data-code-kind="source" data-path="labs/week-01/run.py" data-start="15" data-end="181"><code>SAFE_TERMINAL = {&quot;commit_ok&quot;, &quot;rollback_ok&quot;, &quot;duplicate_read&quot;, &quot;conflict&quot;}
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def command(args, timeout=15):
+    return subprocess.run(args, cwd=LAB, text=True, capture_output=True,
+                          timeout=timeout, check=False)
+
+
+def compose(*args, timeout=15):
+    return command([&quot;docker&quot;, &quot;compose&quot;, *args], timeout)
+
+
+def records(output, run_id, attempt):
+    result = []
+    for line in output.splitlines():
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if (isinstance(record, dict) and record.get(&quot;run_id&quot;) == run_id
+                and str(record.get(&quot;attempt&quot;, record.get(&quot;client_attempt&quot;))) == str(attempt)):
+            result.append(record)
+    return result
+
+
+def logs(service, run_id, attempt):
+    result = compose(&quot;logs&quot;, &quot;--no-color&quot;, &quot;--no-log-prefix&quot;, service)
+    if result.returncode:
+        raise RuntimeError(f&quot;Cannot read {service} logs: {result.stderr.strip()}&quot;)
+    return records(result.stdout, run_id, attempt)
+
+
+def query(request_id):
+    # request_id is created by this script from a UUID, never external SQL input.
+    sql = (&quot;SELECT COUNT(DISTINCT o.order_id), COALESCE(MIN(o.order_id),0), &quot;
+           &quot;COUNT(e.event_id) FROM orders o LEFT JOIN outbox e ON e.order_id=o.order_id &quot;
+           &quot;WHERE o.request_id=&#39;&quot; + request_id + &quot;&#39;&quot;)
+    data = compose(&quot;exec&quot;, &quot;-T&quot;, &quot;-e&quot;, &quot;MYSQL_PWD=local-lab-only&quot;, &quot;mysql&quot;,
+                   &quot;mysql&quot;, &quot;-ulab&quot;, &quot;-Dorder_lab&quot;, &quot;-N&quot;, &quot;-B&quot;, &quot;-e&quot;, sql)
+    if data.returncode:
+        return {&quot;error&quot;: data.stderr.strip()}
+    try:
+        order_count, order_id, event_count = data.stdout.strip().split(&quot;\t&quot;)
+        return {&quot;orders&quot;: int(order_count), &quot;order_id&quot;: None if order_id == &quot;0&quot; else order_id,
+                &quot;outbox&quot;: int(event_count), &quot;tsv&quot;: data.stdout}
+    except ValueError:
+        return {&quot;error&quot;: &quot;Unexpected query output&quot;, &quot;raw&quot;: data.stdout}
+
+
+def request(run_id, request_id, attempt, fault, quantity, directory):
+    result = {&quot;attempt&quot;: attempt, &quot;fault&quot;: fault, &quot;quantity&quot;: quantity,
+              &quot;started_at&quot;: now(), &quot;query&quot;: None, &quot;api&quot;: [], &quot;envoy&quot;: []}
+    body_path = directory / f&quot;attempt-{attempt}.body&quot;
+    try:
+        response = command([&quot;curl&quot;, &quot;-sS&quot;, &quot;--max-time&quot;, &quot;1.5&quot;,
+                            &quot;-o&quot;, str(body_path), &quot;-w&quot;, &quot;%{http_code}&quot;,
+                            &quot;-H&quot;, &quot;Content-Type: application/json&quot;,
+                            &quot;-H&quot;, f&quot;X-Run-ID: {run_id}&quot;,
+                            &quot;-H&quot;, f&quot;X-Order-Request-ID: {request_id}&quot;,
+                            &quot;-H&quot;, f&quot;X-Lab-Attempt: {attempt}&quot;,
+                            &quot;-H&quot;, f&quot;X-Lab-Fault: {fault}&quot;,
+                            &quot;--data&quot;, json.dumps({&quot;sku&quot;:&quot;sku-01&quot;, &quot;quantity&quot;:quantity}),
+                            URL + &quot;/orders&quot;], timeout=6)
+        result.update(http_code=response.stdout.strip(), curl_exit=response.returncode,
+                      curl_error=response.stderr, client_finished_at=now())
+        result[&quot;body&quot;] = body_path.read_text(errors=&quot;replace&quot;) if body_path.exists() else &quot;&quot;
+        deadline = time.monotonic() + 8
+        while time.monotonic() &lt; deadline:
+            result[&quot;api&quot;] = logs(&quot;api&quot;, run_id, attempt)
+            result[&quot;envoy&quot;] = logs(&quot;envoy&quot;, run_id, attempt)
+            terminal = [event for event in result[&quot;api&quot;] if event.get(&quot;phase&quot;) == &quot;attempt_end&quot;]
+            if terminal and result[&quot;envoy&quot;]:
+                result[&quot;terminal&quot;] = terminal[-1].get(&quot;result&quot;)
+                break
+            time.sleep(.25)
+        if result.get(&quot;terminal&quot;) in SAFE_TERMINAL:
+            result[&quot;query&quot;] = query(request_id)
+            result[&quot;query_at&quot;] = now()
+        else:
+            result[&quot;query_note&quot;] = &quot;No confirmed terminal state; no final-state assertion.&quot;
+    except (RuntimeError, subprocess.TimeoutExpired, OSError) as exc:
+        result[&quot;error&quot;] = str(exc)
+    return result
+
+
+def version(*args):
+    result = compose(*args)
+    return (result.stdout + result.stderr).strip() if result.returncode == 0 else &quot;未取得&quot;
+
+
+def image_ids():
+    ids = {}
+    for service in (&quot;mysql&quot;, &quot;api&quot;, &quot;envoy&quot;):
+        result = compose(&quot;ps&quot;, &quot;-q&quot;, service)
+        if result.returncode == 0 and result.stdout.strip():
+            inspected = command([&quot;docker&quot;, &quot;inspect&quot;, &quot;--format&quot;, &quot;{{.Image}}&quot;, result.stdout.strip()])
+            ids[service] = inspected.stdout.strip() if inspected.returncode == 0 else &quot;未取得&quot;
+        else:
+            ids[service] = &quot;未取得&quot;
+    return ids
+
+
+def wait_ready():
+    for _ in range(25):
+        try:
+            result = command([&quot;curl&quot;, &quot;--fail&quot;, &quot;-sS&quot;, &quot;--max-time&quot;, &quot;1&quot;, URL + &quot;/healthz&quot;], timeout=3)
+            if result.returncode == 0:
+                return True
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+        time.sleep(1)
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;scene&quot;, choices=[&quot;normal&quot;, &quot;before&quot;, &quot;after&quot;, &quot;conflict&quot;, &quot;recover&quot;])
+    args = parser.parse_args()
+    if not wait_ready():
+        raise SystemExit(&quot;Lab not ready. Inspect docker compose ps and logs first.&quot;)
+    run_id = &quot;lab-&quot; + uuid.uuid4().hex
+    request_id = &quot;req-&quot; + uuid.uuid4().hex
+    directory = Path(tempfile.mkdtemp(prefix=f&quot;mbi-{args.scene}-&quot;))
+    mysql_version = version(&quot;exec&quot;, &quot;-T&quot;, &quot;-e&quot;, &quot;MYSQL_PWD=local-lab-only&quot;, &quot;mysql&quot;,
+                            &quot;mysql&quot;, &quot;-ulab&quot;, &quot;-Dorder_lab&quot;, &quot;-N&quot;, &quot;-B&quot;, &quot;-e&quot;, &quot;SELECT VERSION_WITH_UPDATE()&quot;)
+    if mysql_version == &quot;未取得&quot;:
+        mysql_version = version(&quot;exec&quot;, &quot;-T&quot;, &quot;-e&quot;, &quot;MYSQL_PWD=local-lab-only&quot;, &quot;mysql&quot;,
+                                &quot;mysql&quot;, &quot;-ulab&quot;, &quot;-Dorder_lab&quot;, &quot;-N&quot;, &quot;-B&quot;, &quot;-e&quot;, &quot;SELECT VERSION()&quot;)
+        mysql_version += &quot; (compatibility version only)&quot;
+    fixture_files = (&quot;compose.yaml&quot;, &quot;envoy.yaml&quot;, &quot;schema.sql&quot;, &quot;Dockerfile&quot;, &quot;go.mod&quot;, &quot;main.go&quot;, &quot;run.py&quot;)
+    config = compose(&quot;config&quot;)
+    if config.returncode == 0:
+        (directory / &quot;compose-resolved.yaml&quot;).write_text(config.stdout, encoding=&quot;utf-8&quot;)
+    report = {
+        &quot;schema&quot;: 1, &quot;scene&quot;: args.scene, &quot;run_id&quot;: run_id, &quot;request_id&quot;: request_id,
+        &quot;recorded_at&quot;: now(), &quot;versions&quot;: {
+            &quot;mysql&quot;: mysql_version, &quot;envoy&quot;: version(&quot;exec&quot;, &quot;-T&quot;, &quot;envoy&quot;, &quot;envoy&quot;, &quot;--version&quot;),
+            &quot;go&quot;: version(&quot;exec&quot;, &quot;-T&quot;, &quot;api&quot;, &quot;go&quot;, &quot;version&quot;)},
+        &quot;image_ids&quot;: image_ids(),
+        &quot;fixture_sha256&quot;: {name: hashlib.sha256((LAB / name).read_bytes()).hexdigest() for name in fixture_files},
+        &quot;attempts&quot;: [],
+    }
+    fault = args.scene if args.scene in (&quot;before&quot;, &quot;after&quot;) else &quot;normal&quot;
+    first = request(run_id, request_id, 1, fault, 1, directory)
+    report[&quot;attempts&quot;].append(first)
+    query_data = first.get(&quot;query&quot;) or {}
+    if first.get(&quot;terminal&quot;) in SAFE_TERMINAL and &quot;orders&quot; in query_data and &quot;outbox&quot; in query_data:
+        report[&quot;attempts&quot;].append(request(run_id, request_id, 2, &quot;normal&quot;,
+                                          2 if args.scene == &quot;conflict&quot; else 1, directory))
+    else:
+        report[&quot;retry_note&quot;] = &quot;First attempt did not provide a confirmed terminal state and query. Retry skipped.&quot;
+    filename = directory / &quot;evidence.json&quot;
+    filename.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+    print(f&quot;Evidence: {filename}&quot;)
+    for result in report[&quot;attempts&quot;]:
+        print(json.dumps({key: result.get(key) for key in (
+            &quot;attempt&quot;, &quot;http_code&quot;, &quot;curl_exit&quot;, &quot;terminal&quot;, &quot;query&quot;,
+        )}, ensure_ascii=False))
+    if len(report[&quot;attempts&quot;]) != 2 or any(
+        a.get(&quot;terminal&quot;) not in SAFE_TERMINAL or &quot;orders&quot; not in (a.get(&quot;query&quot;) or {})
+        for a in report[&quot;attempts&quot;]
+    ):
+        raise SystemExit(&quot;Incomplete evidence. Keep the file and inspect logs before rerunning.&quot;)</code></pre>
+</div></details>
+</section>
+
+</main>
+</div>
+<script>(() => {
+  function fragment(hash) {
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
+  }
+
+  function revealFragment() {
+    const target = fragment(location.hash);
+    if (!target) return;
+    let revealed = false;
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement && !parent.open) {
+        parent.open = true;
+        revealed = true;
+      }
+    }
+    if (revealed) target.scrollIntoView({block:'start'});
+    const handout = target.closest('[data-handout]');
+    if (handout && target.tagName === 'H2') {
+      const summary = handout.querySelector(':scope > summary');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'center'});
+    }
+  }
+  // Reopening the same handout does not fire hashchange. Avoid a second
+  // native jump to the heading after focusing its disclosure control.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const target = fragment(link.hash);
+    if (target?.matches('[data-handout] h2') && target === fragment(location.hash)) {
+      event.preventDefault();
+      revealFragment();
+    }
+  });
+
+  const header = document.querySelector('.lds-page-header');
+  const readingTop = () => Math.max(0, header.getBoundingClientRect().bottom);
+
+  function focusBounds(element) {
+    const {top, bottom} = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return {top:top - ring, bottom:bottom + ring};
+  }
+
+  // Native Tab scrolling can put a control behind the sticky header. Expose
+  // its whole outline without intercepting the key or moving fragment targets.
+  const main = document.querySelector('main');
+  main.addEventListener('focusin', ({target}) => {
+    if (target.tabIndex < 0 || !target.matches(':focus-visible')) return;
+    const {top, bottom} = focusBounds(target);
+    const edge = readingTop();
+    if (top < edge) scrollBy({top:Math.floor(top - edge), behavior:'instant'});
+    else if (bottom > innerHeight && bottom - top <= innerHeight - edge) {
+      scrollBy({top:Math.ceil(bottom - innerHeight), behavior:'instant'});
+    }
+  });
+
+  function fullyVisible(element, edge) {
+    const {top, bottom} = focusBounds(element);
+    return top >= edge && bottom <= innerHeight && bottom > top;
+  }
+
+  // History restores the viewport but can leave Tab and activation in another
+  // section. Never reclaim a focus the reader moved or can still see.
+  function resumeReading(previous, heading) {
+    if (previous !== document.activeElement || previous === document.body) return;
+    const edge = readingTop();
+    if (fullyVisible(previous, header.contains(previous) ? 0 : edge)) return;
+
+    // Resume before the visible links and controls, not at the start of a
+    // long section that may have scrolled past. The diagram itself can span
+    // the viewport, so include it even when its caption is already above us.
+    let start = heading;
+    if (!start || !fullyVisible(start, edge)) {
+      const blocks = main.querySelectorAll('h1,h2,h3,h4,p,li,figure,summary,table,pre > code,.lds-workbench-field,.lds-workbench-controls');
+      start = [...blocks].find(block => {
+        const {top, bottom} = block.getBoundingClientRect();
+        return top < innerHeight && bottom > edge && bottom > top &&
+          (top >= edge || bottom >= innerHeight || block.matches('figure')) && block.checkVisibility();
+      });
+      if (start?.matches('summary')) start = start.parentElement;
+    }
+    if (!start) return previous.blur();
+    if (start === previous) return;
+    if (!start.hasAttribute('tabindex')) start.tabIndex = -1;
+    start.focus({preventScroll:true});
+    if (document.activeElement === previous) previous.blur();
+  }
+
+  // A disclosure above the heading can change height between visits. Remember
+  // the aligned scroll position per entry, leaving manual reading positions alone.
+  function restoreHeading() {
+    const previous = document.activeElement;
+    requestAnimationFrame(() => {
+      const target = fragment(location.hash);
+      // History may also return to a subheading or to an unanchored page.
+      // These entries need focus recovery but no scroll correction.
+      if (!target?.matches('[data-mbi-toc-heading], [data-review-answer] h2')) {
+        if (previous === target) return;
+        return resumeReading(previous, target?.matches('main :is(h1,h2,h3,h4)') ? target : null);
+      }
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
+      const expected = Math.min(max, Math.max(0, scrollY + target.getBoundingClientRect().top - margin));
+      const saved = history.state?.mbiAnchor;
+      if (Math.abs(scrollY - expected) > 2) {
+        if (saved?.id !== target.id || Math.abs(scrollY - Math.min(saved.y, max)) > 2) {
+          return resumeReading(previous, target);
+        }
+        target.scrollIntoView({block:'start', behavior:'instant'});
+      }
+      resumeReading(previous, target);
+      if (saved?.id !== target.id || saved.y !== scrollY) {
+        history.replaceState({...history.state, mbiAnchor:{id:target.id, y:scrollY}}, '');
+      }
+    });
+  }
+  addEventListener('pageshow', restoreHeading);
+  addEventListener('hashchange', revealFragment);
+  addEventListener('hashchange', restoreHeading);
+  revealFragment();
+})();
+</script>
+<script>(() => {
+  function mbiFragment(hash) {
+    try { return decodeURIComponent(hash.slice(1)); } catch { return ''; }
+  }
+  const shell = document.querySelector('.lds-page-shell:has(> .lds-toc)');
+  if (!shell) return;
+  const toc = shell.querySelector(':scope > .lds-toc');
+  const content = shell.querySelector(':scope > .lds-page-content');
+  const wide = ['lds-wide', 'lds-workbench'].map(name => content.getElementsByClassName(name));
+  const sticky = matchMedia('(min-width: 75rem) and (height > 40rem)');
+  let adjacentWidth = 0;
+
+  const summary = toc.querySelector('summary');
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const entries = links.map(link => ({ link, target: document.getElementById(mbiFragment(link.hash)) })).filter(({ target }) => target);
+  for (const { target } of entries) target.tabIndex = -1;
+  const desktop = matchMedia('(min-width: 75rem)');
+  const header = document.querySelector('.lds-page-header');
+  const viewport = document.documentElement;
+  const hashTarget = () => entries.find(({ target }) => target.id === mbiFragment(location.hash))?.target || document.getElementById(mbiFragment(location.hash))?.closest('[data-mbi-toc-parent]');
+  const offset = target => parseFloat(getComputedStyle(target).scrollMarginBlockStart);
+  let anchored;
+  let pinnedScroll;
+  let realign = false;
+  let pendingFrameId = 0;
+  let currentId;
+
+  function track(target) {
+    anchored = target;
+    pinnedScroll = undefined;
+    viewport.toggleAttribute('data-lds-anchored', Boolean(target));
+  }
+
+  function setCurrent(id) {
+    if (id === currentId) return;
+    currentId = id;
+    for (const { link, target } of entries) {
+      if (target.id === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function avoidWide() {
+    if (!sticky.matches) return;
+    const { top, bottom } = toc.getBoundingClientRect();
+    let width = 0;
+    for (const blocks of wide) {
+      for (const block of blocks) {
+        const rect = block.getBoundingClientRect();
+        if (rect.bottom >= top - 8 && rect.top <= bottom + 8) width = Math.max(width, rect.width);
+      }
+    }
+    if (width !== adjacentWidth) {
+      adjacentWidth = width;
+      toc.style.setProperty('--lds-adjacent-width', `${width}px`);
+    }
+  }
+
+  function updateCurrent() {
+    pendingFrameId = 0;
+    if (anchored) {
+      const max = Math.max(0, viewport.scrollHeight - innerHeight);
+      const expected = pinnedScroll ?? scrollY + anchored.getBoundingClientRect().top - offset(anchored);
+      // While pinned, CSS suppresses automatic scroll anchoring. A changed scroll position
+      // therefore takes precedence over a resize, except when the viewport clamps it.
+      if ((pinnedScroll !== undefined || !realign) && Math.abs(scrollY - Math.min(max, Math.max(0, expected))) > 2) {
+        track(undefined);
+      } else {
+        if (realign) anchored.scrollIntoView({ block: 'start', behavior: 'instant' });
+        pinnedScroll = scrollY;
+      }
+    }
+    realign = false;
+    const threshold = entries[0] ? offset(entries[0].target) : 0;
+    let current = entries[0]?.target;
+    if (anchored) {
+      current = anchored;
+    } else if (viewport.scrollHeight > innerHeight + 2 && innerHeight + scrollY >= viewport.scrollHeight - 2) {
+      current = entries.at(-1)?.target;
+    } else {
+      for (const { target } of entries) {
+        if (target.getBoundingClientRect().top <= threshold + 1) current = target;
+        else break;
+      }
+    }
+    if (current) setCurrent(current.dataset.mbiTocParent || current.id);
+    avoidWide();
+  }
+
+  function scheduleUpdate() {
+    if (!pendingFrameId) pendingFrameId = requestAnimationFrame(updateCurrent);
+  }
+
+  function scheduleReflow() {
+    realign = true;
+    scheduleUpdate();
+  }
+
+  function updateHeaderHeight() {
+    viewport.style.setProperty('--lds-header-height', `${header.getBoundingClientRect().height}px`);
+    scheduleReflow();
+  }
+
+  toc.open = desktop.matches;
+  desktop.addEventListener('change', event => {
+    const hadFocus = toc.contains(document.activeElement);
+    toc.open = event.matches;
+    if (!event.matches && hadFocus) {
+      track(undefined);
+      summary.focus();
+    }
+    scheduleReflow();
+  });
+  toc.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !toc.open) return;
+    event.preventDefault();
+    toc.open = false;
+    summary.focus();
+  });
+  for (const { link, target } of entries) {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      setCurrent(target.id);
+      track(target);
+      if (!desktop.matches) toc.open = false;
+      scheduleReflow();
+      requestAnimationFrame(() => {
+        // Native fragment navigation may already have focused the target; never reclaim focus after Tab.
+        if (document.activeElement === link || document.activeElement === document.body) {
+          target.focus({ preventScroll: true });
+        }
+      });
+    });
+  }
+  window.addEventListener('hashchange', () => {
+    if (hashTarget() !== anchored) {
+      track(hashTarget());
+      realign = false; // The browser owns fragment scrolling and saved history positions.
+    }
+    scheduleUpdate();
+  });
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleReflow);
+  shell.setAttribute('data-lds-wide-avoidance', '');
+  const observer = new ResizeObserver(scheduleUpdate);
+  observer.observe(toc);
+  observer.observe(content);
+  new MutationObserver(scheduleUpdate).observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    track(hashTarget());
+    realign = Boolean(anchored);
+  }
+  if (header) {
+    updateHeaderHeight();
+    new ResizeObserver(updateHeaderHeight).observe(header);
+  }
+  scheduleUpdate();
+})();
+</script>
+<script>// Keep loading controls focusable without allowing pointer, Enter, or Space activation.
+document.addEventListener('click', event => {
+  if (event.target.closest('.lds-button[aria-disabled="true"], .lds-icon-button[aria-disabled="true"]')) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
+document.addEventListener('change', event => {
+  const select = event.target.closest('select[data-value-output]');
+  if (!select) return;
+  document.getElementById(select.dataset.valueOutput).textContent = select.selectedOptions[0].textContent;
+});
+</script>
+<script>(() => {
+  const labels = {
+    initial: '○ 初始', running: '● 执行中', paused: 'Ⅱ 已暂停', wait: '◷ 等待',
+    success: '✓ 成功', error: '× 失败', empty: '○ 空数据', changed: '↺ 参数已变化', unknown: '? 未知',
+  };
+
+  function create(root, options) {
+    const { interval = 800, onChange = () => {}, feedback: defaultFeedback = '可步进、播放或复位。' } = options;
+    let steps = options.steps;
+    const controls = Object.fromEntries(['previous', 'next', 'play', 'reset'].map(name => [name, root.querySelector(`[data-workbench-${name}]`)]));
+    const status = root.querySelector('[data-workbench-status]');
+    const step = root.querySelector('[data-workbench-step]');
+    const explanation = root.querySelector('[data-workbench-explanation]');
+    const feedback = root.querySelector('[data-workbench-feedback]');
+    const parameters = root.querySelector('[data-workbench-parameters]');
+    const predictions = root.querySelector('[data-workbench-predictions]');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let timer;
+    let playback = 'stopped';
+
+    function current() { return steps[index]; }
+    function render(message = '') {
+      const snapshot = current();
+      const snapshotState = snapshot.status || 'unknown';
+      const state = playback === 'stopped' ? snapshotState : playback;
+      root.dataset.state = state;
+      status.textContent = playback === 'running' && snapshotState !== 'initial'
+        ? `${labels.running} · ${labels[snapshotState]}`
+        : labels[state];
+      step.textContent = `${index} / ${steps.length - 1} 步`;
+      explanation.textContent = snapshot.explanation;
+      feedback.textContent = message || (motion.matches ? '减少动态效果：自动播放不可用，请使用下一步。' : defaultFeedback);
+      controls.previous.disabled = index === 0 || playback === 'running';
+      controls.next.disabled = index === steps.length - 1 || playback === 'running';
+      controls.play.disabled = index === steps.length - 1 || motion.matches;
+      controls.play.textContent = playback === 'running' ? '暂停' : '播放';
+      onChange(snapshot, { index, state });
+    }
+    function stopPlayback() {
+      clearInterval(timer);
+      timer = undefined;
+      if (playback === 'running') playback = 'paused';
+    }
+    function pause(message = '播放已暂停；可使用下一步继续。') {
+      stopPlayback();
+      render(message);
+    }
+    function move(nextIndex) {
+      stopPlayback();
+      index = Math.max(0, Math.min(nextIndex, steps.length - 1));
+      playback = 'stopped';
+      render();
+    }
+    function play() {
+      if (playback === 'running') return pause();
+      if (motion.matches || index === steps.length - 1) return;
+      playback = 'running';
+      render('自动播放中；暂停或页面隐藏会停止推进。');
+      timer = setInterval(() => {
+        if (index === steps.length - 1) return pause('播放结束。');
+        index += 1;
+        if (index === steps.length - 1) {
+          clearInterval(timer);
+          timer = undefined;
+          playback = 'stopped';
+        }
+        render();
+      }, interval);
+    }
+    function changeParameters(nextSteps, message) {
+      stopPlayback();
+      if (nextSteps) steps = nextSteps;
+      index = 0;
+      playback = 'changed';
+      predictions?.reset();
+      render(message);
+    }
+    function reset() {
+      stopPlayback();
+      index = 0;
+      playback = 'stopped';
+      predictions?.reset();
+      render('已复位：保留参数，清空预测与轨迹。');
+    }
+
+    controls.previous.addEventListener('click', () => move(index - 1));
+    controls.next.addEventListener('click', () => move(index + 1));
+    controls.play.addEventListener('click', play);
+    controls.reset.addEventListener('click', reset);
+    for (const form of [parameters, predictions]) form?.addEventListener('submit', event => event.preventDefault());
+    parameters?.addEventListener('change', () => changeParameters(null, '参数已变化：轨迹与预测已清空；新参数将在下次执行时生效。'));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && playback === 'running') pause('页面已隐藏，播放自动暂停。');
+    });
+    motion.addEventListener('change', () => {
+      if (motion.matches && playback === 'running') pause('已启用减少动态效果，播放自动暂停。');
+      else render();
+    });
+    render();
+    return {
+      next: () => move(index + 1), previous: () => move(index - 1), play, pause, reset,
+      replaceSteps: nextSteps => changeParameters(nextSteps, '参数已变化：轨迹与预测已清空；新参数将在下次执行时生效。'),
+      destroy: () => clearInterval(timer),
+    };
+  }
+
+  window.LearningWorkbench = { create };
+})();
+</script>
+<script>(() => {
+  for (const root of document.querySelectorAll('[data-mbi-workbench]')) {
+    const config = JSON.parse(root.querySelector('[data-mbi-workbench-config]').textContent);
+    const selector = root.querySelector('[data-mbi-scenario]');
+    const prediction = root.querySelector('[data-mbi-prediction]');
+    const diagnostic = root.querySelector('[data-mbi-diagnostic]');
+    const result = root.querySelector('[data-mbi-result]');
+    const status = root.querySelector('[data-workbench-status]');
+    const feedback = root.querySelector('[data-workbench-feedback]');
+    const next = root.querySelector('[data-workbench-next]');
+    const previous = root.querySelector('[data-workbench-previous]');
+    const play = root.querySelector('[data-workbench-play]');
+
+    // LDS uses native disabled buttons. Wait until all controls have been
+    // updated before moving focus, and never reclaim it after a user Tab.
+    root.addEventListener('focusout', ({target}) => {
+      if (!target.matches('button:disabled')) return;
+      queueMicrotask(() => {
+        if (document.activeElement !== document.body) return;
+        const destination = [previous, next, play].find(button => !button.disabled);
+        destination?.focus();
+      });
+    });
+
+    let final;
+    const showPrediction = () => {
+      result.hidden = !final || !prediction.value;
+      result.textContent = result.hidden ? '' : `你的预测：${prediction.value}。请对照当前证据解释预测与结果的差异。`;
+    };
+    const current = () => config.scenarios.find(scenario => scenario.id === selector.value);
+    const controller = window.LearningWorkbench.create(root, {
+      steps: current().steps,
+      onChange(snapshot, state) {
+        diagnostic.replaceChildren();
+        if (snapshot.topology) {
+          const topology = document.createElement('p');
+          topology.textContent = `订单拓扑：${snapshot.topology}。`;
+          diagnostic.append(topology);
+        }
+        if (snapshot.metrics?.length) {
+          const list = document.createElement('dl');
+          for (const metric of snapshot.metrics) {
+            const label = document.createElement('dt');
+            const value = document.createElement('dd');
+            label.textContent = metric.label;
+            value.textContent = `${metric.value ?? '未记录'} ${metric.unit || ''}`;
+            list.append(label, value);
+          }
+          diagnostic.append(list);
+        }
+        if (snapshot.diagnostic) {
+          const note = document.createElement('p');
+          note.textContent = snapshot.diagnostic;
+          diagnostic.append(note);
+        }
+        final = state.index === current().steps.length - 1 ? snapshot : null;
+        // Native form reset does not dispatch change for the LDS value outputs.
+        for (const field of [selector, prediction]) {
+          document.getElementById(field.dataset.valueOutput).textContent = field.selectedOptions[0].textContent;
+        }
+        if (final) {
+          feedback.textContent = '已到末步，可返回上一步或复位。';
+        } else if (next.disabled) {
+          status.textContent = `自动播放 · ${config.states[snapshot.status]}`;
+          feedback.textContent = '可暂停或复位。切换到其他页面时会自动暂停。';
+        }
+        showPrediction();
+      },
+    });
+    selector.addEventListener('change', () => controller.replaceSteps(current().steps));
+    prediction.addEventListener('change', showPrediction);
+    root.querySelector('[data-mbi-interaction]').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

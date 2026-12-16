@@ -4,9 +4,11 @@
 
 | 课号 | 内容状态与依据 | 构建与页面验收 | 工程实验 | 正式发布 |
 |---|---|---|---|---|
-| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Reviewed](01A/lesson-source.json) · [原复核记录](01A/review.md) | 未构建，T12 未执行 | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
+| 01A | [超时以后，订单到底成功了吗？](01A/content.md) · [Content Ready](01A/lesson-source.json) · [内容复审记录](01A/review.md) | Built · [T12 通过，Verified](../docs/acceptance/01A/README.md) | L1 教学推演，L2 未取得，L3 未执行 | 未发布 |
 
-01A 沿用历史 Reviewed。原报告按当时流程保存，不补写、不自动晋级。后续获准续办时按[领域规则](../docs/production/domain.md)从现有文稿重新核证，原记录中的后续安排不约束新运行。合成页面验收不能填入本表。
+01A 内容 1.0.0 与 LDS 0.3.0 冻结。S8 已完成，仅交付预览。
+
+[独立离线预览](../docs/acceptance/01A/v030/MBI-01A-LDS-0.3.0.html) · [首课冻结清单、实测与恢复](../docs/acceptance/01A/README.md) · [LDS 0.1.0、0.2.0 的验收与历史阻断](../archive/01A/README.md)
 
 ## 如何更新
 

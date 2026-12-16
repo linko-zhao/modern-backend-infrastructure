@@ -10,13 +10,14 @@
 
 主控先读[单课生产契约](docs/production/README.md)，再读[领域门禁](docs/production/domain.md)、[角色提示词](docs/production/prompts.md)、[记录契约](docs/production/records.md)及其两份 schema。先从磁盘核实授权、基线和断点，再按主控提示词派工。首次执行、恢复和获准的自动调用共用同一套规则。预授权内无需逐课人工确认，真实读者反馈可选，AI 不得代签。不能创建独立上下文时按契约阻断。
 
-默认目标为隔离预览。主控指令不授予写入、实机、推送、发布或调度权限。生产编排 CLI 与自动执行器待实现，现有 Builder 只负责构建。规范维护或只读研究按授权范围执行，不自动启动一课。
+默认目标为隔离预览。主控指令不授予写入、实机、推送、发布或调度权限。已有候选的编排见[主控执行手册](docs/production/controller.md)，独立派工依赖 Codex。规范维护或只读研究按授权范围执行，不自动启动一课。
 
 ## 一、规范职责与仓库入口
 
 | 路径 | 用途及权威范围 |
 |---|---|
 | [README.md](README.md)、[index.html](index.html) | 当前学习者入口及实际发布目录；新一轮从 **0/96、W01 · 01A** 起步 |
+| [01A 冻结入口](docs/acceptance/01A/README.md) | 当前首课的内容 1.0.0、LDS 0.3.0 离线预览、S8 证据和恢复 |
 | [archive/README.md](archive/README.md)、[归档清单](archive/2026-12-14/ARCHIVE.md) | 旧课、样板、Markdown、批准/验收记录、旧发布索引、原路径映射、固定引用和复跑方式 |
 | [curriculum-spec.md](curriculum-spec.md) | 课程目标、32 周及 A/B/C 节奏、统一业务架构、数据契约、长期实验环境 |
 | [curriculum-roadmap.md](curriculum-roadmap.md)、[knowledge-map.md](knowledge-map.md) | 周主题、重点组件、实验与回访；K 编号、依赖和知识迁移 |

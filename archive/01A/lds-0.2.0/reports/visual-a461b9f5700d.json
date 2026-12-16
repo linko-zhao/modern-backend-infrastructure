@@ -1,0 +1,624 @@
+{
+  "agentId": "/root/visual",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "6f67498f11ad3f3ba3c3fe8e7b08ed26b1e582b83fe271bdd0ef5f3abc490f3c",
+  "role": "visual",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "visual-a461b9f5700d",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md，node scripts/test-markdown-geometry.mjs 同页，node tests/test_mbi_history.mjs --html 同页",
+      "reason": "核对16项摘要一致。离线九组滚动、折叠、播放、定位和原生缩放正常，几何两项负例在 y216/0 拦截。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1536x864.json",
+          "sha256": "ec847c3f477e4c568fea5b9f822bb32dbe932b398ed176c773a69bdf7f52ecc4"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1280x720.json",
+          "sha256": "ad3189d1090c8103b74a738d99c01d465bcb30b9e20df674c0971bb6590b80d4"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-390x844.json",
+          "sha256": "08186c1821c069f306a902c23ac7096a2c1b8d9371aabc689bdf97b9dcf55067"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-320x900.json",
+          "sha256": "38393a02ef6e68aa69be8a26bf6458ebd390b4db15e20ed500b44335f041965c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1920x1080.json",
+          "sha256": "f46decee8890aaf5933e89fcf8e2807067770e46bd371374092a9d8aeab08f98"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1366x768.json",
+          "sha256": "c8f0ed6a77a306818aad5bffe73a5780b91077d2ecd2114acefbc934efe56fcc"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1440x900.json",
+          "sha256": "9327caf3160f91b70f183ab82187a66122f12f04d79d994ee296b91e95ce394e"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-390x900.json",
+          "sha256": "d9452884383af346085c0054fc1021980afa9c4d58be9f93aca8970cc5e495a5"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/markdown-1024x768.json",
+          "sha256": "5d37543822e096708a27515bd0bcea5457a8d530fdf44319c315ab7dd1edcb04"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/hash.txt",
+          "sha256": "52687358fc82dc447d27c82fedd395d97670468e9de107c47f98ded778b29419"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/smoke.txt",
+          "sha256": "493216835bce58b8af5ba8ed92ddc1c205f179751ff551ec58d0fe45aef6736c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/history.txt",
+          "sha256": "9d0a9ecaa7c69e39d11865ddb794d877e4b7ca19a23bdfa181a80ea75d63c783"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/negative.txt",
+          "sha256": "3983f7e242ef8db1f0345acb76ede222a740d118d8c053fa0f4864fc9569adbd"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/visual.cjs",
+          "sha256": "14aef4e7e4eba588adf2e39f1f6a472a2584d12051dd1eb89136c17d3e975293"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/visual.txt",
+          "sha256": "fe5fea6af69bd88bc97b92d1e91120808c41f84902c599231a53b812e95e7d88"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/extra.cjs",
+          "sha256": "1acb25a437668759d7f1be0ddfb15c61807596ccdb8f66780b710157be8e981b"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/extra.txt",
+          "sha256": "4cbbe52815652a6510b7fa113283d1de9b2998b2bc6c45ba0932d5bf9224a999"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/end.cjs",
+          "sha256": "f668f1c85302afc67cfe2ac2946876d6a42e8582d569a6be12105289d0f246f0"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/end.txt",
+          "sha256": "f4a7b7c0c8fa6d1bce2e98732e3297135a095710e309b3f7755dfa65a4a07672"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.py",
+          "sha256": "dfcc7feefe0ebb84deea45c1b594100c522ccde536b8d58f6972a868ae56d39d"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/tokens.txt",
+          "sha256": "ef333a0eb0936e768e21f7297503bc00fd06e1143ff2e48638a739335fa6a5d4"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "逐看正文、讲义、答案和证据，首次及重试计数分开，丙未记录与丁不一致可区分。L1 与缺 L2、未跑 L3 在正文和讲义可见。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "单文件内嵌图与数据，课内锚点、来源入口、工作台和无脚本正文可读。仅核本页，未替代工程执行。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D01",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md，node scripts/verify-design-tokens.cjs",
+      "reason": "25色和锁定 LDS 校验通过，禁用色仅标不可用项，实测色对见 stats。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D02",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "无横幅，32/650、24/600 两级标题，正文16/28.8、段后16，桌面行宽640。机制段落连续，代码长词可折行。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "桌面目录圆角8、无下划线，1440展开与收起正文 x400，间隔40。帧中心偏差和目录横移均0。紧凑与短屏流内。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "Esc与跨断点回摘要，选末章标题聚焦，三级锚点映射、往返历史及Tab正常。最紧1366×768 RUN底余0.156px，像素证实两行完整。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D05",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "比对源SVG。320图宽288，15单位字约15.43px，写入与未启用路径有实虚、文字和箭头；时序明确假设、ms与0/0和1/1。图注随共享窗切换，来源依据在相邻正文。原图350，右键局部移40，遮罩退出 y1246/5724 不变。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "五场景预测、前后步、播停、切换复位及结果。按钮高44间距8，320复位换行。末步焦点转上一步，失败与步骤临近，长诊断可继续下滚。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "初态题面可见，键盘展开六折叠并收起。讲义快捷入口、静态轨迹和三段源码行范围、查证链接、缩进保留。表和源码右键各移40。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "正文7.486、链接6.824且下划线、图注5.501、失败4.628、焦点6.918、选择框边4.29、图箭头7.486。禁用2.293仅限不可用，状态另有文字。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "对照候选图、模拟、核账、反证、独立讲义和自测，L1 与实测分开，01B 验证任务可见，预览标记明确。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "file协议无外部依赖，CSP connect-src none，图源内嵌，查证链接主动打开。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "两侧16，图宽288无变形，源码局部滚，44高操作目标，题名两行。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "触控模拟tap下一步成功，358正文，四键单行，图注与代码无整页横溢。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "1920至1280侧栏，1024流内，另测1600、2560。正文中心稳定，目录不遮挡。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "1199/1200/1201、767/768/769、479/480/481、短高639/640/641开合。640及以下流内，641恢复侧栏，无横溢。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "原生640→320 CSS，首屏两行题名可读。另测根字号200%，选择框下方复述完整值，无页面横溢。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "keyboard",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "目录、按钮、图窗、折叠与末项往返焦点可见。Esc、关闭、触屏遮罩均返触发点。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "减少动效后禁播放并提示下一步，手动可推进，步骤状态可见。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "environment": "Chromium 151.0.7922.34 Linux Playwright 1.62.1 offline file:///workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-a461b9f5700d/page/preview.html ，另在 evidence 执行 node visual.cjs、node extra.cjs、node end.cjs、python3 stats.py，按 index.json 对照截图与 LDS DESIGN.md",
+      "reason": "320×900 无脚本首题、原图和说明保留，交互位说明可查静态轨迹。 相关运行退出0。",
+      "evidence": [
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/index.json",
+          "sha256": "aa8402933e1526ad7156f48d4111edb4f228337373456d21e59e207093932b33"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/stats.txt",
+          "sha256": "a7846c88ea516d2b789eebdb5e1958450d6aae217d53e88f1508998bdbc31b6c"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/measure.jsonl",
+          "sha256": "2ae29ea0fea14c4bd79e9f3f64d9e25807053177097536c64c6acd3efbeed339"
+        },
+        {
+          "path": "tasks/visual-a461b9f5700d/evidence/browser.json",
+          "sha256": "fabba05a69254b602a8b20bcbac439443a5125642fe27e15ed90f55f67a9d604"
+        }
+      ]
+    }
+  ],
+  "findings": []
+}

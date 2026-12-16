@@ -1,0 +1,20 @@
+{
+  "lessonId": "01A",
+  "contentVersion": "1.0.0",
+  "ldsVersion": "0.3.0",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "pageId": "e5aab8c389e4da12ad07a02c0a75c9726cb6e59fbb2a14a19455d720b1676b44",
+  "sourceCommit": "34ee260bf94de2f47e065aac54606cff75826c3c92cab65a9ad4d5d792b1b150",
+  "buildCommit": "80f12546cc0fc09f0cad050cbf69e5bf1823ae231c7cec0f2c4432417ff10022",
+  "sourceSha256": "57894ed16ca9ac9f880c74c6753eeaf4da448ad751d93505e638e697387ec238",
+  "htmlSha256": "4d9b9b8cb7d4b4f67ca78bf3f952231ab60b69282bef2bfecff39670ec60a9b8",
+  "vendorSha256": "e7e5f5b5c726ea00693cc284d4ffe4f92e5750adf648fa392e10f98342e9aa11",
+  "previewPath": "docs/acceptance/01A/v030/MBI-01A-LDS-0.3.0.html",
+  "sourcePath": "content/01A/content.md",
+  "acceptancePath": "docs/acceptance/01A/v030/run.json",
+  "archiveIndexPath": "archive/01A/README.md",
+  "baselineStatus": "Frozen",
+  "publicationStatus": "Unpublished",
+  "vendorLockPath": "vendor/lds/vendor-lock.json",
+  "deliveryReportPath": "docs/acceptance/01A/v030/reports/delivery-63bd4b73bf83.json"
+}

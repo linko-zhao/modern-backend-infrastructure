@@ -2,6 +2,14 @@
 
 [文稿](content.md) · [来源索引](sources.json) · [教学轨迹](replay.json) · [系统图](order.svg)
 
+## LDS 0.2.0 图解重审 · Content Ready
+
+本次运行 `mbi-01A-lds020` 以 `34ee260bf94de2f47e065aac54606cff75826c3c92cab65a9ad4d5d792b1b150` 冻结 15 项输入。候选 `cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4` 重排了[系统图](order.svg)和[事务对照](timeline.svg)，移除两个宽图绑定。正文、实验和来源未改。
+
+[教学 10 项](../../docs/acceptance/01A/reports/teaching-cfc2297931ec.json)和[技术 11 项](../../docs/acceptance/01A/reports/technical-a27f39f774f4.json)独立通过。T07-01 为 P3 建议，丁组先预测正常计数再识别矛盾，第二步已有提示，本次保留原回放。S5 决策依次同步于 `769eb83`、`69f8cb4`。证据仅到 L1，L2 未取得，L3 未执行。页面结论见独立验收记录。
+
+## 历史核查
+
 基线 `d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77`。远端 main 读取时另有 `51bc9dc3` 的跨仓兼容记录，不涉及本课。按 #22 从课程契约及 W01 原件重新编写，#21 预览与正式发布不在本次范围。所有者未复核。
 
 ## 作者核查范围

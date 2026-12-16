@@ -1,0 +1,1480 @@
+{
+  "agentId": "/root/mbi_funcfinal",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "e5aab8c389e4da12ad07a02c0a75c9726cb6e59fbb2a14a19455d720b1676b44",
+  "role": "functional",
+  "round": 3,
+  "runId": "mbi-01A-lds020",
+  "taskId": "functional-837bfef675f4",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "九组断网逐帧滚动及两图适屏、原尺寸、三种关闭和焦点回归成功，负例在 y=216 和 0 分别抓到横移与越界。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/log.json",
+          "sha256": "b812c461d29a4a2befe79592c0cb86ab7a9e01e1d79df2c764461991b0119a14"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.py",
+          "sha256": "f4efdba4c061bc9ec8f7534d33d58071e5d031644d757423f6e2916fd2d08e07"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.cjs",
+          "sha256": "9e5b51a2559ba2b1678f8468168e68cb00890c08783973a95212cc263e12d9dc"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.cjs",
+          "sha256": "4297f634a4f4053d449acd68c0c80a06219493e67c04a62812ca3c56edd1f0de"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.cjs",
+          "sha256": "aa7f6e6a893366fd08115d7d16ac1d32d2081643b97ee365207236be7cf7ec3a"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/window.cjs",
+          "sha256": "fa50a213c0178be0cc12b568120732397e05d3151d0f3cfdd4b7ba3e9013324e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/window.log",
+          "sha256": "79c7b4311fa9cea636a4a6a37e5cb4c4263be3bb4196d1a4eb030b21a2f0df55"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/sample.png",
+          "sha256": "150ca17aa127a9af8c0638092bc89a2387e24701db951c8cd2bcd773e71204e3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1280x720.json",
+          "sha256": "6e4c76ab8dd67263ff4644b256f716b846942c0f620f789ed5fc572e2026d30b"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1366x768.json",
+          "sha256": "d80415fc03e7fc4f80440a1f546b7ab09c45634a5c5f78f78d48fd1f21f5346d"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1440x900.json",
+          "sha256": "2c86ba3680bba73f4ee27712740d0d55becdda00b0fb3c25c6a4d72bbe56e916"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-320x900.json",
+          "sha256": "c1c44ea204e6f189e698577796de7cf6edf5290fc5c695bc2c2e7f18c8f232f5"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1024x768.json",
+          "sha256": "07aedb1b87181d2cd61c68c5d89579d4c975e618972f90fbc3a5061a9eaca4c4"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-390x844.json",
+          "sha256": "e6a99e03c1625002ee31ea8b1967d35587a30ed6b6e812fcd25a05a5c0ddea2e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1536x864.json",
+          "sha256": "fdfe944fa7bbf2888f26373938110da379f882d1ffa5c1cd9d2af698d6f5f7ba"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-390x900.json",
+          "sha256": "5ea3de4e3316e4dea444c086b7dd809d35ad80a3432600d1800d08483f981781"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/shots/markdown-1920x1080.json",
+          "sha256": "646c665611757403bd7dc335b8f0ed02ec39a5cbb565466d82b8131779c889c5"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "复读 plain.txt 1–251 对照十节原稿，八个目录章与两个独立折叠、两图、三源码、五场景齐全。包内输入逐个验签，LDS 0.3.0 正式包样式与运行时一致，page-shell 增加 MBI 子节归父章两处适配。候选与页面 ID 按派工头绑定。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "页首仅问超时后是否成功，35 分钟，三目标对应双线、反证与原键重试。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "客服导入→系统写入→谁在等谁→双线→逐证→重试→验收七段顺序完整，实验前可预测。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "图一实线客户端、代理、Go、MySQL，虚线缓存与投影。无前置，K01 接 W02 K02，W13 再查重复副作用。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "谁在等谁区分 600ms 路由与 5s 事务，WithoutCancel 隔离后仍占连接，提交确认丢失保留未知，正文可独读。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "内嵌两 SVG 解码与原件一致，图一实虚线、图二甲乙沿箭头至 0/0 和 1/1，替代文字与题意一致。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "三个折叠源码逐行匹配 main.go 27–209、schema.sql 1–19、run.py 15–181。外链分别唯一匹配 sources 固定提交及行锚，离线未访问外站。原件可查事务分支与采集条件。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "五场景共24态逐步核对解释、诊断、单位，甲重试创建、乙查回。预测在首步后锁定，末步提供预测回显和对照依据。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "轨迹与矩阵标 L1，丙 null 两项均为未记录行，丁报告 1/0 仅表矛盾。无性能实测，明示 L2 未取得、L3 未执行。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "甲乙仅移等待位置，首次终态后独立读翻转，重试后均 1/1，放宽代理仍受客户端限制。01B 隔离及复位仍为计划。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "单开讲义从三处确认到末次查询陷阱可独读，五场景中途键盘开合前后面板一致。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "可见机制、异常、迁移三题，折叠答案解释二次回滚与换键风险，复习卡区分理解和实机。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "单文件内联，离线全链和缩放测试成功，旧业务判据与本课同键、同意图、终态后读取一致。未对其他课程执行回归。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "A 课可交双时间线，乙反证超时必回滚，首查 attempt_end.result 与提交阶段，再核主库。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "01A 标题与原稿匹配，页首预览未发布，仅任务副本，未修改发布入口。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "九组逐帧目录横移和正文中心偏差均 0，桌面留距40，短屏流内。LDS 桌面头内高56加1边线，紧凑50加1。单课预览无邻课。表格和源码方向键均局部移40。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "实走所有片段，宽屏隐藏去实验改在390验证，中文答案前进后退及刷新可见，子节映射、末章唯一高亮，畸形编码未破坏目录。按0.3.0使用直角目录、原生紧凑选择器。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "五组预测、上下步、暂停、切换与复位正常，切换超过一拍停在第0步，末步禁播放与下一步。真实暂停跨一拍保持，模拟 visibilitychange 自动暂停。无头最小化未产生真实隐藏，未将其计作后台实测。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "讲义入口聚焦摘要，三源码和答案默认收起，展开可读，下载 sources.json 与原件逐字节相同。无复制按钮。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "320重排无页溢出，状态符号配文字，聚焦可辨，放大后可操作。功能席核对焦点及非颜色提示，独立全色组测量属视觉席。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "offline 上下文只请求本地文件，无脚本错误，CSP 禁连接，两图、静态证据、讲义均内嵌。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "对照原稿及成品，预算、取消、同事务、未知状态、推演、反证和验收均保留，表格与回放相符。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "smoke",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "正例与两种独立故障注入均按预期退出0，页面前后 SHA-256 相同。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "单文件 file://，无相邻资源，日志未见远程请求及控制台异常。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "320×568 与 320×900 页面宽320，单列长值完整，操作区可达。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "390×844 与390×900 宽390，长值独立回显无溢出，紧凑入口可用。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "1920×1080、1440×900、1366×768 等正文居中，收展保持，1600与2560补测无溢出。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "1199/1200/1201、767/768/769、479/480/481 及高639/640/641均无横溢，768×1024紧凑模式，两列等高。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "扩展 tabs.setZoom 实测640→320，DPR翻倍。另四宽根字体32px等宽重排。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "keyboard",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "Tab 从目录到链接，1199转选择器，Alt+下及Esc保焦，1200回目录摘要，390 End 聚焦末章。场景Tab至预测及下一步，末控件往返可见。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "运行中切 reduce 自动暂停，播放禁用，手动步进继续。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=$T/evidence/shots node scripts/smoke-markdown.mjs $T/page/preview.html && MBI_SCREENSHOT_DIR=$T/evidence node scripts/test-markdown-geometry.mjs $T/page/preview.html；在任务目录运行 node evidence/check.cjs、node evidence/more.cjs、node evidence/extra.cjs、node evidence/window.cjs 和 python3 evidence/source.py，复读 content.md 对照 plain.txt、回放日志及截图",
+      "environment": "Linux Node 24.22.3 Playwright 1.62.1 Chromium 151.0.7922.34 offline file:// LDS 0.3.0",
+      "reason": "320禁脚本重开，键盘展开所有正文证据，静态24态解释与源一致，两图自然宽350，交互按钮隐藏。 本轮命令退出0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/browser.json",
+          "sha256": "7d8df309457933b27fd16904403ef44e15963e88b917e9dcc5230578ad026d27"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/source.log",
+          "sha256": "47efad233c77ed17b52c2f5b3520ac92407cb3dee1847362b2e3c4b764b3bdc7"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/plain.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/more.log",
+          "sha256": "683e18f64c194b48c80d1c6bdd0d1342cafaabd36902996d02bc8bd6dac47aa9"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.log",
+          "sha256": "b4870526629fc787f0dde6799893bd08496249db5099825253260b05091b31a3"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/smoke.log",
+          "sha256": "a4ac31561fe6075fda4d6a165fbc3e74cc5965c0748def7b4fb0f9ca325b0508"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/negative.log",
+          "sha256": "53576e5ac364cc26cc4ebb0d9b450c39df322f3b6a312fe3d187bbc3672c40b6"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "I4",
+      "location": "page:preview.html:881-887 #mbi:workbench-5",
+      "problem": "双列预测标签换行使下拉框错位。1440、1366、1920及768相差25px，390相差51px，场景回显与右侧输入框并排，影响横向扫读。",
+      "recommendation": "将完整预测问题移至两列之前，给右框短标签并保留问题关联，回显独立占行。复测上述双列两框顶边差≤1px，320保持单列，长选项回显完整。",
+      "severity": "P2",
+      "disposition": "fixed",
+      "reason": "问题移到两列上方，1920、1440、1366、768、390两框顶差均0px，390长选项下方完整显示，320同列。预测和场景联动复测通过。",
+      "evidence": [
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/check.log",
+          "sha256": "fa69abb13f0e3f88d98381cab2cc52de382a3b05a4c143757280a2478552618e"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/extra.cjs",
+          "sha256": "aa7f6e6a893366fd08115d7d16ac1d32d2081643b97ee365207236be7cf7ec3a"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form320.png",
+          "sha256": "ec1831ea3bfd53b810255e3ddf6f2c957516dbf1e8d5105c017fe19e43d76bba"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form390.png",
+          "sha256": "6ac463c8922ec7c04d706ca69c02e8f08171362652c75e0bf82bd379b2577307"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form768.png",
+          "sha256": "62b9c60a3a86308f13bb9ecf7f6a7ea8c1e6547d34ed594f0ff56079d61cce59"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form1366.png",
+          "sha256": "837057bdd574381cf44b2b8f8451733f17a357b57aeefff6bf6fca1929b42314"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form1440.png",
+          "sha256": "8317decdef1d87da4bcea38457506eb12fc27d648a0c6240a883afe321040877"
+        },
+        {
+          "path": "tasks/functional-837bfef675f4/evidence/form1920.png",
+          "sha256": "2eb2d2fdfed8931266a7b52708fab1c94324800bcad47ab51a03c7ee8b3f7d2d"
+        }
+      ]
+    }
+  ],
+  "result": "pass"
+}

@@ -1,0 +1,215 @@
+{
+  "agentId": "/root/build",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "build",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "build-e9b7e719f365",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C01",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress && python3 -B \"$T/evidence/audit.py\"",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:preview.html 的 H1、10 个 H2 按序匹配正文。8 个可见章节与目录锚点一一对应，另两节分别供讲义和答案折叠。静态检查通过 30 个 ID。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/verified.log",
+          "sha256": "a0b8c467dbc5a304dd0e366db590a63b9c160ce3ab86874c6071541f078e4d25"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/audit.py",
+          "sha256": "706a9c5b2da337acf3462c155301850eadf70348d99985e6168be1158677e443"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-12.log",
+          "sha256": "c1dae5c5fdcce4a77fba60cc8ffaae07d77a7e754ee68455bd65cbc55ed79efc"
+        }
+      ]
+    },
+    {
+      "checkId": "C02",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress && python3 -B \"$T/evidence/audit.py\"",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:preview.html 的课程语义覆盖通过专业门禁。三个 source 区逐行匹配 main.go 27–209、schema.sql 1–19、run.py 15–181。四类代码角色由合成夹具覆盖。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/verified.log",
+          "sha256": "a0b8c467dbc5a304dd0e366db590a63b9c160ce3ab86874c6071541f078e4d25"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/audit.py",
+          "sha256": "706a9c5b2da337acf3462c155301850eadf70348d99985e6168be1158677e443"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-12.log",
+          "sha256": "c1dae5c5fdcce4a77fba60cc8ffaae07d77a7e754ee68455bd65cbc55ed79efc"
+        }
+      ]
+    },
+    {
+      "checkId": "C03",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress && python3 -B \"$T/evidence/audit.py\"",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:preview.html 的参考答案与本课讲义分别仅一个标题，均在对应独立 details 内且默认收起。合成折叠与单份呈现检查通过。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/verified.log",
+          "sha256": "a0b8c467dbc5a304dd0e366db590a63b9c160ce3ab86874c6071541f078e4d25"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/audit.py",
+          "sha256": "706a9c5b2da337acf3462c155301850eadf70348d99985e6168be1158677e443"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-12.log",
+          "sha256": "c1dae5c5fdcce4a77fba60cc8ffaae07d77a7e754ee68455bd65cbc55ed79efc"
+        }
+      ]
+    },
+    {
+      "checkId": "C04",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress && python3 -B \"$T/evidence/audit.py\"",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:preview.html 内嵌两幅 SVG 和来源 JSON 解码后与原件逐字节一致。一个工作台五场景 24 步，初比差异为追加的 topology 字段，剔除该派生字段后逐步完整相等。离线 CSP 通过。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/verified.log",
+          "sha256": "a0b8c467dbc5a304dd0e366db590a63b9c160ce3ab86874c6071541f078e4d25"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/audit.py",
+          "sha256": "706a9c5b2da337acf3462c155301850eadf70348d99985e6168be1158677e443"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-12.log",
+          "sha256": "c1dae5c5fdcce4a77fba60cc8ffaae07d77a7e754ee68455bd65cbc55ed79efc"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/audit.log",
+          "sha256": "493b8373468288b9f453002afce3865e6ba73e2199bd8c87c8a464c2d647fe68"
+        }
+      ]
+    },
+    {
+      "checkId": "C05",
+      "status": "pass",
+      "command": "python3 -B scripts/course_domain.py --regress",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:scripts/test-markdown.mjs:189–221 在一次性副本中运行，28 个畸形输入分别拒绝且既有预览未改，另通过链接逃逸及保护输出拒绝测试。未对真实课注入错误。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        }
+      ]
+    },
+    {
+      "checkId": "C06",
+      "status": "pass",
+      "command": "npm ci && python3 -B scripts/course.py build --controller /root --root /workspace/work/runs --run mbi-01A-lds020 --task build-e9b7e719f365 --execute；逐项复查 protection.log 所列 Git 和索引命令",
+      "environment": "Linux x86_64 / Node 24.22.3 / npm 11.19.1 / Python 3.12.14 / LDS 0.2.0 / Git 2.56.1",
+      "reason": "page:artifacts/preview.html 与 repeat.html 各 156714 字节，cmp 相同，SHA-256 为 99d46584e3f7335447083eefa499eecc70dc35e402e1ec8e5a7bb5e91c9a7a48。候选仅状态投影，42 项工程输入与提交匹配。LDS 0.2.0 锁及 ZIP 校验通过。相对授权基线正式区与 labs 无差异，工作区干净，发布索引 0/96。 本轮检查退出码 0。",
+      "evidence": [
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-7.log",
+          "sha256": "23beb628fee031886cd0d61edf5d8b63aa1e7e5fda72ded34723166fe7fd7b12"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/build.json",
+          "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/setup.log",
+          "sha256": "0cfac3d60af575d1825a698c70748686c735b6ea568e55868d2595601900274e"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/execution.log",
+          "sha256": "9f5aeaf64f9e3e2b07c42c00734fcaff65b58dc74bac679247debc1ba6e3bc55"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/frozen.log",
+          "sha256": "47991083fd4a3aca6e1a5b8a3dcac6cfe4c0ee778b6cee0cfa952f8f65c39bdf"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/protection.log",
+          "sha256": "ca9bc9cd36c7460951f64e89e5884dee3e0a0e3136bb7ea852ec512ca7a5d89a"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/verified.log",
+          "sha256": "a0b8c467dbc5a304dd0e366db590a63b9c160ce3ab86874c6071541f078e4d25"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-5.log",
+          "sha256": "bbf2f701e7dd620d5fccd411c85e53409ebccd57ca89b7f176acd3234a5a3ed9"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-6.log",
+          "sha256": "f56ce34408c83f3befd35cf46019c5a6dca90d670df003001418b75188fde029"
+        },
+        {
+          "path": "tasks/build-e9b7e719f365/evidence/command-11.log",
+          "sha256": "f98ceeb31f98b2e894d05c6d1db8ed91ba90d567d89e9a3494f54abf4c8f91f9"
+        }
+      ]
+    }
+  ],
+  "result": "pass",
+  "summary": "01A 离线双构建一致，C01–C06 通过。隔离 npm test 中 Markdown 39 项全过，含合成 C07。真实课浏览器双审留 S7，未发布。",
+  "artifacts": [
+    {
+      "path": "tasks/build-e9b7e719f365/artifacts/preview.html",
+      "sha256": "99d46584e3f7335447083eefa499eecc70dc35e402e1ec8e5a7bb5e91c9a7a48"
+    },
+    {
+      "path": "tasks/build-e9b7e719f365/artifacts/repeat.html",
+      "sha256": "99d46584e3f7335447083eefa499eecc70dc35e402e1ec8e5a7bb5e91c9a7a48"
+    },
+    {
+      "path": "tasks/build-e9b7e719f365/evidence/build.json",
+      "sha256": "dc9f8d8cc5ec4a9e35486461720bc3226e0e02a3bebb2febc2e42d7ba64e9f0f"
+    }
+  ]
+}

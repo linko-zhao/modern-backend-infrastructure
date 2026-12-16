@@ -1,0 +1,1307 @@
+{
+  "agentId": "/root/mbi_functional3",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": "68eb27ed4ecf91166611411206d15fdf430954e0233168dce82ea7f470f6c1cb",
+  "role": "functional",
+  "round": 2,
+  "runId": "mbi-20261214",
+  "taskId": "functional-54eeafed4c52",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "MBI_SCREENSHOT_DIR=\"$D/evidence/smoke\" node scripts/smoke-markdown.mjs \"$D/page/preview.html\"，node scripts/test_mbi_history.mjs --html \"$D/page/preview.html\"，node evidence/history.cjs，python3 evidence/bundle.py",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/browser.json",
+          "sha256": "a9f581da8047c836165a38d6b82ec057a977eb534afa978e7bee49fb197de8ef"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/matrix.json",
+          "sha256": "7d7823596e33c2454c1aa4b64b6e2763113be1e70aadd8e2cf350a10adf286d1"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/shots.json",
+          "sha256": "81aa4986539c8cd4630676031b3e588a3f4fd6e025f176bdc90dd91209f7149a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/tools.log",
+          "sha256": "7ada4cee6e402a1646e391724e667f4e2c4cac218d8b8bba13047c95bc743a10"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/rules.log",
+          "sha256": "3858826d6ebc5469c6ac32341dbc40196b15c6aa639823bcf6d0488b14360059"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/smoke.log",
+          "sha256": "0d877e3d2a710da67d127c06e386b3cadc77654e575d6c3300c4ac0a61dcbe65"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/historysuite.log",
+          "sha256": "4b05f0e63cc46e0a07628d8e38c9733bf9a587e988ac3cdd6e65ff04d4b8615a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history.log",
+          "sha256": "3b890fe758218f3403455e8c098cc27289799e08ec28ceb95cdb84e57a432ff4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bundle.log",
+          "sha256": "5b18ae75eb8b296fa94e89d9f98b7e502691f53ad778ef0357f74175886d60e0"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        }
+      ],
+      "reason": "本席核对封存 HTML、无相邻文件、运行版本、命令和摘要。无夹具 smoke 与历史专项三宽六例全通过，真实原生 200% 和无 JS 已测。汇总 28 份浏览器记录共 1066 帧状态，逐帧未见外部请求、控制台错误或整体横溢。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位全文及 8 处绑定、snapshot.json、LDS lock、源码片段和数据",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/id.log",
+          "sha256": "6d93e418b11039b51ddcdbf92b5d8842f8674f744cc0b41c53c82197c20c90c0"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/rules.log",
+          "sha256": "3858826d6ebc5469c6ac32341dbc40196b15c6aa639823bcf6d0488b14360059"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/shell.diff",
+          "sha256": "e085f4dd7d6a4c2102f21f46b93a6555333c3625314148194030314715a0b698"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.py",
+          "sha256": "2fd6eafca9db674fa52aae797dce8ea8e0611a800f55f26f0a4fc9733a138de3"
+        }
+      ],
+      "reason": "按 records 重算 candidateId 与 pageId，15 份输入、单文件及 LDS 0.1.0 ZIP 与锁一致。核对快照中的构建命令与版本，未重跑 S6。首次附加核对尝试读取席位未分发的 run.schema.json，原日志 id.log 留存；本席所需 review.schema.json、规则和两脚本摘要已独立复查。97 个正文行或标题、表行、链接文字顺序匹配，另验两图，标题复现只在链接、折叠摘要等处。各 T 项核对如下。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L1–11",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        }
+      ],
+      "reason": "单一问题为两次 504 能否判单。5+8+9+5+8=35 分钟。三项交付分别是画时间线、首轮反证和原键重试边界，与 A 课目标一致。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L3–188",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        }
+      ],
+      "reason": "导读 L3，系统 L13，机制 L25/49，引导和自由推演 L61/85，取舍 L93，验收 L111 及答案 L129，独立讲义 L143。证据 L175 另列。正文先建立问题和约束，核心可见，十个 H2 顺序与清单一致。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L13–25、121–127 和知识地图 K01、路线 W01",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390.json",
+          "sha256": "f1966611964ec0a90b293769dc90fd886b8374e7e5baf0e3b28da840c40dc696"
+        }
+      ],
+      "reason": "实线写路径经 Envoy、Go 到 MySQL 同事务写订单和 outbox；发布器、Kafka、Worker 与缓存投影为背景，控制面未启用。缓存空不排除已提交。K01 无前置，W02 接 K02，回访 W04/13/20/30 均有问题。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L27–59、93–97",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        }
+      ],
+      "reason": "合起讲义可独立解释入口 600 ms 约束、Go 等待与事务取消隔离、事务结束权和确认丢失。乙先提交后等，足以反驳 504 等于回滚。代价含持锁占连接；延长路由仍受客户端 1.5 秒限制。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L15/53、order.svg 和 timeline.svg",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bp.json",
+          "sha256": "42b1d53ab0073991e126a206fcfe9acaabaa5112e2a4029d7371760b0debbbd4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys320.json",
+          "sha256": "421c6d280ea46f12e51da117b9713ae8cb53d84d992cedfbdaf8cd944968242b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys390.json",
+          "sha256": "672d95c670d9abde1bd0cddc5e4996dc89c653b21bd74bcc837d904fb3e6f80a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys1440.json",
+          "sha256": "27a6ffafc96fb8090aa111ff3db84c10d89bcdb772a74009317a2b95bd18e8ff"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320-scroll1.png",
+          "sha256": "b2d7083c85968e6298f87b5c7950d407bece731f2a626c9fc92fbef6cf083a32"
+        }
+      ],
+      "reason": "两图解码字节与原件一致，800×258 区分实线写入及虚线背景，960×550 示意 600 ms 两侧提交与回滚，首次 0/0 对 1/1。图题、替代文字和临近说明区分 L1 假设与日志。三宽两图均能读到最右列。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L27–47、L175–188 和 labs/week-01",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav1440.json",
+          "sha256": "3105f01db22ad0094037f165c052e9fb8a7ccf11309c9c66f65351fe7f0acfd6"
+        }
+      ],
+      "reason": "API L27–209 取消隔离、1062、显式回滚和提交分支，DDL L1–19 唯一键，RUN L15–181 左连计数及安全终态，均与固定 d96b8c8e… 原件、行号和链接逐一相符，默认折叠。ER/EA、GS、DRV/CONN、M84/M97/MH 的版本定位及只读结论保留。外部 URL 核目标，离线未抓取。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L61–91、replay.json，另运行 node evidence/replay.cjs 与 node evidence/supp.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench390.json",
+          "sha256": "41992c54ed5fbd1651492a557e5d46ac11b99630e16cba9b636fe316af13ec80"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench1440.json",
+          "sha256": "5c61bd6d9a9dbfd610b6f31e2abae281949a71e515c4cc3d984436e0636bec71"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp320.json",
+          "sha256": "c079abb362ca1ae06396418427a0bb04d2ce6b57170f252e295bf4cb31b3db64"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp.log",
+          "sha256": "788d8e6805e699065d81c7885b37e908104243e278a43f5d01e4e6cccaa672c3"
+        }
+      ],
+      "reason": "先预测再逐证，正常、甲、乙、丙、丁末步分别 4/5/5/3/2。每步解释、诊断、拓扑、数值单位和反馈匹配，末步回显实际选择，故意选错也保留供比较。只变等待位置便翻转首次计数。支持退回、复位及重试。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L51–83、101、145–173、177–182",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench390.json",
+          "sha256": "41992c54ed5fbd1651492a557e5d46ac11b99630e16cba9b636fe316af13ec80"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static390.json",
+          "sha256": "003a9c1e3cf88142e0f7fc6720bcaf1e8121bbe5e8cd422367d821ba38a930b5"
+        }
+      ],
+      "reason": "五组均标 L1，按轮次键和尝试号取证。计数为不同订单/关联非空事件，早读 0/0 与未记录有别。丁 1/0 指报告矛盾。缺失值保留未记录，播放时钟独立。L2 未取得，L3 未执行。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L93–109、run.py",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        }
+      ],
+      "reason": "计划列基线、before/after、同键改量冲突和新键恢复，写明保留失败样本、证据路径、清理及复位。验证判据含首轮独立读与原编号。实机执行交 01B，仅核设计。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L143–173，另运行 node evidence/nav.cjs 与 node evidence/replay.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320.json",
+          "sha256": "ed9f2610f38ab9d63ae756e9e6ee677121c774ce7604905859920fcb8c3af5cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390.json",
+          "sha256": "f1966611964ec0a90b293769dc90fd886b8374e7e5baf0e3b28da840c40dc696"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav1440.json",
+          "sha256": "3105f01db22ad0094037f165c052e9fb8a7ccf11309c9c66f65351fe7f0acfd6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390-reopen.png",
+          "sha256": "8e7aa3c20b42c7d8c35975b307bab27bc15e4f05a8f0605bf576e555827cd6b3"
+        }
+      ],
+      "reason": "讲义默认关闭，顶部及正文均可重开且聚焦 summary。单读可说明三处确认、甲乙时序、丙缺证和丁异常、重试和投影代价。正文不依赖讲义。开合未改变基线重试步号和选择。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L111–141",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static390-read参考答案.png",
+          "sha256": "df9e7a617b3f45684e954f8540045b54f0f56d93e82d85b58a0196efe9af8271"
+        }
+      ],
+      "reason": "机制题要求双线与时序保证，异常题区分两次事务，迁移题比较投影和权威读。题面常显，答案隐藏且含反例、查证和停判条件。复习卡分别填理解与实机，K01 回访点齐全。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "MBI_SCREENSHOT_DIR=\"$D/evidence/smoke\" node scripts/smoke-markdown.mjs \"$D/page/preview.html\"，node evidence/nav.cjs，node evidence/zoom.cjs，node evidence/check.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/browser.json",
+          "sha256": "a9f581da8047c836165a38d6b82ec057a977eb534afa978e7bee49fb197de8ef"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/smoke.log",
+          "sha256": "0d877e3d2a710da67d127c06e386b3cadc77654e575d6c3300c4ac0a61dcbe65"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.log",
+          "sha256": "5f0d8797c90141ecdf0906145d794a0cd624c4c936eac83630b7ab426ea810cd"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/check.log",
+          "sha256": "19fd87c04f9bb7d9e90a9052c4974dafa46c851efda300c8914a3457755ee6cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/shell.diff",
+          "sha256": "e085f4dd7d6a4c2102f21f46b93a6555333c3625314148194030314715a0b698"
+        }
+      ],
+      "reason": "成品 zh-CN、UTF-8，CSS、脚本、图与数据内嵌。核对锁定 LDS 原件，Shell 差异为片段解码和子节父章映射。单页离线各模式均可读，缩放、动效与键盘详见专项。按设计 §9.1 的 Markdown 分支，旧 V2.1 样板专项不替代本次验收。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位L7–11、61–85、111–127",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        }
+      ],
+      "reason": "A 课可先答两笔均未知，再以首个 attempt_end.result 与独立读检验。甲回滚后无行，乙已提交同号，均可用同键同意图重试来验证为何不能靠末次计数归因。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，逐段比读 input/content/01A/content.md、成品 DOM 及无 JS 实际展开文字，定位页首、L1、packet.target 与 snapshot.page",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/rules.log",
+          "sha256": "3858826d6ebc5469c6ac32341dbc40196b15c6aa639823bcf6d0488b14360059"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width320.png",
+          "sha256": "567d279d86829a37de6de7c71f1d667af17b8a828a1353bbb248114e1fff0fef"
+        }
+      ],
+      "reason": "本席只验预览副本。课号 01A 与唯一 H1、候选和页面身份匹配，页首显示预览（未发布），无跨域相邻课链接。未写正式入口或修改进度。仓库保护及交付回读由 S8 另核。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/bp.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout.json",
+          "sha256": "b17a7d6392fe8d70789eba5be78796778bb38b1820a72964b17e9777a5cdcc89"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bp.json",
+          "sha256": "42b1d53ab0073991e126a206fcfe9acaabaa5112e2a4029d7371760b0debbbd4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width1200.png",
+          "sha256": "bba194e17724d7d1667c5ea440b6a2efddc6a5a6f65dd0d853b20584a8d3ff9c"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width1199.png",
+          "sha256": "703be482a92492e812ea1f8bd33b5c87f79c41d23bd6c02bfe150ddbc2c8a502"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bp.log",
+          "sha256": "0607da123dccd6198ac8fcce524ff0c9dfb156834003fb2a465128388501b8ad"
+        }
+      ],
+      "reason": "按 LDS DESIGN 测量。页首 4rem 加边线共 65px，紧凑目录在正文前，宽屏左侧 sticky。各宽度及开合时中心偏差 0，宽屏最小侧距 40px。短视口顶栏与目录回流。单页预览无相邻课。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/history.cjs，node evidence/supp.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320.json",
+          "sha256": "ed9f2610f38ab9d63ae756e9e6ee677121c774ce7604905859920fcb8c3af5cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390.json",
+          "sha256": "f1966611964ec0a90b293769dc90fd886b8374e7e5baf0e3b28da840c40dc696"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav1440.json",
+          "sha256": "3105f01db22ad0094037f165c052e9fb8a7ccf11309c9c66f65351fe7f0acfd6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history320.json",
+          "sha256": "6ceebcfb771f23dfdeb0d68879263515ba224eafbc88e098c71be11893f98fc6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history390.json",
+          "sha256": "8ccb68bd68e96e43a64c4163b45023075add52147ef5f56cbb454309d48c3f63"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history1440.json",
+          "sha256": "b325044cddcd86cfc79830947a2f4cbbe39f27e7b09289420cd7391e62a22cf0"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp320.json",
+          "sha256": "c079abb362ca1ae06396418427a0bb04d2ce6b57170f252e295bf4cb31b3db64"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-resize.png",
+          "sha256": "758f199b02631f10c27a29aaabf3ca69e9d4e807ea9d931dad722d92394c8633"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/historysuite.log",
+          "sha256": "4b05f0e63cc46e0a07628d8e38c9733bf9a587e988ac3cdd6e65ff04d4b8615a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history.log",
+          "sha256": "3b890fe758218f3403455e8c098cc27289799e08ec28ceb95cdb84e57a432ff4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp.log",
+          "sha256": "788d8e6805e699065d81c7885b37e908104243e278a43f5d01e4e6cccaa672c3"
+        }
+      ],
+      "reason": "三个宽度依次激活 8 个普通 H2，当前项唯一、窄屏收纳并聚焦目标。滚动及九个子节定位正常，讲义区保持理解验收。Esc、跨断点焦点回 summary。错误片段无异常。I11 前进已恢复；浏览器原生后退焦点保留见 F3，Tab 仍可继续。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/replay.cjs，node evidence/supp.cjs，node evidence/visibility.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench390.json",
+          "sha256": "41992c54ed5fbd1651492a557e5d46ac11b99630e16cba9b636fe316af13ec80"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench1440.json",
+          "sha256": "5c61bd6d9a9dbfd610b6f31e2abae281949a71e515c4cc3d984436e0636bec71"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp320.json",
+          "sha256": "c079abb362ca1ae06396418427a0bb04d2ce6b57170f252e295bf4cb31b3db64"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp390.json",
+          "sha256": "a36c77418ec0b9fcc23526c66f3cb752d0b0b3248bd2d0982bb240a9277280f4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp1440.json",
+          "sha256": "ecc1e97b916bb8b450d1e95073d5a41aaf85eb974c9f29a7e5940d20e4a3169d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320-before-manual.png",
+          "sha256": "d5de48f6daaa907af05824c96e58dfe17808f00f0367fad23f49d922829e1e9a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320-mismatch-auto.png",
+          "sha256": "e70ae0cc514b663391e2d3d1b4cef337e5dacdfff6dc15d13475aad47e15ab5b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.cjs",
+          "sha256": "2c40a2eed13b0576608e8ce7dd84e82837f8647b8d5f0edb062c36ae2d02e999"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/visibility.cjs",
+          "sha256": "ae85c3e1d02c636727cd43e63a48a1fd981087fe24e859fd988428cec9e894f5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp.log",
+          "sha256": "788d8e6805e699065d81c7885b37e908104243e278a43f5d01e4e6cccaa672c3"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/visibility.log",
+          "sha256": "b41f88c62e605afb8288d5eb6620ee6775ed49abe93d871c06e2de99f96a1439"
+        }
+      ],
+      "reason": "三宽每份 112 个状态。初始静止，五组均从预测走至终点再倒回，开始后在第 1 步暂停，900ms 后未前进，继续可到终点。场景切换和复位清预测、停计时，复位保留场景。切到新页后 hidden=true，1/4 暂停，1800ms 后和返回均未续播。固定选项无数值输入。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/replay.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320.json",
+          "sha256": "ed9f2610f38ab9d63ae756e9e6ee677121c774ce7604905859920fcb8c3af5cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390.json",
+          "sha256": "f1966611964ec0a90b293769dc90fd886b8374e7e5baf0e3b28da840c40dc696"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav1440.json",
+          "sha256": "3105f01db22ad0094037f165c052e9fb8a7ccf11309c9c66f65351fe7f0acfd6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static390.json",
+          "sha256": "003a9c1e3cf88142e0f7fc6720bcaf1e8121bbe5e8cd422367d821ba38a930b5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static1440.json",
+          "sha256": "9dd5116e800037dcde9965d3b28ad50dff94a2769d9a1fbdbbb336ae2d08fb1f"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        }
+      ],
+      "reason": "轨迹、答案、讲义和三源码默认收起，Enter/Space 展开及关闭，不改预测和步数。六次实际下载 sources.json 的名称和字节均与输入一致。无复制或额外导入控件。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/check.cjs，node evidence/endkeys.cjs，node evidence/zoom.cjs，node evidence/supp.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit320.json",
+          "sha256": "efa0c12b9539056673dbbd8ad1e5707f8428d354f2ef7e84ddf6431363c4233a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit390.json",
+          "sha256": "2ab7011e8fbd70745ed4eeedcc8966f9e48e528873e961e349076e76d0fc61c5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit1440.json",
+          "sha256": "53ac136e829ca4a69fe331cf30c39c70b552a5388051df232ebc92b91de9d361"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp390.json",
+          "sha256": "a36c77418ec0b9fcc23526c66f3cb752d0b0b3248bd2d0982bb240a9277280f4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.json",
+          "sha256": "fa1ff6b71852187dec5c46068e773934fb356b3af421b30d91bb5c3cc9234740"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys390-forced.png",
+          "sha256": "6496bd9369825b2b725913dbc91d7b9576b6e63db417157f29cea48fd037e2e1"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/check.log",
+          "sha256": "19fd87c04f9bb7d9e90a9052c4974dafa46c851efda300c8914a3457755ee6cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.log",
+          "sha256": "5f0d8797c90141ecdf0906145d794a0cd624c4c936eac83630b7ab426ea810cd"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp.log",
+          "sha256": "788d8e6805e699065d81c7885b37e908104243e278a43f5d01e4e6cccaa672c3"
+        }
+      ],
+      "reason": "实际样本最小普通文字对比度 4.81，启用按钮边线 4.29，焦点 6.92。链接带下划线，焦点轮廓和状态符号在强制颜色可辨。放大与减动下可操作。此为本页功能抽测。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/visibility.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/matrix.json",
+          "sha256": "7d7823596e33c2454c1aa4b64b6e2763113be1e70aadd8e2cf350a10adf286d1"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static390.json",
+          "sha256": "003a9c1e3cf88142e0f7fc6720bcaf1e8121bbe5e8cd422367d821ba38a930b5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static1440.json",
+          "sha256": "9dd5116e800037dcde9965d3b28ad50dff94a2769d9a1fbdbbb336ae2d08fb1f"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/browser.json",
+          "sha256": "a9f581da8047c836165a38d6b82ec057a977eb534afa978e7bee49fb197de8ef"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/visibility.log",
+          "sha256": "b41f88c62e605afb8288d5eb6620ee6775ed49abe93d871c06e2de99f96a1439"
+        }
+      ],
+      "reason": "除本地文件和内联 data 图外未加载外部资源，三宽控制台和请求错误为空。关 JS 的讲义、静态轨迹、图表、代码和来源索引下载可用。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "python3 evidence/verify.py，核对 T02–T08、T10–T12 对应章节和绑定",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench1440.json",
+          "sha256": "5c61bd6d9a9dbfd610b6f31e2abae281949a71e515c4cc3d984436e0636bec71"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static1440.json",
+          "sha256": "9dd5116e800037dcde9965d3b28ad50dff94a2769d9a1fbdbbb336ae2d08fb1f"
+        }
+      ],
+      "reason": "正文顺序、图题、独立讲义、答案、实验及代码证据齐全。五种绑定共八处，24 份含初态的场景快照与原始 JSON 一致，增加的 topology 为相应节点与边的人可读名称。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "smoke",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "MBI_SCREENSHOT_DIR=\"$D/evidence/smoke\" node scripts/smoke-markdown.mjs \"$D/page/preview.html\"；node scripts/test_mbi_history.mjs --html \"$D/page/preview.html\"",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/smoke.log",
+          "sha256": "0d877e3d2a710da67d127c06e386b3cadc77654e575d6c3300c4ac0a61dcbe65"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/historysuite.log",
+          "sha256": "4b05f0e63cc46e0a07628d8e38c9733bf9a587e988ac3cdd6e65ff04d4b8615a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/smoke/markdown-zoom-200.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/shots.json",
+          "sha256": "81aa4986539c8cd4630676031b3e588a3f4fd6e025f176bdc90dd91209f7149a"
+        }
+      ],
+      "reason": "脚本均使用本席隔离页面。smoke 输出两行 PASS，另有三宽各 foldedHistory、scrolledHistory 全部 PASS。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/visibility.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/matrix.json",
+          "sha256": "7d7823596e33c2454c1aa4b64b6e2763113be1e70aadd8e2cf350a10adf286d1"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320.json",
+          "sha256": "ed9f2610f38ab9d63ae756e9e6ee677121c774ce7604905859920fcb8c3af5cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/tools.log",
+          "sha256": "7ada4cee6e402a1646e391724e667f4e2c4cac218d8b8bba13047c95bc743a10"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/visibility.log",
+          "sha256": "b41f88c62e605afb8288d5eb6620ee6775ed49abe93d871c06e2de99f96a1439"
+        }
+      ],
+      "reason": "断网打开 file://，navigator.onLine 始终 false，控制台无报错，CDP 只见文档和两张内嵌 SVG。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/endkeys.cjs，node evidence/replay.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width320.png",
+          "sha256": "567d279d86829a37de6de7c71f1d667af17b8a828a1353bbb248114e1fff0fef"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320.json",
+          "sha256": "ed9f2610f38ab9d63ae756e9e6ee677121c774ce7604905859920fcb8c3af5cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys320.json",
+          "sha256": "421c6d280ea46f12e51da117b9713ae8cb53d84d992cedfbdaf8cd944968242b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        }
+      ],
+      "reason": "320×900，文档宽度等于视口。目录、工作台及折叠可操作。两图局部键盘横移至末端（512/672 px），表格及三段源码亦达 scrollWidth-clientWidth，正文无横移。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/endkeys.cjs，node evidence/replay.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width390.png",
+          "sha256": "e535d5d9612926d69835b1e76467dacd2121beced75748198a1bc6c52e98321a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav390.json",
+          "sha256": "f1966611964ec0a90b293769dc90fd886b8374e7e5baf0e3b28da840c40dc696"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench390.json",
+          "sha256": "41992c54ed5fbd1651492a557e5d46ac11b99630e16cba9b636fe316af13ec80"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys390.json",
+          "sha256": "672d95c670d9abde1bd0cddc5e4996dc89c653b21bd74bcc837d904fb3e6f80a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        }
+      ],
+      "reason": "390×900，文档宽度等于视口。目录、工作台及折叠可操作。两图局部键盘横移至末端（442/602 px），表格及三段源码亦达 scrollWidth-clientWidth，正文无横移。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/endkeys.cjs，node evidence/replay.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-width1440.png",
+          "sha256": "dc6552fd85b93eb0fa95c7c196651ae340ff47b2a957d93d2a97563133dff53d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav1440.json",
+          "sha256": "3105f01db22ad0094037f165c052e9fb8a7ccf11309c9c66f65351fe7f0acfd6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench1440.json",
+          "sha256": "5c61bd6d9a9dbfd610b6f31e2abae281949a71e515c4cc3d984436e0636bec71"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys1440.json",
+          "sha256": "27a6ffafc96fb8090aa111ff3db84c10d89bcdb772a74009317a2b95bd18e8ff"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        }
+      ],
+      "reason": "1440×900，文档宽度等于视口。目录、工作台及折叠可操作。两图局部键盘横移至末端（按容器宽度 px），表格及三段源码亦达 scrollWidth-clientWidth，正文无横移。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/bp.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout.json",
+          "sha256": "b17a7d6392fe8d70789eba5be78796778bb38b1820a72964b17e9777a5cdcc89"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bp.json",
+          "sha256": "42b1d53ab0073991e126a206fcfe9acaabaa5112e2a4029d7371760b0debbbd4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/layout-resize.png",
+          "sha256": "758f199b02631f10c27a29aaabf3ca69e9d4e807ea9d931dad722d92394c8633"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/shots.json",
+          "sha256": "81aa4986539c8cd4630676031b3e588a3f4fd6e025f176bdc90dd91209f7149a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bp.log",
+          "sha256": "0607da123dccd6198ac8fcce524ff0c9dfb156834003fb2a465128388501b8ad"
+        }
+      ],
+      "reason": "宽 320/390、479–481、767–769、1199–1201、1280/1440/1600/1920/2560，1200 起启用侧栏。高 641 仍粘性，640、639、300 均回流。1199 收起焦点正确，宽图局部移动。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/zoom.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.json",
+          "sha256": "fa1ff6b71852187dec5c46068e773934fb356b3af421b30d91bb5c3cc9234740"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/font32.json",
+          "sha256": "62043b7309bcb2721b6964d11bca4b366adff39b25acc834872d9f0f3e4bd095"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom-top.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom-mismatch-manual.png",
+          "sha256": "630e864d87f0965e7b8860bbf7ef0b41807f70a98bf3ba8f6dfbf0332b284c06"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.cjs",
+          "sha256": "3da5b203c30df33f529a50dc9e417abc6dcb6fbb7434765f64f83b3ffb3ca5b4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/zoom.log",
+          "sha256": "5f0d8797c90141ecdf0906145d794a0cd624c4c936eac83630b7ab426ea810cd"
+        }
+      ],
+      "reason": "tabs.setZoom(2) 后 getZoom=200%，视口从 640×757 到 320×378，DPR 1→2。目录、局部横移、基线及丁的预测、播放和复位可用。另测 32px 字号，选值全文同步显示。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "keyboard",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/check.cjs，node evidence/nav.cjs，node evidence/endkeys.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/dom.json",
+          "sha256": "99abf7e7148b5e115e51bd74bb6072b51d0059eba79ad308affeb0ba8c63802b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit320.json",
+          "sha256": "efa0c12b9539056673dbbd8ad1e5707f8428d354f2ef7e84ddf6431363c4233a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit390.json",
+          "sha256": "2ab7011e8fbd70745ed4eeedcc8966f9e48e528873e961e349076e76d0fc61c5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit1440.json",
+          "sha256": "53ac136e829ca4a69fe331cf30c39c70b552a5388051df232ebc92b91de9d361"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys320.json",
+          "sha256": "421c6d280ea46f12e51da117b9713ae8cb53d84d992cedfbdaf8cd944968242b"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys390.json",
+          "sha256": "672d95c670d9abde1bd0cddc5e4996dc89c653b21bd74bcc837d904fb3e6f80a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys1440.json",
+          "sha256": "27a6ffafc96fb8090aa111ff3db84c10d89bcdb772a74009317a2b95bd18e8ff"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare320.json",
+          "sha256": "fd6f941e6d087c7cf9d361deafedd499b1ce727fe4108cab4a6d85734b83841d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare390.json",
+          "sha256": "1dd562676ba47a291bbf45e7faf13546da3378f55d95c9ea8390d2ecf325c6c7"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare1440.json",
+          "sha256": "40e37dcc4042b733a9df35e9dd1073e85f47759216f18dd0d6d1d33d9c64e6ca"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav320-esc.png",
+          "sha256": "f33eef7c7aa5517d060f2d48d6da2b1186364b9a25e2531e58ab16557971c488"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/check.log",
+          "sha256": "19fd87c04f9bb7d9e90a9052c4974dafa46c851efda300c8914a3457755ee6cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        }
+      ],
+      "reason": "Tab 从跳正文、讲义至目录，Esc 回触发器。箭头选乙和预测，Enter 五步到终态后焦点落在上一步，Shift+Tab 回预测。状态区 role=status。JS 开关下两图、表和源码均能用方向键到末端。原生历史返回的可选改进见 F3。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/check.cjs，node evidence/replay.cjs，node evidence/endkeys.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit320.json",
+          "sha256": "efa0c12b9539056673dbbd8ad1e5707f8428d354f2ef7e84ddf6431363c4233a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit390.json",
+          "sha256": "2ab7011e8fbd70745ed4eeedcc8966f9e48e528873e961e349076e76d0fc61c5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/audit1440.json",
+          "sha256": "53ac136e829ca4a69fe331cf30c39c70b552a5388051df232ebc92b91de9d361"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320.json",
+          "sha256": "0482b2e40679313e118cb5dbe5da2cc67bbe90ee23e7e2e5ed14ecc56ee4e847"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bench320-normal-reduced.png",
+          "sha256": "bdd55a5fb2f3bd434dd4ab76d34429a592d37178baddca410ceba5f5fbfc4b2e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/keys390-forced.png",
+          "sha256": "6496bd9369825b2b725913dbc91d7b9576b6e63db417157f29cea48fd037e2e1"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/check.log",
+          "sha256": "19fd87c04f9bb7d9e90a9052c4974dafa46c851efda300c8914a3457755ee6cc"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/replay.log",
+          "sha256": "acd78e69dbcaa5be5e238e55aa08bc8b37c22b174dba651ae0971b520a96072a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        }
+      ],
+      "reason": "播放中改为 reduce 后立即暂停，播放禁用，手动到 1/4，解除后未自行推进。三宽过渡 0s，动画为零。 本项所列命令退出码均为 0。"
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "environment": "Linux x86_64，Node v24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，offline file:// 单页，320/390/1440 × 900 CSS px，Python 3.12",
+      "command": "node evidence/nav.cjs，node evidence/endkeys.cjs",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320.json",
+          "sha256": "cefc2745b3ffc9c7e92dbec240e5bd86949d9c74b3f3a70521c4691a6ff10c9e"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static390.json",
+          "sha256": "003a9c1e3cf88142e0f7fc6720bcaf1e8121bbe5e8cd422367d821ba38a930b5"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static1440.json",
+          "sha256": "9dd5116e800037dcde9965d3b28ad50dff94a2769d9a1fbdbbb336ae2d08fb1f"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare320.json",
+          "sha256": "fd6f941e6d087c7cf9d361deafedd499b1ce727fe4108cab4a6d85734b83841d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare390.json",
+          "sha256": "1dd562676ba47a291bbf45e7faf13546da3378f55d95c9ea8390d2ecf325c6c7"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/bare1440.json",
+          "sha256": "40e37dcc4042b733a9df35e9dd1073e85f47759216f18dd0d6d1d33d9c64e6ca"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/static320-read静态轨迹与证据.png",
+          "sha256": "fad881ac555c10f5f6acc0070437f3790fd5d5d0c71099c68a1ea40c9a28a4f2"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/verify.log",
+          "sha256": "bd945451bfeba911bb2ff381fd91c31f671dc4b6cd7b5d5ace7bb563778bf927"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/nav.log",
+          "sha256": "b5c690a3f01656ae9f8d5ac1c2a0597580c666fee0eb28dd375e19c95dee656d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/endkeys.log",
+          "sha256": "3475b9c239efc8b3ba129e816f561fcd2e07ddb6b1f4369b90ea645d962b1973"
+        }
+      ],
+      "reason": "禁用脚本重开三宽，动态交互隐藏并有替代提示，键盘手开轨迹阅读五组所有解释、数值单位、未知值和诊断，讲义、答案及三源码可展开。索引仍能下载。 本项所列命令退出码均为 0。"
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "I11",
+      "location": "page:preview.html L1137–1150、1280–1287 #源码与证据，刷新后后退和前进",
+      "problem": "答案→源码→刷新→后退→前进，焦点与片段已是源码，标题却在视口下方，详见 I11。在 320/390/1440 × 900 下标题上沿分别为 1544.58、1342.70、992.75 px，当前目录仍为理解验收。",
+      "recommendation": "按历史条目保留目标原先是否对齐及折叠布局信息。当返回重新打开了上方答案、前进到原对齐条目后目标已离屏时，依实际页眉偏移恢复可见目标。运行 node evidence/history.cjs，三宽 forward 目标须可见、目录为源码，普通往返及手动滚离410后返回应不变。",
+      "severity": "P2",
+      "disposition": "fixed",
+      "reason": "原序列在 320/390/1440 × 900 依次重新执行，前进后标题上沿 80.58/80.70/192.75px，均在 65px 页眉下；当前项唯一为源码与证据，Tab 到来源索引。普通往返正常，手动滚离 410px 后返回 y 依次保留 5219、4585、3202。历史专项六例及独立探针退出 0。",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/historysuite.log",
+          "sha256": "4b05f0e63cc46e0a07628d8e38c9733bf9a587e988ac3cdd6e65ff04d4b8615a"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history.log",
+          "sha256": "3b890fe758218f3403455e8c098cc27289799e08ec28ceb95cdb84e57a432ff4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history320.json",
+          "sha256": "6ceebcfb771f23dfdeb0d68879263515ba224eafbc88e098c71be11893f98fc6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history390.json",
+          "sha256": "8ccb68bd68e96e43a64c4163b45023075add52147ef5f56cbb454309d48c3f63"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history1440.json",
+          "sha256": "b325044cddcd86cfc79830947a2f4cbbe39f27e7b09289420cd7391e62a22cf0"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history320-forward.png",
+          "sha256": "36377352ea6503fda0decee25d75a3452c1e24c8e61e2ef4f4083a3c95381171"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history390-forward.png",
+          "sha256": "f79fcfcebe3d5bf2468403d0ca922d05f267a5e53f2b7bc143aba6f82ca8e79c"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history1440-forward.png",
+          "sha256": "d1a0596b70cbcfd48fe1d3e55a6cc7d756c041e7e644cfc3279583249d74b39d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history.cjs",
+          "sha256": "533009de366e4b9d378d80bebe390be80ab624a62b60b461580437ad7e80a3c4"
+        }
+      ]
+    },
+    {
+      "findingId": "F3",
+      "severity": "P3",
+      "location": "page:preview.html L1139–1159、1296–1302，浏览器后退至 #参考答案",
+      "problem": "从答案进入源码、刷新、后退，答案标题可见，Chromium 仍把焦点留在视口下的源码标题。三宽下一次 Tab 都到来源索引，可能跳过讲义开关。",
+      "recommendation": "可在历史恢复到已对齐、可见的折叠标题且原焦点离屏时，对相应 summary 使用 focus({preventScroll:true})。复测 node evidence/supp.cjs，确认下一次 Tab 能到讲义，手动滚离 410px 的位置不变。",
+      "disposition": "suggestion",
+      "reason": "原生历史保留前一焦点，普通章节也如此。目标内容、目录和滚动正确，下一次 Tab 恢复可见，Shift+Tab 可回讲义，无陷阱。属于阅读连续性建议，与 I11 前进标题不可见不同。",
+      "evidence": [
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history320.json",
+          "sha256": "6ceebcfb771f23dfdeb0d68879263515ba224eafbc88e098c71be11893f98fc6"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history390.json",
+          "sha256": "8ccb68bd68e96e43a64c4163b45023075add52147ef5f56cbb454309d48c3f63"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history1440.json",
+          "sha256": "b325044cddcd86cfc79830947a2f4cbbe39f27e7b09289420cd7391e62a22cf0"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/history390-back.png",
+          "sha256": "ece95daf278c49d121beb4f85cc736e37cecd428cd879802f07cef9f2b41f996"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp320.json",
+          "sha256": "c079abb362ca1ae06396418427a0bb04d2ce6b57170f252e295bf4cb31b3db64"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp390.json",
+          "sha256": "a36c77418ec0b9fcc23526c66f3cb752d0b0b3248bd2d0982bb240a9277280f4"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp1440.json",
+          "sha256": "ecc1e97b916bb8b450d1e95073d5a41aaf85eb974c9f29a7e5940d20e4a3169d"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp320-back-tab.png",
+          "sha256": "4de5d8bd16f241f8d723b6444274a4ab6b29383ffd3603cafc384ff2d3322cbb"
+        },
+        {
+          "path": "tasks/functional-54eeafed4c52/evidence/supp.cjs",
+          "sha256": "ec066a0bee7b20f24f655b873ee22e7b355d50a41dbeb6eb66439700b48c41bd"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "findingId": "I2",
+    "before": "page:preview.html L139、540–545、937、1151–1169。从页首连续 Tab 或从 #源码与证据 按 Tab 四次到 RUN，Enter、Tab 两次、反向两次、Space。320/390/1440×900 启用 JS 到达、展开和收起时底部净余量 −4.203/−3.516/−4.172 CSS px，缺底线。原样构建与封存页字节相同。见 tasks/page-fix-ccaf979dc7d4/evidence/before/ 下的 walk.log、reverse.log。",
+    "after": "仅试验，原页仍残留。三宽同序 8px 版 +3.797/+4.484/+3.828，JS 6px 版 +1.797/+2.484/+1.828。禁脚本各版 +3.938/+3.641/+3.609。RUN 四边可见。见 tasks/page-fix-ccaf979dc7d4/evidence/compare.log 及 after/、alt/ 下的 walk.log、reverse.log。",
+    "regression": "离线三宽两种脚本模式，折叠、原文链接、长 pre 水平移动 40px、反向返回与讲义均可操作。超高 pre 无法同时看到上下边，未将其当作摘要框。两副本各通过 17 历史、7 焦点边界、8 无脚本和实际 200% smoke。见 tasks/page-fix-ccaf979dc7d4/evidence/history.log、boundary.log、noscript.log、smoke.log 与 alt/ 同名日志。8px 版另测 767/768、1199/1200，中心不偏且无横溢。",
+    "attempt": "在 git archive 隔离源码中只试 templates/lesson/components/build-markdown.mjs L76–78。先把 .lds-page-content 末尾 8px 移出无脚本媒体查询，再以原源码试 JS 专用 6px 并保留无脚本 8px。真 Builder 构建。见 tasks/page-fix-ccaf979dc7d4/evidence/trial.diff、variant.diff、trial.log、variant.log。",
+    "risk": "1440 从页首 Tab 至 RUN，向上滚 8px，Shift+Tab 再 Tab。8px 版距底 3px，超过 LDS 的 2px 页底阈值，目录仍指理解验收。6px 版距底 1px，可恢复源码与证据。所有版本展开 RUN 时末章标题仍在判断线下、页面变长，目录暂回上一章，Tab 到 pre 后恢复。直达、目录跳转、后退、前进与重载同版位置一致。见 tasks/page-fix-ccaf979dc7d4/evidence/tab.log、end.log、alt/tab.log、alt/end.log 及各版 tab-refocus.png。",
+    "impact": "末项可切换和阅读，但启用脚本时键盘用户看到的焦点轮廓不完整。原页未满足 design.md §8.2 与 D04 的焦点不裁切条件。",
+    "reason": "I2、I3 同源。JS 模式正文末尾内边距为零，已达最大滚动量，focusin 无法再让出 2px 描边和 3px 偏移所需空间。页面预算已满且仓库写权为空，试修不能写回或关闭原问题。",
+    "recommendation": "后续获准时优先评估 JS 专用 6px 留白，保留无脚本偏移。将滚轮后重聚焦和展开时的目录定位纳入回归，复测字号与缩放、短视口和历史。须独立重建及全新功能、视觉双审。"
+  },
+  {
+    "findingId": "I3",
+    "before": "page:preview.html L139、540–545、937、1151–1169。直达 #源码与证据 后 Tab 四次，Enter 展开，经过链接及长代码再返回，Space 折回，再反向和正向 Tab。320/390/1440×900 启用 JS 到达、展开和收起时底部净余量 −4.203/−3.516/−4.172 CSS px，缺底线。原样构建与封存页字节相同。见 tasks/page-fix-ccaf979dc7d4/evidence/before/ 下的 run.log、run/320-on-run.png、run/390-on-forward.png、run/1440-on-close.png。",
+    "after": "仅试验，原页仍残留。三宽同序 8px 版 +3.797/+4.484/+3.828，JS 6px 版 +1.797/+2.484/+1.828。禁脚本各版 +3.938/+3.641/+3.609。RUN 四边可见。见 tasks/page-fix-ccaf979dc7d4/evidence/compare.log 及 after/、alt/ 下的 run.log、run/320-on-run.png、run/390-on-forward.png、run/1440-on-close.png。",
+    "regression": "离线三宽两种脚本模式，折叠、原文链接、长 pre 水平移动 40px、反向返回与讲义均可操作。超高 pre 无法同时看到上下边，未将其当作摘要框。两副本各通过 17 历史、7 焦点边界、8 无脚本和实际 200% smoke。见 tasks/page-fix-ccaf979dc7d4/evidence/history.log、boundary.log、noscript.log、smoke.log 与 alt/ 同名日志。8px 版另测 767/768、1199/1200，中心不偏且无横溢。",
+    "attempt": "在 git archive 隔离源码中只试 templates/lesson/components/build-markdown.mjs L76–78。先把 .lds-page-content 末尾 8px 移出无脚本媒体查询，再以原源码试 JS 专用 6px 并保留无脚本 8px。真 Builder 构建。见 tasks/page-fix-ccaf979dc7d4/evidence/trial.diff、variant.diff、trial.log、variant.log。",
+    "risk": "1440 从页首 Tab 至 RUN，向上滚 8px，Shift+Tab 再 Tab。8px 版距底 3px，超过 LDS 的 2px 页底阈值，目录仍指理解验收。6px 版距底 1px，可恢复源码与证据。所有版本展开 RUN 时末章标题仍在判断线下、页面变长，目录暂回上一章，Tab 到 pre 后恢复。直达、目录跳转、后退、前进与重载同版位置一致。见 tasks/page-fix-ccaf979dc7d4/evidence/tab.log、end.log、alt/tab.log、alt/end.log 及各版 tab-refocus.png。",
+    "impact": "末项可切换和阅读，但启用脚本时键盘用户看到的焦点轮廓不完整。原页未满足 design.md §8.2 与 D04 的焦点不裁切条件。",
+    "reason": "I2、I3 同源。JS 模式正文末尾内边距为零，已达最大滚动量，focusin 无法再让出 2px 描边和 3px 偏移所需空间。页面预算已满且仓库写权为空，试修不能写回或关闭原问题。",
+    "recommendation": "后续获准时优先评估 JS 专用 6px 留白，保留无脚本偏移。将滚轮后重聚焦和展开时的目录定位纳入回归，复测字号与缩放、短视口和历史。须独立重建及全新功能、视觉双审。"
+  }
+]

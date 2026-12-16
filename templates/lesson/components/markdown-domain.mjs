@@ -24,11 +24,11 @@ function validateSvg(bytes, file, systemMap) {
   const tags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs marker clipPath mask linearGradient radialGradient stop pattern use symbol'.split(' '));
   const attrs = new Set('xmlns xmlns:xlink viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray opacity font-family font-size font-weight text-anchor dominant-baseline role aria-label aria-labelledby id class preserveAspectRatio marker-start marker-mid marker-end clip-path mask offset stop-color stop-opacity gradientUnits gradientTransform patternUnits patternTransform refX refY markerWidth markerHeight orient href xlink:href'.split(' '));
   const parser = new SaxesParser({xmlns:false});
-  let root = false;
+  let root;
   parser.on('doctype', () => { throw Error(`${file}: SVG doctype forbidden`); });
   parser.on('processinginstruction', () => { throw Error(`${file}: SVG processing instruction forbidden`); });
   parser.on('opentag', node => {
-    if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = true; }
+    if (!root) { if (node.name !== 'svg') throw Error(`${file}: SVG root required`); root = node.attributes; }
     if (!tags.has(node.name)) throw Error(`${file}: forbidden SVG element ${node.name}`);
     if (missing && ['g', 'rect', 'path', 'line', 'polyline', 'polygon'].includes(node.name)) missing.delete(node.attributes.id);
     for (const [name, value] of Object.entries(node.attributes)) {
@@ -44,6 +44,11 @@ function validateSvg(bytes, file, systemMap) {
   try { parser.write(utf8.decode(bytes)).close(); } catch (e) { throw Error(`${file}: invalid SVG: ${e.message}`); }
   if (!root) throw Error(`${file}: empty SVG`);
   if (missing?.size) throw Error(`${file}: order topology missing ${[...missing].join(', ')}`);
+  // SVGs without an absolute width otherwise shrink to fit even in a scroll area.
+  if (root.viewBox && (!root.width || root.width.endsWith('%') || root.width === 'auto')) {
+    const box = root.viewBox.trim().split(/[ ,]+/).map(Number);
+    if (box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0) return box[2];
+  }
 }
 
 export function readLesson(root, source) {
@@ -138,10 +143,11 @@ export function readLesson(root, source) {
     if (!resources.has(file)) throw Error(`${destination}: resource must be declared`);
     return {key:JSON.stringify([file, fragment]),kind:'local',href:destination,path:file,fragment};
   }
-  function renderResource({resource, kind, label, title, link, index, adapter, inline}) {
+  let figureCount = 0;
+  function renderResource({resource, kind, label, title, link, index, adapter, inline, alternative}) {
     const attrTitle = title ? ` title="${esc(title)}"` : '';
     const item = resource.kind === 'local' ? resources.get(resource.path) : null;
-    if (!label.trim() && kind !== 'image') throw Error(`${resource.href}: a visible resource label is required`);
+    if (!label.trim()) throw Error(`${resource.href}: a visible resource label is required`);
     if (kind === 'source') {
       let entry, file;
       if (item) {
@@ -175,9 +181,11 @@ export function readLesson(root, source) {
       if (!original.equals(bytes)) throw Error(`${entry.id}: local original differs from pinned source`);
       const content = utf8.decode(original).split(/\r?\n/);
       if (!Number.isSafeInteger(end) || start < 1 || end < start || end > content.length || end === content.length && content.at(-1) === '') throw Error(`${entry.id}: invalid source line range`);
-      return `<details class="lds-disclosure" data-source><summary>${esc(label)} · ${esc(entry.id)}</summary><div class="lds-disclosure-content">
+      const cue = `mbi:source-${index}-scroll`;
+      return `<details class="lds-disclosure lds-source" data-source><summary>${esc(label)} · ${esc(entry.id)}</summary><div class="lds-disclosure-content">
 <p><a href="${esc(entry.url)}"${attrTitle}>${link}</a> · 已核查源码 (${esc(entry.verification)}) · ${esc(entry.revision)} · ${esc(entry.path)}:${start}-${end}</p>
-<pre class="lds-code lds-local-scroll" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
+<p id="${cue}" class="lds-scroll-cue">代码行较长时，可横向滚动或聚焦后按左右方向键查看。</p>
+<pre class="lds-code lds-local-scroll" role="region" aria-describedby="${cue}" tabindex="0" aria-label="${esc(label)}" data-code-kind="source" data-path="${esc(entry.path)}" data-start="${start}" data-end="${end}"><code>${esc(content.slice(start - 1, end).join('\n'))}</code></pre>
 </div></details>`;
     }
     if (resource.kind !== 'local') throw Error(`${resource.href}: ${kind} requires local resource`);
@@ -194,7 +202,7 @@ export function readLesson(root, source) {
     if (systemMap && (inline || item.kind !== 'asset' || extension !== '.svg' || !['image', 'wide-figure'].includes(kind))) {
       throw Error(`${resource.href}: order-topology must be a standalone SVG asset`);
     }
-    if (extension === '.svg') validateSvg(bytes, resource.href, systemMap);
+    const svgWidth = extension === '.svg' && validateSvg(bytes, resource.href, systemMap);
     if (kind === 'workbench') {
       if (adapter !== 'mbi.order-replay') throw Error(`${resource.href}: unknown workbench adapter ${adapter}`);
       if (item.kind !== 'experiment' || item.run_level !== 'L1' || !ext.evidence_levels.includes('L1') || extension !== '.json') throw Error(`${resource.href}: workbench requires declared L1 experiment JSON`);
@@ -219,6 +227,12 @@ export function readLesson(root, source) {
             if (!Array.isArray(step[field]) || step[field].some(v => !names.has(v))) throw Error(`${resource.href}: invalid topology ${field}`);
             if (step[field].length) topology.push(step[field].map(v => names.get(v)).join('、'));
           }
+          // Nodes are observations, not an implied path. Only explicit edges carry arrows.
+          step.routes = (step.edges || []).map(id => {
+            const edge = orderTopology.edges.find(e => e.id === id);
+            return {from:nodes.get(edge.from), to:nodes.get(edge.to), label:edge.label, async:edge.async};
+          });
+          step.objects = (step.nodes || []).map(id => nodes.get(id));
           step.topology = topology.join('；');
           if (step.metrics !== undefined && (!Array.isArray(step.metrics) || step.metrics.some(m =>
             !m || !m.label?.trim?.() || !m.unit?.trim?.() || (m.value !== null && typeof m.value !== 'string' && !Number.isFinite(m.value))))) {
@@ -228,37 +242,62 @@ export function readLesson(root, source) {
       }
       if (item.scenarios && JSON.stringify(item.scenarios) !== JSON.stringify([...seen])) throw Error(`${resource.href}: scenarios do not match the resource declaration`);
       const key = `mbi:workbench-${index}`;
-      const configJson = JSON.stringify({key, scenarios}).replace(/</g, '\\u003c');
+      const configJson = JSON.stringify({key, scenarios, states}).replace(/</g, '\\u003c');
       const staticSteps = scenarios.map(s => `<li><strong>${esc(s.label)}</strong><ol>${s.steps.map(step =>
         `<li>${states[step.status]}：${esc(step.explanation)}${step.topology ? `；${esc(step.topology)}` : ''}${step.metrics?.length ? `；${step.metrics.map(m => `${esc(m.label)}：${esc(m.value ?? '未记录')} ${esc(m.unit)}`).join('；')}` : ''}${step.diagnostic ? `；${esc(step.diagnostic)}` : ''}</li>`).join('')}</ol></li>`).join('');
-      return `<section id="${key}" class="lds-workbench lds-workbench-panel" data-mbi-workbench aria-labelledby="${key}-title">
-<h3 id="${key}-title">${esc(label)}</h3><p>L1 · 教学模拟，不是实测。</p>
-<noscript><p>回放需要 JavaScript；可直接打开静态轨迹与证据。</p></noscript>
-<div data-mbi-interaction hidden>
-<div class="lds-workbench-section lds-workbench-fields">
-<div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" data-mbi-scenario>
-${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select></div>
-<form class="lds-workbench-field" data-workbench-predictions><label for="${key}-prediction">${esc(prediction.question)}</label>
-<select class="lds-select" id="${key}-prediction" data-mbi-prediction><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></form>
-</div>
-<div class="lds-workbench-section">
-<div class="lds-workbench-controls"><button type="button" data-workbench-previous>上一步</button><button type="button" data-workbench-next>下一步</button><button type="button" data-workbench-play>播放</button><button type="button" data-workbench-reset>复位</button></div>
-<p class="lds-workbench-status"><strong data-workbench-status></strong><span data-workbench-step></span></p>
-<div class="lds-workbench-canvas"><p class="lds-workbench-explanation" data-workbench-explanation></p><div data-mbi-diagnostic></div><p data-mbi-result hidden></p></div>
+      const rows = scenarios.map(({label, steps}) => {
+        const last = steps.at(-1);
+        return `<tr><th scope="row">${esc(label)}</th><td>${states[last.status]}</td><td>${esc(last.explanation)}</td></tr>`;
+      }).join('');
+      return `<section id="${key}" class="lds-workbench" data-mbi-workbench aria-labelledby="${key}-title">
+<p id="${key}-title" class="lds-meta">L1 · 教学模拟，不是实测。</p>
+<noscript><p>${esc(label)}需要 JavaScript；可直接打开静态轨迹与证据。</p></noscript>
+<div class="lds-workbench-panel" data-mbi-interaction hidden>
+<div class="lds-workbench-observation"><strong>${esc(label)}</strong><span data-workbench-step></span></div>
+<div class="lds-workbench-flow lds-workbench-example" data-workbench-canvas data-mbi-diagnostic></div>
+<div class="lds-workbench-line" role="status" aria-live="polite"><strong data-workbench-status></strong><p data-workbench-explanation></p></div>
+<p id="${key}-question">${esc(prediction.question)}</p>
+<form class="lds-workbench-section" data-workbench-parameters>
+<div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" name="scenario" data-mbi-scenario data-value-output="${key}-scenario-value" aria-describedby="${key}-scenario-value">
+${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
+<span class="lds-meta" id="${key}-scenario-value" hidden></span></div></form>
+<form class="lds-workbench-field" data-workbench-predictions aria-describedby="${key}-question"><label for="${key}-prediction">预测结果</label>
+<select class="lds-select" id="${key}-prediction" name="prediction" data-mbi-prediction data-value-output="${key}-prediction-value" aria-describedby="${key}-prediction-value"><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>
+<span class="lds-meta" id="${key}-prediction-value" hidden></span></form>
+<div class="lds-workbench-actions">
+<div class="lds-workbench-controls" role="group" aria-label="回放控制"><button type="button" data-workbench-previous>上一步</button><button type="button" data-workbench-next>下一步</button><button type="button" data-workbench-play>播放</button><button type="button" data-workbench-reset>复位</button></div>
 <p class="lds-workbench-feedback" role="status" data-workbench-feedback></p>
+<p data-mbi-result hidden></p>
 </div></div>
+<section class="lds-workbench-section" aria-labelledby="${key}-matrix">
+<h3 id="${key}-matrix">场景对照 · L1 教学模拟</h3>
+<p id="${key}-cue" class="lds-scroll-cue">表格较宽时，可横向滚动或聚焦后按左右方向键查看。</p>
+<div class="lds-table-scroll lds-local-scroll" role="region" tabindex="0" aria-labelledby="${key}-matrix" aria-describedby="${key}-cue">
+<table class="lds-workbench-matrix"><thead><tr><th scope="col">场景</th><th scope="col">末步状态</th><th scope="col">末步解释</th></tr></thead><tbody>${rows}</tbody></table>
+</div></section>
 <details class="lds-disclosure"><summary>静态轨迹与证据</summary><ul>${staticSteps}</ul></details>
 <script type="application/json" data-mbi-workbench-config>${configJson}</script></section>`;
     }
     const data = `data:${type};base64,${bytes.toString('base64')}${resource.fragment ? '#'+encodeURIComponent(resource.fragment) : ''}`;
     if (['image','inline-image','wide-figure'].includes(kind)) {
       if (!type.startsWith('image/')) throw Error(`${resource.href}: image required`);
-      const sizing = inline ? ' style="max-inline-size:100%;block-size:auto"' : '';
+      const wide = kind === 'wide-figure';
+      const sizing = inline ? ' style="max-inline-size:100%;block-size:auto"'
+        : wide && svgWidth ? ` style="min-inline-size:${svgWidth / 16}rem"` : '';
       const img = `<img src="${data}" alt="${esc(label)}"${attrTitle}${sizing}>`;
       if (inline) return img;
-      const wide = kind === 'wide-figure';
-      const cue = `mbi:figure-${index}-scroll`;
-      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''}>${title ? `<figcaption>${esc(title)}</figcaption>` : ''}${wide ? `<p id="${cue}" class="lds-scroll-cue">图幅较宽时，可横向滚动查看。</p>` : ''}<div class="${wide ? 'lds-figure-scroll lds-local-scroll' : 'lds-figure-media'}"${wide ? ` role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${cue}"` : ''}>${img}</div></figure>`;
+      const key = `mbi:figure-${index}`;
+      const media = wide
+        ? `<p id="${key}-scroll" class="lds-scroll-cue">图幅较宽时，可横向滚动或聚焦后按左右方向键查看。</p>
+<div class="lds-figure-scroll lds-local-scroll" role="region" tabindex="0" aria-label="${esc(label)}" aria-describedby="${key}-scroll ${key}-text">${img}</div>`
+        : `<div class="lds-figure-media">${img}</div>`;
+      const references = item.source_ids.length ? ` · 依据：${item.source_ids.map(esc).join('、')}` : '';
+      return `<figure class="lds-figure${wide ? ' lds-wide' : ''}"${systemMap ? ' data-system-map' : ''} aria-labelledby="${key}-title" aria-describedby="${key}-caption">
+<header class="lds-figure-header"><p class="lds-figure-number lds-meta">图 ${String(++figureCount).padStart(2,'0')}</p><h3 id="${key}-title">${esc(item.description || label)}</h3></header>
+${media}
+<figcaption><p id="${key}-caption" class="lds-figure-caption">${esc(title || label)}</p>
+<details class="lds-figure-alternative"${wide ? ' open' : ''}><summary>文字说明与来源</summary><p id="${key}-text">${wide ? alternative : esc(label)}</p>
+<p class="lds-figure-source">附件：${esc(item.path)}${references}</p></details></figcaption></figure>`;
     }
     if (kind !== 'attachment') throw Error(`${resource.href}: unsupported binding ${kind}`);
     return `<a href="${data}" download="${esc(path.basename(resource.path))}"${attrTitle}>${link}</a>`;

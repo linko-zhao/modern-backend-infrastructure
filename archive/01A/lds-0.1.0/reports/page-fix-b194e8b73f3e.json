@@ -1,0 +1,230 @@
+{
+  "agentId": "/root/runfocus_fix",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": "c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b",
+  "role": "page-fix",
+  "round": 1,
+  "runId": "mbi-01A-runfocus-20261215",
+  "taskId": "page-fix-b194e8b73f3e",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "page-fix",
+      "status": "pass",
+      "command": "node scripts/build-lesson.mjs --source content/01A/content.md --output /workspace/work/focusend/fix-dev/after/preview.html，执行 evidence/regress.sh、run.cjs、tab-alt.cjs、end-alt.cjs、final/end.cjs、final/short.cjs、anchored.cjs、pin.cjs 和 python3 -B verify.py，逐命令和工作目录见各日志头。",
+      "environment": "Linux，Node 24.22.3，Python 3.12.14，Playwright Core 1.56.1，Google Chrome for Testing 151.0.7922.34，离线 file:// 单文件，100% 与原生 200%。",
+      "evidence": [
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/index.json",
+          "sha256": "c325d75b33bdf075cfbfeac79f4a9d573f29531280e5cf46f81d6a00b0f32ef1"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/after/run.log",
+          "sha256": "875c38405602691efec00b23a989b4e667c01daa243f77af087957c499a8582e"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/after/walk.log",
+          "sha256": "43b35a9c6345011f249e2f02404dc07e533d55524236b5c7c0bb07ac11469aae"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/anchored.cjs",
+          "sha256": "25715d237bf88191c0afa2a5a21327507323e1b97ecb8c7e9233fa06c84f0a58"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/anchored.log",
+          "sha256": "e5fd311706ac400e7e89c3c65f5984f187a4da861c0d5c57acff58e61253a405"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/before/run.log",
+          "sha256": "f14b1ef91d53f9513b1860c84512c77826bebbdcc1d52cc5bd5b720dca8cbe59"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/before/walk.log",
+          "sha256": "486e82da937792e8dc2bab56cb66aee9afa649dc49cab2fa5213fd80a89b3e50"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/boundary.log",
+          "sha256": "b627a18f85f3097472b8cff92815c9c2d81c270479c1581f90f7969697be0923"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/build.log",
+          "sha256": "74962a39acba5fbcedf7231923683864ffd3aa0103f905171f9d181f7067ec6b"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/common.cjs",
+          "sha256": "66e2884809a7f1a6d6826b825f3fdb0e93f5a91ef3ff9d286425f58951a64ebc"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/compare.log",
+          "sha256": "6483a12cecb4722957e1caa757755e0bfd7d69e4d7f8b3420508f4a3569b65e6"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/compare.py",
+          "sha256": "8ebe664cfc108d46fbc116c11abd6873c960ecf45fb0f7144e74bce60ca07759"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/diff.log",
+          "sha256": "93e1e10fafee2570084fe53842df9c253990677c93dab3f6ce899142c88e1987"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/end-alt.cjs",
+          "sha256": "522cb8417c55a4d919c9537efc1f2a48b67bcc1f76c75e38dda1f04a75a401e0"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/end.log",
+          "sha256": "ac73f77bec930c208df5cbc67b706c504508481eb1656964a50cc954bebaa40f"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/end.cjs",
+          "sha256": "4696bb2109c6fd9418966adcc0e404d7c4b7196a0e194005a237c5ad57bae61e"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/end.log",
+          "sha256": "b7bb14bf003f9ebf2aeac63d9b6a8a44ffec719b1703bdda61c392e1c730f0dc"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/short.cjs",
+          "sha256": "368acc7695187bf446f3818faea848d79ae0021c75caa9b955ed46c55d66c1d5"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/short.log",
+          "sha256": "5f576cf6b461a50157fa7e0d7f9b178883b162ca65917e6e1a9c77378faf04b1"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/history.log",
+          "sha256": "f4a7b632f3f5a51415cfd8896a8b938b9650a7242f5283481ca1528e7a85ad7b"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/input.log",
+          "sha256": "c771491ece5eb868a13f2731952ec277f5da399e164757a857be4d515053c320"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/noscript.log",
+          "sha256": "288ff4783bf232d88e071d23b6f93222029c05bfe2f06d3711c402db3c076a93"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/pin.cjs",
+          "sha256": "8e1c2225516d09e5ece275e5d9d5e8cb70e4f6373e5ca0ee1518b275a5cf7285"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/pin.log",
+          "sha256": "8f67ecc5ca9c404cb2276d46fabe6dc4cd85c258ba8a41ea05914e46f2165521"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/protection.log",
+          "sha256": "0780759b4ae666cc82b6967b8829d05cf1dd43a3571666b6d18b2602f2afc4e1"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/regress.sh",
+          "sha256": "08b3199e4b0c8054260f73da36d50d3928f8516644e416a858310104a8a0d37c"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/replicate.cjs",
+          "sha256": "09837bf35f62b435cfba986f609c44ddf5bb953cffe167013a7f6910ce401b96"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/replicate.log",
+          "sha256": "53342b1c1fa1c51e99fd5c5881b9c01f0de1faf9708092430260ca86075139aa"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/retest/short.cjs",
+          "sha256": "df0a5fe76a9121390d390a898805677d2a33554b46e13e7e56288070b46ac126"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/retest/short.log",
+          "sha256": "6d27439e2f61632f10bbc8868be4cc580ab19c5d724f203e198de4299e435cf4"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/run-focus.log",
+          "sha256": "10888de5b3781793baa155ec06461db392e173eb3a67fc068068975469d4f348"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/run.cjs",
+          "sha256": "9628d116d9c597ad591437d91a287ca94e69d8461156cc11aa845f1265e192ed"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/short.cjs",
+          "sha256": "93463f6f94ef6ac3eed055ffada08d31c30b4428b5562eee61264d566bb32ff8"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/short.log",
+          "sha256": "170c2abb903f1dfd9f5cb1a36791fdf1f71e61d357c334ef04195593c9c8f83d"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/smoke.log",
+          "sha256": "aa96c32ee0d088992c60c980b8328aff0e97af2fa1c6f54408ce99f99f924f68"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/static.log",
+          "sha256": "58f12b708a4863982c42938e2158a8414f0d26daccfb9bf3596f46d230db9356"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/tab-alt.cjs",
+          "sha256": "d7d2e08d766b3e57602624007b552f30f92587767fe62834ab990cc46b6fdf3d"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/tab.log",
+          "sha256": "ca6956d6292c3afe0651820b113044a99f872bac14f36e28706f512dfc78cd06"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/tokens.log",
+          "sha256": "a7c09df9e81488c32bc7aab7c83951c2a4300c3bf901b7d2a752261669991c2f"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/util.sh",
+          "sha256": "15222c17fdf356c36c08bca532abcc24740c0f1a9eb1aeebd6c1808a510b79aa"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/verify.log",
+          "sha256": "e6394940dc12a407eff725d2e55dd770235c0b62c024ccbee79a205f475e3d06"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/verify.py",
+          "sha256": "e53d2250106fc72cc97332875247aa41dcc8aeb62e396ce90565b4982e6bbf0d"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/walk.cjs",
+          "sha256": "f03df16bfae5bc952bfbf7ecbf1bae72d0f0bad4bd726973e4de5528b3fe1bca"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/before/run/320-on-run.png",
+          "sha256": "7ba90a4f760051580d114f22426648b708db2cd4f81a147fcf065ed1ae24f0ce"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/after/run/320-on-run.png",
+          "sha256": "b3e48f7e6fa81c1c7fd92074a0e696e46b8b998a6a2b97c8258a382cef7bfb25"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/after/run/390-on-close.png",
+          "sha256": "a38d15e722cb7e82d69506d0682c6230a3c63526059249e2dd3ff4e80778ac75"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/after/tab-refocus.png",
+          "sha256": "6316cf53ecb51e3378d824021c493ca1d35a19778bb670fdc8495bc26cfd5b7c"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/after/zoom-open.png",
+          "sha256": "c7fd7ca1793f4274005b63d81152879d481b34211ee87cb65b50aa0cf410cb5e"
+        },
+        {
+          "path": "tasks/page-fix-b194e8b73f3e/evidence/final/after/short-320-off-run.png",
+          "sha256": "f9cec71e2fb0e14054d47b8fbd2c6ec0c701a942d8b5ee652784394565f828ef"
+        }
+      ],
+      "reason": "I18、V18 同根因，滚动已到底而 2px 外框与 3px 偏移仍越界。实构前后 HTML 仅差启用脚本条件下四行 CSS。取 LDS 3+2+1px，末项可见且再聚焦不超目录 2px 末尾阈值。320 新旧首达图、390 收起图、1440 再聚焦、短屏及放大图均实际看图。证据均在 tasks/page-fix-b194e8b73f3e/evidence/。verify.log 逐宽核对两种脚本路径、底边像素、源码链接与代码区右移 40px，超高 pre 只查可见部分与进出。run-focus.log 12 组，history.log 17 组，noscript.log 8 组，boundary.log 7 组，smoke.log 原生 200%，final/short.log 另查短屏 320、1440×360 和原生 200% 下 320×378。tab.log 上滚 8px 后 Shift+Tab、Tab，1440 宽距底 1px，外框净余量 +0.828px，目录恢复源码与证据。末章展开时高亮取决于 LDS 锚点，见 anchored.log 与 pin.log。首次额外缩放探针及换页重试因每次截图后分离 CDP 连接导致离线标记变化，退出 1，保留 short.log、retest/short.log。持续连接全程离线复测 final/short.log 退出 0。首次额外对照 compare.log 因 1200 展开后目录不同退出 1，复测各 12 次，新旧各一次锚定末章、11 次解除锚定后按阅读线显示理解验收，主动目录选择各三次始终锚定，进入 pre 回末章。七宽 82 状态及再聚焦 8 状态重测一致。最终 verify.log、全部指定回归、构建、静态、令牌与保护检查均退出 0。仅本席自检，待独立重建与双审。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/page-fix-b194e8b73f3e/artifacts/fixes.json",
+      "sha256": "aa6188ed86211798748a10ef0d2bfbf9473219a0d12bf95daff823e1defd6cce"
+    },
+    {
+      "path": "tasks/page-fix-b194e8b73f3e/artifacts/fix.diff",
+      "sha256": "15d7a0ee53c32bc524e4febbe9a6ce748c3a8f2a0ca70e418ebe452f4ed53b2f"
+    }
+  ],
+  "summary": "I18、V18 已在 Markdown 呈现层修订并实构回归，三宽 RUN 外框完整，无脚本留白和目录跟踪保留。页面候审，未改候选、生成物、LDS 或发布入口。"
+}

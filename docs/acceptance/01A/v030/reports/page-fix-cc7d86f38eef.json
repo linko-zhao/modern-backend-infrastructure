@@ -1,0 +1,94 @@
+{
+  "agentId": "/root/mbi_align030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "1258d6587af0942e02fa8a3523c0c20bba0c34d1d36edde54a8181e5001065c0",
+  "role": "page-fix",
+  "round": 3,
+  "runId": "mbi-01A-lds020",
+  "taskId": "page-fix-cc7d86f38eef",
+  "version": "1.0.0",
+  "result": "pass",
+  "summary": "I4 本地复验通过，模板提交 f0d2a226117127a91e116c5ff49df2368f354c301a3bcdae89dc2982f9a0e1db。待独立重建复审。C07 首次导航焦点等待超时，同版本重跑通过。",
+  "artifacts": [
+    {
+      "path": "tasks/page-fix-cc7d86f38eef/artifacts/fixes.json",
+      "sha256": "16916cce3988006f666e23b4cf2a53c810d4e06c1e5244f88384a8a3bca078b2"
+    },
+    {
+      "path": "tasks/page-fix-cc7d86f38eef/artifacts/local.html",
+      "sha256": "4d9b9b8cb7d4b4f67ca78bf3f952231ab60b69282bef2bfecff39670ec60a9b8"
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "page-fix",
+      "status": "pass",
+      "command": "node scripts/build-lesson.mjs --source content/01A/content.md --output \"$T/artifacts/local.html\" && node \"$T/evidence/test.cjs\" && node --test scripts/test-markdown.mjs",
+      "environment": "Linux Node 24.22.3 Chromium 151.0.7922.34 Playwright offline file URL. 320/390/768/1366/1440/1920 CSS px ×900; 720×500 DPR2 equivalent 200%.",
+      "reason": "page:preview.html #mbi:workbench-5 I4 双列顶边差要求≤1px，修复后均为0，320单列，390完整回显，问题与值可访问。控制状态和无脚本正常，实测退出0。单测首轮 C07 导航焦点超时退出1，未改动重跑全通过退出0，快速切换视口仍有偶发超时风险。",
+      "evidence": [
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/1366.png",
+          "sha256": "26e30005e5f533d5974a329540110ad59e408ccea9b3da424066b15872bc075e"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/1440.png",
+          "sha256": "1730944828b4ccb6dfb4cae0295da61a15a28eafec763bf3d83db550e1226ddd"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/1920.png",
+          "sha256": "84e9c78b3423b7317577f3073f0d1da4ffdf701877b9cf590ff6c9612e82a3c6"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/320.png",
+          "sha256": "ac72fc1e1ea40f186de273a69c6ccac73521810305d1cfdcd6874f905367db55"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/390.png",
+          "sha256": "3a143b44fabd46d769ca081870c4c069b568b1a3b64b65d7d64eb3aea79f5662"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/720.png",
+          "sha256": "c6037b2db5f62189b0fc356a9cdaa7bc826daedb79fbf1c5467e01d7a9e20076"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/768.png",
+          "sha256": "a6e9de8939ce706671d6f5e36e3c4eaae969f6305075f9bdda77fc6c7ec90952"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/change.diff",
+          "sha256": "cd250ae17af94d52e0f721ba3cdb21c09aefd0baf0215db1de86f2e21f20144c"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/original-0.jpg",
+          "sha256": "1091715ed97c116a4b985beb304a7253708c71971995107dee44fae3dca63b6e"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/original-1.jpg",
+          "sha256": "219926f3d84159f356eac821034aa737a40c121b1b58b37237d2cbcdce759946"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/original-2.jpg",
+          "sha256": "b16d9194739903c15d5c6ae8fed75f3b01974a2daab72635c5053ca30446ebb3"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/regression.log",
+          "sha256": "a8749a9776672458a49543c40da246560639538d94586894e02638bb8a12445f"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/retry.log",
+          "sha256": "5bbe58082475b06c4e9db7a67e4eb8c0457dcb441edbd313b595d61126c890e5"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/test.cjs",
+          "sha256": "fc8d1d1a65f33ea98b5bdbfbe4fa57800eead8c4563832babb4fe6996cfff085"
+        },
+        {
+          "path": "tasks/page-fix-cc7d86f38eef/evidence/test.log",
+          "sha256": "1ce15c21b753a0e4f13daf60c984ab8fc1bc2601d1abce60086b28f22dd9c9d3"
+        }
+      ]
+    }
+  ]
+}

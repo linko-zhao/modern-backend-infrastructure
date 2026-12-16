@@ -16,13 +16,16 @@
 
 使用 CommonMark + GFM 表格，不识别 front matter、MDX、自定义容器或其他 GFM 扩展。禁止原始 HTML。普通正文、强调、列表、引用和行内代码使用语义 HTML。H1 与元数据标题一致；H2–H4 不能跳级，标题只含文本、强调、粗体、行内代码。一级目录只收录普通 H2，顺序同正文。子标题保留深链，不单独入目录。
 
+- 阅读栏、独立讲义与工作台面板上限为 43.5rem（默认 696px）。可见 H2 与目录使用连续的两位编号，编号不参与锚点计算。紧凑视口下，共享 Shell 将目录替换为原生章节选择，禁用脚本仍可用原生折叠目录。「去实验」指向显式 experiment 章节，缺少该标记时取首个含工作台的普通 H2；都不存在时不显示。
+- 页首导读列表逐项显示 Source v1 的 `objectives`。正式目录中的机制与验收章节取自 `sections.kind`，源码、答案、独立讲义按绑定呈现。没有单独标注的关键结论、图题或证据标签不从文案、顺序、强调样式推断。图按正文顺序编号，图题取资源 description，缺省时取 alt，图注保持作者原文。图注后的「文字说明与来源」显示普通图 alt 或宽图等价段落，以及附件的仓库相对路径和已登记的来源 ID。
+
 标题锚点按显示文本计算：只保留 Unicode 字母、数字、下划线、ASCII 连字符和空格；剪掉首尾空格，转小写，每个空格转一个 `-`。相同基名首次不加后缀，之后加 `-1`、`-2` 等。空锚点和最终冲突阻断。例如 `## ？！` 不产生有效锚点；`## **订单** A  B` 的 ID 为 `订单-a--b`。正文可用 `#原始锚点` 或编码后的等价 URL 片段。以 CLI 与浏览器生成结果核对链接，不使用另一个锚点算法。
 
 | 输入 | 读者看到的结果 |
 | --- | --- |
 | 表格 | LDS Table，语义列标题，键盘可达的局部滚动区 |
 | 围栏 `语言 角色` | 保留代码字符、空白和语言类，具名局部滚动。`command`/`signature`/`run-data` 可见，`pseudocode` 默认收起；只有角色时语言为 `text`。未指定或未知角色、无角色的缩进代码阻断 |
-| 独立图片 | Figure，alt 说明内容，可用 Markdown 图片 title 作为图注；把图例、依据及可读替代写在正文 |
+| 独立图片 | Reading 内的 Figure，图片直接置于 `.lds-figure-media`，保持固有比例并居中缩小。alt 必填，图末图注取 Markdown 图片 title，省略时取 alt。图例、依据及文字替代写在正文 |
 | 链接 | 本页锚点、本地附件内嵌下载，或由读者主动打开的 HTTP(S) 查证链接 |
 
 ## 五种绑定
@@ -34,10 +37,18 @@
 | `handout` | H2 | 至下一个 H2 的连续独立讲义，默认关闭，不入目录，独立页首链接 |
 | `answers` | H2 | 默认关闭，不入目录，保留题面链接与原深链，答案只渲染一次 |
 | `source` | 独立本地文件或固定来源链接 | 保留查证链接，默认关闭的源码及精确行号。把解释写在附近的可见正文 |
-| `wide-figure` | 独立本地图片 | 居中宽幅 Figure，具名局部滚动；在正文保留文字等价路径 |
+| `wide-figure` | 独立本地图片 | 仅限必须按原尺寸阅读的例外。显式 Wide、具名局部滚动、键盘提示及完整文字说明 |
 | `workbench` | 独立本地数据链接 | 已登记领域 Adapter 和 LDS 控件；正文仍说明静态输入、预测、结果与证据边界 |
 
 使用真实 `details/summary`。启用 JS 时深链打开目标祖先的折叠；无 JS 仍可手动展开。不要折叠主教学机制。宽幅图和工作台置于可见正文，不放入绑定的讲义或答案。
+
+### 插图与放大
+
+普通图无需 `render.json` 绑定。统一订单图靠资源 ID 识别，保留 `data-system-map`、图内节点和路径。以单文件中实际显示尺寸检查文字和箭头，在 696px 正文及 390、320px 视口用「原字号 × 显示宽度 ÷ viewBox 宽度」估算标签字号，目标至少 14 CSS px。过密时分段重排、换行或移出图例。放大用于看细节，默认视图仍须可读。
+
+`wide-figure` 后必须紧跟一个完整说明各分支的文字段落，可用 Markdown 换行和强调。Builder 将这段原文保留一次，放在短图注后的原生 `details` 中，默认展开，通过 `aria-describedby` 与滚动区关联。缺少说明、仅有图片或紧接另一绑定时阻断。文字是否等价须逐图复核。显式宽幅 SVG 提供固有宽度，只有 viewBox 时取其宽度。Tab 聚焦后以左右方向键验证滚动。
+
+页面依次内嵌共享 `styles/controls.css` 和 `diagrams/figure.css`，正文后只加载一次 `runtime/figure.js`。共享对话框提供适屏、原始尺寸、关闭和焦点返回。禁脚本时保留原图、图注及文字路径。场景和预测沿用同一组控件，工作台随容器换行，不因尺寸改变重建场景或清空预测，按钮禁用时由共享工作台接管焦点。
 
 ## MBI 领域适配与附件
 
@@ -45,7 +56,7 @@
 - `content/<课号>/` 使用专业静态闸门：`sections` 逐项匹配正文 H2 的显示文字和顺序，普通可见章节覆盖 `orientation`、`mechanism`、`evidence`、`experiment`、`acceptance`，验收引用 `acceptance` 章节。必须有独立讲义、折叠答案，以及可见的统一订单图：将 SVG 登记为 `id: "order-topology", kind: "asset"`，包含[统一节点和路径 ID](../templates/lesson/README.md)，通过独立图片引用。静态闸门核对结构与 ID，不判定技术主张、图中推断、阅读效果或真实运行结果；这些仍按 T01–T14 核对。
 - SVG 仅接受无主动内容的允许列表，禁止脚本、样式、事件、外部引用和 XML 外部实体；位图接受 PNG、JPEG、GIF、WebP 并检查文件签名。普通附件可下载内嵌的文本（包括 Markdown 和 SQL）、JSON、CSV、日志、PDF、ZIP 或已验证图片，不在页面执行附件。
 - `source` 的声明资源关联唯一 `source-confirmed` 来源，URL 为 `<repository>/blob/<完整 commit>/<path>#L起[-L止]`（40 位 SHA-1 或 64 位 SHA-256）。附件保存该版本的完整原文件；Builder 使用本地 Git 原件核对，找不到对象时只接受经过来源复核、记录了原件 `sha256` 的附件。对不上固定原件或行范围即失败。摘要只证明字节匹配，不代替来源核查。源码窗口从完整原件按行截取，正文只需链接一次。
-- `mbi.order-replay` 只消费 `kind: "experiment"`、`run_level: "L1"` 的已声明 JSON，不执行附件代码。JSON 含 `prediction: {question,options:["…"]}` 和有序 `scenarios: [{id,label,steps:[…]}]`。每场景至少两步，步骤需有 `status`（`initial`、`running`、`paused`、`wait`、`success`、`error`、`empty`、`changed`、`unknown`）和 `explanation`。可加 `metrics: [{label,value,unit}]`（值为有限数字、字符串或表示未记录的 `null`）、`diagnostic`、订单拓扑 `nodes` / `edges`（[统一节点和路径 ID](../templates/lesson/README.md)）。场景切换和复位清预测、停播放、回初态；复位保留场景。减少动效时仍可手动步进。无 JS 可查看静态轨迹。L2 历史真实证据和 L3 完整工程复现由作者以来源、运行状态和原件分别说明，不作为此 Adapter 的 L1 快照。
+- `mbi.order-replay` 只消费 `kind: "experiment"`、`run_level: "L1"` 的已声明 JSON，不执行附件代码。JSON 含 `prediction: {question,options:["…"]}` 和有序 `scenarios: [{id,label,steps:[…]}]`。每场景至少两步，步骤需有 `status`（`initial`、`running`、`paused`、`wait`、`success`、`error`、`empty`、`changed`、`unknown`）和 `explanation`。可加 `metrics: [{label,value,unit}]`（值为有限数字、字符串或表示未记录的 `null`）、`diagnostic`、订单拓扑 `nodes` / `edges`（[统一节点和路径 ID](../templates/lesson/README.md)）。画布只按显式节点和有向边绘制，并保留同步或异步标记、诊断和指标。场景对照表显示各场景末步状态与解释，完整静态轨迹保留每一步。预测在首次推进或播放后锁定，末步供读者对照。输入未声明答案映射，不根据末步状态猜测预测对错。场景切换和复位清预测、停播放、回初态；复位保留场景。减少动效时仍可手动步进。无 JS 可查看静态轨迹。L2 历史真实证据和 L3 完整工程复现由作者以来源、运行状态和原件分别说明，不作为此 Adapter 的 L1 快照。
 
 ## 构建与校验
 
@@ -56,7 +67,14 @@ node scripts/build-lesson.mjs --source samples/markdown-contract/content.md --ou
 python3 scripts/validate-lesson.py previews/markdown-contract.html
 ```
 
-[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定，依照[该版本 LDS 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.1.0/docs/integration.md)先校验，再解压到每次构建专用目录。运行时不读相邻文件，不走 CDN。Unicode 目录片段在固定 Shell 接入处解码；项目脚本只揭示折叠和呈现订单诊断，不运行旧目录或旧工作台控制器。更新／回滚同时切换锁和 ZIP，再跑转换、视觉和模型回归；已生成的历史 HTML 不重建。
+[锁文件](../vendor/lds/vendor-lock.json)和同目录版本 ZIP 一并固定。当前构建以 [LDS 0.3.0 集成规范](https://github.com/linko-zhao/learning-design-system/blob/v0.3.0/docs/integration.md) 为准，先校验，再解压到构建专用目录。运行时不读相邻文件，不走 CDN。[领域规则 S6](production/domain.md#s6-构建与静态检查)给出当前构建步骤。[01A 冻结入口](acceptance/01A/README.md)记录对应的预览、校验与恢复。
+
+```sh
+node scripts/vendor/verify-vendor.mjs vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.3.0.zip
+sha256sum package-lock.json vendor/lds/vendor-lock.json vendor/lds/learning-design-system-0.3.0.zip
+```
+
+LDS 0.3.0 的 `hashTarget` 只接受目录链接对应的目标。普通 H3/H4 不在目录中，直接使用上游实现会在窗口重排时失去子标题定位，接近页尾时还可能误标末章。构建时 `sectionShell` 仅扩展目标查找和当前章节 ID 映射，使用实际子标题对齐、所属 H2 高亮，继续由唯一的共享 Shell 解析 Unicode、处理断点及跟踪滚动。两处源码匹配失败即停止构建。折叠与历史焦点恢复仍由项目负责。更新或回退时同步切换锁、ZIP、生产输入清单、模板、脚本引用及校验器，复核这两处适配，重跑转换、浏览器和模型回归；历史 HTML 不重建。
 
 Markdown 入口只允许预览：输出到本仓 `previews/` 或授权的隔离目录，不接受 `--formal` / `--replace`，不覆盖非本入口生成的现有文件。输入错误、绑定失败、坏摘要或静态检查失败非零退出且不替换上次有效预览。构建不联网；相同输入、固定依赖与资产重复生成字节一致的 UTF-8 HTML，不注入构建时间或绝对路径。
 

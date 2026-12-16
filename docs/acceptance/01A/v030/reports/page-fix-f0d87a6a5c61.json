@@ -1,0 +1,54 @@
+{
+  "agentId": "/root/mbi_tokens030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "page-fix",
+  "round": 2,
+  "runId": "mbi-01A-lds020",
+  "taskId": "page-fix-f0d87a6a5c61",
+  "version": "1.0.0",
+  "result": "pass",
+  "summary": "I2 C07 回归通过，I3 版本断言已分离。仅属脚本回归，待 S6 重建及 S7 双审。",
+  "checks": [
+    {
+      "checkId": "page-fix",
+      "status": "pass",
+      "command": "node scripts/verify-design-tokens.cjs && python -B \"$T/evidence/mutate.py\" && python -B scripts/course_domain.py --regress",
+      "environment": "Linux Node 24.22.3 npm 11.19.1 Python 3.12.14 Chrome for Testing 151.0.7922.34 offline 1280×900 ↔ 320×900 default zoom",
+      "reason": "page:scripts/verify-design-tokens.cjs I3 标题色错误复现后按正式包独立断言。V2 25/159/15、LDS 37/157 符合预期，4 个负例均退出 1。page:templates/lesson/scripts/markdown-fragments.js I2 原 C07 双向焦点切换通过，隔离 npm test 退出 0。",
+      "evidence": [
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/context.log",
+          "sha256": "d34b34a6885b9834135010a3ead2b91a4d824adaa5bc683962e5a6ce9998bfa1"
+        },
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/before.log",
+          "sha256": "3f87776c9d22d23249c3f27f7df1e011b1750664f157c08a2b2aa66be5263958"
+        },
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/final.log",
+          "sha256": "32de02bfd709ffe6545dca9f05da7f9cdaee35b65c3f4a6faff846d372382bd9"
+        },
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/mutate.py",
+          "sha256": "236a22818ce987f6ca598e43caf4a2a8f99096f69c7b69643ac517cd38ce701f"
+        },
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/mutate.log",
+          "sha256": "de3014aa2c16c02bc586f2a57ae8b72d7398d9bc4efd707fa44a4dd577f88641"
+        },
+        {
+          "path": "tasks/page-fix-f0d87a6a5c61/evidence/npm.log",
+          "sha256": "394fc1c1284755492a7c2cc06ab4d293e386334f65b2166dc74e6ae2a26eb69e"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/page-fix-f0d87a6a5c61/artifacts/fixes.json",
+      "sha256": "977e3bf9c05e95b53f7d819049146a276e501268f425d14a6a2be83aff50948a"
+    }
+  ]
+}

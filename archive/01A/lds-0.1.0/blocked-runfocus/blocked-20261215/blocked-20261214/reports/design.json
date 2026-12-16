@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-20261214",
+  "lessonId": "01A",
+  "taskId": "design",
+  "role": "design",
+  "agentId": "/root/mbi_design",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "design",
+      "status": "pass",
+      "command": "阅读 lesson-spec.md §1–10、knowledge-map.md K01、本轮 research.md、content/01A 正文和图、回放、目标及 RUN 原件。仓根执行 python3 -B /workspace/work/runs/mbi-20261214/tasks/design/evidence/read.py",
+      "environment": "Linux x86_64, Python 3.12.14, MBI db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403",
+      "reason": "预期三项目标逐项映射预测、信号、验收和证据。核对七段、两图、独立讲义、五组 24 步 L1，脚本静态读取退出码 0。RUN 89–98、165–169 及丁末帧分开说明 1/0 自动重试条件与人工暂停判单。未运行实验、上游测试或页面。",
+      "evidence": [
+        {
+          "path": "tasks/design/evidence/read.py",
+          "sha256": "d4edc75d06447761fb0e8761378874028cca7ad9e3108fcaf5337434dd12a117"
+        },
+        {
+          "path": "tasks/design/evidence/read.log",
+          "sha256": "6ab481ebee9aae96bb1bcf819210e63abeed660f0f49b7b4a6231171fecea749"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/design/artifacts/design.md",
+      "sha256": "4f514a5e2c5fa0ba07d0b5d6f52b09387ac0f68b12c8eab0eefe1474adca19d9"
+    }
+  ],
+  "summary": "01A K01 独立设计交接。三目标映射、两图、五组 L1 对照、讲义和验收判据。L2 未取得，L3 未执行。"
+}

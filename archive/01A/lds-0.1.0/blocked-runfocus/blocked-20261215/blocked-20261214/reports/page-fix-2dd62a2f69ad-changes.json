@@ -1,0 +1,8 @@
+[
+  {
+    "findingId": "I11",
+    "before": "在原页用 Enter 打开参考答案，再从目录进入源码与证据，刷新、后退、前进。后退展开答案后，浏览器前进时恢复了答案收起时的纵坐标。320、390、1440 px 下标题上沿为 1544.58、1342.70、992.75 px，均超出 900 px 视口，目录仍指向理解验收。",
+    "after": "只改 templates/lesson/scripts/markdown-fragments.js 的正文标题恢复逻辑。以 replaceState 给每个已对齐条目记录目标和滚动值，pageshow 或 hashchange 后按实际 scroll-margin 和最大滚动范围校正。只有浏览器恢复到原对齐位置且标题已移位才重定位，保留主动滚动、焦点和原生历史。三宽下标题上沿为 80.58、80.70、192.75 px，均低于 65 px 页眉底边，目录与焦点为源码与证据，Tab 到来源索引。",
+    "regression": "node tests/test_mbi_history.mjs --html PATH 在原页失败三项，在隔离输出通过六项。复跑 history.cjs，主动滚离 410 px 后返回的纵坐标与离开时一致，分别为 5219、4585、3202。补测同 hash 正文和讲义、滚离后刷新均通过。node scripts/smoke-markdown.mjs PATH 通过，含原生 200% 缩放。范围限离线 Chromium，本次为整改自检，另由独立构建及复审确认。"
+  }
+]

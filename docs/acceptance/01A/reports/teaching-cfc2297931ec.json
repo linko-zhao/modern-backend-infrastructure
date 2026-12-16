@@ -1,0 +1,193 @@
+{
+  "agentId": "/root/teaching",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "teaching",
+  "round": 0,
+  "runId": "mbi-01A-lds020",
+  "taskId": "teaching-cfc2297931ec",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "command": "Python hashlib 逐个复算 packet.inputs，通读 content.md 3–11 与 lesson-source.json objectives",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T01.md",
+          "sha256": "f7afce2093fcb9f8ac79958651d8719d8922f5af262814f74801d7cc72d9470e"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/hash",
+          "sha256": "75ea938d22cf28b66a618fbc30f19b6dafa33ae33c7f65b282400734aa5c0d21"
+        }
+      ],
+      "reason": "15/15 摘要匹配，退出 0。01A 无前置 K，从生产请求经验起步，35 分钟聚焦 504 后如何判单。目标 | 解释 | 练习 | 产出\n双线 | 29–57 | 115 | 各标结束点和查库点\n首轮反证 | 63–83 | 89–91 | 乙已提交仍超时，丙未知\n重试边界 | 95–97 | 116–119 | 同键查回、变更冲突、拒绝换键并另核外部效果。符合 A 课，未要求本课完成部署。"
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "command": "沿 content.md 章节对读 lesson-spec §3",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T02.md",
+          "sha256": "61ab6929dd6716abf942a425f7f3aed08b0f119321a03c96d6187deeffba2c84"
+        }
+      ],
+      "reason": "七职责可顺序定位。3 导读，13 定位，25–59 机制，61–91 步进与自由诊断，31、43–47 内嵌实现并在175后给原件入口，93–109 取舍与验证，111–141 验收和答疑。先定义主库成功及等待条件再比较计数。"
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "command": "核对知识地图 K01/K02、路线 W01、正文 5、13–23、127 与 order.svg",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T03.md",
+          "sha256": "43984e90523282240f56665589500f7698affc215d8755f086fe916338105d3d"
+        }
+      ],
+      "reason": "符合无前置 K01，W02 排队接 K02，W04/13/20/30 分别回访尝试、重复副作用、退出和回源。写入同事务，投影可滞后，命中与未命中、返回方向由邻文补足，控制面未参与。入口重置后请求可能取消，靠 Go 阶段与主库确认检验。"
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "command": "先读 1–128 复述，再核 main.go 103–143、169–196",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T04.md",
+          "sha256": "f1481910fe9e426505570221643656136940df781c26a561a35569fa3c2d17d2"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/first.md",
+          "sha256": "5990d50423585571f439ef71d4785e2af29fc6edda6180cef8d241d9ddc99829"
+        }
+      ],
+      "reason": "可从有限等待推导代理重置，从独立事务上下文推导回滚仍须确认，从唯一性推导同键查回。正常两写到确认，异常两支吻合代码，放宽路由仍受客户端限制。首次术语疑点由相邻文字解决，无阻断。"
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "command": "读 15–21、51–57 和 SVG 源，Python ctypes 调用 librsvg 2.60 原尺寸栅格化后目检",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T05.md",
+          "sha256": "eecf58949aa8c7e804b4658b634b9761988cda9ab281dd8fbda35abed57d9d0a"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/order.png",
+          "sha256": "1b035b9d7b1f808daa151609c42da60767a28ede8f902220513b8242362dbe21"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/timeline.png",
+          "sha256": "84fb802567c965fce917e2fff399d131e230ecc6aab79c85b62b874e25fa82c6"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/svg.log",
+          "sha256": "aa2797c19677c924f5fa7b07cf59eab8d6793f0862127e13fa7cb692c17e9a25"
+        }
+      ],
+      "reason": "定位图 350×700 回答权威在哪。实线客户端→Envoy→Go→主库，虚线 API 读缓存与主库→发布器→Kafka→Worker→缓存分开，文字未撞线。双线图 350×640 回答同一504何以相反。600 ms 横带上方乙已获确认，下方甲才回滚，底部两项计数按列对齐。L1 非等比有标注，未将取消顺序画成普遍保证。静态渲染退出0。Chromium 直接打开原图受策略阻止，未验证成品页面。"
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "command": "依次逐步读 replay.json 五场景并对照 61–91 和 render.json",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T07.md",
+          "sha256": "a0047d298ca3ee293b278d2feb867268d9e34ce9cdd986dc5b7397fd77c168ce"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/first.md",
+          "sha256": "5990d50423585571f439ef71d4785e2af29fc6edda6180cef8d241d9ddc99829"
+        }
+      ],
+      "reason": "独立纸笔记录，每次换新键。正常第4步101号1/1，末步查回。甲第4步明确回滚，第5步0/0，第6步才建202。乙第3步303已提交，第5步1/1，重放仍303。丙第2步早读零，第4步两项缺失。丁第2步本应1/1，第3步报告1/0需停判。符合事前假设和逐证修正，甲乙只移等待分支。ms、行、次清楚，切换清预测、复位留场景有文字说明。自由题可脱离控件，实际复位与播放未测。"
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "command": "比对正文 59、77–109 与 run.py 15、54、89、135–181",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T09.md",
+          "sha256": "80d22526e8da92bbbf72ff5ae2974b8b7f505586292306e14ea780f2001af5ca"
+        }
+      ],
+      "reason": "检验设计。正常→前后等待→同键改量→新键恢复，保留失败样本和首末独立读。左连不查游离事件，安全终态与两字段齐备会放行异常计数，脚本成功不能判单。仅缩短乙等待可使 HTTP 改变而提交不变，放宽代理增加占用。明确 L1、无 L2、未跑 L3，复现与停环境保卷属计划。"
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "command": "独读 content.md 143–174，再核 11 行入口与 render.json",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T10.md",
+          "sha256": "1df25b589ef462add5f654e51a8ab67cedec2483d600b76759014322dd0d01a5"
+        }
+      ],
+      "reason": "从购买键和连接差异即可理解三种确认，讲义独立给出预算、双写、结束权、等待条件、五种证据和外部重发风险。与正文计数及实机状态一致，正文不靠讲义补推导。handout 绑定命中，初态与展开保留状态留 S7。"
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "command": "以 first.md 对照 89–91、113–141 与 answers 绑定",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T11.md",
+          "sha256": "f4ae93a23cd889a3a8a5f3162f080742867ff32a33378010c5b17a8bda0a491f"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/first.md",
+          "sha256": "5990d50423585571f439ef71d4785e2af29fc6edda6180cef8d241d9ddc99829"
+        }
+      ],
+      "reason": "题面与答案分节。甲乙图区分程序保证和假定时序，异常按新事务与原编号两证反驳，迁移考虑回源负载和恢复对账。独立试答与答案相符，答案还补上限频。预约迁移可据意图变化及出票边界判分。卡片独列理解和实机。答案默认隐藏待页面验证。"
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "command": "对照 lesson-spec §2 A 课与正文 11、103、113–119",
+      "environment": "Linux，UTF-8 冻结输入，S4 静态阅读与纸面推演。页面行为留 S7。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T13.md",
+          "sha256": "70cad1aacd8108ecd226f4056783aa14fa0fa6d56a20edc4b041750658a64dc3"
+        },
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/first.md",
+          "sha256": "5990d50423585571f439ef71d4785e2af29fc6edda6180cef8d241d9ddc99829"
+        }
+      ],
+      "reason": "所交双线有原因与观察位置，乙反驳超时必回滚。01B 第一信号为同键首轮 attempt_end.result 连同阶段，再核首次主库独立读。01C 比较重试预算与副作用。L1 可交齐 A 课产出。"
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "T07-01",
+      "severity": "P3",
+      "location": "content:content/01A/replay.json#mismatch/steps/0",
+      "problem": "丁初态仅称复现乙，尚不能预知报告具体错在哪里。若把预测当有唯一标准答案的考试，读者可能误以为应预知1/0。",
+      "recommendation": "在丁初态提示先预测乙应有计数，再判断报告。复验时初读能先写1/1，末步再标1/0矛盾。",
+      "evidence": [
+        {
+          "path": "tasks/teaching-cfc2297931ec/evidence/T07.md",
+          "sha256": "a0047d298ca3ee293b278d2feb867268d9e34ce9cdd986dc5b7397fd77c168ce"
+        }
+      ],
+      "disposition": "suggestion",
+      "reason": "第二步已明确要求写应有计数，末步和正文提供完整纠错，未阻断推理。"
+    }
+  ]
+}

@@ -1,0 +1,1851 @@
+{
+  "agentId": "/root/mbi_func030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "1258d6587af0942e02fa8a3523c0c20bba0c34d1d36edde54a8181e5001065c0",
+  "role": "functional",
+  "round": 2,
+  "runId": "mbi-01A-lds020",
+  "taskId": "functional-405807c112b6",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "reason": "正例9组视口快慢双向滚动、末项焦点、图窗、逐折叠和离线原生缩放退出0。负例独立拦截目录漂移及普通图越界，退出0。摘要与封包相同。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1199-900-1.json",
+          "sha256": "691d8d11b43b19b131467678b32a140d3e358c7c00f535f88ff20409d71f8847"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1200-641-1.json",
+          "sha256": "14dc732899eb8df5758ac398e59036ea108a53997cafd0378c68ff40a6a5b42c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1280-639-1.json",
+          "sha256": "9be0ab7fdbe705b225e87540e85de346cd4d00e6db5e78ed0134d7458ed7d9c8"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1280-640-1.json",
+          "sha256": "3dea580ddc481188dbccb2ac5b5d8067b1f5d62bf7e56c32f861375765c0e0c4"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1280-900-1.json",
+          "sha256": "e00148426d77c1dc53e0ef221183347dbd292bc14e616e420622bf48c2e54531"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1280-900-2.json",
+          "sha256": "2ca7fa49eb7217dd0df39f3b68d9ea1699c06f1cc4207b7530e8817f4326d59d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-1600-900-1.json",
+          "sha256": "b3d758bc58baebea5d7b2f597bcefe5b6a0f0f4f25c3643a6125d7e6fcb9d001"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-2560-1440-1.json",
+          "sha256": "1982854e6e700b5fd8425e718d6e256eed839ddf8465ddc0002ed31ddb9ec359"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-320-568-1.json",
+          "sha256": "698757031bd25aa9f20359c7e67f215ecf9cc052cffa22442c38f47d409f8165"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-479-850-1.json",
+          "sha256": "39857378b73a3b6cdc321b8e6e93151cef59b35808b3402d2f3cc9c61f092bbd"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-480-850-1.json",
+          "sha256": "f0805aaf9f11f887bd008a72850c3f93d463b5a46c2cd39a8da709b8d8f4a78c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-481-850-1.json",
+          "sha256": "36a29659399cf18a4c82da06a52978b6744368fcafedf8f7c6245f485e046060"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-767-900-1.json",
+          "sha256": "b299c3215861d5176de128e4b0e0e2a5e38e0fa559d82afa9ff70e35fad431e3"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra-768-1024-1.json",
+          "sha256": "72938eafbd4e99a97995e10a29d7070306d09b88e8feb923ef23b954c504ef58"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative/geometry-negative-yiFkKR/drift/markdown-1920x1080.json",
+          "sha256": "7c4a6186b9cd4beba6618be3803758a01ac796fd1690c12836b3ec057c5eb7a4"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative/geometry-negative-yiFkKR/oversize/markdown-1920x1080.json",
+          "sha256": "c5ea6415363858ace006616b3aafeed6bd93a3b88d3122d55266a185f5fdb557"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1024x768.json",
+          "sha256": "11d97b4aab988531b468d9ec7a823180b2571562e344acb703c50966d79ad84e"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1280x720.json",
+          "sha256": "0eec30b2e4b654c8d921c779d6b635870ed5b42cc9cb866c81b8af4ff98d6ea7"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1366x768.json",
+          "sha256": "e9be166841aca45407cca108e9c7a0e3db9fe087ffb3d588529a616ec23fa4e7"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1440x900.json",
+          "sha256": "7bddf5ace608bf27fa63440bfefaf0c7dc37996c5aa8225e67370163a010befe"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1536x864.json",
+          "sha256": "72c2428ecd7542a2af5093f0569de9b8431034c627bd47f76d9851477253903b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-1920x1080.json",
+          "sha256": "cbcd5dc377bc8ef9ec8b5405129174e25da1baef4a3a513b5d33af62d90af73d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-320x900.json",
+          "sha256": "7acd56bb5f46d76f3620a6d678afe99ead81c995e6f350484e66c208cd8bc54f"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-390x844.json",
+          "sha256": "5b85f1fde43330a88e4c4a0b22da5910ee358df6eef0f69b24c1247648e69cfd"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/shots/markdown-390x900.json",
+          "sha256": "aca3a253315d0428feacd048669fb176629d551a24246664f70b12c762b7ba80"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "reason": "对读十个二级标题、两图、静态轨迹、讲义、答案、源码与6项绑定。动态和静态均覆盖5组记录，附件下载逐字节相同，讲义与答案不进入目录。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T01",
+      "status": "pass",
+      "reason": "导读给35分钟、两笔504能否判单、画图反证与重试边界三项目标，同01A元数据。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T02",
+      "status": "pass",
+      "reason": "从客服问题、成功范围、两项机制到时间线、回放、重试和理解验收，先给假设再揭证据。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T03",
+      "status": "pass",
+      "reason": "系统图实线客户经Envoy与Go至主库，虚线投影不参与判单。K01无前置，取消和提交错位引向01B与W13核验。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T04",
+      "status": "pass",
+      "reason": "正文直接解释600ms路由预算与独立5秒事务、取消传播隔离和连接成本。甲显式回滚，乙先提交，延长入口仍受客户端限制。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T05",
+      "status": "pass",
+      "reason": "两张图片字节与SVG一致，缩图箭头和虚线可辨。两图原始尺寸在320宽用向下键各滚40px，图注来源完整，三种关闭均归焦。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/vertical.txt",
+          "sha256": "46842f0f2df64e27d8284f4b0dcac7d8d003cd857ecdae57a8da3ea19205feca"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/hide-on-reload.txt",
+          "sha256": "2d271b6645eea4fd6acaf8680cc5d21be7e7e016fa7c6401c04b8512a23a900d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/normal.png",
+          "sha256": "180a05b4bbe4b860f8ae28d820023c8ab532b6fea3a9d17ce5bbcee5e571f98b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/before.png",
+          "sha256": "32427877d4105b92f4cda42ce6018c5fd60dc3e8a08b838c64f9903592ce8779"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/after.png",
+          "sha256": "a086096e510858ef0d99e198bbba6a60291e5ece50603f0c5a878f242a47ac7b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/unknown.png",
+          "sha256": "7df4edaa4c8c2ccb7084678f3c59844934a2dde55b58f7e49505cc7484be04ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/mismatch.png",
+          "sha256": "5f3e71fc324a492ed2b246486f94ed3e2d1a67ac9d5f45f9748fe0a219d0946e"
+        }
+      ]
+    },
+    {
+      "checkId": "T06",
+      "status": "pass",
+      "reason": "API 27–209、DDL 1–19、RUN 15–181与原件逐段一致，外链对应sources.json固定提交行号。正文保留提交未知和回滚未确认分支。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T07",
+      "status": "pass",
+      "reason": "五组先预测，24个初态及步骤逐一对照解释、诊断和单位均相符。前后步、暂停、切换清预测、复位留场景及自动重试终点均正常。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/vertical.txt",
+          "sha256": "46842f0f2df64e27d8284f4b0dcac7d8d003cd857ecdae57a8da3ea19205feca"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/hide-on-reload.txt",
+          "sha256": "2d271b6645eea4fd6acaf8680cc5d21be7e7e016fa7c6401c04b8512a23a900d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/normal.png",
+          "sha256": "180a05b4bbe4b860f8ae28d820023c8ab532b6fea3a9d17ce5bbcee5e571f98b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/before.png",
+          "sha256": "32427877d4105b92f4cda42ce6018c5fd60dc3e8a08b838c64f9903592ce8779"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/after.png",
+          "sha256": "a086096e510858ef0d99e198bbba6a60291e5ece50603f0c5a878f242a47ac7b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/unknown.png",
+          "sha256": "7df4edaa4c8c2ccb7084678f3c59844934a2dde55b58f7e49505cc7484be04ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/mismatch.png",
+          "sha256": "5f3e71fc324a492ed2b246486f94ed3e2d1a67ac9d5f45f9748fe0a219d0946e"
+        }
+      ]
+    },
+    {
+      "checkId": "T08",
+      "status": "pass",
+      "reason": "甲0/0乙1/1，丙缺失未填零，丁1/0保留疑点。首轮终态后、重试前新读与末次查询区分，L1合成、无L2、未执行L3。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T09",
+      "status": "pass",
+      "reason": "只移动等待时点可反驳504必失败，复现计划留存基线、冲突与恢复及失败样本。01B待实机，未把设计当作结果。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T10",
+      "status": "pass",
+      "reason": "单读讲义能从三处确认推至同键查回、确认丢失与外部重复；快捷入口聚焦摘要，收展不动实验。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T11",
+      "status": "pass",
+      "reason": "理解验收保留机制、异常、迁移与双时间线产出，K01复习卡回访，参考答案默认隐藏，展开有反例和判据。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "pass",
+      "reason": "UTF-8单文件实测离线、原生缩放、键盘、窄屏和无JS；与W01源码对照未删首轮与末轮区分。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/tokens.txt",
+          "sha256": "ec2af8785b08e16ecd25b6d0eedcb09d9fdedaa5380c02bfe99835ea192beb6c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/contrast.txt",
+          "sha256": "c4c4b25b22342c19da04978b2bbf59af5749c14fe52b5588bc9caeb7ec458de1"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/overview.png",
+          "sha256": "608c0db4716c717b7123eed8ea8b9de75946cf5c7438fa82690999a9bb6a3f1e"
+        }
+      ]
+    },
+    {
+      "checkId": "T13",
+      "status": "pass",
+      "reason": "A课可交双时间线，用甲乙首读及乙同号查回反驳超时必回滚；能说明换键和同键异意图风险。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "T14",
+      "status": "pass",
+      "reason": "仅本席预览副本，01A标题与源相同，未发布。按本轮指定0.3.0，仓内ZIP和锁与正式包逐字节同摘要。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "reason": "桌面内栏56px，外边线另1px。跨75rem切换原生选择器，短屏目录流内，末章与双向滚动中心轴均合格。按0.3.0使用直角边轨而非旧版卡片。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "reason": "逐个内链、中文子节、前后退刷新、Esc与重复跨断点均保持可操作。一级当前项唯一，紧凑选章焦点到标题。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "reason": "五组终点禁用下一步与播放，切场景等待超过1750ms无旧推进，折叠重排不改快照。最小化未触发隐藏，改在刷新离页实测hidden=true时反馈自动暂停、按钮回播放。仅预设选项。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/vertical.txt",
+          "sha256": "46842f0f2df64e27d8284f4b0dcac7d8d003cd857ecdae57a8da3ea19205feca"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/hide-on-reload.txt",
+          "sha256": "2d271b6645eea4fd6acaf8680cc5d21be7e7e016fa7c6401c04b8512a23a900d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/normal.png",
+          "sha256": "180a05b4bbe4b860f8ae28d820023c8ab532b6fea3a9d17ce5bbcee5e571f98b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/before.png",
+          "sha256": "32427877d4105b92f4cda42ce6018c5fd60dc3e8a08b838c64f9903592ce8779"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/after.png",
+          "sha256": "a086096e510858ef0d99e198bbba6a60291e5ece50603f0c5a878f242a47ac7b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/unknown.png",
+          "sha256": "7df4edaa4c8c2ccb7084678f3c59844934a2dde55b58f7e49505cc7484be04ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/mismatch.png",
+          "sha256": "5f3e71fc324a492ed2b246486f94ed3e2d1a67ac9d5f45f9748fe0a219d0946e"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "reason": "三源码和讲义答案初闭，可用Enter往返；源码方向键各滚40px，下载一致。无独立复制按钮。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "reason": "初屏可见启用文字实测最低5.29:1，按钮白字6.69:1，键盘末项焦点环可见，步骤有文字提示。V2 25项、LDS 37项固定值通过，限制配色不作达标依据。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/tokens.txt",
+          "sha256": "ec2af8785b08e16ecd25b6d0eedcb09d9fdedaa5380c02bfe99835ea192beb6c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/contrast.txt",
+          "sha256": "c4c4b25b22342c19da04978b2bbf59af5749c14fe52b5588bc9caeb7ec458de1"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/overview.png",
+          "sha256": "608c0db4716c717b7123eed8ea8b9de75946cf5c7438fa82690999a9bb6a3f1e"
+        }
+      ]
+    },
+    {
+      "checkId": "D09",
+      "status": "pass",
+      "reason": "离线仅请求本地HTML，无运行报错。禁脚本仍可查图、正文和证据。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "reason": "从源稿对照无JS正文、单读讲义和实际操作，关键因果、业务键、采集器边界与未知计数保留，预览未触及正式课。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "smoke",
+      "status": "pass",
+      "reason": "完整C07无fixture退出0，原生缩放通过；两项故障注入均被指定断言捕获。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "reason": "离线file协议打开隔离副本，加载无外部请求或控制台错误。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "reason": "320×568和320×900均无整页溢出，图窗和源码局部可滚。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "reason": "390×844及390×900紧凑目录可选章，键盘可退出。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "reason": "1920×1080、1440×900、1366×768等左右中心差在1px内，当前项唯一。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "reason": "1199/1200、767/768含768×1024、479/480/481及639/640/641高度逐帧无错。字号200%重排为流内。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "reason": "真实chrome.tabs.setZoom 2，DPR翻倍，640→320 CSS px无横溢。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "keyboard",
+      "status": "pass",
+      "reason": "首链接1280→320聚焦选择器，回宽聚焦摘要，1199/1200复测相同，640/641保持摘要。Alt+下、Esc、选章、Tab往返正确。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/vertical.txt",
+          "sha256": "46842f0f2df64e27d8284f4b0dcac7d8d003cd857ecdae57a8da3ea19205feca"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/hide-on-reload.txt",
+          "sha256": "2d271b6645eea4fd6acaf8680cc5d21be7e7e016fa7c6401c04b8512a23a900d"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/normal.png",
+          "sha256": "180a05b4bbe4b860f8ae28d820023c8ab532b6fea3a9d17ce5bbcee5e571f98b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/before.png",
+          "sha256": "32427877d4105b92f4cda42ce6018c5fd60dc3e8a08b838c64f9903592ce8779"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/after.png",
+          "sha256": "a086096e510858ef0d99e198bbba6a60291e5ece50603f0c5a878f242a47ac7b"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/unknown.png",
+          "sha256": "7df4edaa4c8c2ccb7084678f3c59844934a2dde55b58f7e49505cc7484be04ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/mismatch.png",
+          "sha256": "5f3e71fc324a492ed2b246486f94ed3e2d1a67ac9d5f45f9748fe0a219d0946e"
+        }
+      ]
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "reason": "播放中启用减少动效，停在第0步且播报暂停，播放禁用仍能手动推进。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        }
+      ]
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "reason": "禁用脚本重新打开，Enter逐项展开，5组24个说明全在，三源码可直接阅读。",
+      "command": "MBI_SCREENSHOT_DIR=\"$T/evidence/shots\" node scripts/smoke-markdown.mjs \"$T/page/preview.html\" && MBI_SCREENSHOT_DIR=\"$T/evidence/negative\" node scripts/test-markdown-geometry.mjs \"$T/page/preview.html\"；node scripts/verify-design-tokens.cjs；分别执行 node $T/evidence/{extra,recheck,audit,vertical,contrast,hide-on-reload}.cjs，对照 input/content/01A 与 reading.txt、逐帧记录和截图",
+      "environment": "Chromium 151.0.7922.34 / Linux Playwright 1.62.1 offline file:// LDS 0.3.0，T=/workspace/work/runs/mbi-01A-lds020/tasks/functional-405807c112b6",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/nojs.png",
+          "sha256": "ac2a1e874d2e2b4411fdb002ee04813ad8f679a9686753cfe592ca7041e19ac9"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "I2",
+      "location": "page:templates/lesson/scripts/markdown-fragments.js",
+      "problem": "C07 在 1280×900 聚焦目录首链接再缩至 320×900，30 秒内未聚焦 .lds-compact-nav。",
+      "recommendation": "在 MBI 层记录最近目录焦点，仅在断点隐藏旧控件且焦点退回 body 时恢复到对应可见控件，避免抢夺用户新焦点。保留原断言，双向反复切换宽高断点并复验 S6、S7。",
+      "severity": "P1",
+      "disposition": "fixed",
+      "reason": "首链接1280→320聚焦选择器，回宽聚焦摘要，1199/1200复测相同，640/641保持摘要。Alt+下、Esc、选章、Tab往返正确。",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/tokens.txt",
+          "sha256": "ec2af8785b08e16ecd25b6d0eedcb09d9fdedaa5380c02bfe99835ea192beb6c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/contrast.txt",
+          "sha256": "c4c4b25b22342c19da04978b2bbf59af5749c14fe52b5588bc9caeb7ec458de1"
+        }
+      ]
+    },
+    {
+      "findingId": "I3",
+      "location": "page:scripts/verify-design-tokens.cjs:52",
+      "problem": "LDS 0.3.0 --text-heading 实测 #20242B，校验器预期 #383838，回归退出 1，阻断 01A 双构建。",
+      "recommendation": "保留 V2 文档原断言，为 LDS 0.3.0 独立核准全部固定值并检查对比度，复跑 npm test、S6 与 S7。",
+      "severity": "P1",
+      "disposition": "fixed",
+      "reason": "校验器独立核对V2与LDS 0.3.0退出0，实测标题rgb(32,36,43)，对比14.92:1。S7复核本席页面与校验器，构建阶段独立记录。",
+      "evidence": [
+        {
+          "path": "tasks/functional-405807c112b6/evidence/browser.json",
+          "sha256": "694b0f8b0e5cc560fcfcaa5a3f03e77bb307e0e232551558d15fd33f6d41c5bf"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/log.json",
+          "sha256": "bcaa5b441dd6a81ed70395a4867539947d7138838c6a756c702d07f8b5212eb6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/sha.txt",
+          "sha256": "729507363f649534348a70a0ee84b61e13bbf33e8d5500f1b21a3848627e8346"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/smoke.txt",
+          "sha256": "24a41006e913774b3f58101d308d9995cb2e65f39345d5d1db9c8e83437f7041"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/negative.txt",
+          "sha256": "4ec7c2fd28f65b3d2c205cba17d2b9d42db0453be5112dd05351adc824164487"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/extra.txt",
+          "sha256": "61908787c438da42838f7ec4a0ec5e8fa0dbfd478bed026f57fb3170288c6475"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/recheck.txt",
+          "sha256": "ae5814bc9cec0142d9b3f478144818829a4df484011e6bdd198a4d7b506c5ef6"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/audit.txt",
+          "sha256": "fec29dc264b2387e6ae259d93f2c56c9ca49c98611f78598fc2c20551db35c0c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/reading.txt",
+          "sha256": "c22bdfce2518ab40633be98935d3c24d39af677879dba7c3227c321d724377ad"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/tokens.txt",
+          "sha256": "ec2af8785b08e16ecd25b6d0eedcb09d9fdedaa5380c02bfe99835ea192beb6c"
+        },
+        {
+          "path": "tasks/functional-405807c112b6/evidence/contrast.txt",
+          "sha256": "c4c4b25b22342c19da04978b2bbf59af5749c14fe52b5588bc9caeb7ec458de1"
+        }
+      ]
+    }
+  ],
+  "result": "pass"
+}

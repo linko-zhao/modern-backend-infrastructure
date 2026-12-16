@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -15,25 +16,37 @@ if (!file || file === '--help') {
 const {chromium} = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
 const url = pathToFileURL(path.resolve(file)).href;
 const launch = process.env.MBI_BROWSER_EXECUTABLE ? {executablePath:process.env.MBI_BROWSER_EXECUTABLE} : {};
-const shots = process.env.MBI_SCREENSHOT_DIR;
-if (shots) fs.mkdirSync(shots, {recursive:true});
-const capture = (page, name) => shots && page.screenshot({path:path.join(shots, `${name}.png`)});
+const shots = process.env.MBI_SCREENSHOT_DIR || fs.mkdtempSync(path.join(tmpdir(), 'mbi-smoke-'));
+console.log('C07 evidence',shots);
+const htmlSha256 = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+fs.mkdirSync(shots, {recursive:true});
+const capture = (page, name) => page.screenshot({path:path.join(shots, `${name}.png`)});
 const folds = 'details:is([data-handout], [data-review-answer], [data-source], [data-pseudocode])';
 const toc = '.lds-toc';
 async function open(context) {
   const errors = [];
   const page = await context.newPage();
+  // Probe from about:blank so the lesson's CSP cannot masquerade as offline.
+  const [failed] = await Promise.all([
+    page.waitForEvent('requestfailed',{timeout:5000}),
+    page.evaluate(() => fetch('https://offline-probe.invalid/').catch(() => {}))
+  ]);
+  assert.equal(failed.failure().errorText,'net::ERR_INTERNET_DISCONNECTED');
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', e => { if (e.type() === 'error') errors.push(e.text()); });
   page.on('requestfailed', r => errors.push(`${r.url()}: ${r.failure()?.errorText}`));
   page.on('request', r => { if (!r.url().startsWith(url) && !r.url().startsWith('data:')) errors.push(r.url()); });
   await page.goto(url, {waitUntil:'load'});
+  // Chromium can reset navigator.onLine on the first file: process swap.
+  const session = await context.newCDPSession(page);
+  await session.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  assert.equal(await page.evaluate(() => navigator.onLine),false);
   return {page, done: () => assert.deepEqual(errors, [], 'standalone file: no failed or external requests or console errors')};
 }
 
 async function geometry(page) {
   const {width, scroll, centers} = await page.evaluate(() => ({
-    width: innerWidth, scroll: document.documentElement.scrollWidth,
+    width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth,
     centers: [...document.querySelectorAll('main > :is(.lds-reading, .lds-wide, .lds-workbench)')].map(el => {
       const {left, width} = el.getBoundingClientRect();
       return left + width / 2;
@@ -41,6 +54,140 @@ async function geometry(page) {
   }));
   assert(scroll <= width + 1, `page horizontal overflow: ${scroll}/${width}`);
   assert(centers.length && centers.every(center => Math.abs(center - width / 2) <= 1), `off-center content at ${width}px: ${centers}`);
+}
+
+async function ready(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(img => img.decode()));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+// Runs in the file itself. Queue our frame *after* the shell's scroll handler
+// so aria-current and geometry describe the same paint, even on fast passes.
+async function sweep(desktop) {
+  const root = document.documentElement;
+  const rail = document.querySelector('.lds-toc');
+  const compact = document.querySelector('.lds-compact-nav');
+  const blocks = [...document.querySelectorAll('main > :is(.lds-reading,.lds-wide,.lds-workbench)')];
+  const headings = [...document.querySelectorAll('[data-mbi-toc-heading]')];
+  const images = [...document.querySelectorAll('main figure img')];
+  const benches = [...document.querySelectorAll('[data-mbi-workbench]')];
+  const bounds = el => {
+    const {left, right, top, bottom} = el.getBoundingClientRect();
+    return {left, right, top, bottom};
+  };
+  const dimensions = images.map(img => {
+    // A viewBox-only SVG can have a synthetic, rounded naturalWidth.
+    if (img.src.startsWith('data:image/svg+xml;base64,')) {
+      const svg = new DOMParser().parseFromString(atob(img.src.split(',')[1].split('#')[0]), 'image/svg+xml').documentElement;
+      const box = svg.viewBox.baseVal;
+      if (box.width) return {width:parseFloat(svg.getAttribute('width')) || box.width, ratio:box.width / box.height};
+    }
+    return {width:img.naturalWidth, ratio:img.naturalWidth / img.naturalHeight};
+  });
+  const frames = [];
+  const max = root.scrollHeight - innerHeight;
+  const report = {desktop, max, dimensions, frames, minLeft:Infinity, maxLeft:-Infinity};
+  const inside = (a,b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.right > a.left;
+  function sample(pass, time) {
+    const toc = bounds(rail);
+    const width = root.clientWidth;
+    const content = blocks.map(bounds);
+    const centers = content.map(b => (b.left + b.right) / 2);
+    const figures = images.map(img => ({
+      ...bounds(img), reading:img.closest('.lds-reading') && bounds(img.closest('.lds-reading')),
+      media:bounds(img.parentElement), scrollWidth:img.parentElement.scrollWidth, clientWidth:img.parentElement.clientWidth
+    }));
+    const workbenches = benches.map(bounds);
+    const links = [...rail.querySelectorAll('[aria-current="location"]')];
+    const current = links.map(a => decodeURIComponent(a.hash.slice(1)));
+    const threshold = headings.length && parseFloat(getComputedStyle(headings[0]).scrollMarginTop);
+    const expected = max > 2 && scrollY >= max - 2 ? headings.at(-1)
+      : headings.filter(h => bounds(h).top <= threshold + 1).at(-1) || headings[0];
+    frames.push({pass,time,scrollY,scrollX,width,scrollWidth:root.scrollWidth,toc,content,centers,figures,workbenches,current,expected:expected?.id});
+    report.minLeft = Math.min(report.minLeft, toc.left);
+    report.maxLeft = Math.max(report.maxLeft, toc.left);
+    if (desktop && report.maxLeft - report.minLeft > 1) return 'TOC horizontal drift';
+    if (desktop && (getComputedStyle(rail).position !== 'sticky' || toc.top < 0 || toc.bottom > innerHeight + 1)) return 'TOC not sticky';
+    const mobile = !desktop && compact;
+    if (rail.open !== desktop || !inside(mobile ? bounds(compact) : toc,{left:0,right:width})) return 'TOC state';
+    if (mobile && (toc.right !== toc.left || compact.disabled || compact.value ||
+        compact.title !== '当前章节：' + [...compact.options].find(option => option.value === expected.id)?.textContent)) return 'compact TOC state';
+    if (expected && (current.length !== 1 || current[0] !== expected.id)) return 'wrong or duplicate current location';
+    if (desktop && expected) {
+      const marker = getComputedStyle(links[0]);
+      if (!parseFloat(marker.borderInlineStartWidth) || marker.borderInlineStartColor === 'rgba(0, 0, 0, 0)') return 'invisible current marker';
+    }
+    if (!centers.length || centers.some(x => Math.abs(x - width / 2) > 1)) return 'content off center';
+    for (const [i,img] of images.entries()) {
+      const media = img.parentElement;
+      const b = figures[i];
+      if (media.matches('.lds-figure-scroll[role="region"][aria-label][tabindex="0"]') && img.closest('figure.lds-wide')) continue;
+      const reading = b.reading;
+      if (!reading || !media.matches('.lds-figure-media') || img.closest('.lds-wide') ||
+          !inside(b, reading) || !inside(b, b.media) || b.scrollWidth > b.clientWidth ||
+          ['scroll','auto'].includes(getComputedStyle(media).overflowX)) return 'ordinary figure overflow #' + i;
+      if (Math.abs((b.right - b.left) / dimensions[i].ratio - (b.bottom - b.top)) > 1) return 'figure aspect ratio #' + i;
+    }
+    if (workbenches.some((b,i) => !inside(b,{left:0,right:width}) || benches[i].scrollWidth > benches[i].clientWidth)) return 'workbench overflow';
+    if ([...content,...workbenches,...figures].some(b => b.top < toc.bottom && b.bottom > toc.top && b.left < toc.right && b.right > toc.left)) return 'TOC overlaps content';
+    if (scrollX || root.scrollWidth > width || rail.scrollWidth > rail.clientWidth) return 'horizontal overflow';
+  }
+  report.error = await new Promise(resolve => requestAnimationFrame(t => resolve(sample('start', t))));
+  for (const [pass,step] of [['continuous',Math.floor(innerHeight / 5)],['fast',innerHeight]]) {
+    const points = new Set([0,max]);
+    for (let y = step; y < max; y += step) points.add(y);
+    for (const el of [...images,...benches]) {
+      const {top,bottom} = bounds(el);
+      for (const edge of [top + scrollY - innerHeight,bottom + scrollY]) {
+        for (const delta of [-8,8]) points.add(Math.round(Math.max(0,Math.min(max,edge + delta))));
+      }
+    }
+    const down = [...points].sort((a,b) => a-b);
+    for (const y of down.concat(down.slice().reverse())) {
+      if (report.error) return report;
+      if (y === scrollY) continue;
+      report.error = await new Promise(resolve => {
+        const timer = setTimeout(() => resolve('scroll stalled at target ' + y), 2000);
+        window.addEventListener('scroll', () => requestAnimationFrame(t => {
+          clearTimeout(timer);
+          resolve(sample(pass, t) || (scrollY !== y ? 'missed scroll target ' + y : undefined));
+        }), {once:true});
+        scrollTo({top:y,behavior:'instant'});
+      });
+    }
+  }
+  return report;
+}
+
+async function viewers(page, name, report) {
+  for (const [i, trigger] of (await page.locator('figure .lds-figure-open:visible').all()).entries()) {
+    await trigger.evaluate(el => { el.scrollIntoView({block:'center'}); el.focus(); });
+    const position = () => trigger.evaluate(el => ({y:scrollY, top:el.getBoundingClientRect().top, focused:document.activeElement === el}));
+    const before = await position();
+    await capture(page, name + '-figure-' + i);
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('dialog.lds-viewer[open]');
+    await dialog.waitFor();
+    await ready(page);
+    const fit = dialog.getByRole('button',{name:'适屏'});
+    assert.equal(await fit.getAttribute('aria-pressed'), 'true');
+    await dialog.getByRole('button',{name:'原始尺寸'}).press('Enter');
+    const width = await dialog.locator('img').evaluate(img => img.getBoundingClientRect().width);
+    assert(Math.abs(width - report.dimensions[i].width) <= 1, 'viewer original width ' + width);
+    await capture(page, name + '-original-' + i);
+    await fit.press('Enter');
+    if (i % 2) await dialog.getByRole('button',{name:'关闭'}).press('Enter');
+    else await page.keyboard.press('Escape');
+    await page.locator('dialog.lds-viewer').waitFor({state:'detached'});
+    await ready(page);
+    const after = await position();
+    Object.assign(report.dimensions[i], {before,after,originalWidth:width});
+    assert(after.focused && Math.abs(after.y-before.y) <= 1 && Math.abs(after.top-before.top) <= 1, 'viewer focus/position #' + i);
+  }
+  assert(report.dimensions.every(d => d.after), 'missing viewer trigger');
 }
 
 async function checkDetails(page) {
@@ -56,29 +203,82 @@ async function checkDetails(page) {
 
 const browser = await chromium.launch(launch);
 try {
-  for (const width of [1440, 390, 320]) {
-    const context = await browser.newContext({offline:true,viewport:{width,height:900}});
+  for (const [width,height] of [[1920,1080],[1536,864],[1366,768],[1280,720],[1024,768],[390,844],[1440,900],[390,900],[320,900]]) {
+    const name = `markdown-${width}x${height}`;
+    const desktop = width >= 1200;
+    let report = {};
+    const context = await browser.newContext({offline:true,viewport:{width,height}});
     try {
       const {page, done} = await open(context);
+      assert.equal(await page.locator(`${folds}[open]`).count(),0);
+      // A future handout or answer may include ordinary figures as well.
+      const folded = await page.locator('main details:not([open]):has(figure img)').elementHandles();
+      for (const fold of folded) await fold.evaluate(el => { el.open = true; });
+      await ready(page);
+      report = await page.evaluate(sweep,desktop);
+      assert(!report.error, name + ' ' + report.error + ' y=' + report.frames.at(-1).scrollY);
+      await capture(page,name);
+      await viewers(page,name,report);
+      for (const fold of folded) await fold.evaluate(el => { el.open = false; });
       await geometry(page);
+      const reading = await page.locator('main > .lds-reading').first().evaluate(el => el.getBoundingClientRect().width);
+      if (width >= 1024) assert.equal(reading,696,'LDS Reading width');
       const summary = page.locator(`${toc} summary`);
-      const desktop = width === 1440;
       assert.equal(await page.locator(toc).evaluate(el => el.open), desktop);
-      await summary.press('Enter');
-      await geometry(page);
-      assert.equal(await page.locator(toc).evaluate(el => el.open), !desktop);
-      if (desktop) await summary.press('Enter');
+      const compact = page.locator('.lds-compact-nav');
+      if (desktop) {
+        await summary.press('Enter');
+        await geometry(page);
+        assert.equal(await page.locator(toc).evaluate(el => el.open), false);
+        await summary.press('Enter');
+        assert(await page.locator(toc).evaluate(el => el.open));
+        for (const card of await page.locator(`${toc} a`).all()) {
+          assert(await card.evaluate(a => {
+            const css = getComputedStyle(a);
+            return css.textDecorationLine === 'none' && parseFloat(css.borderRadius) === 0 &&
+              parseFloat(css.borderInlineStartWidth) === (a.hasAttribute('aria-current') ? 2 : 1) &&
+              a.getBoundingClientRect().height >= 44;
+          }), 'TOC rail style');
+        }
+      } else if (await compact.count()) {
+        assert(await compact.isVisible() && await compact.isEnabled());
+        assert(await summary.isHidden());
+        assert.deepEqual(await compact.locator('option').evaluateAll(items => items.slice(1).map(item => item.value)),
+          await page.locator('[data-mbi-toc-heading]').evaluateAll(items => items.map(item => item.id)));
+      }
       const link = page.locator(`${toc} a`).last();
       if (await link.count()) {
         const target = (await link.getAttribute('href')).slice(1);
-        await link.press('Enter');
+        if (desktop) await link.press('Enter');
+        else await compact.selectOption(target);
         await page.waitForFunction(id => document.activeElement.id === id &&
           document.querySelector('.lds-toc [aria-current="location"]')?.getAttribute('href') === `#${id}`, target);
         assert.equal(await page.locator(toc).evaluate(el => el.open), desktop);
+        await ready(page);
+        assert.equal(await page.locator('.lds-toc [aria-current]').count(),1);
+        assert(await page.evaluate(() => {
+          const b = document.activeElement.getBoundingClientRect();
+          return b.top >= document.querySelector('header').getBoundingClientRect().bottom - 1 && b.bottom <= innerHeight + 1;
+        }), 'last TOC target hidden');
+        await capture(page,name + '-last');
+        const last = page.locator('main :is(summary,a[href],button:enabled,select:enabled,[tabindex="0"]):visible').last();
+        if (await last.count()) {
+          await last.focus();
+          await page.keyboard.press('Shift+Tab');
+          await page.keyboard.press('Tab');
+          await ready(page);
+          report.lastFocus = await last.evaluate(el => {
+            const {top,bottom} = el.getBoundingClientRect();
+            return {top,bottom,header:document.querySelector('header').getBoundingClientRect().bottom,focused:document.activeElement === el};
+          });
+          const {focused,top,bottom,header} = report.lastFocus;
+          assert(focused && top >= header - 1 && bottom <= height + 1,'last control focus');
+          await capture(page,name + '-focus');
+        }
         await geometry(page);
       }
       await checkDetails(page);
-      const handout = page.locator('header a[href^="#"]').first();
+      const handout = page.locator('.lds-header-tools a:not(.lds-header-lab)').first();
       if (await handout.count()) {
         await handout.press('Enter');
         await page.waitForFunction(() => document.activeElement.matches('[data-handout] > summary'));
@@ -96,6 +296,7 @@ try {
         assert(await deep.isVisible(), `folded fragment ${id}`);
       }
       await page.goto(url, {waitUntil:'load'});
+      await ready(page);
       const figure = page.locator('.lds-figure-scroll').first();
       if (await figure.count()) {
         await figure.scrollIntoViewIfNeeded();
@@ -107,17 +308,30 @@ try {
           await figure.evaluate(el => { el.scrollLeft = 0; });
         }
       }
-      const bench = page.locator('[data-mbi-workbench]').first();
-      if (await bench.count()) {
+      for (const bench of await page.locator('[data-mbi-workbench]').all()) {
         const prediction = bench.locator('[data-mbi-prediction]');
         const step = bench.locator('[data-workbench-step]');
         const play = bench.locator('[data-workbench-play]');
         const next = bench.locator('[data-workbench-next]');
         const reset = bench.locator('[data-workbench-reset]');
+        const rows = bench.locator('.lds-workbench-matrix tbody tr');
+        assert.equal(await rows.count(),await bench.locator('[data-mbi-scenario] option').count());
+        assert.equal(await bench.locator('.lds-workbench-panel').evaluate(el => el.getBoundingClientRect().width), reading);
         const initial = await step.textContent();
         await prediction.selectOption({index:1});
         await next.press('Enter');
         assert.notEqual(await step.textContent(), initial);
+        const advanced = await step.textContent();
+        await page.setViewportSize({width:desktop ? 390 : 1280,height});
+        await ready(page);
+        assert.equal(await step.textContent(), advanced);
+        assert.equal(await page.locator(toc).evaluate(el => el.open), !desktop);
+        await page.setViewportSize({width,height});
+        await ready(page);
+        assert.equal(await step.textContent(), advanced);
+        assert(await prediction.inputValue());
+        await bench.scrollIntoViewIfNeeded();
+        await capture(page,name + '-workbench');
         await reset.press('Enter');
         assert.equal(await step.textContent(), initial);
         assert.equal(await prediction.inputValue(), '');
@@ -135,15 +349,24 @@ try {
           assert.equal(await bench.locator('[data-mbi-scenario]').inputValue(), 'timeout-before-commit');
         }
         await page.emulateMedia({reducedMotion:'reduce'});
-        await page.waitForFunction(() => document.querySelector('[data-workbench-play]').disabled);
+        await page.waitForFunction(el => el.disabled, await play.elementHandle());
         await next.press('Enter');
         assert.notEqual(await step.textContent(), initial);
         await geometry(page);
+        await page.emulateMedia({reducedMotion:'no-preference'});
       }
       await page.evaluate(() => window.scrollTo(0,0));
       await capture(page, `markdown-${width}`);
       done();
-    } finally { await context.close(); }
+    } catch (error) {
+      const page = context.pages()[0];
+      report.failure = {error:String(error),position:await page?.evaluate(() => ({y:scrollY,x:scrollX,focus:document.activeElement.outerHTML.slice(0,160)}))};
+      if (page) await capture(page,name + '-failure');
+      throw error;
+    } finally {
+      fs.writeFileSync(path.join(shots,name + '.json'),JSON.stringify({htmlSha256,url,width,height,browser:browser.version(),...report}));
+      await context.close();
+    }
   }
   const context = await browser.newContext({offline:true,javaScriptEnabled:false,viewport:{width:320,height:900}});
   try {
@@ -187,7 +410,7 @@ try {
     const after = await page.evaluate(() => innerWidth);
     assert(Math.abs(before.width - after * 2) <= 2, `zoom should halve CSS width: ${before.width}/${after}`);
     await geometry(page);
-    if (shots) {
+    {
       const session = await context.newCDPSession(page);
       const {data} = await session.send('Page.captureScreenshot', {captureBeyondViewport:false});
       fs.writeFileSync(path.join(shots, 'markdown-zoom-200.png'), Buffer.from(data, 'base64'));

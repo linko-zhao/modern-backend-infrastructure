@@ -1,0 +1,819 @@
+{
+  "agentId": "/root/static_visual",
+  "candidateId": "da6fe34b73f29708b68ec00d4c079bee902eeac67ae683413d7db2210557da47",
+  "lessonId": "01A",
+  "pageId": "c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b",
+  "role": "visual",
+  "round": 1,
+  "runId": "mbi-01A-noscript-20261215",
+  "taskId": "visual-703c6cfa9ef5",
+  "version": "1.0.0",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "fail",
+      "command": "python3 check.py \"$SEAT\"，node visual.cjs，node zoom.cjs，node run.cjs，node \"$SEAT/tests/test_mbi_history.mjs\" --html \"$TASK/page/preview.html\"，MBI_SCREENSHOT_DIR=\"$TASK/evidence/noscript\" node \"$SEAT/tests/test_noscript_focus.mjs\" --html \"$TASK/page/preview.html\"。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "核对 16 份教学输入与单文件摘要。按视觉席自行跑浏览器，未代签功能席 smoke。断网重排、目录、深链、历史、讲义、工作台与无脚本均可操作，键盘专项见 V18，末个可聚焦摘要轮廓未完整显示。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/browser.json",
+          "sha256": "6335328383131dcdae6c375824f15cd685394f988009c86da5263d504c1dfdb2"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/measure.json",
+          "sha256": "b123e8469b715e3baeda9ceb7fb28b04ce1807e1b14c813c12294a07a44d2d56"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/finalhash.log",
+          "sha256": "98efbaeaa1b11d5648c08f880315a940188e0962fddfe6d333b52700a83a689b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/visual.log",
+          "sha256": "4e80f23142958804dab991e4b0be85b243d04fd1fe88eaea041aaf2d575ad19f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/zoom.log",
+          "sha256": "0214dc66cd5a0a6503f77b75fcf6a6311a993db8b19ed2c9b12daa2e82333eb2"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/history.log",
+          "sha256": "d6fe17130975af11520fa17f8d96e3dc080fecbac1a6d62ea3f541b421e2e9db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noscript.log",
+          "sha256": "4d5a8542da755c9f5e5d20c2e97d083ad7803fd7a694e15863bac6857b418ae6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/sheets.log",
+          "sha256": "682af228b4c04d60ef0fa8c06b6b565685c8d2cfbabd4b0a524e4bbfe8020b09"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "逐屏比对 input/content/01A/content.md 与展开内容。T01–05 的 35 分钟 K01、下单问题、系统关系、取消边界、两条时间线读序连贯。T06–09 有版本行窗、先预测和逐步反馈、甲乙重试前 0/0 与 1/1、缺失和矛盾各自区分。T10–11 讲义独读可回溯到同键首次观测，题干与答案分离。T13–14 可交 A 课图与反证，标识未发布。T12 的焦点缺口单列，不影响知识可见性。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskRead.png",
+          "sha256": "71ad0776a3e4726aa442d1cbbbbf4b0c3532e047f1e47a1def9883c7dffac097"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneRead.png",
+          "sha256": "2f5785d92dd7fcf4bf3cf6f07240d0b8eb75b909964ff7eea3eaef9c35985f0d"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskStates.png",
+          "sha256": "36c0c6b8b755897a73f1db37bef5624c44c1fcce0f598c080cf0ad5240c9122a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneStates.png",
+          "sha256": "0213585a94a503f0851f96c787d7ff85e7dc8402489c57ae432d55651d1ade7a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "fail",
+      "command": "node visual.cjs，node zoom.cjs，node large.cjs，node run.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "L1–8 声明中文 UTF-8、自含样式及策略，图和交互可断网读。当前为独立 01A 预览，无正式旧页替换。脚本、缩放、禁脚本与减动实测有据，但规定的 D04 仍有 V18，无法整体验收。未测其他引擎或实体读屏。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/browser.json",
+          "sha256": "6335328383131dcdae6c375824f15cd685394f988009c86da5263d504c1dfdb2"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/measure.json",
+          "sha256": "b123e8469b715e3baeda9ceb7fb28b04ce1807e1b14c813c12294a07a44d2d56"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/zoom.json",
+          "sha256": "8dd2c768ed65f5f8476e838829beb5340304e4296c85d55336aab846e6ad8e23"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/large.json",
+          "sha256": "11ce2d17410c6ad2a0a653fdd833e95b959936783e89b61dfd567a58c06ee160"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/320-on-run.png",
+          "sha256": "7ba90a4f760051580d114f22426648b708db2cd4f81a147fcf065ed1ae24f0ce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D01",
+      "status": "pass",
+      "command": "node visual.cjs，node colors.cjs，python3 contrast.py \"$SEAT\"。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "用只读检查逐一对比设计 §2、锁定 ZIP styles/tokens.css、HTML 根变量及三宽计算样式，25 色全等。ZIP 与 lock 一致，根块外 CSS 无额外六位主题色。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/contrast.log",
+          "sha256": "3037b861bea9c6d29c289961076e88527f14fcdf618891ad149912f1d1189d64"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/contrast.py",
+          "sha256": "fa6f5a42919cae34532b835238ca3fd246fd88895eb30bea70b993e78e6a9b9a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/colors.log",
+          "sha256": "f1dad8e848b7a5372073f75312da2547da96619ec57f6e0e5f1ccbc3febef961"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D02",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "首屏单 H1，无大横幅。H1/H2/H3 分别 32/24/20px 和 650/600/600 字重。正文 16/28.8px，段距 16px，节前 32/48px，长文中题目、代码术语与实验边界可找回。控件高 44px、圆角 8px，播放主色深灰。手机标题两行。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/1440-start.png",
+          "sha256": "a186a0e93d6c44be768ab7a6f8a36be6a23c9392f13bf14e0fc6ba57b6de1f53"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/mobileNav.png",
+          "sha256": "16fa6d743439b662c415f4613f1e55de23cc7cb59ad3eac9bcf756328018c9d3"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskRead.png",
+          "sha256": "71ad0776a3e4726aa442d1cbbbbf4b0c3532e047f1e47a1def9883c7dffac097"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneRead.png",
+          "sha256": "2f5785d92dd7fcf4bf3cf6f07240d0b8eb75b909964ff7eea3eaef9c35985f0d"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "command": "node visual.cjs，node center.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "按 LDS 流内紧凑目录与独立宽目录验收。1440 阅读 640、宽区 832，邻接目录让出 40px。收合不改轴线。全测宽阅读和宽区中心偏差 0，页面无横溢。65px 预览顶栏为 LDS 口径；无正式前后课。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center.log",
+          "sha256": "967db2184d00571e307ab08720166aee6ff34a684a9b0e8093fe5e0bacb00498"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/nav.png",
+          "sha256": "03c8e053731964b048db8faa2f372077e8562e38d2a5a4420f95cdfef958047c"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/figs.png",
+          "sha256": "ae5330fbf5c9ae91d74f4f22f33d28bf1fedf2fbe488542cac97dc0ba9183dfc"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "fail",
+      "command": "node \"$SEAT/tests/test_mbi_history.mjs\" --html \"$TASK/page/preview.html\"，node \"$SEAT/probes/focus-boundary.cjs\" \"$TASK/page/preview.html\" \"$TASK/evidence/boundary\"，node run.cjs，node center.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "当前项唯一，子题归谁在等谁，Esc 与跨断点均回摘要，历史 17 项和 7 个临界场景通过。禁脚本 I17 已修。JS 开启后末项 RUN 三宽底边不可见，违反焦点不裁剪，见 V18。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.cjs",
+          "sha256": "cf9d1c8bae2a8f7d8c4e2e4ed6c28e8a5e5d6579b959fd0323ab5ca11d78f65f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runMob.png",
+          "sha256": "90162b7b7747bd77748c8a7f08787fe5ddadbfc1916e98250ba08412756ea71e"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runDesk.png",
+          "sha256": "9b4660fb6ab4be30185a428b4f8937b527a2a45672be6d0f35f7e374f4029dd3"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/history.log",
+          "sha256": "d6fe17130975af11520fa17f8d96e3dc080fecbac1a6d62ea3f541b421e2e9db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/boundary.log",
+          "sha256": "975f91d9b9e03eded1a42fb8998a4c9ec02f872b8a026fc6bb36edb3865c7abc"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center.log",
+          "sha256": "967db2184d00571e307ab08720166aee6ff34a684a9b0e8093fe5e0bacb00498"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noscript.log",
+          "sha256": "4d5a8542da755c9f5e5d20c2e97d083ad7803fd7a694e15863bac6857b418ae6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D05",
+      "status": "pass",
+      "command": "node center.cjs，node visual.cjs，python3 contrast.py \"$SEAT\"。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "核对 order.svg 与 timeline.svg。实线写入、虚线未启用及投影字样并列，甲乙均有 600 ms 和 504，提交、回滚箭头与重试前计数分明。2560 可全览，窄屏局部横移读右端。必要图线最低 4.31∶1，图中文字最低 4.63∶1。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center/tab2560.png",
+          "sha256": "c64db19781bd4105ff744ced9da771619c86107023fa76c7a0a5c92920e1c76f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center/system.png",
+          "sha256": "10b99e8a790216efeedb1a641e121f59e57b80af21ca67ca790a2d94836b0062"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/figs.png",
+          "sha256": "ae5330fbf5c9ae91d74f4f22f33d28bf1fedf2fbe488542cac97dc0ba9183dfc"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneStates.png",
+          "sha256": "0213585a94a503f0851f96c787d7ff85e7dc8402489c57ae432d55651d1ade7a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/contrast.log",
+          "sha256": "3037b861bea9c6d29c289961076e88527f14fcdf618891ad149912f1d1189d64"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "pass",
+      "command": "node visual.cjs，node hidden.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "基线静止 0/4，场景与预测先于画布，终态焦点回上一步。甲乙各 5 步，丙 3 步保留未知，丁 2 步失败显示 1/0 与核查建议。切换、复位、暂停有文字，窄屏长反馈紧随画布。隐藏页停在 1/4，返回未续播。仅 L1 场景，无导入或高级模式。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskStates.png",
+          "sha256": "36c0c6b8b755897a73f1db37bef5624c44c1fcce0f598c080cf0ad5240c9122a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneStates.png",
+          "sha256": "0213585a94a503f0851f96c787d7ff85e7dc8402489c57ae432d55651d1ade7a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/hidden.log",
+          "sha256": "b26c9649cd21ef7b7f77b2db557740190373d14961dad71a22cb7432ca287eb7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/hidden.cjs",
+          "sha256": "a84466ad312cbb7edff4c66b734a56bc21ea630b24135017d064308acb048ca0"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/r-step.png",
+          "sha256": "f1f58dd1eb767feb042dfb59c0827ea7cacfca2934a86a46ccb00c2ae2b21dce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "command": "node visual.cjs，node run.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "正文不依赖折叠。初态六项全关，页首和正文讲义链接各两次可用，答案可独立收展。API 27–209、DDL 1–19、RUN 15–181 显示路径行窗与缩进，实际 183/19/167 行。键盘横滚可达末尾。折叠前后工作台状态一致。RUN 焦点框另见 D04。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneStates.png",
+          "sha256": "0213585a94a503f0851f96c787d7ff85e7dc8402489c57ae432d55651d1ade7a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskStates.png",
+          "sha256": "36c0c6b8b755897a73f1db37bef5624c44c1fcce0f598c080cf0ad5240c9122a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "command": "node colors.cjs，python3 contrast.py \"$SEAT\"，node center.cjs，node zoom.cjs，node large.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "正文 7.486，状态最小 4.628，控件边界对页底 4.29，焦点对页底 6.918。禁用项单列。链接有下划线，强制色中仍有符号与文字。原生缩放及独立 32px 字体重排可读。V18 三边及文字仍辨识，未判焦点消失，完整性按 D04 退回。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/contrast.log",
+          "sha256": "3037b861bea9c6d29c289961076e88527f14fcdf618891ad149912f1d1189d64"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/colors.log",
+          "sha256": "f1dad8e848b7a5372073f75312da2547da96619ec57f6e0e5f1ccbc3febef961"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center/forced.png",
+          "sha256": "c9802419fd6b642f735c5a0e3d4e7cbceb196f85ba63a38f96a81eec2001f3c6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/scale.png",
+          "sha256": "39d3f986723b93c0a1bb53cc9c2689697e970c47f22ab8fa571cd09af27dc40c"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/320-on-run.png",
+          "sha256": "7ba90a4f760051580d114f22426648b708db2cd4f81a147fcf065ed1ae24f0ce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "T02–T04 的导读、系统、机制及后续实验与验收连续。T05–T08 图注、来源、预测、轨迹、证据级别均可读，L2 未取得、L3 未执行。T10–11 讲义和题答可分读。T12 对应知识及业务口径未因版式删减，交互缺口另列。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskRead.png",
+          "sha256": "71ad0776a3e4726aa442d1cbbbbf4b0c3532e047f1e47a1def9883c7dffac097"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/phoneRead.png",
+          "sha256": "2f5785d92dd7fcf4bf3cf6f07240d0b8eb75b909964ff7eea3eaef9c35985f0d"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/deskStates.png",
+          "sha256": "36c0c6b8b755897a73f1db37bef5624c44c1fcce0f598c080cf0ad5240c9122a"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "command": "node visual.cjs，node hidden.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "同一 HTML 放在无相邻资源的目录。navigator 离线，Playwright 无页面异常或外部请求，CDP 仅见 file 和 data SVG。hidden.log 的 GCM 是浏览器进程输出，非页面请求。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/browser.json",
+          "sha256": "6335328383131dcdae6c375824f15cd685394f988009c86da5263d504c1dfdb2"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/hidden.log",
+          "sha256": "b26c9649cd21ef7b7f77b2db557740190373d14961dad71a22cb7432ca287eb7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/finalhash.log",
+          "sha256": "98efbaeaa1b11d5648c08f880315a940188e0962fddfe6d333b52700a83a689b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "320×900 下正文 288px，目录展开沿文档流下推。图表提示可见，时间线、表分别可右移 672、1134px，页面宽保持 320px。末项轮廓见 D04。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/320-start.png",
+          "sha256": "567d279d86829a37de6de7c71f1d667af17b8a828a1353bbb248114e1fff0fef"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/320-first.png",
+          "sha256": "b0fc6df2a15d445cef0e0a22b14f029a1e7ed5160a95fb6336c654b4060c1546"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/320-on-run.png",
+          "sha256": "7ba90a4f760051580d114f22426648b708db2cd4f81a147fcf065ed1ae24f0ce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "390×900 下正文 358px，目录展开沿文档流下推。图表提示可见，时间线、表分别可右移 602、1064px，页面宽保持 390px。末项轮廓见 D04。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/390-start.png",
+          "sha256": "fc4c33c48f2a15910fb8924aad97f863830c92e63bcad0cd5172df0e33356d19"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/390-first.png",
+          "sha256": "17820466db281ee9c80fbfba3bd2d0041a6e7aed9c0ccedf637a396f33133b1e"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/390-on-run.png",
+          "sha256": "6b8b8acb3f4966db1644df52c67bf71391f81c78b192440baa4bdd170ce382fe"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "command": "node visual.cjs，node center.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "1280/1440/1600/1920/2560 宽区 704/832/992/1120/1120，中心不动。桌面目录开合不压正文，时间线在 2560 整体可见。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center.log",
+          "sha256": "967db2184d00571e307ab08720166aee6ff34a684a9b0e8093fe5e0bacb00498"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/1440-start.png",
+          "sha256": "a186a0e93d6c44be768ab7a6f8a36be6a23c9392f13bf14e0fc6ba57b6de1f53"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center/tab2560.png",
+          "sha256": "c64db19781bd4105ff744ced9da771619c86107023fa76c7a0a5c92920e1c76f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "command": "node visual.cjs，node center.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "480/481 边距 16→32，767/768 目录 703→640，1199/1200 从流内折叠到左侧展开，1440 高度 640/641 顶栏从 static 转 sticky。断点收合回目录入口，重新打开可定位再点一次的代价。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/nav.png",
+          "sha256": "03c8e053731964b048db8faa2f372077e8562e38d2a5a4420f95cdfef958047c"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/center.log",
+          "sha256": "967db2184d00571e307ab08720166aee6ff34a684a9b0e8093fe5e0bacb00498"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "command": "node zoom.cjs，node large.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "扩展 chrome.tabs.setZoom 与 getZoom 实测 2，640×757 变 320×378，DPR 2。顶栏流内，标题、终态、图右端可读。另测 320×900 根字号 32px，原生选框截短的长值有完整复述。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/zoom.json",
+          "sha256": "8dd2c768ed65f5f8476e838829beb5340304e4296c85d55336aab846e6ad8e23"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/zoom.log",
+          "sha256": "0214dc66cd5a0a6503f77b75fcf6a6311a993db8b19ed2c9b12daa2e82333eb2"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/zoom.cjs",
+          "sha256": "56191295a05399e67eae27461966b58d4b97c3c586038b1504791d4af8fc00f3"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/scale.png",
+          "sha256": "39d3f986723b93c0a1bb53cc9c2689697e970c47f22ab8fa571cd09af27dc40c"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/large.json",
+          "sha256": "11ce2d17410c6ad2a0a653fdd833e95b959936783e89b61dfd567a58c06ee160"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/large.log",
+          "sha256": "131faf2b8c85b05536e24a6df986ddee36ad155592b7ec5dff77f912235be4b8"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/z-start.png",
+          "sha256": "bcb6d3514420741277fcf2b41999bc2927cf26a0c44842a9c371dc4acaa3e757"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "keyboard",
+      "status": "fail",
+      "command": "node \"$SEAT/tests/test_mbi_history.mjs\" --html \"$TASK/page/preview.html\"，node \"$SEAT/probes/focus-boundary.cjs\" \"$TASK/page/preview.html\" \"$TASK/evidence/boundary\"，MBI_SCREENSHOT_DIR=\"$TASK/evidence/noscript\" node \"$SEAT/tests/test_noscript_focus.mjs\" --html \"$TASK/page/preview.html\"，node run.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "I17 的 Shift+Tab、Space、Enter 已可见操作。历史位置、恢复焦点和图表方向键正常。#源码与证据 顺序下载、API、DDL、RUN，后续链接、代码与反向导航可用，JS 开启的 RUN 聚焦和收起会丢失下边。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/history.log",
+          "sha256": "d6fe17130975af11520fa17f8d96e3dc080fecbac1a6d62ea3f541b421e2e9db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/boundary.log",
+          "sha256": "975f91d9b9e03eded1a42fb8998a4c9ec02f872b8a026fc6bb36edb3865c7abc"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noscript.log",
+          "sha256": "4d5a8542da755c9f5e5d20c2e97d083ad7803fd7a694e15863bac6857b418ae6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/desktop.log",
+          "sha256": "71fed0652e5f48a38526847993ad438cd718949274baec4e9b2892cd263637db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runDesk.png",
+          "sha256": "9b4660fb6ab4be30185a428b4f8937b527a2a45672be6d0f35f7e374f4029dd3"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runMob.png",
+          "sha256": "90162b7b7747bd77748c8a7f08787fe5ddadbfc1916e98250ba08412756ea71e"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "command": "node visual.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "320 减动媒体查询命中，播放禁用，有文字提示。下一步有焦点，可从丁 0/2 经 1/2 到 2/2。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/results.json",
+          "sha256": "e8d6b7c398d22ab738156304459aa983d757374372b2e9df45a011d72936391b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/r-step.png",
+          "sha256": "f1f58dd1eb767feb042dfb59c0827ea7cacfca2934a86a46ccb00c2ae2b21dce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/visual.log",
+          "sha256": "4e80f23142958804dab991e4b0be85b243d04fd1fe88eaea041aaf2d575ad19f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "command": "MBI_SCREENSHOT_DIR=\"$TASK/evidence/noscript\" node \"$SEAT/tests/test_noscript_focus.mjs\" --html \"$TASK/page/preview.html\"，MBI_SCREENSHOT_DIR=\"$TASK/evidence/desktop\" node desktop.mjs --html \"$TASK/page/preview.html\"，node visual.cjs，node run.cjs。实际用 view_image 查看视窗原图或联系表，按 views.json 定位。",
+      "environment": "Linux x86_64，Node 24.22.3，Playwright Core 1.56.1，Chromium 151.0.7922.34，离线 file://，LDS 0.1.0。工作目录为本任务 evidence，SEAT=/workspace/work/seats/static15-visual。默认 320、390、1440 × 900 CSS px，100%，其余以 views.json 为准。",
+      "reason": "禁脚本 8 项及 1440 额外 3 项全通过。讲义原生展开和收回，焦点轮廓不碰顶栏。静态列表、答案、源码及横滚可用，末项 RUN 仍留底边。 命令退出码 0，另按画面判定。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noscript.log",
+          "sha256": "4d5a8542da755c9f5e5d20c2e97d083ad7803fd7a694e15863bac6857b418ae6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/desktop.log",
+          "sha256": "71fed0652e5f48a38526847993ad438cd718949274baec4e9b2892cd263637db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/desktop.mjs",
+          "sha256": "994550b9482c085e0d712627802a14f6f9d56aa595ef0f83485b3ab521a16d92"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noJS.png",
+          "sha256": "a7d9926080f43d065d8faa5e5153e6c94c1061f22e68e4cc4120b6a56a3148f0"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noDesk.png",
+          "sha256": "882d9d9c6e88f2ac415da883f0adfbeac4f508a620ff74da1557ca997052a4eb"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/extraDesk.png",
+          "sha256": "68c0fd385c20a08a11ccca755c5d00e0b30d91249fa1d67d59aa1ec75a2cedae"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/n-static.png",
+          "sha256": "516ba537702f450f2237b71e1186eb3fd97f42bdd909ecbd52d629aad8a4f939"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/views.json",
+          "sha256": "0d7e03590eac4afb13f22a261e89b513af9a9668dd106983117398bb44262ba3"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "I17",
+      "location": "page:preview.html L157–173、211、536–540、693、1147–1159，禁 JavaScript 的讲义 summary",
+      "problem": "320、390、1440×900 禁 JS，初页 Tab 两次、Enter 打开页首讲义、Shift+Tab，真实焦点完全被 65px 顶栏遮住，Space 折叠正文。320/390 直接 #源码与证据 后 Tab、Shift+Tab、Space 也会在不可见处打开讲义。",
+      "recommendation": "在 Markdown 适配层给原生 summary 等焦点目标留出顶栏及轮廓滚动偏移，或禁脚本时将顶栏置于文档流并保留轮廓余量。重建后跑 node evidence/reverse.cjs，三宽两路径均须实际命中控件、焦点环完整可见且可键盘收展，并回归原 17+7 项。",
+      "severity": "P1",
+      "disposition": "fixed",
+      "reason": "L540–550 给无脚本摘要和讲义锚点留出空间。三宽页首逆向聚焦环上缘为 74.66、75.13、74.69px，高于顶栏底线的数值 65px。直接源码逆向也命中讲义，1440 另测环上缘 86.69px。收展保持可见，可继续到下载链接。17+7 项历史和临界回归通过。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noscript.log",
+          "sha256": "4d5a8542da755c9f5e5d20c2e97d083ad7803fd7a694e15863bac6857b418ae6"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/desktop.log",
+          "sha256": "71fed0652e5f48a38526847993ad438cd718949274baec4e9b2892cd263637db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noJS.png",
+          "sha256": "a7d9926080f43d065d8faa5e5153e6c94c1061f22e68e4cc4120b6a56a3148f0"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/noDesk.png",
+          "sha256": "882d9d9c6e88f2ac415da883f0adfbeac4f508a620ff74da1557ca997052a4eb"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/extraDesk.png",
+          "sha256": "68c0fd385c20a08a11ccca755c5d00e0b30d91249fa1d67d59aa1ec75a2cedae"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/history.log",
+          "sha256": "d6fe17130975af11520fa17f8d96e3dc080fecbac1a6d62ea3f541b421e2e9db"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/boundary.log",
+          "sha256": "975f91d9b9e03eded1a42fb8998a4c9ec02f872b8a026fc6bb36edb3865c7abc"
+        }
+      ]
+    },
+    {
+      "findingId": "V18",
+      "severity": "P2",
+      "disposition": "open",
+      "location": "page:preview.html L139、540–545、937、1151–1169，#源码与证据 最后一项 RUN summary",
+      "problem": "开启 JS，320/390/1440×900 直达 #源码与证据 后按 Tab 四次。2px 轮廓加 3px 偏移的底边分别越界 4.203/3.516/4.172px。Enter 展开仍缺底边，Tab 到链接及 pre，反向两次回摘要，Space 收起再次裁切。末项焦点边界不完整。",
+      "recommendation": "在 Markdown 呈现层将 L542 正文底部 8px 留白用于所有脚本模式，保留现有无脚本滚动余量。重建后在三宽运行本席 run.cjs，检查 run、open、close、forward 的 edges 四值非负、轮廓实图完整，复测讲义、历史与断点。",
+      "reason": "L542 仅禁脚本时留底，JS 模式文末无法继续下滚。禁脚本余量均超过 3.6px。文字和其余三边可见，收展和前后导航均可用，按局部体验定 P2。D04 明确要求不裁剪，本轮未满足，不作残留放行。",
+      "evidence": [
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.log",
+          "sha256": "806ddbe95302006fd11b3c1c1d34bf2eff0eb7b0582110957843ef2a0a7818f7"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run.cjs",
+          "sha256": "cf9d1c8bae2a8f7d8c4e2e4ed6c28e8a5e5d6579b959fd0323ab5ca11d78f65f"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/320-on-run.png",
+          "sha256": "7ba90a4f760051580d114f22426648b708db2cd4f81a147fcf065ed1ae24f0ce"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/320-off-run.png",
+          "sha256": "6310f038f453115f236544d730c7bc7291803f42d2cf432560b5919780ecd44b"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/390-on-run.png",
+          "sha256": "6b8b8acb3f4966db1644df52c67bf71391f81c78b192440baa4bdd170ce382fe"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/1440-on-run.png",
+          "sha256": "80679069798b27593b7e7ca9f8e63952c6b1282de1d79ebe69594acf31cca95d"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/run/1440-on-close.png",
+          "sha256": "80679069798b27593b7e7ca9f8e63952c6b1282de1d79ebe69594acf31cca95d"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runDesk.png",
+          "sha256": "9b4660fb6ab4be30185a428b4f8937b527a2a45672be6d0f35f7e374f4029dd3"
+        },
+        {
+          "path": "tasks/visual-703c6cfa9ef5/evidence/runMob.png",
+          "sha256": "90162b7b7747bd77748c8a7f08787fe5ddadbfc1916e98250ba08412756ea71e"
+        }
+      ]
+    }
+  ],
+  "result": "fail"
+}

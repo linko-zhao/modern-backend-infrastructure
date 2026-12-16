@@ -1,0 +1,54 @@
+{
+  "agentId": "/root/mbi_focus030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": null,
+  "role": "page-fix",
+  "round": 1,
+  "runId": "mbi-01A-lds020",
+  "taskId": "page-fix-8cd3b1bb7b01",
+  "version": "1.0.0",
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "page-fix",
+      "status": "pass",
+      "command": "node \"$T/evidence/verify.cjs\" (修订前后)；node --test scripts/test-markdown.mjs",
+      "environment": "Linux Node v24.22.3 Chromium 151.0.7922.34 offline 100%, 1280×900 ↔ 320×900, 1280×500",
+      "evidence": [
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/after.log",
+          "sha256": "dc7eeed6e02ba69584f830be9ff219d4a7a33449e637135a8f86cf0e479a61f8"
+        },
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/before.log",
+          "sha256": "c7df3b9ba5ba26b54a5665faf680a0d8e6e32f69cd0ec3db5a3d797aade04a4f"
+        },
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/change.log",
+          "sha256": "2509b127686eb81a98053f9aaad383663e12f1d023b775aba6ab4c7e21ccda3f"
+        },
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/summary.log",
+          "sha256": "5a5a72e110c7131f55b9d14e26174888e1f334b0accb87e6acc7bdcd2f6ea5eb"
+        },
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/tests.log",
+          "sha256": "129be60c6b621cea517b8d68ebccf0710a8c608712d034a8a8ef237975c7aa2d"
+        },
+        {
+          "path": "tasks/page-fix-8cd3b1bb7b01/evidence/verify.cjs",
+          "sha256": "1ad3dc54876e0046f6960bec522b8642286f7b3e2f6c19fd6ee3abe3ba73aff3"
+        }
+      ],
+      "reason": "page:templates/lesson/components/build-markdown.mjs I2 修前焦点落到 body，修后五轮均按预期转到窄屏 select 和宽屏 summary。高度切换及讲义焦点不变，复测退出 0，39/39 通过，退出 0。"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/page-fix-8cd3b1bb7b01/artifacts/fixes.json",
+      "sha256": "6f3d39cb1ef34008f00e5dab8bac8a49b00ea6b8f1da1e6fc2bba28a604a3172"
+    }
+  ],
+  "summary": "I2 在契约样例通过，待独立重建复审。"
+}

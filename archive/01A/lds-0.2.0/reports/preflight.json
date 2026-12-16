@@ -1,0 +1,126 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-01A-lds020",
+  "lessonId": "01A",
+  "taskId": "preflight",
+  "role": "preflight",
+  "agentId": "/root/preflight",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "checks": [
+    {
+      "checkId": "authorization",
+      "status": "pass",
+      "command": "sha256sum authorization/*（运行根）",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "原文摘要相符。仅本分支 01A 离线预览，内容和页面各三轮，禁止发布、调度、下一课、改历史及上游。",
+      "evidence": [
+        {
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
+        },
+        {
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
+        },
+        {
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
+        }
+      ]
+    },
+    {
+      "checkId": "baseline",
+      "status": "pass",
+      "command": "git ls-remote origin refs/heads/main && git diff --stat origin/main HEAD",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "远端 main、origin/main 与派发一致。HEAD 等于 BASE。工作区并发变更限已说明的工程输入。",
+      "evidence": [
+        {
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
+        },
+        {
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
+        },
+        {
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
+        }
+      ]
+    },
+    {
+      "checkId": "selection",
+      "status": "pass",
+      "command": "cat content/STATUS.md && head -9 knowledge-map.md && sed -n \"169,180p;374,376p\" index.html",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "唯一授权选项 W01 A。K01 无先修，从超时后查订单提交真值开始。Envoy 1.40.2 对照 1.39、MySQL 8.4/9.7，沿 Go 上下文、Kafka outbox、Redis 投影和多副本入口辨界。后续 K02/K04/K05，回访 W04/13/20/30。旧 S7 阻断后已有 Completed Verified 预览。旧 15 项冻结文件均匹配原提交，HEAD 仅元数据状态不同。旧双审摘要、身份及候选相符，仅适用原件。",
+      "evidence": [
+        {
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
+        },
+        {
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
+        },
+        {
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
+        }
+      ]
+    },
+    {
+      "checkId": "protection",
+      "status": "pass",
+      "command": "python3 -B scripts/test-release-index.py",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "32 周 0/96，5 跳转和 234 归档原件单列。当前只有 01A 候选，未发布。",
+      "evidence": [
+        {
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
+        },
+        {
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
+        },
+        {
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
+        }
+      ]
+    },
+    {
+      "checkId": "matrix",
+      "status": "pass",
+      "command": "ls content labs/week-01 && cat content/STATUS.md",
+      "environment": "Linux x86_64 Git 2.56.1 Python 3.12.14",
+      "reason": "S2 研究核版本、七件实验原件与反例，设计核 K01、图解和 L1 推演。L2 未取得、L3 未运行，不支持实机断言。S3 作者检查正文、绑定、图解、资源及重放后重冻。S4 教学与技术独立复核新摘要。S6 构建核 LDS 0.2.0 锁和离线产物。S7 功能与视觉核 T12、地图、窄屏、键盘焦点、离线交互及截图。S8 交付核摘要、保护范围和发布状态。以上后续与浏览器实测本席未执行。",
+      "evidence": [
+        {
+          "path": "tasks/preflight/evidence/log",
+          "sha256": "aafea0118f44f9b697561e34d1a3aa6db7337eefe89db6fd99073a83aa031b39"
+        },
+        {
+          "path": "tasks/preflight/evidence/old",
+          "sha256": "e61b7b3738acbb6025d3735f27266be5284e39064b4e3a394f780ccaaa4c29b9"
+        },
+        {
+          "path": "tasks/preflight/evidence/reviews",
+          "sha256": "c20a88e7e7b54867b2b2029555270033c709d701f069413cd1d1653f7d8f5624"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/preflight/artifacts/findings.md",
+      "sha256": "efd3d470fc566537fec992b489c1e3e023a61cf4f7772f5ea7af905794a41cc9"
+    }
+  ],
+  "summary": "S1 未见阻断。01A 为唯一授权选项，历史双审不覆盖改图后的候选，须重冻及重新独立审查。"
+}

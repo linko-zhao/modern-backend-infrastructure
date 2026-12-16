@@ -1,0 +1,11 @@
+37352e3121f810dcd5402de384395dd5166065221f732227c98de459192f059b  run.json
+7c964b6c4b62c674615ae7672af2ced13011b3def31f206f5120a64694cf9c81
+7c964b6c4b62c674615ae7672af2ced13011b3def31f206f5120a64694cf9c81	refs/heads/codex/course-production-s4-s8
+db9ad7446cca6ba318b12106ace68177161a53cd09b09c55bdbaf82aa7043403	refs/heads/main
+sha256
+{
+  "version": "0.2.0",
+  "releaseUrl": "https://github.com/linko-zhao/learning-design-system/releases/tag/v0.2.0",
+  "sha256": "54d36bc54af4c9c6b14a74d0bb7c7c8fd549b9b81a822049ca931079f67f5a12"
+}
+cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4 Content Ready {'content': {'limit': 3, 'used': 0}, 'page': {'limit': 3, 'used': 0}}

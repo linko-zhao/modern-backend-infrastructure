@@ -1,0 +1,243 @@
+{
+  "version": "1.0.0",
+  "runId": "mbi-01A-lds020",
+  "lessonId": "01A",
+  "taskId": "author",
+  "role": "author",
+  "agentId": "/root/author",
+  "candidateId": null,
+  "pageId": null,
+  "round": 0,
+  "result": "pass",
+  "artifacts": [
+    {
+      "path": "tasks/author/artifacts/files.json",
+      "sha256": "716bd0b0e779e5e3591db5f16cc92a5aaf39cf066ca8d9154db5f93e80246336"
+    }
+  ],
+  "summary": "S3 自检完成，15 项候选清单，重绘两图并解除宽图绑定，状态 Draft。仅 L1，未构建、未发布。",
+  "checks": [
+    {
+      "checkId": "candidate",
+      "status": "pass",
+      "command": "bash $E/self.sh；node $E/img.cjs，查看两图",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。标题和十个 H2 匹配，验收对应 acceptance，K01/L1。仅两图、绑定与顶层状态变更。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/anchors.py",
+          "sha256": "bd7684cc53d92ed5cf759fa19bcd0b9c715d33cf57de9a2089342459601c48c3"
+        },
+        {
+          "path": "tasks/author/evidence/before.py",
+          "sha256": "e2a3ff23d14dc0c79fc0b5d00dc6aaf429be58ec6eb4e9bfb20dc46ba19b3f88"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        },
+        {
+          "path": "tasks/author/evidence/edit.py",
+          "sha256": "b69571153398a226822df3e76f886650c7ca1d266cdb10c9426da8f104a722d8"
+        },
+        {
+          "path": "tasks/author/evidence/final.log",
+          "sha256": "528a185d561834eecb761ed20a4a376a144f6d342f77ad72dd0fe5c367aacd44"
+        },
+        {
+          "path": "tasks/author/evidence/img.cjs",
+          "sha256": "e49837d2014599d14993fc6733c1b2586e221f6b25144640d90f3deeb0d64eb6"
+        },
+        {
+          "path": "tasks/author/evidence/img.log",
+          "sha256": "0a4ea6b2ad7edb51769bf9ca26da51ccb18062d1cbab1fb96a270830132c8c3a"
+        },
+        {
+          "path": "tasks/author/evidence/initial.py",
+          "sha256": "06eb0c8de86b014b4487d5cb9f004c71fb5ca1e0d7381b2cfa05dbc883f5668b"
+        },
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/order.png",
+          "sha256": "bc9a84fcecf77648339bafa5f763c9aa658d7650f1e9c86ca0673fb22f1ad499"
+        },
+        {
+          "path": "tasks/author/evidence/self.log",
+          "sha256": "a5aa8ceb711e5984950ad1f5ca5c5ca47fb8779a132cc4696e0cfe67468dc4ee"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/sources.log",
+          "sha256": "076f48ddc3cc4c38ec691582106f7d96b9fc74eb888f88b8e8cf0602fb1707f0"
+        },
+        {
+          "path": "tasks/author/evidence/sources.py",
+          "sha256": "b699e9540e4db1e3029ef746385a00c2bc2885f1b66c266f09a594894008beca"
+        },
+        {
+          "path": "tasks/author/evidence/timeline.png",
+          "sha256": "fe7c567085ad1e820154db51cbacfd8187fa1f89ac971dad403554fb113d12fb"
+        },
+        {
+          "path": "tasks/author/evidence/verified.log",
+          "sha256": "34bd344e82c67d309b745253922d3fc548dbb05b5b0a1751f7c867e507049e3e"
+        }
+      ]
+    },
+    {
+      "checkId": "links",
+      "status": "pass",
+      "command": "bash $E/self.sh",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。正文十处与复核索引七处逐一打开，三锚点唯一，讲义、答案、工作台、三源码绑定类型正确，两图均普通图。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        }
+      ]
+    },
+    {
+      "checkId": "sources",
+      "status": "pass",
+      "command": "python3 -B $E/sources.py",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。26 条唯一，8 个 Git 原件与固定摘要一致，SYS 当前全文有增补但窗口相同，18 条外部按版本回读，各窗口与主张见观测。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        },
+        {
+          "path": "tasks/author/evidence/sources.py",
+          "sha256": "b699e9540e4db1e3029ef746385a00c2bc2885f1b66c266f09a594894008beca"
+        },
+        {
+          "path": "tasks/author/evidence/verified.log",
+          "sha256": "34bd344e82c67d309b745253922d3fc548dbb05b5b0a1751f7c867e507049e3e"
+        }
+      ]
+    },
+    {
+      "checkId": "resources",
+      "status": "pass",
+      "command": "bash $E/self.sh；node $E/img.cjs，查看两图",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。7 个资源逐一 test -f、核真路径、类型及来源，三源码与 Git 原件相同。图八节点八边，288 宽无遮挡。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        },
+        {
+          "path": "tasks/author/evidence/img.log",
+          "sha256": "0a4ea6b2ad7edb51769bf9ca26da51ccb18062d1cbab1fb96a270830132c8c3a"
+        },
+        {
+          "path": "tasks/author/evidence/order.png",
+          "sha256": "bc9a84fcecf77648339bafa5f763c9aa658d7650f1e9c86ca0673fb22f1ad499"
+        },
+        {
+          "path": "tasks/author/evidence/timeline.png",
+          "sha256": "fe7c567085ad1e820154db51cbacfd8187fa1f89ac971dad403554fb113d12fb"
+        }
+      ]
+    },
+    {
+      "checkId": "replay",
+      "status": "pass",
+      "command": "bash $E/self.sh",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。5 组 24 步，首查依次 1/1、0/0、1/1、缺失、报告不一致 1/0，前三组末读相同，时间单位 ms。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        }
+      ]
+    },
+    {
+      "checkId": "protection",
+      "status": "pass",
+      "command": "bash $E/self.sh",
+      "environment": "Linux x86_64 Python 3.12.14 Git 2.56.1 Node 24.22.3 Chromium 151.0.7922.34",
+      "reason": "最终命令退出 0。基线 diff --check 及正式区差异检查均无输出，冻结后工作区干净。",
+      "evidence": [
+        {
+          "path": "tasks/author/evidence/observations.md",
+          "sha256": "c14bb7559fa05695aaefd96f7844956abe92c78055a32e6d02ed5793716879b6"
+        },
+        {
+          "path": "tasks/author/evidence/self.sh",
+          "sha256": "fe7c136b5a1447ed451ddac1ed453c48568898e2917bbcaf367b188ec4a79181"
+        },
+        {
+          "path": "tasks/author/evidence/check.py",
+          "sha256": "799c1b149b0c84aaef327fc3b5784f1d5a422cf2c2bdc22c87359b99dcee0fb5"
+        },
+        {
+          "path": "tasks/author/evidence/complete.log",
+          "sha256": "0977eb573dabbe73d69a4480af6165c3eb78df533f8a0507f4e921685ad8e157"
+        }
+      ]
+    }
+  ]
+}

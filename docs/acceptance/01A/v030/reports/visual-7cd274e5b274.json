@@ -1,0 +1,838 @@
+{
+  "agentId": "/root/mbi_visual030",
+  "candidateId": "cd04ba7fd890701aea4078e95a4c8c6c98b6c2067c9335e6371839b8262dace4",
+  "lessonId": "01A",
+  "pageId": "1258d6587af0942e02fa8a3523c0c20bba0c34d1d36edde54a8181e5001065c0",
+  "role": "visual",
+  "round": 2,
+  "runId": "mbi-01A-lds020",
+  "taskId": "visual-7cd274e5b274",
+  "version": "1.0.0",
+  "result": "fail",
+  "checks": [
+    {
+      "checkId": "C07",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。滚动全程、深链、两图查看器、折叠、步进播放复位和负例均符合断言。注入目录漂移在216px、图超宽在0px被拒。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1280x720.json",
+          "sha256": "f01c2e6d7408b2346e8cdb1e880b3647d863ca52782cc152f06e3d8421fe1f83"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1366x768.json",
+          "sha256": "690bda9bd0c253a5d4339c7f1c02baf3b9e49494b35f3c50f0f3306cedecc620"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1440x900.json",
+          "sha256": "6cd438823d83527b5457ce05b81b2fab971db4063881e597b28c96a6157aca64"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-320x900.json",
+          "sha256": "1af2484d451933e3568e8d2c2f116f5d6b7725eaea6af39f1d9736db8aff1b53"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1024x768.json",
+          "sha256": "c6668abf96d9cb536d731ee9bb7df8b234e12ffed20c8a9d117291f1c33d9676"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-390x844.json",
+          "sha256": "f80b31a787de122708dd0ab126515e6948926c9a039e028ee8e18164ed4b2a78"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1536x864.json",
+          "sha256": "aadb207cded1bbb727d5f820288d6a7ab2df5e35475910fe2a2f7da2b43acbd9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-390x900.json",
+          "sha256": "108d8149b2508ab177ac8e64a69e6323f0902909bb3686f60cb05e15e9f8064f"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/shots/markdown-1920x1080.json",
+          "sha256": "0aa198e45996215899489e403557bb5449afb8f5d970f02017bb8a9f5fda4afb"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/smoke.jsonl",
+          "sha256": "2aba0527b6bb29550c33576a844634d40be777a12cc96d7ee54f28bae6441158"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/negative.txt",
+          "sha256": "0a05cca49fff49574cdc91c067ac435a03d0c7a4b6a5eb3fb7179fbaf932a6bb"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/token.txt",
+          "sha256": "32de02bfd709ffe6545dca9f05da7f9cdaee35b65c3f4a6faff846d372382bd9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.cjs",
+          "sha256": "01224def77530d1ff882e1ffd410bde9e13ce36b622fbbff10c549423b866be6"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.cjs",
+          "sha256": "622b6e0aa2e03fcf62d0a45da7bf8aa1974c41657c98a8db9c215e0a0358c328"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.cjs",
+          "sha256": "46369d3f77619a83e8a532268780df67c2c6188e5f0f85f4a37b69f159feb372"
+        }
+      ]
+    },
+    {
+      "checkId": "C08",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。01–08可定位；入口等待、事务分支、甲乙计数、重试、取证表、讲义答案与API/DDL/RUN均可见。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "T12",
+      "status": "fail",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。首中末段与实验可读，但第05章双列需修正。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D01",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。旧25色及LDS 37项分别校验通过，实测标题#20242B。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D02",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。对照样例首页、章节编号及蓝线教学块，正文17/31.45px、696px列，短标题和目标清楚。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D03",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。各桌面目录left极差0，1440左轨100至332，正文从372开始，间隔40；收起仍居中。按0.3直角轨道及紧凑select验收。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D04",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。末章唯一高亮、RUN环完整；紧凑选择及Esc、跨宽高断点保留导航焦点。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D05",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。图01实虚线区分参与范围，图02标600ms和两组计数；原尺寸可横滚，线条对比超过3。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D06",
+      "status": "fail",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。双列预测标签换行使下拉框错位。1440、1366、1920及768相差25px，390相差51px，场景回显与右侧输入框并排，影响横向扫读。四按钮44px等高，五场景步进、暂停及末步反馈可见。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D07",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。题干先见，答案讲义源码均可键盘展开，API行范围与缩进可读。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D08",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。正文10.78，链接6.41，焦点2px对白6.69，边框4.48，流程箭头3.93属非文字；失败另有叉号。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "D10",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。按目标、机制、图、实验、取证、复习和迁移对照，L1标记与01B交接保留，未将演示当实测。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "offline",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。file离线探测及页面加载通过。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "width-320",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。320×568和900宽度不溢出，表代码各有滚动说明，单列可用。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "width-390",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。390×844和900无整体横滚，双列局部问题另列D06。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "wide",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。1920/1536/1440/1366/1280/1024正文稳定，1600/2560轴为800/1280。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "breakpoints",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。1199/1200、767/768、479/480/481、639/640/641实测无横溢，目录切换保焦。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "zoom-200",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。原生640→320，标题重排；另测200%字号。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "keyboard",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。Tab往返末项，Enter展开，图窗退出恢复焦点。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "reduced-motion",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。减少动画后播放禁用，仍能步进。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    },
+    {
+      "checkId": "no-js",
+      "status": "pass",
+      "command": "node scripts/smoke-markdown.mjs /workspace/work/runs/mbi-01A-lds020/tasks/visual-7cd274e5b274/page/preview.html；同页 test-markdown-geometry.mjs；node scripts/verify-design-tokens.cjs；证据目录 node look.cjs、colors.cjs、align.cjs，按index.json看图比对",
+      "environment": "Chromium 151.0.7922.34 offline file://，详见browser.json",
+      "reason": "命令退出0。320禁脚本后时间线与静态轨迹仍可读。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/browser.json",
+          "sha256": "d63907491b076e95f8f462748ab6490b2caa1d6aeb5c9b6b2984dd29c3e95882"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/index.json",
+          "sha256": "fa1d07e22c089ab49167c9d31f313fcfe2949f3088e70f28f16049405d639556"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/log.json",
+          "sha256": "8d3b8f21c57bf695ac848952bc3254326689b24d388926a402fc641833d8fefd"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "I2",
+      "location": "page:templates/lesson/scripts/markdown-fragments.js",
+      "problem": "C07 在 1280×900 聚焦目录首链接再缩至 320×900，30 秒内未聚焦 .lds-compact-nav。",
+      "recommendation": "在 MBI 层记录最近目录焦点，仅在断点隐藏旧控件且焦点退回 body 时恢复到对应可见控件，避免抢夺用户新焦点。保留原断言，双向反复切换宽高断点并复验 S6、S7。",
+      "severity": "P1",
+      "disposition": "fixed",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/look.log",
+          "sha256": "dd1e85f690e22cdc5bd902a6031cbd2b410cdf083fa363edf4657b8b0ac43416"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/smoke.jsonl",
+          "sha256": "2aba0527b6bb29550c33576a844634d40be777a12cc96d7ee54f28bae6441158"
+        }
+      ],
+      "reason": "1280目录首链接缩到320落在章节定位，恢复后聚焦目录summary，1199/1200往返、639/641高度变化未丢焦点。"
+    },
+    {
+      "findingId": "I3",
+      "location": "page:scripts/verify-design-tokens.cjs:52",
+      "problem": "LDS 0.3.0 --text-heading 实测 #20242B，校验器预期 #383838，回归退出 1，阻断 01A 双构建。",
+      "recommendation": "保留 V2 文档原断言，为 LDS 0.3.0 独立核准全部固定值并检查对比度，复跑 npm test、S6 与 S7。",
+      "severity": "P1",
+      "disposition": "fixed",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/token.txt",
+          "sha256": "32de02bfd709ffe6545dca9f05da7f9cdaee35b65c3f4a6faff846d372382bd9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/colors.log",
+          "sha256": "2ca0d70eb1d759a271c87131730cb5bcad486f7ab1bf3b0662524a9091750904"
+        }
+      ],
+      "reason": "脚本独立检验25及37个固定值退出0，实际标题色32/36/43，与#20242B相符，浅底14.92:1。S6双构建归构建席。"
+    },
+    {
+      "findingId": "V-field",
+      "severity": "P2",
+      "location": "page:preview.html:881-887 #mbi:workbench-5",
+      "problem": "双列预测标签换行使下拉框错位。1440、1366、1920及768相差25px，390相差51px，场景回显与右侧输入框并排，影响横向扫读。",
+      "recommendation": "将完整预测问题移至两列之前，给右框短标签并保留问题关联，回显独立占行。复测上述双列两框顶边差≤1px，320保持单列，长选项回显完整。",
+      "evidence": [
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/align.log",
+          "sha256": "8f510ea12bca4320439d27152bbce0c2a5ecd4f3dc099a5ee4eb86645a0058e9"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/mbi390alignment.png",
+          "sha256": "863b631bcb8b364e10faacffa4b75bb6b4d020cfe5d806b34c3928506acc1f80"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/lds390alignment.png",
+          "sha256": "1a1c770c169f3b1b975200c97f1d0dc7dd1e8a658cc4925b45402f767be52802"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/mbi1440alignment.png",
+          "sha256": "f2605dafb9d7c937226492c7d50d8a71c9f29a293f43dbcfb2d96854023d10d6"
+        },
+        {
+          "path": "tasks/visual-7cd274e5b274/evidence/lds1440alignment.png",
+          "sha256": "c8b2982333d7f5b961840fecb4d6983523eac8971e467335361acfef11dda50e"
+        }
+      ],
+      "disposition": "open",
+      "reason": "LDS 同尺寸双列差值均为0，属呈现层局部排版，操作仍可达。"
+    }
+  ]
+}

@@ -77,6 +77,9 @@ export function buildMarkdown(root, source) {
     scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4) + var(--control-min) + var(--space-12));
   }
 }
+/* Keep the focused control visible until the Shell transfers focus on resize. */
+:root[data-lds-compact-nav] .lds-toc:focus-within,
+:root[data-lds-compact-nav] .lds-compact-nav:focus { display: block; }
 .lds-scroll-cue { margin-block-end: var(--space-2); }
 .lds-header-tools { flex-wrap: wrap; }
 .lds-header-tools > a:not(.lds-header-lab) { display: inline-flex; align-items: center; min-block-size: var(--control-min); font-size: var(--font-size-support); }

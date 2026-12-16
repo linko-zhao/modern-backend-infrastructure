@@ -119,15 +119,26 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
         await page.goto(pathToFileURL(output).href);
         const press = selector => page.locator(selector).press('Enter');
         const summary = '[data-handout] > summary';
+        const desktopLink = page.locator('.lds-toc[open] a').first();
+        // MatchMedia may update the native details after setViewportSize resolves.
+        const resize = async width => {
+          await page.setViewportSize({width,height:900});
+          if (width === 1280) await desktopLink.waitFor({state:'visible'});
+          else {
+            await page.locator('.lds-toc:not([open])').waitFor({state:'attached'});
+            await page.locator('.lds-compact-nav').waitFor({state:'visible'});
+          }
+        };
         await press('.lds-header-lab');
         await page.waitForFunction(() => document.activeElement.id === '运行机制-1');
-        await page.setViewportSize({width:1280,height:900});
-        await page.locator('.lds-toc a').first().focus();
-        await page.setViewportSize({width:320,height:900});
+        await resize(1280);
+        await desktopLink.focus();
+        assert(await desktopLink.evaluate(el => el === document.activeElement));
+        await resize(320);
         await page.waitForSelector('.lds-compact-nav:focus');
-        await page.setViewportSize({width:1280,height:900});
+        await resize(1280);
         await page.waitForSelector('.lds-toc summary:focus');
-        await page.setViewportSize({width:320,height:900});
+        await resize(320);
         for (const entry of ['header', 'main']) {
           await press(`${entry} a[href="#本课讲义"]`);
           await page.waitForSelector(`${summary}:focus`);
@@ -136,7 +147,7 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
         }
         await page.goto(pathToFileURL(output).href + '#' + encodeURIComponent('状态_与边界'));
         for (const width of [1280,320]) {
-          await page.setViewportSize({width,height:900});
+          await resize(width);
           await page.waitForFunction(() => {
             const sub = document.getElementById('状态_与边界');
             return document.querySelector('.lds-toc [aria-current]')?.getAttribute('href') === '#运行机制' &&
@@ -166,7 +177,7 @@ test('C01–C06: an isolated build preserves the source, and invalid inputs cann
         const advanced = await snapshot();
         assert(advanced.focused && advanced.prediction);
         for (const width of [1280, 320]) {
-          await page.setViewportSize({width,height:900});
+          await resize(width);
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           assert.deepEqual(await snapshot(), advanced);
         }

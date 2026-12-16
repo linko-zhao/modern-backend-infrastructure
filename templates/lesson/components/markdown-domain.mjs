@@ -256,11 +256,12 @@ export function readLesson(root, source) {
 <div class="lds-workbench-observation"><strong>${esc(label)}</strong><span data-workbench-step></span></div>
 <div class="lds-workbench-flow lds-workbench-example" data-workbench-canvas data-mbi-diagnostic></div>
 <div class="lds-workbench-line" role="status" aria-live="polite"><strong data-workbench-status></strong><p data-workbench-explanation></p></div>
+<p id="${key}-question">${esc(prediction.question)}</p>
 <form class="lds-workbench-section" data-workbench-parameters>
 <div class="lds-workbench-field"><label for="${key}-scenario">场景</label><select class="lds-select" id="${key}-scenario" name="scenario" data-mbi-scenario data-value-output="${key}-scenario-value" aria-describedby="${key}-scenario-value">
 ${scenarios.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
 <span class="lds-meta" id="${key}-scenario-value" hidden></span></div></form>
-<form class="lds-workbench-field" data-workbench-predictions><label for="${key}-prediction">${esc(prediction.question)}</label>
+<form class="lds-workbench-field" data-workbench-predictions aria-describedby="${key}-question"><label for="${key}-prediction">预测结果</label>
 <select class="lds-select" id="${key}-prediction" name="prediction" data-mbi-prediction data-value-output="${key}-prediction-value" aria-describedby="${key}-prediction-value"><option value="">暂不预测</option>${prediction.options.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>
 <span class="lds-meta" id="${key}-prediction-value" hidden></span></form>
 <div class="lds-workbench-actions">

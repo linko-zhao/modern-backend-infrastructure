@@ -87,6 +87,8 @@
       }
     }
 
+    const question = prediction.form.getAttribute('aria-describedby');
+    prediction.setAttribute('aria-describedby', `${question} ${prediction.dataset.valueOutput}`);
     panel.hidden = false;
     const controller = window.LearningWorkbench.create(panel, {
       steps: current().steps,

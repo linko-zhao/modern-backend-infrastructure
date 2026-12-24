@@ -31,10 +31,11 @@ function mount(container, data) {
   panel.setAttribute("aria-label", "首次尝试取证")
   panel.append(make("strong", data.level + " · 首次尝试的事务提交了吗？"),
     make("p", data.scope),
-    make("p", "先预测，再按取证顺序逐层查看。回退保留预测，清除作答。换案或复位清空本轮，复位保留当前案。请先手抄对照。"))
+    make("p", "甲设 fault=before，两行都写入后、调用提交前才触发等待。乙只改为 fault=after，若提交返回成功才触发等待。其余实验条件不变。注入点是配置，是否到达要看记录。丙做删证练习，遮去部分记录，检验还能排除哪种结果。"),
+    make("p", "预测可留空，选「未知」表示你预测证据不足。回退保留预测，清除作答。换案或复位清空本轮，复位保留当前案。请先手抄对照。"))
   const setup = make("div", "", "row")
   const scene = choice(setup, "盲案", data.cases.map(c => c.name))
-  const prediction = choice(setup, "预测", ["请选择", ...outcomes])
+  const prediction = choice(setup, "预测", ["未预测", ...outcomes])
   const identity = make("code")
   const controls = make("div", "", "row")
   const back = action(controls, "上一步", () => move(-1))
@@ -68,7 +69,7 @@ function mount(container, data) {
   let step = 0
   const current = () => data.cases[scene.selectedIndex]
   const hints = [
-    "先选预测才能步进。",
+    "从客户端开始，可直接步进。",
     "区分进程退出与 HTTP 响应。再核对是谁给了这个状态码。",
     "入口的等待结束了。找同一次尝试的事务终态。",
     "把最后一条阶段和终态对齐。下一步检查读数的窗口。",
@@ -80,7 +81,7 @@ function mount(container, data) {
     identity.textContent = `run_id=${c.run_id} · request_id=${c.request_id} · attempt=${c.attempt}`
     prediction.disabled = step > 0
     back.setAttribute("aria-disabled", String(step === 0))
-    next.setAttribute("aria-disabled", String(!prediction.selectedIndex || step === 4))
+    next.setAttribute("aria-disabled", String(step === 4))
     next.className = step < 4 ? "primary" : ""
     status.textContent = `${message} · ${c.name}案 ${step}/4　${step === 0 && prediction.selectedIndex ? "从客户端开始。" : hints[step]}`
     trail.replaceChildren()
@@ -102,7 +103,7 @@ function mount(container, data) {
   }
 
   function move(delta) {
-    if (!prediction.selectedIndex || step + delta < 0 || step + delta > 4) return
+    if (step + delta < 0 || step + delta > 4) return
     step += delta
     render(delta > 0 ? "已查看" : "已回退")
   }
@@ -136,7 +137,8 @@ function mount(container, data) {
     }
     const resultText = answer.selectedIndex === verdict + 1 ? "结论相符" : "结论需修正"
     const basisText = selected === verdict + 1 ? "依据相符" : "依据需修正"
-    feedback.textContent = `${resultText}，${basisText}。预测为「${prediction.value}」，证据支持「${outcomes[verdict]}」。${why}`
+    const forecast = prediction.selectedIndex ? `预测为「${prediction.value}」` : "未预测"
+    feedback.textContent = `${resultText}，${basisText}。${forecast}，证据支持「${outcomes[verdict]}」。${why}`
   }
 
   scene.onchange = () => restart("已换案")

@@ -1,0 +1,71 @@
+name: mbi01b72a02f6bde88
+services:
+  api:
+    build:
+      context: /workspace/scratch/lab/week-01
+      dockerfile: Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+        required: true
+    environment:
+      MYSQL_DSN: lab:local-lab-only@tcp(mysql:3306)/order_lab?timeout=2s&readTimeout=4s&writeTimeout=4s
+    networks:
+      default: null
+  envoy:
+    command:
+      - -c
+      - /etc/envoy/envoy.yaml
+    depends_on:
+      api:
+        condition: service_started
+        required: true
+    image: envoyproxy/envoy:v1.40.2
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        published: "18080"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /workspace/scratch/lab/week-01/envoy.yaml
+        target: /etc/envoy/envoy.yaml
+        read_only: true
+        bind:
+          create_host_path: true
+  mysql:
+    environment:
+      MYSQL_DATABASE: order_lab
+      MYSQL_PASSWORD: local-lab-only
+      MYSQL_ROOT_PASSWORD: local-root-only
+      MYSQL_USER: lab
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - MYSQL_PWD=local-lab-only mysql -h127.0.0.1 -ulab -Dorder_lab -e 'SELECT 1' >/dev/null 2>&1
+      timeout: 3s
+      interval: 2s
+      retries: 40
+    image: mysql:9.7.4.1
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: /workspace/scratch/lab/week-01/schema.sql
+        target: /docker-entrypoint-initdb.d/01-schema.sql
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: volume
+        source: db-data
+        target: /var/lib/mysql
+        volume: {}
+networks:
+  default:
+    name: mbi01b72a02f6bde88_default
+volumes:
+  db-data:
+    name: mbi01b72a02f6bde88_db-data

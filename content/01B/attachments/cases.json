@@ -1,0 +1,31 @@
+{
+  "level": "L1 教学模拟",
+  "scope": "合成删节，非 run.py 原始输出。每案首次使用新键，sku-01 × 1，无其他写者。各层共用本案标识。主库独立新会话按键读取，隔离级别为 REPEATABLE READ。",
+  "cases": [
+    {
+      "name": "甲", "run_id": "lab-A", "request_id": "req-A", "attempt": 1,
+      "client": {"curl_exit": 0, "http_code": "504"},
+      "envoy": {"status": 504, "flags": "UT", "details": "response_timeout"},
+      "phases": ["both_inserted", "before_commit_wait", "request_canceled", "rollback_ok", "attempt_end"],
+      "result": "rollback_ok",
+      "query": {"window": "终态后、重发前", "orders": 0, "order_id": null, "outbox": 0}
+    },
+    {
+      "name": "乙", "run_id": "lab-B", "request_id": "req-B", "attempt": 1,
+      "client": {"curl_exit": 0, "http_code": "504"},
+      "envoy": {"status": 504, "flags": "UT", "details": "response_timeout"},
+      "phases": ["both_inserted", "commit_called", "commit_ok", "after_commit_wait", "request_canceled", "attempt_end"],
+      "result": "commit_ok",
+      "query": {"window": "终态后、重发前", "orders": 1, "order_id": "42", "outbox": 1}
+    },
+    {
+      "name": "丙", "run_id": "lab-C", "request_id": "req-C", "attempt": 1,
+      "client": {"curl_exit": 0, "http_code": "504"},
+      "envoy": {"status": 504, "flags": "UT", "details": "response_timeout"},
+      "phases": ["both_inserted", "commit_called"],
+      "result": null,
+      "query": null,
+      "observer": {"window": "提交前旁观者", "orders": 0, "order_id": null, "outbox": 0}
+    }
+  ]
+}

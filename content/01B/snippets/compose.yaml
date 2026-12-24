@@ -1,0 +1,35 @@
+name: mbi-w01
+services:
+  mysql:
+    image: mysql:9.7.4.1
+    environment:
+      MYSQL_ROOT_PASSWORD: local-root-only
+      MYSQL_DATABASE: order_lab
+      MYSQL_USER: lab
+      MYSQL_PASSWORD: local-lab-only
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=local-lab-only mysql -h127.0.0.1 -ulab -Dorder_lab -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  api:
+    build: .
+    environment:
+      MYSQL_DSN: lab:local-lab-only@tcp(mysql:3306)/order_lab?timeout=2s&readTimeout=4s&writeTimeout=4s
+    depends_on:
+      mysql:
+        condition: service_healthy
+  envoy:
+    image: envoyproxy/envoy:v1.40.2
+    command: ["-c", "/etc/envoy/envoy.yaml"]
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      - api
+volumes:
+  db-data:

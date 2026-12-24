@@ -1,0 +1,138 @@
+2026-12-24T01:33:16+00:00
+mbi01b2a97e3839aed
+3672bdedd06860b6efdc70f0aec021a6d1dceacab485f6f3d0ac3a6ae581ebfd
+Linux 6.18.64 x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+model name	: AMD EPYC 9V74 80-Core Processor
+400000 100000
+17179869184
+29.9.2
+Docker Compose version v2.40.3
+Python 3.12.14
+curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+sha256:fcf78db8f5236fc7e8d89b631c17906ce684cb3174076f1d404e6fb348b98c03 [mysql@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96]
+sha256:0ca959846659403e7273526abfef31ec2e910c3a1735fcf73323eaa5cc80ed5e [envoyproxy/envoy@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb]
+sha256:dd13c20af4eaaa16d6197ae6aa6edfa1953930ca25e8acc4fa8f6cae3588f713 [golang@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34]
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+ Network mbi01b2a97e3839aed_default  Creating
+ Network mbi01b2a97e3839aed_default  Created
+ Volume mbi01b2a97e3839aed_db-data  Creating
+ Volume mbi01b2a97e3839aed_db-data  Created
+ Container mbi01b2a97e3839aed-mysql-1  Creating
+ Container mbi01b2a97e3839aed-mysql-1  Created
+ Container mbi01b2a97e3839aed-api-1  Creating
+ Container mbi01b2a97e3839aed-api-1  Created
+ Container mbi01b2a97e3839aed-envoy-1  Creating
+ Container mbi01b2a97e3839aed-envoy-1  Created
+ Container mbi01b2a97e3839aed-mysql-1  Starting
+ Container mbi01b2a97e3839aed-mysql-1  Started
+ Container mbi01b2a97e3839aed-mysql-1  Waiting
+ Container mbi01b2a97e3839aed-mysql-1  Error
+dependency failed to start: container mbi01b2a97e3839aed-mysql-1 exited (1)
+Going to remove mbi01b2a97e3839aed-mysql-1
+ Container mbi01b2a97e3839aed-mysql-1  Removing
+ Container mbi01b2a97e3839aed-mysql-1  Removed
+mbi01b2a97e3839aed_db-data
+mysql-1  | /usr/local/bin/docker-entrypoint.sh: line 75: /docker-entrypoint-initdb.d/01-schema.sql: Permission denied
+2026-12-24T01:34:52+00:00
+644 Dockerfile
+644 compose.yaml
+644 envoy.yaml
+644 go.mod
+644 main.go
+644 run.py
+644 schema.sql
+2026-12-24T01:34:52+00:00
+mbi01b2a97e3839aed
+3672bdedd06860b6efdc70f0aec021a6d1dceacab485f6f3d0ac3a6ae581ebfd
+Linux 6.18.64 x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+model name	: AMD EPYC 9V74 80-Core Processor
+400000 100000
+17179869184
+29.9.2
+Docker Compose version v2.40.3
+Python 3.12.14
+curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+sha256:fcf78db8f5236fc7e8d89b631c17906ce684cb3174076f1d404e6fb348b98c03 [mysql@sha256:5f4a2cb7e07ec00c119d129fea05b4f6013017ff1967eec9754c33dbb076be96]
+sha256:0ca959846659403e7273526abfef31ec2e910c3a1735fcf73323eaa5cc80ed5e [envoyproxy/envoy@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb]
+sha256:dd13c20af4eaaa16d6197ae6aa6edfa1953930ca25e8acc4fa8f6cae3588f713 [golang@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34]
+NAME                         IMAGE                      COMMAND                  SERVICE   CREATED              STATUS    PORTS
+mbi01b2a97e3839aed-api-1     mbi01b2a97e3839aed-api     "/usr/local/bin/orde…"   api       About a minute ago   Created
+mbi01b2a97e3839aed-envoy-1   envoyproxy/envoy:v1.40.2   "/docker-entrypoint.…"   envoy     28 seconds ago       Created
+ Volume mbi01b2a97e3839aed_db-data  Creating
+ Volume mbi01b2a97e3839aed_db-data  Created
+ Container mbi01b2a97e3839aed-mysql-1  Creating
+ Container mbi01b2a97e3839aed-mysql-1  Created
+ Container mbi01b2a97e3839aed-mysql-1  Starting
+ Container mbi01b2a97e3839aed-mysql-1  Started
+ Container mbi01b2a97e3839aed-mysql-1  Waiting
+ Container mbi01b2a97e3839aed-mysql-1  Healthy
+ Container mbi01b2a97e3839aed-api-1  Starting
+ Container mbi01b2a97e3839aed-api-1  Started
+ Container mbi01b2a97e3839aed-envoy-1  Starting
+ Container mbi01b2a97e3839aed-envoy-1  Started
+NAME                         IMAGE                      COMMAND                  SERVICE   CREATED              STATUS                    PORTS
+mbi01b2a97e3839aed-api-1     mbi01b2a97e3839aed-api     "/usr/local/bin/orde…"   api       About a minute ago   Up 1 second
+mbi01b2a97e3839aed-envoy-1   envoyproxy/envoy:v1.40.2   "/docker-entrypoint.…"   envoy     About a minute ago   Up Less than a second     10000/tcp, 127.0.0.1:18080->8080/tcp
+mbi01b2a97e3839aed-mysql-1   mysql:9.7.4.1              "docker-entrypoint.s…"   mysql     48 seconds ago       Up 26 seconds (healthy)   3306/tcp, 33060/tcp
+/usr/local/bin/order-api: go1.27.4
+	path	mbi/order-lab
+	mod	mbi/order-lab	(devel)
+	dep	filippo.io/edwards25519	v1.2.0	h1:crnVqOiS4jqYleHd9vaKZ+HKtHfllngJIiOpNpoJsjo=
+	dep	github.com/go-sql-driver/mysql	v1.10.1	h1:arlSnNLq6a5yxGxV7qg9lF4j0C+KwD6NbQyKr9QL6ME=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=1
+	build	CGO_CFLAGS=
+	build	CGO_CPPFLAGS=
+	build	CGO_CXXFLAGS=
+	build	CGO_LDFLAGS=
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+VERSION_WITH_UPDATE()	@@transaction_isolation	@@autocommit	@@read_only	(SELECT COUNT(*) FROM orders)	(SELECT COUNT(*) FROM outbox)
+9.7.4.1	REPEATABLE-READ	1	0	0	0
+2026-12-24T01:35:42+00:00
+normal
+1 commit_ok {'orders': 1, 'order_id': '1', 'outbox': 1, 'tsv': '1\t1\t1\n'} /workspace/scratch/lab/round2/temp/mbi-normal-waff82sb/evidence.json
+2 duplicate_read {'orders': 1, 'order_id': '1', 'outbox': 1, 'tsv': '1\t1\t1\n'} /workspace/scratch/lab/round2/temp/mbi-normal-waff82sb/evidence.json
+2026-12-24T01:36:02+00:00
+before
+1 rollback_ok {'orders': 0, 'order_id': None, 'outbox': 0, 'tsv': '0\t0\t0\n'} /workspace/scratch/lab/round2/temp/mbi-before-l4tra5_4/evidence.json
+2 commit_ok {'orders': 1, 'order_id': '4', 'outbox': 1, 'tsv': '1\t4\t1\n'} /workspace/scratch/lab/round2/temp/mbi-before-l4tra5_4/evidence.json
+2026-12-24T01:36:23+00:00
+after
+1 commit_ok {'orders': 1, 'order_id': '5', 'outbox': 1, 'tsv': '1\t5\t1\n'} /workspace/scratch/lab/round2/temp/mbi-after-n7gpaujt/evidence.json
+2 duplicate_read {'orders': 1, 'order_id': '5', 'outbox': 1, 'tsv': '1\t5\t1\n'} /workspace/scratch/lab/round2/temp/mbi-after-n7gpaujt/evidence.json
+2026-12-24T01:36:42+00:00
+conflict
+1 commit_ok {'orders': 1, 'order_id': '7', 'outbox': 1, 'tsv': '1\t7\t1\n'} /workspace/scratch/lab/round2/temp/mbi-conflict-aeufpfri/evidence.json
+2 conflict {'orders': 1, 'order_id': '7', 'outbox': 1, 'tsv': '1\t7\t1\n'} /workspace/scratch/lab/round2/temp/mbi-conflict-aeufpfri/evidence.json
+2026-12-24T01:37:02+00:00
+recover
+1 commit_ok {'orders': 1, 'order_id': '9', 'outbox': 1, 'tsv': '1\t9\t1\n'} /workspace/scratch/lab/round2/temp/mbi-recover-z5hqknql/evidence.json
+2 duplicate_read {'orders': 1, 'order_id': '9', 'outbox': 1, 'tsv': '1\t9\t1\n'} /workspace/scratch/lab/round2/temp/mbi-recover-z5hqknql/evidence.json
+2026-12-24T01:37:23+00:00
+(SELECT COUNT(*) FROM orders)	(SELECT COUNT(*) FROM outbox)
+5	5
+ Container mbi01b2a97e3839aed-envoy-1  Stopping
+ Container mbi01b2a97e3839aed-envoy-1  Stopped
+ Container mbi01b2a97e3839aed-envoy-1  Removing
+ Container mbi01b2a97e3839aed-envoy-1  Removed
+ Container mbi01b2a97e3839aed-api-1  Stopping
+ Container mbi01b2a97e3839aed-api-1  Stopped
+ Container mbi01b2a97e3839aed-api-1  Removing
+ Container mbi01b2a97e3839aed-api-1  Removed
+ Container mbi01b2a97e3839aed-mysql-1  Stopping
+ Container mbi01b2a97e3839aed-mysql-1  Stopped
+ Container mbi01b2a97e3839aed-mysql-1  Removing
+ Container mbi01b2a97e3839aed-mysql-1  Removed
+ Network mbi01b2a97e3839aed_default  Removing
+ Volume mbi01b2a97e3839aed_db-data  Removing
+ Volume mbi01b2a97e3839aed_db-data  Removed
+ Network mbi01b2a97e3839aed_default  Removed
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+DRIVER    VOLUME NAME
+NETWORK ID   NAME      DRIVER    SCOPE
+2026-12-24T01:37:33+00:00

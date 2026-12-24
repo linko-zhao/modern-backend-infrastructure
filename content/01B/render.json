@@ -1,0 +1,88 @@
+{
+  "collapse": [
+    {
+      "section": [
+        "本课讲义"
+      ]
+    },
+    {
+      "section": [
+        "参考答案"
+      ]
+    },
+    {
+      "section": [
+        "源码与证据"
+      ]
+    }
+  ],
+  "preview": [
+    {
+      "resource": "./evidence/observe.py"
+    },
+    {
+      "resource": "./snippets/main.go"
+    },
+    {
+      "resource": "./snippets/run.py"
+    },
+    {
+      "resource": "./snippets/schema.sql"
+    },
+    {
+      "resource": "./snippets/envoy.yaml"
+    },
+    {
+      "resource": "./snippets/compose.yaml"
+    },
+    {
+      "resource": "./snippets/go.mod"
+    },
+    {
+      "resource": "./snippets/Dockerfile"
+    },
+    {
+      "resource": "./snippets/audit.sql"
+    },
+    {
+      "resource": "./attachments/card.md"
+    },
+    {
+      "resource": "./evidence/normal.json"
+    },
+    {
+      "resource": "./evidence/before.json"
+    },
+    {
+      "resource": "./evidence/after.json"
+    },
+    {
+      "resource": "./evidence/conflict.json"
+    },
+    {
+      "resource": "./evidence/recover.json"
+    },
+    {
+      "resource": "./evidence/round1/r1-normal.json"
+    },
+    {
+      "resource": "./evidence/round1/r1-before.json"
+    },
+    {
+      "resource": "./evidence/round1/r1-after.json"
+    },
+    {
+      "resource": "./evidence/round1/r1-conflict.json"
+    },
+    {
+      "resource": "./evidence/round1/r1-recover.json"
+    }
+  ],
+  "workbench": [
+    {
+      "resource": "./attachments/cases.json",
+      "script": "./workbench/cases.js",
+      "style": "./workbench/cases.css"
+    }
+  ]
+}

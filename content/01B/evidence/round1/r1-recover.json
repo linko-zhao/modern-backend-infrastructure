@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "scene": "recover",
+  "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+  "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+  "recorded_at": "2026-12-24T01:32:53.964191+00:00",
+  "versions": {
+    "mysql": "9.7.4.1",
+    "envoy": "envoy  version: b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "go": "go version go1.27.4 linux/amd64"
+  },
+  "image_ids": {
+    "mysql": "sha256:fcf78db8f5236fc7e8d89b631c17906ce684cb3174076f1d404e6fb348b98c03",
+    "api": "sha256:5febb52c714dc485200060b27e97988bb430bb7869118855144cc21a96bbcc1f",
+    "envoy": "sha256:0ca959846659403e7273526abfef31ec2e910c3a1735fcf73323eaa5cc80ed5e"
+  },
+  "fixture_sha256": {
+    "compose.yaml": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+    "envoy.yaml": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+    "schema.sql": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+    "Dockerfile": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+    "go.mod": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+    "main.go": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+    "run.py": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "fault": "normal",
+      "quantity": 1,
+      "started_at": "2026-12-24T01:32:55.088709+00:00",
+      "query": null,
+      "api": [
+        {
+          "time": "2026-12-24T01:32:55.109727829Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "received",
+          "elapsed_ms": 0
+        },
+        {
+          "time": "2026-12-24T01:32:55.112628334Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "both_inserted",
+          "elapsed_ms": 2,
+          "order_id": 7
+        },
+        {
+          "time": "2026-12-24T01:32:55.112666Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "commit_called",
+          "elapsed_ms": 2
+        },
+        {
+          "time": "2026-12-24T01:32:55.117313894Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "commit_ok",
+          "elapsed_ms": 7,
+          "order_id": 7
+        },
+        {
+          "time": "2026-12-24T01:32:55.117340794Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "response_write_attempt",
+          "elapsed_ms": 7
+        },
+        {
+          "time": "2026-12-24T01:32:55.117650861Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-f930dd2d0c794668958e2a53b4b85d52",
+          "request_id": "req-b23f43b6606447599fcf4ac9a7c5dd86",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "attempt_end",
+          "elapsed_ms": 7,
+          "result": "commit_ok"
+        }
+      ],
+      "envoy": [],
+      "http_code": "200",
+      "curl_exit": 0,
+      "curl_error": "",
+      "client_finished_at": "2026-12-24T01:32:55.120430+00:00",
+      "body": "{\"order_id\":7,\"result\":\"created\"}\n",
+      "query_note": "No confirmed terminal state; no final-state assertion."
+    }
+  ],
+  "retry_note": "First attempt did not provide a confirmed terminal state and query. Retry skipped."
+}

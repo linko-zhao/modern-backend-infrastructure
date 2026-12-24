@@ -1,0 +1,268 @@
+{
+  "collector": "observe.py",
+  "scene": "normal",
+  "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+  "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+  "recorded_at": "2026-12-24T01:35:45.894471+00:00",
+  "versions": {
+    "mysql": "9.7.4.1",
+    "envoy": "envoy  version: b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "go": "go version go1.27.4 linux/amd64"
+  },
+  "image_ids": {
+    "mysql": "sha256:fcf78db8f5236fc7e8d89b631c17906ce684cb3174076f1d404e6fb348b98c03",
+    "api": "sha256:5febb52c714dc485200060b27e97988bb430bb7869118855144cc21a96bbcc1f",
+    "envoy": "sha256:0ca959846659403e7273526abfef31ec2e910c3a1735fcf73323eaa5cc80ed5e"
+  },
+  "fixture_sha256": {
+    "compose.yaml": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+    "envoy.yaml": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+    "schema.sql": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+    "Dockerfile": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+    "go.mod": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+    "main.go": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+    "run.py": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "fault": "normal",
+      "quantity": 1,
+      "started_at": "2026-12-24T01:35:48.430225+00:00",
+      "query": {
+        "orders": 1,
+        "order_id": "1",
+        "outbox": 1,
+        "tsv": "1\t1\t1\n"
+      },
+      "api": [
+        {
+          "time": "2026-12-24T01:35:48.491948063Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "received",
+          "elapsed_ms": 0
+        },
+        {
+          "time": "2026-12-24T01:35:48.526116433Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "both_inserted",
+          "elapsed_ms": 34,
+          "order_id": 1
+        },
+        {
+          "time": "2026-12-24T01:35:48.52616102Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "commit_called",
+          "elapsed_ms": 34
+        },
+        {
+          "time": "2026-12-24T01:35:48.536850872Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "commit_ok",
+          "elapsed_ms": 44,
+          "order_id": 1
+        },
+        {
+          "time": "2026-12-24T01:35:48.536881208Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "response_write_attempt",
+          "elapsed_ms": 44
+        },
+        {
+          "time": "2026-12-24T01:35:48.536925845Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "1",
+          "fault": "normal",
+          "phase": "attempt_end",
+          "elapsed_ms": 45,
+          "result": "commit_ok"
+        }
+      ],
+      "envoy": [
+        {
+          "client_attempt": "1",
+          "details": "via_upstream",
+          "duration_ms": 51,
+          "flags": "-",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "status": 200,
+          "time": "2026-12-24T01:35:48.485Z",
+          "upstream_attempts": 1
+        }
+      ],
+      "http_code": "200",
+      "curl_exit": 0,
+      "curl_error": "",
+      "client_finished_at": "2026-12-24T01:35:48.540002+00:00",
+      "body": "{\"order_id\":1,\"result\":\"created\"}\n",
+      "terminal": "commit_ok",
+      "query_at": "2026-12-24T01:35:52.419354+00:00"
+    },
+    {
+      "attempt": 2,
+      "fault": "normal",
+      "quantity": 1,
+      "started_at": "2026-12-24T01:35:52.422147+00:00",
+      "query": null,
+      "api": [
+        {
+          "time": "2026-12-24T01:35:52.454313433Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "received",
+          "elapsed_ms": 0
+        },
+        {
+          "time": "2026-12-24T01:35:52.462144938Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "rollback_ok",
+          "elapsed_ms": 7
+        },
+        {
+          "time": "2026-12-24T01:35:52.463207577Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "duplicate_read",
+          "elapsed_ms": 9,
+          "order_id": 1
+        },
+        {
+          "time": "2026-12-24T01:35:52.463351894Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "attempt_end",
+          "elapsed_ms": 9,
+          "result": "duplicate_read"
+        }
+      ],
+      "envoy": [],
+      "http_code": "200",
+      "curl_exit": 0,
+      "curl_error": "",
+      "client_finished_at": "2026-12-24T01:35:52.469513+00:00",
+      "body": "{\"order_id\":1,\"result\":\"existing\"}\n",
+      "query_note": "No confirmed terminal state; no final-state assertion."
+    }
+  ],
+  "supplement": {
+    "2": {
+      "started_at": "2026-12-24T01:36:00.934078+00:00",
+      "api": [
+        {
+          "time": "2026-12-24T01:35:52.454313433Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "received",
+          "elapsed_ms": 0
+        },
+        {
+          "time": "2026-12-24T01:35:52.462144938Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "rollback_ok",
+          "elapsed_ms": 7
+        },
+        {
+          "time": "2026-12-24T01:35:52.463207577Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "duplicate_read",
+          "elapsed_ms": 9,
+          "order_id": 1
+        },
+        {
+          "time": "2026-12-24T01:35:52.463351894Z",
+          "level": "INFO",
+          "msg": "order",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "attempt": "2",
+          "fault": "normal",
+          "phase": "attempt_end",
+          "elapsed_ms": 9,
+          "result": "duplicate_read"
+        }
+      ],
+      "envoy": [
+        {
+          "client_attempt": "2",
+          "details": "via_upstream",
+          "duration_ms": 16,
+          "flags": "-",
+          "request_id": "req-b880060efa44467d8641e2b14fd3e24a",
+          "run_id": "lab-cf2752b9caa24e8e8ed0225082cbd8e7",
+          "status": 200,
+          "time": "2026-12-24T01:35:52.447Z",
+          "upstream_attempts": 1
+        }
+      ],
+      "read_at": "2026-12-24T01:36:02.141443+00:00",
+      "terminal": "duplicate_read",
+      "query": {
+        "orders": 1,
+        "order_id": "1",
+        "outbox": 1,
+        "tsv": "1\t1\t1\n"
+      },
+      "query_at": "2026-12-24T01:36:02.440146+00:00"
+    }
+  }
+}

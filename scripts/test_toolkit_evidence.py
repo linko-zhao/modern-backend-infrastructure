@@ -214,6 +214,24 @@ class EvidenceTest(unittest.TestCase):
             _, rows = self.execute(2)
             self.assertEqual(rows['reproducibility']['errorSource'], 'evidence')
 
+    def test_tool_read_failure_after_commands(self):
+        def invoke(repo, r, req):
+            call = self.fixture(repo, r, req)
+            self.enterContext(patch.object(audit, 'tool_files', side_effect=OSError('lock')))
+            return call
+
+        with patch.object(evidence, 'invoke', invoke):
+            r, rows = self.execute(2)
+        for name, stem in [('check', '003'), ('build', '004')]:
+            self.assertEqual(rows[name]['command'], f'evidence/commands/{stem}.json')
+            self.assertEqual(rows[name]['exit'], 0)
+            self.assertEqual(rows[name]['diagnostics'], [])
+            self.assertEqual(audit.load(r / f'evidence/{name}.json'), rows[name])
+        self.assertEqual(rows['environment']['status'], 'fail')
+        self.assertIsNone(rows['environment']['buildId'])
+        self.assertEqual(rows['outputs']['status'], 'fail')
+        self.assertEqual(rows['reproducibility']['errorSource'], 'evidence')
+
     def test_outer_realtime_signal(self):
         process = SimpleNamespace(returncode=-(signal.SIGRTMIN + 1), stdout=b'out', stderr=b'err')
 

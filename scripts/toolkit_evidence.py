@@ -2,7 +2,6 @@
 import argparse
 import os
 from pathlib import Path
-import signal
 import subprocess
 import sys
 import uuid
@@ -68,7 +67,7 @@ def invoke(repo, r, req):
         process = subprocess.run(args, cwd=r, capture_output=True, stdin=subprocess.DEVNULL)
         out, err = process.stdout, process.stderr
         if process.returncode < 0:
-            call['signal'] = signal.Signals(-process.returncode).name
+            call['signal'] = audit.signal_name(-process.returncode)
         else:
             call['exit'] = process.returncode
     except OSError as exc:

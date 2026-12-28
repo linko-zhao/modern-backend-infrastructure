@@ -34,3 +34,10 @@ python3 -B scripts/toolkit_evidence.py verify --run "$RUN_UUID"
 每次运行标准输出给出 UUID。单文件和目录分别传 single、directory，Plain 省略 --enhanced。四组各跑两次，每组第二次只与同组已封存的首跑比较。保留完整目录和交接摘要。先查失败根同 UUID 的 failure.json 和外层 stderr，再核 handoff.json 的 F[] 与可信交接摘要。control 保存 manifest 原文、请求、回执、外层调用与前后凭证，evidence 保存七份 JSON 和 commands 原流。只读回验需有同一仓库快照、三锁、适配器与固定 Git 对象。摘要只用于校验完整性，交接摘要需独立保管。
 
 退出 0 仅表示该次执行成功。首跑待对照时复现项 skipped。CLI 内容错误保留 1，其他错误或缺证返回 2，按各记录 errorSource 区分 toolkit、adapter、evidence。未执行项不报通过。失败运行和残片原位保留，查明原因后以新 UUID 重试，不覆盖、补签或回填。通过复验也不替代 V08–16、T 与适用 D 门禁或 L1/L2/L3 专业核验。
+
+## 故障回读
+
+- 两个仓外根均须避开当前仓登记的所有工作树、独立 Git 目录和公共 Git 目录。Git 对象号按本仓对象格式核对完整长度。
+- 只有省略 `--peer` 才是首跑。空串、非规范 UUIDv4、本次 UUID 或非 build 动作指定 peer 均阻断。
+- 回执缺失、外层 stdout 不符或末条命令日志不全时，按请求顺序回读已有命令，保留可核验的原码与诊断。成功回执不能留有 stage，含失效链接。CLI 原码与适配器归因不同时，另核适配器 stderr 的异常信息。无依据的错配按证据失败处理。
+- 两路外层日志分别封存。写失败时保留调用结果与另一流，尽力把原始流和 failure.json 写往外层失败根，运行内不封存 handoff.json。外层也无法写入时从调用端 stderr 核对失败信息。

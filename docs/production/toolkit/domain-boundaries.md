@@ -19,6 +19,8 @@
 |build_inputs、build_commands 与 [course_engine.py](../../../scripts/course_engine.py) 的 build|构建需 content-ready，另读实际元数据和 review.md，锁脚本、模板、设计、回归夹具、根 npm、独立 LDS ZIP 和 vendor lock。校验后双建 preview.html/repeat.html，复核命令、环境、输入、日志与字节，pageId 绑定候选及页面。旧 Builder 有代码角色、五类绑定、mbi.order-replay 和 sectionShell 适配|S6 显式分路，保存旧 pageId，另审新身份及四组合交接；禁止将 Toolkit 输出补丁成旧 DOM，禁套用旧绑定、Profile 或 V2 正式入口|
 |required_checks、browser、report 与 [运行结构](../run.schema.json)、[审查结构](../review.schema.json)|S7 依赖单文件、旧 smoke、几何断言、截图及 T12。现行 S8 预览完成不另写 Delivered，Markdown 发布请求阻断|S7 逐项评估等价探针及旧模板独有断言。S8 单列交接、发布和回读，统一七态语义、主控决策、独立岗位与恢复，按仓持久化，不迁移历史|
 
+M2 评估还须对照现行双审条件。同一冻结候选的教学、技术两席报告均有效，适用确定性内容检查通过且无开放 P0/P1，方可记 Reviewed。Content Ready 另需双席通过、P2 处置、专业门禁及必要复审通过。Verified 要求同一 Built 实物的功能与视觉两席均通过、无开放 P0/P1、P2 已处置，且现行渲染 C07、C08、T12、适用 D 和全部 S7 专业门禁通过。双审同快照互盲，分席封存后汇合，缺证、污染或版本错配不得放行。重建后由新席完整复验。专项 M1 结果不直接触发这些迁移。
+
 根 [package.json](../../../package.json) 要求 Node ≥22，[package-lock.json](../../../package-lock.json) v3 固定 markdown-it 15.0.3 和 saxes 6.0.0。旧模板测试可能触碰临时正式路径，现行 `_regress` 用一次性副本隔离。保留模板、Markdown、索引、设计令牌与页面回归责任。旧链测试、Toolkit 公共验证和真实课专业审查分别留证，不得相互抵扣。
 
 ## 01B 只读样本
@@ -62,7 +64,14 @@
 
 ## 保护快照与 01A 恢复
 
-每次动作前、结束或异常时按 C06 对同一范围重算。保存主线引用、HEAD、索引与工作树差分、未跟踪及忽略项、文件类型、模式、路径、长度、摘要、链接目标和缺失项。范围包括整仓尤其 content/STATUS.md、content/、docs/acceptance/、archive/、labs/ 与拓扑、index.html 两段 JSON、lessons/、previews/、根 package*.json、vendor/lds/、templates/、samples/、scripts/、扩展和生产契约、课程规格、CI 与调度配置。另对照固定候选对象、仓外原预览和授权范围内调度状态。按 Issue 白名单分离获准新增文件，查未授权增删改与越界产物。差异或无法核证则停，保留现场交主控，不覆盖既有改动。
+每次动作前、结束或异常时按 C06 对同一范围重算。全仓递归仅排除根 .git，含未跟踪、忽略项及空目录。按类型保留路径与模式，普通文件记长度和摘要，链接只读链接文本、不跟随。另核 HEAD、引用、索引摘要与 Git 状态，不能只查已跟踪差分。
+
+04 生成 watch，至少列出以下仓根相对路径（目录含子树），按实际存在情况计算 absent。缺席的敏感路径也要检查是否被创建。
+
+- 内容、课序和状态包括 `content`、`content/01A`、`content/01B`、`content/STATUS.md`、`docs/acceptance`、`docs/acceptance/01A`、`docs/acceptance/01B`、`archive`、`labs`、`labs/week-01`、`index.html`、`lessons`、`previews`、`curriculum-spec.md`、`curriculum-roadmap.md`、`knowledge-map.md`、`lesson-spec.md`、`design.md`、`research-sources.md`。
+- 指令、生产和依赖包括 `AGENT.md`、`README.md`、`docs/production`、`docs/markdown-render-contract.md`、`scripts`、`extensions`、`templates`、`samples`、`vendor/lds`、`package.json`、`package-lock.json`、`learning.yaml`、`.learning-toolkit`、`learning-toolkit.lock.json`、`toolkit`、`.github/workflows`。
+
+03 重扫本地，04 独立重算并核对 index.html 两段 JSON、状态、拓扑及冻结记录。04 另对固定候选对象与 PR 状态、仓外旧预览及授权范围内调度状态留存外部只读凭据与摘要。Issue 获准新增文件另做范围审查，转换运行期间不允许仓内变化。差异或无法核证则停，保留现场交主控，不覆盖既有改动。
 
 #32 停用显式新路后，按[首课冻结入口](../../acceptance/01A/README.md)和[baseline.json](../../acceptance/01A/baseline.json)在隔离旧检出回读 sourceCommit、buildCommit、candidateId、pageId、正文、vendor 锁与 ZIP、交付报告和 v030 预览。按原说明在副本 npm ci，核 vendor，使用 scripts/build-lesson.mjs 从 content/01A/content.md 构建到全新仓外目录，运行 scripts/validate-lesson.py，cmp 对照 v030/MBI-01A-LDS-0.3.0.html，SHA-256 应为 `4d9b9b8cb7d4b4f67ca78bf3f952231ab60b69282bef2bfecff39670ec60a9b8`。离线打开冻结版核导航、讲义、图和 L1 路径。另验 v030/SHA256SUMS，空目录先解 archive/01A/lds-0.2.0 分卷 01–02，再覆盖 v030 分卷 01–05，逐字节核 run.json 与恢复的 mbi-01A-lds020/run.json。完整 report 依赖原路径和环境，缺条件单列。保留旧链日志、摘要与前后状态；不承诺原生 01B 可交旧 Builder。
 

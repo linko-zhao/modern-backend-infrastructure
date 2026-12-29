@@ -1,0 +1,913 @@
+{
+  "schema": "toolkit-reproduction.v1",
+  "repository": "linko-zhao/modern-backend-infrastructure",
+  "commit": "34808ac2f74b57050631084e3536055d0cec1d3cbdd7e4d273122de08cd5f199",
+  "archiveCommit": "d2f5648d239f4acdc836c495ace058cf30896c71007c237b8b7ab8587167b22b",
+  "recordCommit": "0a0b525740eaf89c1c5f01e13e4c2accc88e0fcedb328bf8a6284568264d6137",
+  "candidateId": "bb820ce6cbea08dd445887e1154f12e35d147f96878c4b029a43d0d931bebfe9",
+  "inputDigest": "1b7f1acb6c127256c0580da58388002a98a97225d60d29bedda4a5ac3ddf4da3",
+  "groups": [
+    {
+      "mode": "single",
+      "render": null,
+      "buildId": "2756add8be919a28f2f8306f7659ea254fa6f15f066d4e1fdb1cee9448077e7a",
+      "runs": [
+        {
+          "runId": "a67f11e5-d749-43db-bf43-1f68dd01f1fb",
+          "peerRunId": null,
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson.html",
+          "totalBytes": 409723,
+          "files": [
+            {
+              "path": "lesson.html",
+              "sha256": "170802a0e7212bcd14b96de906fb67bf9de19c6d139b20be7e0beea84d9b098c",
+              "size": 409723
+            }
+          ],
+          "inventoryDigest": "91b246823eb3f66897e8a95fea3497d1f00ea845d8bf7257762ccb76beeabec3",
+          "handoffSha256": "bce7b961349ebb8cb8032b9ff0c874227c1e1bbf459234004b1ab0d1146bda87"
+        },
+        {
+          "runId": "e73b2d2b-5bab-4392-9c42-7245d3d8e765",
+          "peerRunId": "a67f11e5-d749-43db-bf43-1f68dd01f1fb",
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson.html",
+          "totalBytes": 409723,
+          "files": [
+            {
+              "path": "lesson.html",
+              "sha256": "170802a0e7212bcd14b96de906fb67bf9de19c6d139b20be7e0beea84d9b098c",
+              "size": 409723
+            }
+          ],
+          "inventoryDigest": "91b246823eb3f66897e8a95fea3497d1f00ea845d8bf7257762ccb76beeabec3",
+          "handoffSha256": "d5eac55e419f0c25dae0386eccafcda31ef84efd9237bf141177f7bfe58c6c96"
+        }
+      ]
+    },
+    {
+      "mode": "directory",
+      "render": null,
+      "buildId": "29a088c179547a4d43e83a27aea8e2275667285567e033bc4b178acfb72ab706",
+      "runs": [
+        {
+          "runId": "01b913cb-41e7-46dd-ae69-02a8a8164448",
+          "peerRunId": null,
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson/index.html",
+          "totalBytes": 503069,
+          "files": [
+            {
+              "path": "lesson/.learning-toolkit.json",
+              "sha256": "b7e3c51f5d796b73489a1cbb3a68168a8054e0d6610cf32c47cd0514882a9389",
+              "size": 3694
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-1.svg",
+              "sha256": "964202af82663e5ed31e32d7ebe9d2a2922e1dda4a20b7b728320dccaea19ef2",
+              "size": 58907
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-2.svg",
+              "sha256": "2fe720fb6e3f03e50f120808b5742db71f13e7c3c6d6a624dfdaae5bca9255be",
+              "size": 33057
+            },
+            {
+              "path": "lesson/assets/files/Dockerfile",
+              "sha256": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+              "size": 155
+            },
+            {
+              "path": "lesson/assets/files/after.json",
+              "sha256": "c02a12f62daa707bc730634916d5d32a21ed127fe36258d16a4a42ab7b7e5c31",
+              "size": 9208
+            },
+            {
+              "path": "lesson/assets/files/audit.sql",
+              "sha256": "362217ca1a025f5de0da76bb89bc8577826c758435b957909ba9f59d9fa2bc88",
+              "size": 375
+            },
+            {
+              "path": "lesson/assets/files/before.json",
+              "sha256": "5b801d1498a20c78a8ca76c05d63b71a19279675c37a919d1f4fccb126b5b674",
+              "size": 10351
+            },
+            {
+              "path": "lesson/assets/files/card.md",
+              "sha256": "9772a6e1ee8be42c11c1407ceba90d21ba4af2032f17969bef3e6b3263129e51",
+              "size": 1569
+            },
+            {
+              "path": "lesson/assets/files/cases.json",
+              "sha256": "5112d63f0e8934f8387d7372ee40c38a607fa3d4e12e4656017cb053200e6e6b",
+              "size": 1596
+            },
+            {
+              "path": "lesson/assets/files/compose-resolved.yaml",
+              "sha256": "b318af3a7d6db20df96dac3331766ee71bb637695f77253bb0cb669f902a0594",
+              "size": 1791
+            },
+            {
+              "path": "lesson/assets/files/compose.yaml",
+              "sha256": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+              "size": 955
+            },
+            {
+              "path": "lesson/assets/files/conflict.json",
+              "sha256": "168582e6b43b58fc1b4134ccdc85bc384ff281c27a71f4e8f6dc7506bcb9585b",
+              "size": 8830
+            },
+            {
+              "path": "lesson/assets/files/envoy.yaml",
+              "sha256": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+              "size": 1859
+            },
+            {
+              "path": "lesson/assets/files/go.mod",
+              "sha256": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+              "size": 80
+            },
+            {
+              "path": "lesson/assets/files/ledger.tsv",
+              "sha256": "ad7c6d8937c41b16bfc79e4416aa807edf72582a5b5e6efcc7e90c2f8a525d4c",
+              "size": 982
+            },
+            {
+              "path": "lesson/assets/files/main.go",
+              "sha256": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+              "size": 5895
+            },
+            {
+              "path": "lesson/assets/files/manifest.txt",
+              "sha256": "c028db7b93384e5b84af9c7db70d147ba99838ee8262aa005829ac70e3b141b6",
+              "size": 7905
+            },
+            {
+              "path": "lesson/assets/files/normal.json",
+              "sha256": "438e83dd8dba39ff5eb80837cc757b054c6bf66c2a0d94b25840d45b044bc487",
+              "size": 8864
+            },
+            {
+              "path": "lesson/assets/files/observe.py",
+              "sha256": "6a4ba405704a523cbdcc531c3dc45f0124d41722955cb9029a96eae3775f1008",
+              "size": 3031
+            },
+            {
+              "path": "lesson/assets/files/r1-additional.txt",
+              "sha256": "4668d1a0e4ed24e4025992d71238b05dfd712b062785e2199e6419c426eaf010",
+              "size": 977
+            },
+            {
+              "path": "lesson/assets/files/r1-after.json",
+              "sha256": "b9f72f2474e12e8470e1fb7f475df2f7e5d643e2234ff4862518a029b9981045",
+              "size": 6893
+            },
+            {
+              "path": "lesson/assets/files/r1-before.json",
+              "sha256": "c6b4f95720f34ec91cfcbe47a5ca27fae783811aa427cb1fedfb75307f6df266",
+              "size": 4136
+            },
+            {
+              "path": "lesson/assets/files/r1-compose-resolved.yaml",
+              "sha256": "8ff5abcc3256c7e7b1217acf6254c40393c234be7932996e7d15354b822fc936",
+              "size": 1770
+            },
+            {
+              "path": "lesson/assets/files/r1-conflict.json",
+              "sha256": "ae8df1337c11e1d7a8101543cf543c9e96a7d96ce917a7c64021b91b7fd6d001",
+              "size": 4174
+            },
+            {
+              "path": "lesson/assets/files/r1-envoy.txt",
+              "sha256": "b24b6246113e9f9c974adde8f04805c85c29a6affbb79d65ff79c8e72063f763",
+              "size": 2624
+            },
+            {
+              "path": "lesson/assets/files/r1-ledger.tsv",
+              "sha256": "d109edcc21e605de149bd75bdecef2ce7117dc7566b5bda3d0d59d826be179d2",
+              "size": 803
+            },
+            {
+              "path": "lesson/assets/files/r1-manifest.txt",
+              "sha256": "c62fd78c4491a0c3a6defb71b368d5ebeb73da8ec8204928db5d9b6b370942aa",
+              "size": 5707
+            },
+            {
+              "path": "lesson/assets/files/r1-normal.json",
+              "sha256": "44bf01c444767cd94c203c0e19834fbc4c890a0ce779b893c030bfc94a0bd3df",
+              "size": 6552
+            },
+            {
+              "path": "lesson/assets/files/r1-recover.json",
+              "sha256": "2878f850dd2ce778f51c4cca531c9356bdabcfbc2cce43b85b96cd9a2356d995",
+              "size": 4167
+            },
+            {
+              "path": "lesson/assets/files/recover.json",
+              "sha256": "1647e8a465ae15cc96d1960f45e2dead6bde63249da9b45ee61fd7eee012f019",
+              "size": 8867
+            },
+            {
+              "path": "lesson/assets/files/run.py",
+              "sha256": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170",
+              "size": 8164
+            },
+            {
+              "path": "lesson/assets/files/schema.sql",
+              "sha256": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+              "size": 760
+            },
+            {
+              "path": "lesson/assets/scripts/code.js",
+              "sha256": "0fd6412b65fd8924f4ff10ecbf91aa9eaabbba1c02e3f6587f12f621cefa28e6",
+              "size": 2301
+            },
+            {
+              "path": "lesson/assets/scripts/figure.js",
+              "sha256": "80a6960233b71ea4376f1d9e89508ae9f363ba5d77c3ea90d631867b662804d3",
+              "size": 7808
+            },
+            {
+              "path": "lesson/assets/scripts/page-shell.js",
+              "sha256": "398294f2ce6733fafad2675a0d7888b77e9acebec018f19c457148a58e1130d3",
+              "size": 7827
+            },
+            {
+              "path": "lesson/assets/styles/lesson.css",
+              "sha256": "3dfac15d320902d0d045285020a58c91389ffe80c35f56cabd8140271f6098a9",
+              "size": 32033
+            },
+            {
+              "path": "lesson/index.html",
+              "sha256": "2459d6008e770ba17280875bfa7bed6e9de05c1f8deb015c5406eb51779dd53f",
+              "size": 238402
+            }
+          ],
+          "inventoryDigest": "204220ea639d8f744efe64dd253fe3305fb7e6c85f01f8e24a27d44e3a965314",
+          "handoffSha256": "2a8e5e3a4daa581a41d7e7e859636380a077ab9b6f7db16ac31cd305a508e776"
+        },
+        {
+          "runId": "ecd5e54f-0c72-402b-a807-6d4319de5db2",
+          "peerRunId": "01b913cb-41e7-46dd-ae69-02a8a8164448",
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson/index.html",
+          "totalBytes": 503069,
+          "files": [
+            {
+              "path": "lesson/.learning-toolkit.json",
+              "sha256": "b7e3c51f5d796b73489a1cbb3a68168a8054e0d6610cf32c47cd0514882a9389",
+              "size": 3694
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-1.svg",
+              "sha256": "964202af82663e5ed31e32d7ebe9d2a2922e1dda4a20b7b728320dccaea19ef2",
+              "size": 58907
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-2.svg",
+              "sha256": "2fe720fb6e3f03e50f120808b5742db71f13e7c3c6d6a624dfdaae5bca9255be",
+              "size": 33057
+            },
+            {
+              "path": "lesson/assets/files/Dockerfile",
+              "sha256": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+              "size": 155
+            },
+            {
+              "path": "lesson/assets/files/after.json",
+              "sha256": "c02a12f62daa707bc730634916d5d32a21ed127fe36258d16a4a42ab7b7e5c31",
+              "size": 9208
+            },
+            {
+              "path": "lesson/assets/files/audit.sql",
+              "sha256": "362217ca1a025f5de0da76bb89bc8577826c758435b957909ba9f59d9fa2bc88",
+              "size": 375
+            },
+            {
+              "path": "lesson/assets/files/before.json",
+              "sha256": "5b801d1498a20c78a8ca76c05d63b71a19279675c37a919d1f4fccb126b5b674",
+              "size": 10351
+            },
+            {
+              "path": "lesson/assets/files/card.md",
+              "sha256": "9772a6e1ee8be42c11c1407ceba90d21ba4af2032f17969bef3e6b3263129e51",
+              "size": 1569
+            },
+            {
+              "path": "lesson/assets/files/cases.json",
+              "sha256": "5112d63f0e8934f8387d7372ee40c38a607fa3d4e12e4656017cb053200e6e6b",
+              "size": 1596
+            },
+            {
+              "path": "lesson/assets/files/compose-resolved.yaml",
+              "sha256": "b318af3a7d6db20df96dac3331766ee71bb637695f77253bb0cb669f902a0594",
+              "size": 1791
+            },
+            {
+              "path": "lesson/assets/files/compose.yaml",
+              "sha256": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+              "size": 955
+            },
+            {
+              "path": "lesson/assets/files/conflict.json",
+              "sha256": "168582e6b43b58fc1b4134ccdc85bc384ff281c27a71f4e8f6dc7506bcb9585b",
+              "size": 8830
+            },
+            {
+              "path": "lesson/assets/files/envoy.yaml",
+              "sha256": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+              "size": 1859
+            },
+            {
+              "path": "lesson/assets/files/go.mod",
+              "sha256": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+              "size": 80
+            },
+            {
+              "path": "lesson/assets/files/ledger.tsv",
+              "sha256": "ad7c6d8937c41b16bfc79e4416aa807edf72582a5b5e6efcc7e90c2f8a525d4c",
+              "size": 982
+            },
+            {
+              "path": "lesson/assets/files/main.go",
+              "sha256": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+              "size": 5895
+            },
+            {
+              "path": "lesson/assets/files/manifest.txt",
+              "sha256": "c028db7b93384e5b84af9c7db70d147ba99838ee8262aa005829ac70e3b141b6",
+              "size": 7905
+            },
+            {
+              "path": "lesson/assets/files/normal.json",
+              "sha256": "438e83dd8dba39ff5eb80837cc757b054c6bf66c2a0d94b25840d45b044bc487",
+              "size": 8864
+            },
+            {
+              "path": "lesson/assets/files/observe.py",
+              "sha256": "6a4ba405704a523cbdcc531c3dc45f0124d41722955cb9029a96eae3775f1008",
+              "size": 3031
+            },
+            {
+              "path": "lesson/assets/files/r1-additional.txt",
+              "sha256": "4668d1a0e4ed24e4025992d71238b05dfd712b062785e2199e6419c426eaf010",
+              "size": 977
+            },
+            {
+              "path": "lesson/assets/files/r1-after.json",
+              "sha256": "b9f72f2474e12e8470e1fb7f475df2f7e5d643e2234ff4862518a029b9981045",
+              "size": 6893
+            },
+            {
+              "path": "lesson/assets/files/r1-before.json",
+              "sha256": "c6b4f95720f34ec91cfcbe47a5ca27fae783811aa427cb1fedfb75307f6df266",
+              "size": 4136
+            },
+            {
+              "path": "lesson/assets/files/r1-compose-resolved.yaml",
+              "sha256": "8ff5abcc3256c7e7b1217acf6254c40393c234be7932996e7d15354b822fc936",
+              "size": 1770
+            },
+            {
+              "path": "lesson/assets/files/r1-conflict.json",
+              "sha256": "ae8df1337c11e1d7a8101543cf543c9e96a7d96ce917a7c64021b91b7fd6d001",
+              "size": 4174
+            },
+            {
+              "path": "lesson/assets/files/r1-envoy.txt",
+              "sha256": "b24b6246113e9f9c974adde8f04805c85c29a6affbb79d65ff79c8e72063f763",
+              "size": 2624
+            },
+            {
+              "path": "lesson/assets/files/r1-ledger.tsv",
+              "sha256": "d109edcc21e605de149bd75bdecef2ce7117dc7566b5bda3d0d59d826be179d2",
+              "size": 803
+            },
+            {
+              "path": "lesson/assets/files/r1-manifest.txt",
+              "sha256": "c62fd78c4491a0c3a6defb71b368d5ebeb73da8ec8204928db5d9b6b370942aa",
+              "size": 5707
+            },
+            {
+              "path": "lesson/assets/files/r1-normal.json",
+              "sha256": "44bf01c444767cd94c203c0e19834fbc4c890a0ce779b893c030bfc94a0bd3df",
+              "size": 6552
+            },
+            {
+              "path": "lesson/assets/files/r1-recover.json",
+              "sha256": "2878f850dd2ce778f51c4cca531c9356bdabcfbc2cce43b85b96cd9a2356d995",
+              "size": 4167
+            },
+            {
+              "path": "lesson/assets/files/recover.json",
+              "sha256": "1647e8a465ae15cc96d1960f45e2dead6bde63249da9b45ee61fd7eee012f019",
+              "size": 8867
+            },
+            {
+              "path": "lesson/assets/files/run.py",
+              "sha256": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170",
+              "size": 8164
+            },
+            {
+              "path": "lesson/assets/files/schema.sql",
+              "sha256": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+              "size": 760
+            },
+            {
+              "path": "lesson/assets/scripts/code.js",
+              "sha256": "0fd6412b65fd8924f4ff10ecbf91aa9eaabbba1c02e3f6587f12f621cefa28e6",
+              "size": 2301
+            },
+            {
+              "path": "lesson/assets/scripts/figure.js",
+              "sha256": "80a6960233b71ea4376f1d9e89508ae9f363ba5d77c3ea90d631867b662804d3",
+              "size": 7808
+            },
+            {
+              "path": "lesson/assets/scripts/page-shell.js",
+              "sha256": "398294f2ce6733fafad2675a0d7888b77e9acebec018f19c457148a58e1130d3",
+              "size": 7827
+            },
+            {
+              "path": "lesson/assets/styles/lesson.css",
+              "sha256": "3dfac15d320902d0d045285020a58c91389ffe80c35f56cabd8140271f6098a9",
+              "size": 32033
+            },
+            {
+              "path": "lesson/index.html",
+              "sha256": "2459d6008e770ba17280875bfa7bed6e9de05c1f8deb015c5406eb51779dd53f",
+              "size": 238402
+            }
+          ],
+          "inventoryDigest": "204220ea639d8f744efe64dd253fe3305fb7e6c85f01f8e24a27d44e3a965314",
+          "handoffSha256": "509388b587a647005adf77e51990444bfcc900bc7c8b6455d1b8ff357bf2cb1a"
+        }
+      ]
+    },
+    {
+      "mode": "single",
+      "render": "render.json",
+      "buildId": "f8072fe2d400f402847e2d97dfa5025edab9db17a5cf045ef4d1682a91acdbb8",
+      "runs": [
+        {
+          "runId": "2f9ba68b-86db-4674-99d9-2733b9f15031",
+          "peerRunId": null,
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson.html",
+          "totalBytes": 1154316,
+          "files": [
+            {
+              "path": "lesson.html",
+              "sha256": "c423915f700b3e608c4da87c9f331485f07b4ccf61630b656ba26d8dd80b50d9",
+              "size": 1154316
+            }
+          ],
+          "inventoryDigest": "aa3208192c36ed7056d55eae7c938d6a28372948674c8af7f2ca021d92bf8e48",
+          "handoffSha256": "9b6342d1990b21d89b823eaec4f034777e57fd12ffb673a6914c009755d11720"
+        },
+        {
+          "runId": "94b898e5-7a41-4000-aaa5-3d68408a61e5",
+          "peerRunId": "2f9ba68b-86db-4674-99d9-2733b9f15031",
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson.html",
+          "totalBytes": 1154316,
+          "files": [
+            {
+              "path": "lesson.html",
+              "sha256": "c423915f700b3e608c4da87c9f331485f07b4ccf61630b656ba26d8dd80b50d9",
+              "size": 1154316
+            }
+          ],
+          "inventoryDigest": "aa3208192c36ed7056d55eae7c938d6a28372948674c8af7f2ca021d92bf8e48",
+          "handoffSha256": "410104807ba4d17083415f45c08766914f3165ad8b81ae3f8c6b5e5d30364320"
+        }
+      ]
+    },
+    {
+      "mode": "directory",
+      "render": "render.json",
+      "buildId": "751cdcbe2f053a4e5e6bf540f75e81b16319175b9a01bf606ff31e8cb1d3d690",
+      "runs": [
+        {
+          "runId": "d4b80595-caf8-4e27-a6e8-33997bf2d2d6",
+          "peerRunId": null,
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson/index.html",
+          "totalBytes": 1247797,
+          "files": [
+            {
+              "path": "lesson/.learning-toolkit.json",
+              "sha256": "e2adb45f49ab07d846a5d32b97f803ed3eed0e294c4940965214a4e802b2fbac",
+              "size": 3797
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-1.svg",
+              "sha256": "964202af82663e5ed31e32d7ebe9d2a2922e1dda4a20b7b728320dccaea19ef2",
+              "size": 58907
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-2.svg",
+              "sha256": "2fe720fb6e3f03e50f120808b5742db71f13e7c3c6d6a624dfdaae5bca9255be",
+              "size": 33057
+            },
+            {
+              "path": "lesson/assets/files/Dockerfile",
+              "sha256": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+              "size": 155
+            },
+            {
+              "path": "lesson/assets/files/after.json",
+              "sha256": "c02a12f62daa707bc730634916d5d32a21ed127fe36258d16a4a42ab7b7e5c31",
+              "size": 9208
+            },
+            {
+              "path": "lesson/assets/files/audit.sql",
+              "sha256": "362217ca1a025f5de0da76bb89bc8577826c758435b957909ba9f59d9fa2bc88",
+              "size": 375
+            },
+            {
+              "path": "lesson/assets/files/before.json",
+              "sha256": "5b801d1498a20c78a8ca76c05d63b71a19279675c37a919d1f4fccb126b5b674",
+              "size": 10351
+            },
+            {
+              "path": "lesson/assets/files/card.md",
+              "sha256": "9772a6e1ee8be42c11c1407ceba90d21ba4af2032f17969bef3e6b3263129e51",
+              "size": 1569
+            },
+            {
+              "path": "lesson/assets/files/cases.json",
+              "sha256": "5112d63f0e8934f8387d7372ee40c38a607fa3d4e12e4656017cb053200e6e6b",
+              "size": 1596
+            },
+            {
+              "path": "lesson/assets/files/compose-resolved.yaml",
+              "sha256": "b318af3a7d6db20df96dac3331766ee71bb637695f77253bb0cb669f902a0594",
+              "size": 1791
+            },
+            {
+              "path": "lesson/assets/files/compose.yaml",
+              "sha256": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+              "size": 955
+            },
+            {
+              "path": "lesson/assets/files/conflict.json",
+              "sha256": "168582e6b43b58fc1b4134ccdc85bc384ff281c27a71f4e8f6dc7506bcb9585b",
+              "size": 8830
+            },
+            {
+              "path": "lesson/assets/files/envoy.yaml",
+              "sha256": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+              "size": 1859
+            },
+            {
+              "path": "lesson/assets/files/go.mod",
+              "sha256": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+              "size": 80
+            },
+            {
+              "path": "lesson/assets/files/ledger.tsv",
+              "sha256": "ad7c6d8937c41b16bfc79e4416aa807edf72582a5b5e6efcc7e90c2f8a525d4c",
+              "size": 982
+            },
+            {
+              "path": "lesson/assets/files/main.go",
+              "sha256": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+              "size": 5895
+            },
+            {
+              "path": "lesson/assets/files/manifest.txt",
+              "sha256": "c028db7b93384e5b84af9c7db70d147ba99838ee8262aa005829ac70e3b141b6",
+              "size": 7905
+            },
+            {
+              "path": "lesson/assets/files/normal.json",
+              "sha256": "438e83dd8dba39ff5eb80837cc757b054c6bf66c2a0d94b25840d45b044bc487",
+              "size": 8864
+            },
+            {
+              "path": "lesson/assets/files/observe.py",
+              "sha256": "6a4ba405704a523cbdcc531c3dc45f0124d41722955cb9029a96eae3775f1008",
+              "size": 3031
+            },
+            {
+              "path": "lesson/assets/files/r1-additional.txt",
+              "sha256": "4668d1a0e4ed24e4025992d71238b05dfd712b062785e2199e6419c426eaf010",
+              "size": 977
+            },
+            {
+              "path": "lesson/assets/files/r1-after.json",
+              "sha256": "b9f72f2474e12e8470e1fb7f475df2f7e5d643e2234ff4862518a029b9981045",
+              "size": 6893
+            },
+            {
+              "path": "lesson/assets/files/r1-before.json",
+              "sha256": "c6b4f95720f34ec91cfcbe47a5ca27fae783811aa427cb1fedfb75307f6df266",
+              "size": 4136
+            },
+            {
+              "path": "lesson/assets/files/r1-compose-resolved.yaml",
+              "sha256": "8ff5abcc3256c7e7b1217acf6254c40393c234be7932996e7d15354b822fc936",
+              "size": 1770
+            },
+            {
+              "path": "lesson/assets/files/r1-conflict.json",
+              "sha256": "ae8df1337c11e1d7a8101543cf543c9e96a7d96ce917a7c64021b91b7fd6d001",
+              "size": 4174
+            },
+            {
+              "path": "lesson/assets/files/r1-envoy.txt",
+              "sha256": "b24b6246113e9f9c974adde8f04805c85c29a6affbb79d65ff79c8e72063f763",
+              "size": 2624
+            },
+            {
+              "path": "lesson/assets/files/r1-ledger.tsv",
+              "sha256": "d109edcc21e605de149bd75bdecef2ce7117dc7566b5bda3d0d59d826be179d2",
+              "size": 803
+            },
+            {
+              "path": "lesson/assets/files/r1-manifest.txt",
+              "sha256": "c62fd78c4491a0c3a6defb71b368d5ebeb73da8ec8204928db5d9b6b370942aa",
+              "size": 5707
+            },
+            {
+              "path": "lesson/assets/files/r1-normal.json",
+              "sha256": "44bf01c444767cd94c203c0e19834fbc4c890a0ce779b893c030bfc94a0bd3df",
+              "size": 6552
+            },
+            {
+              "path": "lesson/assets/files/r1-recover.json",
+              "sha256": "2878f850dd2ce778f51c4cca531c9356bdabcfbc2cce43b85b96cd9a2356d995",
+              "size": 4167
+            },
+            {
+              "path": "lesson/assets/files/recover.json",
+              "sha256": "1647e8a465ae15cc96d1960f45e2dead6bde63249da9b45ee61fd7eee012f019",
+              "size": 8867
+            },
+            {
+              "path": "lesson/assets/files/run.py",
+              "sha256": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170",
+              "size": 8164
+            },
+            {
+              "path": "lesson/assets/files/schema.sql",
+              "sha256": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+              "size": 760
+            },
+            {
+              "path": "lesson/assets/scripts/code.js",
+              "sha256": "0fd6412b65fd8924f4ff10ecbf91aa9eaabbba1c02e3f6587f12f621cefa28e6",
+              "size": 2301
+            },
+            {
+              "path": "lesson/assets/scripts/figure.js",
+              "sha256": "80a6960233b71ea4376f1d9e89508ae9f363ba5d77c3ea90d631867b662804d3",
+              "size": 7808
+            },
+            {
+              "path": "lesson/assets/scripts/page-shell.js",
+              "sha256": "398294f2ce6733fafad2675a0d7888b77e9acebec018f19c457148a58e1130d3",
+              "size": 7827
+            },
+            {
+              "path": "lesson/assets/scripts/workbench.js",
+              "sha256": "8e32af8b58040567a4cece5318902ec1227933c921687b23cda76d69f5d06669",
+              "size": 12252
+            },
+            {
+              "path": "lesson/assets/styles/lesson.css",
+              "sha256": "3dfac15d320902d0d045285020a58c91389ffe80c35f56cabd8140271f6098a9",
+              "size": 32033
+            },
+            {
+              "path": "lesson/index.html",
+              "sha256": "29e94440eb926b6695759b869fb84cfd9026d2af2b7a61120158765765555d56",
+              "size": 970775
+            }
+          ],
+          "inventoryDigest": "fdbaaf9597b8ae9057a48356db35e158094617be4584a392632585847e47b59f",
+          "handoffSha256": "74021e67523ab0fd426dfec07f7b268d0f5ca2b7c3b3ab9e5c35adea1511a144"
+        },
+        {
+          "runId": "b7fa234f-6a71-49f1-9d02-471f6bc69ff3",
+          "peerRunId": "d4b80595-caf8-4e27-a6e8-33997bf2d2d6",
+          "checkExit": 0,
+          "buildExit": 0,
+          "runExit": 0,
+          "entry": "product/lesson/index.html",
+          "totalBytes": 1247797,
+          "files": [
+            {
+              "path": "lesson/.learning-toolkit.json",
+              "sha256": "e2adb45f49ab07d846a5d32b97f803ed3eed0e294c4940965214a4e802b2fbac",
+              "size": 3797
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-1.svg",
+              "sha256": "964202af82663e5ed31e32d7ebe9d2a2922e1dda4a20b7b728320dccaea19ef2",
+              "size": 58907
+            },
+            {
+              "path": "lesson/assets/diagrams/diagram-2.svg",
+              "sha256": "2fe720fb6e3f03e50f120808b5742db71f13e7c3c6d6a624dfdaae5bca9255be",
+              "size": 33057
+            },
+            {
+              "path": "lesson/assets/files/Dockerfile",
+              "sha256": "a35739bbedb77cd8148d9aec338ae9257bbe71363dabd3b936410e0377cc8dce",
+              "size": 155
+            },
+            {
+              "path": "lesson/assets/files/after.json",
+              "sha256": "c02a12f62daa707bc730634916d5d32a21ed127fe36258d16a4a42ab7b7e5c31",
+              "size": 9208
+            },
+            {
+              "path": "lesson/assets/files/audit.sql",
+              "sha256": "362217ca1a025f5de0da76bb89bc8577826c758435b957909ba9f59d9fa2bc88",
+              "size": 375
+            },
+            {
+              "path": "lesson/assets/files/before.json",
+              "sha256": "5b801d1498a20c78a8ca76c05d63b71a19279675c37a919d1f4fccb126b5b674",
+              "size": 10351
+            },
+            {
+              "path": "lesson/assets/files/card.md",
+              "sha256": "9772a6e1ee8be42c11c1407ceba90d21ba4af2032f17969bef3e6b3263129e51",
+              "size": 1569
+            },
+            {
+              "path": "lesson/assets/files/cases.json",
+              "sha256": "5112d63f0e8934f8387d7372ee40c38a607fa3d4e12e4656017cb053200e6e6b",
+              "size": 1596
+            },
+            {
+              "path": "lesson/assets/files/compose-resolved.yaml",
+              "sha256": "b318af3a7d6db20df96dac3331766ee71bb637695f77253bb0cb669f902a0594",
+              "size": 1791
+            },
+            {
+              "path": "lesson/assets/files/compose.yaml",
+              "sha256": "1e34f4de006eb7c9bd785fa690420e9cb6c40e0af068f78e4a05f753c65feea6",
+              "size": 955
+            },
+            {
+              "path": "lesson/assets/files/conflict.json",
+              "sha256": "168582e6b43b58fc1b4134ccdc85bc384ff281c27a71f4e8f6dc7506bcb9585b",
+              "size": 8830
+            },
+            {
+              "path": "lesson/assets/files/envoy.yaml",
+              "sha256": "9862fef28fd134b27ca5a2cd40a701c64f2acfc85b0bad2d6b9fbd0d8290e3f1",
+              "size": 1859
+            },
+            {
+              "path": "lesson/assets/files/go.mod",
+              "sha256": "48a64258e8243aed80d5c6b17878597aa3290b2cbe51de75fba98f7531940a38",
+              "size": 80
+            },
+            {
+              "path": "lesson/assets/files/ledger.tsv",
+              "sha256": "ad7c6d8937c41b16bfc79e4416aa807edf72582a5b5e6efcc7e90c2f8a525d4c",
+              "size": 982
+            },
+            {
+              "path": "lesson/assets/files/main.go",
+              "sha256": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+              "size": 5895
+            },
+            {
+              "path": "lesson/assets/files/manifest.txt",
+              "sha256": "c028db7b93384e5b84af9c7db70d147ba99838ee8262aa005829ac70e3b141b6",
+              "size": 7905
+            },
+            {
+              "path": "lesson/assets/files/normal.json",
+              "sha256": "438e83dd8dba39ff5eb80837cc757b054c6bf66c2a0d94b25840d45b044bc487",
+              "size": 8864
+            },
+            {
+              "path": "lesson/assets/files/observe.py",
+              "sha256": "6a4ba405704a523cbdcc531c3dc45f0124d41722955cb9029a96eae3775f1008",
+              "size": 3031
+            },
+            {
+              "path": "lesson/assets/files/r1-additional.txt",
+              "sha256": "4668d1a0e4ed24e4025992d71238b05dfd712b062785e2199e6419c426eaf010",
+              "size": 977
+            },
+            {
+              "path": "lesson/assets/files/r1-after.json",
+              "sha256": "b9f72f2474e12e8470e1fb7f475df2f7e5d643e2234ff4862518a029b9981045",
+              "size": 6893
+            },
+            {
+              "path": "lesson/assets/files/r1-before.json",
+              "sha256": "c6b4f95720f34ec91cfcbe47a5ca27fae783811aa427cb1fedfb75307f6df266",
+              "size": 4136
+            },
+            {
+              "path": "lesson/assets/files/r1-compose-resolved.yaml",
+              "sha256": "8ff5abcc3256c7e7b1217acf6254c40393c234be7932996e7d15354b822fc936",
+              "size": 1770
+            },
+            {
+              "path": "lesson/assets/files/r1-conflict.json",
+              "sha256": "ae8df1337c11e1d7a8101543cf543c9e96a7d96ce917a7c64021b91b7fd6d001",
+              "size": 4174
+            },
+            {
+              "path": "lesson/assets/files/r1-envoy.txt",
+              "sha256": "b24b6246113e9f9c974adde8f04805c85c29a6affbb79d65ff79c8e72063f763",
+              "size": 2624
+            },
+            {
+              "path": "lesson/assets/files/r1-ledger.tsv",
+              "sha256": "d109edcc21e605de149bd75bdecef2ce7117dc7566b5bda3d0d59d826be179d2",
+              "size": 803
+            },
+            {
+              "path": "lesson/assets/files/r1-manifest.txt",
+              "sha256": "c62fd78c4491a0c3a6defb71b368d5ebeb73da8ec8204928db5d9b6b370942aa",
+              "size": 5707
+            },
+            {
+              "path": "lesson/assets/files/r1-normal.json",
+              "sha256": "44bf01c444767cd94c203c0e19834fbc4c890a0ce779b893c030bfc94a0bd3df",
+              "size": 6552
+            },
+            {
+              "path": "lesson/assets/files/r1-recover.json",
+              "sha256": "2878f850dd2ce778f51c4cca531c9356bdabcfbc2cce43b85b96cd9a2356d995",
+              "size": 4167
+            },
+            {
+              "path": "lesson/assets/files/recover.json",
+              "sha256": "1647e8a465ae15cc96d1960f45e2dead6bde63249da9b45ee61fd7eee012f019",
+              "size": 8867
+            },
+            {
+              "path": "lesson/assets/files/run.py",
+              "sha256": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170",
+              "size": 8164
+            },
+            {
+              "path": "lesson/assets/files/schema.sql",
+              "sha256": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+              "size": 760
+            },
+            {
+              "path": "lesson/assets/scripts/code.js",
+              "sha256": "0fd6412b65fd8924f4ff10ecbf91aa9eaabbba1c02e3f6587f12f621cefa28e6",
+              "size": 2301
+            },
+            {
+              "path": "lesson/assets/scripts/figure.js",
+              "sha256": "80a6960233b71ea4376f1d9e89508ae9f363ba5d77c3ea90d631867b662804d3",
+              "size": 7808
+            },
+            {
+              "path": "lesson/assets/scripts/page-shell.js",
+              "sha256": "398294f2ce6733fafad2675a0d7888b77e9acebec018f19c457148a58e1130d3",
+              "size": 7827
+            },
+            {
+              "path": "lesson/assets/scripts/workbench.js",
+              "sha256": "8e32af8b58040567a4cece5318902ec1227933c921687b23cda76d69f5d06669",
+              "size": 12252
+            },
+            {
+              "path": "lesson/assets/styles/lesson.css",
+              "sha256": "3dfac15d320902d0d045285020a58c91389ffe80c35f56cabd8140271f6098a9",
+              "size": 32033
+            },
+            {
+              "path": "lesson/index.html",
+              "sha256": "29e94440eb926b6695759b869fb84cfd9026d2af2b7a61120158765765555d56",
+              "size": 970775
+            }
+          ],
+          "inventoryDigest": "fdbaaf9597b8ae9057a48356db35e158094617be4584a392632585847e47b59f",
+          "handoffSha256": "e02a2e015fda85dbf2fe2aea05caded0088c14b80ca6eb746d41879c133dfa44"
+        }
+      ]
+    }
+  ]
+}

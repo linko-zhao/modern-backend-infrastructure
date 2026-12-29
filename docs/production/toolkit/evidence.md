@@ -18,14 +18,17 @@
 |---|---|
 |TOOLKIT_RUN_ROOT、TOOLKIT_FAILURE_ROOT|两个互不嵌套、由当前用户独占的仓外目录，权限 0700。回读时沿用原位置|
 |TOOLKIT_PR|受信采集方提供的只读 GitHub #25 状态 JSON，只取 number、state、draft、head.sha 和 base.ref，保留 head、base 两层对象结构。应为 25、open、true、固定头和 main|
-|TOOLKIT_AUTOMATION|受信采集方提供的仓外只读调度状态 JSON。暂停沿用非空字符串 id 和 enabled=false。已删除须按 C06 提供独立的 deleted 对象及回执依据|
+|TOOLKIT_AUTOMATION|必填，指向受信采集方提供的仓外只读 JSON。按 C06 显式提供退役决定投影、暂停状态或已删除状态，三者互斥，缺件即停|
 |TOOLKIT_DELETION_SHA256|仅在已删除时设置。独立授权验证方核验调度删除回执原件和当前权威缺席后，提供完整 deleted 对象的 C06 核准摘要。禁止采集方从待验文件自行核准|
 |TOOLKIT_PREVIEW|获准保护的预览文件或目录本身。仅在父目录可枚举且确实未列出该名称时记缺席。不可访问即失败|
 |TOOLKIT_CLOUD_PREVIEW_ROOT|本次 Cloud 取证必须指定当前工作区中经独立核准的仓外预览直接父目录，同时核准目标名称。不得临时挑选空目录或改名取证。个人设备的预览不在范围内，不访问、不作验证结论|
 
-MBI 调度身份取自 [历史审计](../../../archive/2026-12-14/docs/v2/audit/baseline-audit.md) 的任务标识。去掉 `Automation_` 前缀后，按 32 位小写十六进制原文的 ASCII 字节计算 SHA-256，领域模块固定该摘要并在 deleted 分支核验。停止运行、允许删除、空列表或查询不可见均不能证明已经删除。回读封存记录时另核仓外的回执原件、核准摘要、采集时点、权限与两端权威查询依据。MBI 不采集个人学习进度，不设置 `TOOLKIT_PROGRESS`，仍须独立核验 #25。
+MBI 调度身份取自[历史审计](../../../archive/2026-12-14/docs/v2/audit/baseline-audit.md)的任务标识。去掉 `Automation_` 前缀后，按 32 位小写十六进制原文的 ASCII 字节计算 SHA-256。retired 与 deleted 均须匹配领域模块固定的 `AUTOMATION_ID_SHA256`。不公开原 ID 或凭据。
 
-前后均重新读同一路径。PR 与调度由独立授权采集方持续提供当前只读投影，不得用测试值或上次静态导出代替。工具不连接远端、不验证身份凭据或采集时效，复核者须查原始依据。取档与记录目录由固定 Git 对象独立计算。前后另存全仓 Local、索引与 Git 状态原流、外部明细，比较 RFC 6901 字段及条目路径，任何未核实项阻断。
+- 退役按所有者批准的 M1-04 方案 C，仅含 id、`status="retired"`、`scope="legacy-personal"`、`decision="owner-approved-m1-04-c"`、`deletionEvidence="unverified"`。独立验收方核对已合并的 C06 决定、本仓身份与范围。可复用静态投影，无需调度查询或删除回执。投影不能自行证明授权，禁止附带 enabled、receipt、approvedSha256 或其他字段，`TOOLKIT_DELETION_SHA256` 连空值也不得设置。
+- 沿用暂停或删除路径时，独立授权采集方仍须前后核实当时实况、权限、来源与采集时点。暂停仅含非空白字符串 id 和布尔值 enabled=false，不设删除核准。已删除须另核仓外的回执原件、核准摘要与两端权威缺席依据。停止运行、允许删除、空列表或查询不可见均不能证明已经删除。不得自动降级。
+
+三条路径均在前后重读同一路径，封存两端见证，离线回读时逐端核验并复算 schedule 的 H(完整对象)。MBI 不采集个人学习进度，不设置 `TOOLKIT_PROGRESS`。主控仍须前后独立只读核对远端 main、候选 #25 及其固定头、归档和冻结引用，提供当时的 PR 投影，不得用测试值或旧导出代替。工具不连接远端、不验证身份凭据或采集时效，复核者须查原始依据。取档与记录目录由固定 Git 对象独立计算。前后另存全仓 Local、索引与 Git 状态原流、外部明细，比较 RFC 6901 字段及条目路径，任何漂移或必需证据缺失均阻断。
 
 ```bash
 python3 -B scripts/toolkit_evidence.py doctor --mermaid

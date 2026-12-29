@@ -1,0 +1,227 @@
+{
+  "schema": "m1-06.v1",
+  "course": "MBI",
+  "issue": 32,
+  "baseCommit": "eb82dfd38bfc6af615880a6a0d3dcc0f1ab9a9ce7c7a61fe72dc6bd15376c2f9",
+  "candidateId": "bb820ce6cbea08dd445887e1154f12e35d147f96878c4b029a43d0d931bebfe9",
+  "inputDigest": "1b7f1acb6c127256c0580da58388002a98a97225d60d29bedda4a5ac3ddf4da3",
+  "reproductionSha256": "f1c771369e791ba60ea9667ddcc30622707635d84867b17ab99646f97175d6f1",
+  "groups": [
+    {
+      "mode": "single",
+      "render": null,
+      "buildId": "2756add8be919a28f2f8306f7659ea254fa6f15f066d4e1fdb1cee9448077e7a",
+      "sampleRunId": "a67f11e5-d749-43db-bf43-1f68dd01f1fb",
+      "fileCount": 1,
+      "totalBytes": 409723,
+      "runs": [
+        {
+          "runId": "8a842bb1-1a1a-42ef-9087-ecbec485c1c1",
+          "peerRunId": null,
+          "handoffSha256": "93cdfb6e1f9938ff598a12979078eb75a0945243c2c285b2ef98f6c3e432bdcc",
+          "inventoryDigest": "91b246823eb3f66897e8a95fea3497d1f00ea845d8bf7257762ccb76beeabec3",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        },
+        {
+          "runId": "39a94f41-5612-4a77-a4a0-fc40c67cb8d6",
+          "peerRunId": "8a842bb1-1a1a-42ef-9087-ecbec485c1c1",
+          "handoffSha256": "32c2ca460a74323ed9ba5e49952b9b98df913ba3bfafe54165099cf7e2e9ef7f",
+          "inventoryDigest": "91b246823eb3f66897e8a95fea3497d1f00ea845d8bf7257762ccb76beeabec3",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        }
+      ]
+    },
+    {
+      "mode": "directory",
+      "render": null,
+      "buildId": "29a088c179547a4d43e83a27aea8e2275667285567e033bc4b178acfb72ab706",
+      "sampleRunId": "01b913cb-41e7-46dd-ae69-02a8a8164448",
+      "fileCount": 37,
+      "totalBytes": 503069,
+      "runs": [
+        {
+          "runId": "5ca142d7-70a6-4713-b7e3-415204ee8c0a",
+          "peerRunId": null,
+          "handoffSha256": "98d2fd856c2ff59d756f72cd7d0e1d1286977cc4c558b1a360be4a7c6395ba40",
+          "inventoryDigest": "204220ea639d8f744efe64dd253fe3305fb7e6c85f01f8e24a27d44e3a965314",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        },
+        {
+          "runId": "2ee4d93f-21b7-4113-a260-4e9ed6231251",
+          "peerRunId": "5ca142d7-70a6-4713-b7e3-415204ee8c0a",
+          "handoffSha256": "400b14d5406a63e2c47eba4bad684e415a0b008b26f2424191f8a3fe78119677",
+          "inventoryDigest": "204220ea639d8f744efe64dd253fe3305fb7e6c85f01f8e24a27d44e3a965314",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        }
+      ]
+    },
+    {
+      "mode": "single",
+      "render": "render.json",
+      "buildId": "f8072fe2d400f402847e2d97dfa5025edab9db17a5cf045ef4d1682a91acdbb8",
+      "sampleRunId": "2f9ba68b-86db-4674-99d9-2733b9f15031",
+      "fileCount": 1,
+      "totalBytes": 1154316,
+      "runs": [
+        {
+          "runId": "582c27b0-b3ae-474b-88dc-9ab412e558c1",
+          "peerRunId": null,
+          "handoffSha256": "7c5b678ad9fcaeca1766352e39221971b2c4aa177359ed4e9f7e508167088c7d",
+          "inventoryDigest": "aa3208192c36ed7056d55eae7c938d6a28372948674c8af7f2ca021d92bf8e48",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        },
+        {
+          "runId": "c4a8b049-0ac3-4843-a07e-8de5a17a15cb",
+          "peerRunId": "582c27b0-b3ae-474b-88dc-9ab412e558c1",
+          "handoffSha256": "e26fa5ec66d5dea665735720c102b7d7ad173949ffc746897e9a8d60eacee834",
+          "inventoryDigest": "aa3208192c36ed7056d55eae7c938d6a28372948674c8af7f2ca021d92bf8e48",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        }
+      ]
+    },
+    {
+      "mode": "directory",
+      "render": "render.json",
+      "buildId": "751cdcbe2f053a4e5e6bf540f75e81b16319175b9a01bf606ff31e8cb1d3d690",
+      "sampleRunId": "d4b80595-caf8-4e27-a6e8-33997bf2d2d6",
+      "fileCount": 38,
+      "totalBytes": 1247797,
+      "runs": [
+        {
+          "runId": "f22a9b96-8066-4775-90d1-3113e183161b",
+          "peerRunId": null,
+          "handoffSha256": "7f2f3eac3d6cf5f072742e9652b0fd3133995a39cee7107fadddef93879247ee",
+          "inventoryDigest": "fdbaaf9597b8ae9057a48356db35e158094617be4584a392632585847e47b59f",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        },
+        {
+          "runId": "3bc28ca9-4d90-4457-ba88-b3853c2909aa",
+          "peerRunId": "f22a9b96-8066-4775-90d1-3113e183161b",
+          "handoffSha256": "d8009255b52b7379e03647c646ce51c40b17c40d810e343b65598fc92e7aed7e",
+          "inventoryDigest": "fdbaaf9597b8ae9057a48356db35e158094617be4584a392632585847e47b59f",
+          "checkExit": 0,
+          "buildExit": 0,
+          "verifyExit": 0,
+          "matchesSample": true
+        }
+      ]
+    }
+  ],
+  "matrix": {
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "javascript": [
+      false,
+      true
+    ],
+    "zoomPercent": [
+      100,
+      200
+    ],
+    "cellsPerZoom": 32,
+    "downloads": 928
+  },
+  "reports": [
+    {
+      "role": "functional",
+      "path": "mbifun/report.md",
+      "sha256": "e68b60312975c4ea0ac9ad880c77dc393e3926e767f8c80b460f3047404b781f"
+    },
+    {
+      "role": "visual",
+      "path": "visual/report.md",
+      "sha256": "7c43aaa9f6fa573e0339a895309f2f0ac114e9daf85f686b7ff2445f08be74f7"
+    },
+    {
+      "role": "professional",
+      "path": "pro/report.md",
+      "sha256": "c3d5dc79a1822856f6e176b2d81e163477519f9f65a691efe7f02cfd23e33c6f"
+    },
+    {
+      "role": "fault",
+      "path": "fault/report.md",
+      "sha256": "b153909a57f81f701078260661f82122d356ee68de1acefe1228c63fc2c69c32"
+    },
+    {
+      "role": "rollback",
+      "path": "rollback/report.md",
+      "sha256": "9c9d626d6aa9dea7aac3b9b6136193f9d0b270420105b143a2ba55584089d667"
+    }
+  ],
+  "findings": [
+    {
+      "id": "MBI-01",
+      "severity": "P2",
+      "summary": "F01 增强版再后退时讲义标题与焦点错位",
+      "owner": "Toolkit 与 LDS 导航维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-02",
+      "severity": "P2",
+      "summary": "长目录高亮落在局部视区外",
+      "owner": "Toolkit 页面维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-03",
+      "severity": "P2",
+      "summary": "工作台改宽后焦点移出视口",
+      "owner": "Toolkit 页面与 MBI 工作台维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-04",
+      "severity": "P3",
+      "summary": "窄屏首表横滑提示弱",
+      "owner": "Toolkit 页面维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-05",
+      "severity": "P3",
+      "summary": "部分预览整段选区少末尾换行",
+      "owner": "Toolkit 源码预览维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-06",
+      "severity": "P3",
+      "summary": "两幅图的放大窗同名且缺图注",
+      "owner": "MBI 内容与 Toolkit 维护人",
+      "disposition": "retained"
+    },
+    {
+      "id": "MBI-07",
+      "severity": "P3",
+      "summary": "工作台颜色使用独立字面量",
+      "owner": "MBI 工作台与页面维护人",
+      "disposition": "retained"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re
 
+import toolkit_evidence_external as external
 import toolkit_evidence_inputs as io
 from toolkit_evidence_inputs import require
 
@@ -13,7 +14,8 @@ ARCHIVE = 'd2f5648d239f4acdc836c495ace058cf30896c71007c237b8b7ab8587167b22b'
 RECORD = '0a0b525740eaf89c1c5f01e13e4c2accc88e0fcedb328bf8a6284568264d6137'
 CANDIDATE = 'bb820ce6cbea08dd445887e1154f12e35d147f96878c4b029a43d0d931bebfe9'
 MANIFEST_SHA = '3bc748dbeda052cd3e8983117c2872b95987ca660b2d45b7e9bdaa3f668e6fbc'
-EXTERNAL = ('TOOLKIT_PR', 'TOOLKIT_AUTOMATION', 'TOOLKIT_PREVIEW')
+AUTOMATION_ID_SHA256 = '52cb2d6fa71c7aab7bf7c53e9aa30465223dd5a7e4f4d0e6990d715ba93a5229'
+EXTERNAL = ('TOOLKIT_PR', 'TOOLKIT_AUTOMATION', 'TOOLKIT_PREVIEW', 'TOOLKIT_CLOUD_PREVIEW_ROOT')
 ROOT = 'content/01B'
 RECORDS = 'docs/acceptance/01B'
 MANIFEST = RECORDS + '/inputs.sha256'
@@ -97,7 +99,7 @@ def check_local(repo):
 def protect(repo, phase):
     proof = fixed(repo)
     for key, variable, reader in [('candidatePR', 'TOOLKIT_PR', io.state),
-                                  ('schedule', 'TOOLKIT_AUTOMATION', io.state),
+                                  ('schedule', 'TOOLKIT_AUTOMATION', external.capture_schedule),
                                   ('oldPreview', 'TOOLKIT_PREVIEW', io.preview)]:
         path = Path(os.environ[variable])
         require(path.is_absolute() and path.resolve() == path and not path.is_relative_to(repo)
@@ -105,6 +107,8 @@ def protect(repo, phase):
         if 'TOOLKIT_RUN_ROOT' in os.environ:
             runs = Path(os.environ['TOOLKIT_RUN_ROOT']).resolve()
             require(not path.is_relative_to(runs) and not runs.is_relative_to(path), variable)
+        if key == 'oldPreview':
+            external.check_preview(path, repo)
         proof[key] = reader(path)
     if phase == 'before':
         check_local(repo)
@@ -119,10 +123,7 @@ def validate(repo, proof):
     pr = dict(number=25, state='open', draft=True, head=dict(sha=RECORD), base=dict(ref='main'))
     require(proof['candidatePR']['kind'] == 'state'
             and io.encode(proof['candidatePR']['value']) == io.encode(pr), 'PR #25 drift')
-    schedule = proof['schedule']['value']
-    require(proof['schedule']['kind'] == 'state' and set(schedule) == {'id', 'enabled'}
-            and isinstance(schedule['id'], str) and schedule['id'].strip()
-            and schedule['enabled'] is False, 'schedule not confirmed paused')
+    external.validate_schedule(proof['schedule'], AUTOMATION_ID_SHA256)
     preview = proof['oldPreview']
     path = Path(preview['source'])
     if preview['kind'] == 'absent':

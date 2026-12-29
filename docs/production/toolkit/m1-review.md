@@ -85,11 +85,11 @@
 |S1|preflight 与主控先核主线、授权、已有运行、前置与冲突。[select](../../../scripts/course_domain.py) 只处理 content/preview，按 32 周 A→B→C、catalog、发布文件和进度行，前课按内容目标查，next 另看目标完成度。表中 Content Ready 要与 Source v1 顶层 content-ready 一致，预览还看 Verified。不能据此证明实际交接。主线、规则、先修或事实基线变动回此。|
 |S2|研究与设计席核 [K01](../../../knowledge-map.md)、01A 入口 504 与提交前后两时间线、终态后重发前独立主库首读、实验条件。01A 冻结 S8 仅预览，L1、无 L2、未跑 L3。01B 须交诊断卡、反证及复位条件供 01C 比较重试预算与副作用，接 K02、K05。缺依据重做研究设计。|
 |S3|作者冻结 Draft。[candidate_files/status_bytes](../../../scripts/course_domain.py)、[freeze/packet](../../../scripts/course.py) 仍依赖 lesson-source.json、sources.json、review.md、旧 answers/handout 绑定、拓扑及 labs。原生正文不含这些管理契约。状态投影、来源凭据、K 与证据级别须独立核证并关联冻结版本，不能补造元数据。正文、图、附件、来源或绑定变更重冻，旧下游失效。|
-|S4|教学、技术席同候选核 [T01–T14](../../../lesson-spec.md)，独读讲义与遮答、逐链打开原件，技术席复核版本、分支、窗口与业务账。缺席、污染或错版重派。两报告有效、确定性检查通过且无开放 P0/P1 才可 Reviewed。|
+|S4|教学、技术席按 [T01–T14](../../../lesson-spec.md) 分工核同一候选的内容项。T07、T10、T11 等先核语义、绑定与静态路径，实际操作及 T12 验收留到 S7。独读讲义与遮答、逐链打开原件，技术席复核版本、分支、窗口与业务账。缺席、污染或错版重派。两报告有效、确定性检查通过且无开放 P0/P1 才可 Reviewed。|
 |S5|content-fix 修源，新两席复核完整快照。双通过、P2 已处置且专业门禁及必要复审通过才可 Content Ready。生产 P2 必须尝试修复，残留须留尝试、影响和未触硬门禁依据。专项恢复不可抵扣。|
 |S6|构建席按 build_inputs/build_commands 仍需旧元数据、模板、根 npm、LDS ZIP 和锁，双建单页及隔离回归。新配方未接生产，buildId 不替代 pageId。仅工具、环境、锁、模板变化或产物异常，确认内容依据有效后重做 S6–8。成功仅 Built。|
 |S7|功能、视觉席对同一 Built 实物独立验。按[渲染契约](../../markdown-render-contract.md) C07/C08、T12、[适用 D01–10](../../../design.md)全验。纯呈现退 page-fix 至 S6，绑定或候选错退内容环。仅浏览器或证据变化从受影响审查重做。双通过、无未结 P0/P1、P2 处置和全部门禁通过才 Verified。|
-|S8|delivery 独立复算。仅内容止 Content Ready，明记未做 S6/S7。页面 Verified 后按授权交付留回执才拟记 Delivered，当前预览不补记。发布请求现应阻断。未来另批后正式 HTML 与根索引同事务，release-check 回读字节、标题、路径与计数一致才 Published。目标改变重核受影响项。|
+|S8|delivery 独立复算。仅内容目标止于 Content Ready，明记 S6/S7、T12 及仅页面可验的子项均未执行。页面 Verified 后按授权交付留回执才拟记 Delivered，当前预览不补记。发布请求现应阻断。未来另批后正式 HTML 与根索引同事务，release-check 回读字节、标题、路径与计数一致才 Published。目标改变重核受影响项。|
 
 **专业证据的限度。** 01B 工作台三盲案为 L1，甲回滚、乙提交、丙早读仍未知。L2 按批次、请求与尝试复算，B1 七发五组不全，补采不回填、未发不算失败。B2 十发，首次 504 后 before 回滚首读 0/0 重发才建 4 号，after 提交首读 1/1 重发仍 5 号。第二次另核 15 秒补采，两批独立 4+5 单，禁由末账推首次归属。L3 只读历史实测。MAR 专业席另在 R0 `78be98ad4375` 跑 Go test、race、vet，核第二轮 U/P/T、c1 配对、错号和半组。Scripted 推演不替代 Driver。Gate A 工程事实、L01 教学资格独审、正式先修与 Gate B 分列，manifest.units 空，next 仍为 L01，不推进 R1。
 

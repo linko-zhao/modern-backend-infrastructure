@@ -112,10 +112,17 @@ class HistoricalInputs(unittest.TestCase):
                     patch.object(io, 'preview') as reader, self.assertRaises(ValueError):
                 mbi.protect(REPO, 'after')
             reader.assert_not_called()
-            io.write(cloud / 'old', b'new preview')
             after = io.snapshot(REPO, root, 'after')
-        self.assertEqual(io.changes(before, after), ['/external/oldPreview'])
+            drift = root / 'drift'
+            (drift / 'control').mkdir(parents=True)
+            initial = io.snapshot(REPO, drift, 'before')
+            io.write(cloud / 'old', b'new preview')
+            changed = io.snapshot(REPO, drift, 'after')
+        self.assertEqual(io.changes(before, after), [])
         io.verify_inputs(REPO, root, None, before, after)  # Offline, without the capture environment.
+        self.assertEqual(io.changes(initial, changed), ['/external/oldPreview'])
+        with self.assertRaisesRegex(ValueError, 'oldPreview.*absent.*file'):
+            io.verify_inputs(REPO, drift, None, initial, changed)
         proof = io.decode(io.read(root / 'control/after.external.json'))
         for change in (dict(number=26), dict(state='closed'), dict(draft=1),
                        dict(head=dict(sha='0' * 64)), dict(base=dict(ref='other'))):

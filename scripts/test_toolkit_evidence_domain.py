@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import toolkit_evidence_domain as mbi
 import toolkit_evidence_inputs as io
+from test_toolkit_evidence_external import EXPECTED, RETIRED
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -81,6 +82,46 @@ class HistoricalInputs(unittest.TestCase):
         audit = mbi.blob(REPO, mbi.BASE, 'archive/2026-12-14/docs/v2/audit/baseline-audit.md')
         task, = re.findall(rb'Automation_([0-9a-f]{32})\b', audit)
         self.assertEqual(mbi.AUTOMATION_ID_SHA256, io.sha(task))
+
+    def test_retired_schedule_and_pr(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        cloud, schedule = root / 'cloud', root / 'schedule'
+        cloud.mkdir()
+        (root / 'control').mkdir()
+        pr = dict(number=25, state='open', draft=True, head=dict(sha=mbi.RECORD),
+                  base=dict(ref='main'))
+        io.write(root / 'pr', io.encode(pr))
+        io.write(schedule, io.encode(RETIRED))
+        with patch.dict(os.environ, clear=True, PATH=os.environ['PATH'], TOOLKIT_PR=str(root / 'pr'),
+                        TOOLKIT_AUTOMATION=str(schedule), TOOLKIT_CLOUD_PREVIEW_ROOT=str(cloud),
+                        TOOLKIT_PREVIEW=str(cloud / 'old')):
+            with self.assertRaisesRegex(ValueError, 'retired automation'):
+                mbi.validate(REPO, mbi.protect(REPO, 'before'))  # Synthetic ID, real MBI pin.
+            self.enterContext(patch.object(mbi, 'AUTOMATION_ID_SHA256', EXPECTED))
+            before = io.snapshot(REPO, root, 'before')
+            after = io.snapshot(REPO, root, 'after')
+            self.assertEqual(set(before['external']), {'archiveTree', 'recordTree', 'candidatePR',
+                                                      'schedule', 'oldPreview'})
+            self.assertEqual(before['external']['schedule'], io.digest(RETIRED))
+            self.assertEqual(io.changes(before, after), [])
+            drift = root / 'drift'
+            (drift / 'control').mkdir(parents=True)
+            initial = io.snapshot(REPO, drift, 'before')
+            schedule.unlink()
+            with self.assertRaises(FileNotFoundError):
+                mbi.protect(REPO, 'after')
+            io.write(schedule, io.encode(dict(RETIRED, scope='all')))
+            changed = io.snapshot(REPO, drift, 'after')
+            schedule.unlink()
+        io.verify_inputs(REPO, root, None, before, after)
+        self.assertEqual(io.changes(initial, changed), ['/external/schedule'])
+        with self.assertRaisesRegex(ValueError, 'retired automation'):
+            io.verify_inputs(REPO, drift, None, initial, changed)
+        proof = io.decode(io.read(root / 'control/after.external.json'))
+        self.assertEqual(proof['schedule'], dict(source=str(schedule), kind='state', value=RETIRED))
+        proof['candidatePR']['value']['draft'] = False
+        with self.assertRaisesRegex(ValueError, 'PR #25 drift'):
+            mbi.validate(REPO, proof)
 
     def test_deleted_and_cloud(self):
         task = '0123456789abcdef' * 2

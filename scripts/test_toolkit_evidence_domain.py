@@ -1,6 +1,7 @@
 """MBI-only fixed object checks. Requires the immutable #25 objects, never a checkout."""
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -53,19 +54,21 @@ class HistoricalInputs(unittest.TestCase):
     def test_external_fixture(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            paths = {key: str(root / key) for key in mbi.EXTERNAL}
+            paths = dict(TOOLKIT_PR=str(root / 'pr'), TOOLKIT_AUTOMATION=str(root / 'schedule'),
+                         TOOLKIT_PREVIEW=str(root / 'old'))
             pr = dict(number=25, state='open', draft=True, head=dict(sha=mbi.RECORD),
                       base=dict(ref='main'))
             Path(paths['TOOLKIT_PR']).write_bytes(io.encode(pr))
             schedule = Path(paths['TOOLKIT_AUTOMATION'])
             schedule.write_bytes(io.encode(dict(id='test', enabled=False)))
-            with patch.dict(os.environ, paths):
+            with patch.dict(os.environ, paths, clear=True, PATH=os.environ['PATH']):
                 before = mbi.protect(REPO, 'before')
                 mbi.validate(REPO, before)
                 self.assertEqual(before['oldPreview']['kind'], 'absent')
                 schedule.write_bytes(io.encode(dict(id='test', enabled=True)))
                 with self.assertRaisesRegex(ValueError, 'paused'):
                     mbi.validate(REPO, mbi.protect(REPO, 'after'))
+                schedule.write_bytes(io.encode(dict(id='test', enabled=False)))
                 pr['head']['sha'] = '0' * 64
                 Path(paths['TOOLKIT_PR']).write_bytes(io.encode(pr))
                 with self.assertRaisesRegex(ValueError, 'PR #25 drift'):
@@ -73,6 +76,56 @@ class HistoricalInputs(unittest.TestCase):
                 schedule.unlink()
                 with self.assertRaises(FileNotFoundError):
                     mbi.protect(REPO, 'after')
+
+    def test_archived_task_identity(self):
+        audit = mbi.blob(REPO, mbi.BASE, 'archive/2026-12-14/docs/v2/audit/baseline-audit.md')
+        task, = re.findall(rb'Automation_([0-9a-f]{32})\b', audit)
+        self.assertEqual(mbi.AUTOMATION_ID_SHA256, io.sha(task))
+
+    def test_deleted_and_cloud(self):
+        task = '0123456789abcdef' * 2
+        receipt = dict(source='scheduler', event='deleted', taskId=task,
+                       deletedAt='2020-01-01T00:00:00Z', recordSha256=io.sha(b'mbi fixture'))
+        deleted = dict(id=task, status='deleted', receipt=receipt)
+        pin = '1007601be076af59dda17643b1a093b4aa51beb070d404af355c3abe6eccd22d'
+        pr = dict(number=25, state='open', draft=True, head=dict(sha=mbi.RECORD),
+                  base=dict(ref='main'))
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        cloud = root / 'cloud'
+        cloud.mkdir()
+        (root / 'control').mkdir()
+        io.write(root / 'pr', io.encode(pr))
+        io.write(root / 'schedule', io.encode(deleted))
+        self.assertIn('TOOLKIT_CLOUD_PREVIEW_ROOT', mbi.EXTERNAL)
+        with patch.dict(os.environ, clear=True, PATH=os.environ['PATH'], TOOLKIT_PR=str(root / 'pr'),
+                        TOOLKIT_AUTOMATION=str(root / 'schedule'), TOOLKIT_DELETION_SHA256=pin,
+                        TOOLKIT_CLOUD_PREVIEW_ROOT=str(cloud), TOOLKIT_PREVIEW=str(cloud / 'old')):
+            with self.assertRaises(ValueError):  # Synthetic ID cannot stand in for the MBI task.
+                mbi.validate(REPO, mbi.protect(REPO, 'before'))
+            self.enterContext(patch.object(mbi, 'AUTOMATION_ID_SHA256', io.sha(task.encode())))
+            before = io.snapshot(REPO, root, 'before')
+            self.assertEqual(set(before['external']), {'archiveTree', 'recordTree', 'candidatePR',
+                                                      'schedule', 'oldPreview'})
+            self.assertEqual(before['external']['schedule'], pin)
+            self.assertEqual(before['external']['oldPreview'], io.digest(None))
+            with patch.dict(os.environ, TOOLKIT_PREVIEW=str(root / 'elsewhere')), \
+                    patch.object(io, 'preview') as reader, self.assertRaises(ValueError):
+                mbi.protect(REPO, 'after')
+            reader.assert_not_called()
+            io.write(cloud / 'old', b'new preview')
+            after = io.snapshot(REPO, root, 'after')
+        self.assertEqual(io.changes(before, after), ['/external/oldPreview'])
+        io.verify_inputs(REPO, root, None, before, after)  # Offline, without the capture environment.
+        proof = io.decode(io.read(root / 'control/after.external.json'))
+        for change in (dict(number=26), dict(state='closed'), dict(draft=1),
+                       dict(head=dict(sha='0' * 64)), dict(base=dict(ref='other'))):
+            proof['candidatePR']['value'] = dict(pr, **change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'PR #25 drift'):
+                mbi.validate(REPO, proof)
+        proof['candidatePR']['value'] = pr
+        proof['schedule'].pop('approvedSha256')
+        with self.assertRaises(ValueError):
+            mbi.validate(REPO, proof)
 
 
 if __name__ == '__main__':

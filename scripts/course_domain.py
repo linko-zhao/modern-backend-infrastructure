@@ -417,7 +417,11 @@ def _select_v3(repo, lesson, auth, ctx, selection):
             continue
         fixed, q, reached, progress = _evaluate(repo, auth, ctx, graph, units, item)
         if selection is not None:
-            _s1(_digest(fixed) == _digest(selection), "changed selection or prerequisite")
+            before, after = selection["prerequisites"], fixed["prerequisites"]
+            changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+            changed.update(q["content"]["missing"])
+            _s1(not changed, "changed or missing prerequisites: " + ", ".join(sorted(changed)))
+            _s1(_digest(fixed) == _digest(selection), "changed selection")
         if progress or (selection is not None and q["content"]["ok"]):
             return json.loads(json.dumps(dict(selection=fixed, qualifications=q)))
         rejected[name] = dict(qualifications=q, reached=reached)
@@ -644,15 +648,15 @@ def _engineering(repo, auth, ctx, group):
         _resource(original)
         if auth.get("approvals", {}).get(stage) != _digest(record):
             return None
-        # A tree or abbreviated SHA-256 name can resolve a blob without being a full commit ID.
-        commit = subprocess.run(["git", "--no-replace-objects", "--no-lazy-fetch", "rev-parse", "--verify",
-                                 sha + "^{commit}"], cwd=repo, capture_output=True)
-        if commit.returncode or commit.stdout.strip() != sha.encode():
-            return None
-        blob = subprocess.run(["git", "--no-replace-objects", "--no-lazy-fetch", "cat-file", "blob", f"{sha}:{original}"],
-                              cwd=repo, capture_output=True)
-        if (blob.returncode or not blob.stdout or hashlib.sha256(blob.stdout).hexdigest() != record["approval"]
-                or _file(repo, original).read_bytes() != blob.stdout):
+        try:
+            # A tree or abbreviated SHA-256 name can resolve a blob without being a full commit ID.
+            if _s1_git(repo, "rev-parse", "--verify", sha + "^{commit}").strip() != sha.encode():
+                return None
+            blob = _s1_git(repo, "cat-file", "blob", f"{sha}:{original}")
+            if (not blob or hashlib.sha256(blob).hexdigest() != record["approval"]
+                    or _file(repo, original).read_bytes() != blob):
+                return None
+        except (OSError, ValueError):
             return None
     return record
 

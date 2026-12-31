@@ -85,7 +85,9 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.choose()["selection"]["lessonId"], "C2")
         self.ctx["lock"] = self.ctx["runId"]
         self.ctx["facts"]["handoff"].pop("Prior")
-        self.assertRaisesRegex(ValueError, "S1", self.choose, "B", fixed)
+        self.assertRaisesRegex(ValueError, "S1.*handoff:Prior", self.choose, "B", fixed)
+        self.ctx["facts"]["handoff"]["Prior"] = "d" * 64
+        self.assertRaisesRegex(ValueError, "S1.*handoff:Prior", self.choose, "next", fixed)
         self.ctx["facts"]["handoff"]["Prior"] = PROOF
         self.graph["version"] = "g2"
         self.bind()
@@ -395,12 +397,17 @@ class Selection(unittest.TestCase):
                 self.assertIn("engineering", result["qualifications"]["content"]["missing"])
         self.auth["baseline"] = record["sourceSha"] = main
         self.auth["approvals"]["E1"] = D._digest(record)
-        self.assertTrue(self.choose()["selection"])
+        fixed = self.choose()["selection"]
+        self.assertEqual(fixed["sourceSha"], main)
+        self.assertEqual(self.choose("MBI-T02.01")["selection"], fixed)
         for invalid in (tree, main[:40], "0"*64):
             self.auth["main"] = self.ctx["main"] = invalid
             self.assertRaisesRegex(ValueError, "S1", self.choose)
         self.auth["main"] = self.ctx["main"] = main
         (self.repo / "original").unlink()
+        self.ctx["lock"] = self.ctx["runId"]
+        self.assertRaisesRegex(ValueError, "S1.*engineering", self.choose, "next", fixed)
+        self.ctx["lock"] = None
         self.auth["resources"]["MBI-T02.01"] = "Original/sub"
         self.assertRaisesRegex(ValueError, "existing main path", self.choose)
 

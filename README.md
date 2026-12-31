@@ -1,8 +1,18 @@
 # Modern Backend Infrastructure Engineering
 
-面向有 Go / C++ 开发经验的后端工程师的 **32 周基础设施系统工程课程**。用同一套 Go 订单系统研究请求超时、事务持久化、消息重放、控制面收敛和故障恢复。每周聚焦一个工程问题，深入比较 2–3 个项目。
+**客户端收到了 504，重试会不会再扣一次钱？** 这门课面向有生产经验的后端工程师。从一次超时追到实现分支、事务记录和故障现场，用能推翻自己判断的证据决定下一步。
 
-核心项目覆盖 Redis / Valkey、MySQL / InnoDB、Apache Kafka、etcd、Envoy 和 Kubernetes。课程用短交互演示、真实实验和口头复述学习，每周三次，约两小时。
+**现在可读** [01A 冻结预览](docs/acceptance/01A/README.md)。现行课程用 Go 订单系统研究基础设施，仍按 W01–W32 和每周 A/B/C 三课组织。正式目录仍为 [0/96](index.html)。[01B](https://github.com/linko-zhao/modern-backend-infrastructure/pull/25) 仅为固定候选，不能据此开始制作 01C。
+
+## V3 自学路线（正式规格候选，尚未生效）
+
+候选把同一个超时问题带到 **Go 分布式交易基础设施**。一笔限价委托究竟冻结了多少钱，部分成交后还能撤回多少？沿同一工程，从查清一次尝试走到故障恢复后逐户对账。只用模拟资金和可回放数据，无需金融背景。
+
+1. **先看入口。** 查[四项自测与补足方法](docs/curriculum-v3/course-positioning.md)，分别判断 Go、并发、数据库、网络基础是否够用。四项通过后，从[基础路线](curriculum-roadmap.md#v3-route)的 E0 · T01 读原订单证据。
+2. **按自己的进度学。** 用[知识地图](knowledge-map.md#v3-knowledge)查先修，用[研究来源](research-sources.md#v3-research)核对版本、源码和实验依据。按可验证的阶段成果续学，不限周数、频次、课数或总时长。
+3. **先看怎样毕业。** [总规格的毕业要求](curriculum-spec.md#v3-spec)说明怎样在基础路线独立走完 E0–E8。进阶深化工程，高级做专项或产品扩展，两级均可跳过。
+
+这里提供学习设计。交易工程、配套实验与课件仍待实现和验证，候选不改变当前课号、选课、生产或发布状态。
 
 ## 从这里开始
 
@@ -11,9 +21,9 @@
 | 查看新一轮课程目录与发布进度 | [课程目录（index.html）](index.html)：**0/96**，首课为 **W01 · 01A** |
 | 查当前 01A 的冻结版、离线预览和 S8 证据 | [01A 冻结入口](docs/acceptance/01A/README.md) · 内容 1.0.0 / LDS 0.3.0 · 未发布 |
 | 查旧正式课、样板、Markdown 与验收原件 | [2026-12-14 历史归档](archive/2026-12-14/ARCHIVE.md) · [旧目录（当时 4/96）](archive/2026-12-14/index.html) |
-| 看 32 周安排，挑一个工程问题开始 | [课程路线](curriculum-roadmap.md) |
+| 查现行 32 周安排和订单实验 | [课程路线](curriculum-roadmap.md) |
 | 查旧首周方案与实验判据 | [归档的第一周设计](archive/2026-12-14/week-01-design.md) |
-| 理解实验系统、投入时间和结业目标 | [课程总规格](curriculum-spec.md) |
+| 查现行订单契约，或对照 V3 学习投入与毕业要求 | [课程总规格](curriculum-spec.md) · [V3 候选](curriculum-spec.md#v3-spec) |
 | 找前置知识或复习旧机制 | [知识地图](knowledge-map.md) |
 | 核对项目版本、源码入口和一手资料 | [研究来源](research-sources.md) |
 

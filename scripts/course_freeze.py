@@ -80,7 +80,7 @@ _CONTROL_KEYS = {"runId", "agentId", "taskId", "candidateId", "buildId", "pageId
                  "authorization", "reviewStatus", "approval", "contentStatus"}
 
 
-def _teaching_json(raw, *, required=True):
+def _teaching_json(raw):
     """JSON data may contain decimals. Control records still use the strict C06 codec."""
     def fields(pairs):
         obj = dict(pairs)
@@ -93,19 +93,10 @@ def _teaching_json(raw, *, required=True):
         require(math.isfinite(value), "nonfinite data")
         return value
 
-    # A renamed record still counts. For other attachments establish that the *whole*
-    # file is JSON first, so a JSON literal embedded in source is not a record.
-    if not required:
-        if not raw.removeprefix(b"\xef\xbb\xbf").lstrip().startswith((b"[", b"{")):
-            return
-        try:
-            json.loads(raw.decode("utf-8-sig"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            return
     json.loads(raw.decode("utf-8-sig"), object_pairs_hook=fields, parse_float=finite, parse_constant=finite)
 
 
-def _markdown_records(text):
+def _markdown_records(text, *, code=False, standalone=False):
     """Check complete JSON values, including those embedded in log messages."""
     control = False
 
@@ -114,6 +105,7 @@ def _markdown_records(text):
         control |= len(obj.keys() & _CONTROL_KEYS) >= 2
         return obj
 
+    expressions = []
     decoder = json.JSONDecoder(object_hook=inspect)
     end = 0
     for match in re.finditer(r"[\[{]", text):
@@ -132,11 +124,46 @@ def _markdown_records(text):
         suffix = text[end:line_end if line_end >= 0 else None].strip()
         if not prefix and not suffix:
             _teaching_json(text[start:end].encode())
-        elif control:
-            # Preserve literal assignments, function arguments and array operations.
-            expression = (prefix.endswith(("=", "(", "return", "yield"))
-                          or re.match(r"\.[A-Za-z_$]|\[|\(", suffix))
-            require(expression, "management metadata in prose")
+        elif control and not standalone:
+            # Only explicit source spans may carry an assignment or array expression.
+            assignment = (re.fullmatch(r"(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=", prefix)
+                          and suffix in ("", ";"))
+            array = (not prefix and text[start] == "["
+                     and re.fullmatch(r"\.(?:map|filter|reduce)\(.+\);?", suffix))
+            require(code and (assignment or array), "management metadata in prose")
+            expressions.append((start, end))
+    # Protect only validated code literals from reinterpretation as ordinary prose.
+    for start, end in reversed(expressions):
+        text = text[:start] + "…" + text[end:]
+    return text
+
+
+def _alternative(image):
+    return "".join(c.content for c in image.children if c.type in ("text", "text_special", "code_inline"))
+
+
+def _visible_records(tokens):
+    """Reconstruct visible text across list, quote, style and paragraph boundaries."""
+    stream = []
+    for token in tokens:
+        if token.type == "fence":
+            stream.append(_markdown_records(token.content, code=True))
+        elif token.type == "inline":
+            for child in token.children:
+                if child.type in ("softbreak", "hardbreak"):
+                    stream.append("\n")
+                elif child.type == "code_inline":
+                    stream.append(_markdown_records(child.content, code=True))
+                elif child.type == "image":
+                    stream.append(_alternative(child))
+                elif child.type in ("text", "text_special"):
+                    stream.append(child.content)
+                if child.attrGet("title"):
+                    _markdown_records(child.attrGet("title"))
+        else:
+            continue
+        stream.append("\n")
+    _markdown_records("".join(stream))
 
 
 def _svg(raw):
@@ -176,7 +203,7 @@ def _markdown(data, research):
     body = data["content.md"].decode("utf-8-sig")
     require("\x00" not in body, "invalid text")
     # JSON whitespace may span several Markdown paragraphs. Inspect it before tokenization.
-    _markdown_records(body.replace("\r\n", "\n").replace("\r", "\n"))
+    _markdown_records(body.replace("\r\n", "\n").replace("\r", "\n"), standalone=True)
     parser = MarkdownIt("commonmark").enable(["table", "strikethrough"])
     # Unsafe schemes normally fall back to plain text in CommonMark. Fail closed here.
     validate = parser.validateLink
@@ -188,6 +215,7 @@ def _markdown(data, research):
 
     parser.validateLink = checked
     tokens = parser.parse(body)
+    _visible_records(tokens)
     require(tokens[0].tag == "h1" and tokens[3].type == "paragraph_open", "H1 then introduction")
     headings, links, images, fragments = [], [], [], []
     visible, code, urls, titles = [], [], [], []
@@ -199,8 +227,6 @@ def _markdown(data, research):
     mermaid = False
     for index, token in enumerate(tokens):
         require(token.type != "html_block", "raw HTML")
-        if token.type in ("inline", "fence"):
-            _markdown_records(token.content)
         if token.type == "heading_open":
             n = int(token.tag[1:])
             title = "".join(c.content for c in tokens[index+1].children
@@ -230,18 +256,14 @@ def _markdown(data, research):
         line = ""
         for child in token.children:
             require(child.type != "html_inline", "raw HTML")
-            # Markdown delimiters and adjacent prose can mask a complete record.
-            if child.type in ("code_inline", "image", "text") and child.content != token.content:
-                _markdown_records(child.content)
-            if child.attrGet("title"):
-                _markdown_records(child.attrGet("title"))
             if child.type in ("text", "code_inline"):
                 line += child.content
             image = child.type == "image"
             if not image and child.type != "link_open":
                 continue
             if image:
-                shown.append((section, child.content))
+                alternative = _alternative(child)
+                shown.append((section, alternative))
             if child.attrGet("title"):
                 shown.append((section, child.attrGet("title")))
             url = child.attrGet("src" if image else "href")
@@ -259,18 +281,16 @@ def _markdown(data, research):
                 require(name in data and name not in ("content.md", "render.json"), f"resource {name}")
                 if image:
                     require(name != "mermaid", "reserved image name: mermaid")
-                    require(child.content.strip() and not any(c.type in ("image", "html_inline")
+                    require(alternative.strip() and not any(c.type in ("image", "html_inline")
                             for c in child.children), "missing or unsafe alternative text")
                     images.append(name)
                     maps.append((name, section))
-                    display.append(child.content)
+                    display.append(alternative)
                 else:
                     links.append((name, section))
                     title = child.attrGet("title")
                     if title and title.startswith("https://"):
                         titles.append((name, title))
-        if line != token.content:
-            _markdown_records(line)
         display.append(line.strip())
         shown.append((section, line.strip()))
         if tokens[index-1].type != "heading_open":
@@ -373,8 +393,17 @@ def _inventory(data, doc, research, render):
                 "management record")
         require(not name.lower().endswith((".html", ".htm", ".mjs")) and
                 (not name.lower().endswith((".css", ".js")) or name in extras), "active attachment")
-        if name != "render.json":
-            _teaching_json(data[name], required=name.lower().endswith(".json"))
+        if name.lower().endswith(".json"):
+            if name != "render.json":
+                _teaching_json(data[name])
+        else:
+            # Logs, JSON lines and plain source can share the same filename extension.
+            try:
+                text = data[name].decode("utf-8-sig")
+            except UnicodeDecodeError:
+                pass  # Binary attachments still require a matching origin and digest.
+            else:
+                _markdown_records(text.replace("\r\n", "\n").replace("\r", "\n"), code=True)
         if name.lower().endswith(".svg"):
             _svg(data[name])
     require(set(research["resources"]) == names | (extras - {"render.json"}), "resource origins")

@@ -495,3 +495,62 @@ class Freeze(unittest.TestCase):
         self.assertEqual(before, io.tree(self.repo))
         self.body.write_text(draft+'\n说明 `runId`、`const x = '+record+';` 和 `{"reading":1.5}`。\n')
         self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)
+
+    def test_visible_record_stream_and_log_assignment(self):
+        draft = self.body.read_text()
+        record = '{"runId":"x","agentId":"y","taskId":"z","approval":true}'
+        before = io.tree(self.repo)
+        for block in ("> "+record.replace(",", ",\n> \n> "),
+                      "2026-12-31 12:00:00 INFO 审批记录="+record+"。",
+                      "日志("+record+")", "`审批记录="+record+"`",
+                      '> {**"runId"**:"x",\n> `"taskId"`:"z",  \n> "approval":true}',
+                      "```text\nINFO 审批记录="+record+"\n```"):
+            self.body.write_text(draft+"\n\n"+block+"\n")
+            with self.subTest(block=block), self.assertRaisesRegex(ValueError, "^S3: management metadata"):
+                D.candidate_files(**self.args)
+        self.body.write_text(draft)
+        self.assertEqual(before, io.tree(self.repo))
+        self.body.write_text(draft+'\n示例：`const row = '+record+';`。\n')
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)
+
+    def test_optional_blob_and_bound_source_version(self):
+        draft = self.body.read_text()
+        research = self.args["research"]
+        source = research["citations"][0]
+        link = ("https://github.com/linko-zhao/learning-toolkit/blob/"
+                "9ee87a14b3520d634dbe05f6358d142b86d62bf069e69be00cb8f460b77d413a/docs/authoring.md#L21")
+        research["optionalLinks"] = [link]
+        self.body.write_text(draft + f"\n[固定版本的依据行]({link})\n")
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)
+        wrong = source["url"].replace(source["revision"], "1"*64)
+        research["optionalLinks"] = [wrong]
+        self.body.write_text(draft + f"\n[源码]({wrong})\n")
+        self.rejected("S2")
+
+    def test_alt_text_uses_visible_children(self):
+        draft = self.body.read_text()
+        self._resource("map.svg", b"<svg><text>1</text></svg>")
+        self.args["research"]["figures"]["map.svg"] = "只读一次"
+        for alt in ("答案**为一**", "答案`为一`", "答案&#20026;一"):
+            self.body.write_text(draft.replace("## 结论", f"![{alt}](map.svg)\n\n## 结论"))
+            with self.subTest(alt=alt), self.assertRaisesRegex(ValueError, "^S3: answer separation"):
+                D.candidate_files(**self.args)
+        self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))
+        self.body.write_text(draft.replace("## 结论", "![状态**乙**](map.svg)\n\n## 结论"))
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 3)
+
+    def test_multiple_records_in_text_attachment(self):
+        record = b'{"runId":"A","agentId":"Y","taskId":"Z","approval":true}'
+        before = io.tree(self.repo/".git")
+        for raw in (record+b"\n"+record.replace(b'"A"', b'"B"'),
+                    b'\xef\xbb\xbf{"reading":1.5}\r\n'+record+b"\r\n",
+                    b"INFO status=ok\nINFO approval="+record+b"\nend",
+                    b'\xef\xbb\xbfINFO {"events":[\n'+record+b'\n]}\n'):
+            self._resource("data.txt", raw)
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "^S3: management metadata"):
+                D.candidate_files(**self.args)
+        self.assertEqual(before, io.tree(self.repo/".git"))
+        for raw in (b'{"reading":1.5}\n{"reading":2.5}', b'const sample = '+record+b';'):
+            self._resource("data.txt", raw)
+            with self.subTest(raw=raw):
+                self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)

@@ -269,10 +269,15 @@ def _mbi_sources(repo, selection, research, *, doc=None, data=None):
 
     _require(all(block in [c["excerpt"] for c in citations] for block in doc["code"]),
              "unverified code")
-    for path, url in doc["titles"] + [(None, url) for url in doc["urls"]]:
-        if "/blob/" in url:
-            _require(any(url == c["url"] and (path is None or path == c.get("attachment"))
-                         for c in citations), "wrong citation link")
+    # Optional reading can point to unrelated blobs. A claimed original must match its pin.
+    for path, url in doc["titles"]:
+        bound = [c for c in citations if c.get("attachment") == path]
+        if bound or "/blob/" in url:
+            _require(any(url == c["url"] for c in bound), "wrong citation link")
+    for url in doc["urls"]:
+        bound = [c for c in citations if url.startswith(c["repository"] + "/blob/")
+                 and url.split("#")[0].split("?")[0].endswith("/" + c["path"])]
+        _require(not bound or any(url == c["url"] for c in bound), "wrong citation link")
     source_types = set("go c cpp cxx cc h hh hpp hxx ipp tpp sql py rs java kt proto sh rb ts cs".split())
     for path in data:
         if Path(path).suffix.lower()[1:] in source_types:

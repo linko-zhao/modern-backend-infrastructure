@@ -1,9 +1,13 @@
 """S3 only. Seal an authorized native draft, or reconcile a previous receipt read-only."""
+import json
+import math
 import os
 from pathlib import Path
 import re
 import subprocess
 from urllib.parse import unquote, urlsplit
+
+from xml.etree import ElementTree as ET
 
 import toolkit_evidence_inputs as io
 from toolkit_evidence_inputs import require
@@ -72,6 +76,53 @@ def _read(root):
     return data
 
 
+def _teaching_json(raw):
+    """JSON data may contain decimals. Control records still use the strict C06 codec."""
+    def fields(pairs):
+        obj = dict(pairs)
+        require(len(pairs) == len(obj), "duplicate data key")
+        require(not obj.keys() & {"runId", "agentId", "taskId", "candidateId", "buildId", "pageId",
+                                 "authorization", "reviewStatus", "approval", "contentStatus"},
+                "management metadata")
+        return obj
+
+    def finite(number):
+        value = float(number)
+        require(math.isfinite(value), "nonfinite data")
+        return value
+
+    json.loads(raw.decode(), object_pairs_hook=fields, parse_float=finite, parse_constant=finite)
+
+
+def _svg(raw):
+    """Embedded images must be self-contained, including their decoded XML references."""
+    text = raw.decode("utf-8-sig")
+    require(not re.search(r"(?i)<!DOCTYPE|<!ENTITY|<\?(?!xml\s)", text), "active SVG declaration")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as error:
+        raise ValueError("malformed SVG") from error
+    ns = "{http://www.w3.org/2000/svg}"
+    require(root.tag in ("svg", ns + "svg"), "SVG root")
+    ids = [node.attrib["id"] for node in root.iter() if "id" in node.attrib]
+    require(len(set(ids)) == len(ids), "duplicate SVG id")
+    for node in root.iter():
+        tag = node.tag.removeprefix(ns).lower()
+        require("{" not in tag and tag not in {"script", "foreignobject", "iframe", "object",
+                "embed", "audio", "video", "set", "discard", "handler"} and not tag.startswith("animate"),
+                "active SVG element")
+        for key, value in node.attrib.items():
+            attr = key.split("}")[-1].lower()
+            require(not attr.startswith("on") and attr != "base", "active SVG attribute")
+            if attr in ("href", "src", "data"):
+                require(value.startswith("#") and value[1:] in ids, "SVG reference")
+        for value in [*node.attrib.values(), *([node.text or ""] if tag == "style" else [])]:
+            require("\\" not in value and "/*" not in value, "SVG CSS escape")
+            for target in re.findall(r"url\(\s*#([\w.-]+)\s*\)", value):
+                require(target in ids, "missing SVG paint reference")
+            _offline(re.sub(r"url\(\s*#[\w.-]+\s*\)", "", value))
+
+
 def _markdown(data, research):
     try:
         from markdown_it import MarkdownIt
@@ -94,6 +145,8 @@ def _markdown(data, research):
     headings, links, images, fragments = [], [], [], []
     visible, code, urls, titles = [], [], [], []
     paragraphs, maps, diagrams = [], [], []
+    display, diagram_starts = [], []
+    shown = []
     section = ()
     level = 0
     mermaid = False
@@ -110,13 +163,17 @@ def _markdown(data, research):
                 headings.append(section)
         if token.type in ("code_block", "fence"):
             require(token.type == "fence" and len(token.info.split()) <= 1, "language-only fence")
+            shown.append((section, token.content))
             if token.info.strip() == "mermaid":
                 require(not re.search(r"%%\{|^---|\bclick\b|://", token.content, re.M | re.I),
                         "active diagram")
                 mermaid = True
                 images.append("mermaid")
                 diagrams.append(token.content)
+                diagram_starts.append(len(visible))
                 maps.append(("mermaid", section))
+            elif token.info.strip().lower() in ("text", "plaintext", "console", "output"):
+                display.append(token.content)
             else:
                 code.append(token.content)
         if token.type != "inline":
@@ -129,6 +186,10 @@ def _markdown(data, research):
             image = child.type == "image"
             if not image and child.type != "link_open":
                 continue
+            if image:
+                shown.append((section, child.content))
+            if child.attrGet("title"):
+                shown.append((section, child.attrGet("title")))
             url = child.attrGet("src" if image else "href")
             target = urlsplit(url)
             if target.scheme == "https":
@@ -147,16 +208,14 @@ def _markdown(data, research):
                             for c in child.children), "missing or unsafe alternative text")
                     images.append(name)
                     maps.append((name, section))
-                    if name.lower().endswith(".svg"):
-                        svg = data[name].decode()
-                        require(not re.search(r"(?i)\bon\w+\s*=|<!DOCTYPE|<foreignObject", svg),
-                                "active SVG")
-                        _offline(svg)
+                    display.append(child.content)
                 else:
                     links.append((name, section))
                     title = child.attrGet("title")
                     if title and title.startswith("https://"):
                         titles.append((name, title))
+        display.append(line.strip())
+        shown.append((section, line.strip()))
         if tokens[index-1].type != "heading_open":
             visible.append(line.strip())
             paragraphs.append((section, line.strip()))
@@ -170,12 +229,20 @@ def _markdown(data, research):
                 f"missing static {field}")
     require(text.index(teaching["steps"]) < text.index(teaching["answer"]), "static answer order")
     require(set(images) == set(research.get("figures", {})), "figure inventory")
-    for name in images:
+    if diagrams:
+        captions = research["figures"]["mermaid"]
+        if isinstance(captions, str):
+            captions = [captions]
+        require(isinstance(captions, list) and len(captions) == len(diagrams), "diagram count")
+        for start, end, caption in zip(diagram_starts, diagram_starts[1:] + [len(visible)], captions):
+            require(caption.strip() and caption in "\n".join(visible[start:end]), "diagram conclusion")
+    for name in set(images) - {"mermaid"}:
         explanation = research["figures"][name]
         require(explanation.strip() and explanation in text, "static diagram conclusion")
     require(set(urls) == set(research.get("optionalLinks", [])), "unbound external links")
     return dict(headings=headings, links=links, images=images, text=text,
-                paragraphs=paragraphs, maps=maps, diagrams=diagrams,
+                paragraphs=paragraphs, maps=maps, diagrams=diagrams, display=display,
+                shown=shown, diagram_starts=diagram_starts,
                 mermaid=mermaid, code=code, urls=urls, titles=titles)
 
 
@@ -211,7 +278,7 @@ def _enhance(data, doc, design):
                 name = _path(rule["resource"])
                 target, = [(n, h) for n, h in doc["links"] if n == name and (not section or h == section)]
                 if kind == "workbench":
-                    io.decode(data[name])
+                    _teaching_json(data[name])
                 else:
                     data[name].decode()
             require(target and target not in used and (kind != "preview" or "resource" in rule),
@@ -250,25 +317,25 @@ def _inventory(data, doc, research, render):
         require(not name.lower().endswith((".html", ".htm", ".mjs")) and
                 (not name.lower().endswith((".css", ".js")) or name in extras), "active attachment")
         if name.lower().endswith(".json") and name not in extras:
-            obj = io.decode(data[name])
-            require(not isinstance(obj, dict) or not set(obj) & {
-                "runId", "agentId", "taskId", "candidateId", "buildId", "pageId", "authorization",
-                "reviewStatus", "approval", "contentStatus"}, "management metadata")
+            _teaching_json(data[name])
+        if name.lower().endswith(".svg"):
+            _svg(data[name])
     require(set(research["resources"]) == names | (extras - {"render.json"}), "resource origins")
     for name, source in research["resources"].items():
         require(source["origin"].strip() and source["sha256"] == io.sha(data[name]), f"resource {name}")
     return [io.file_info(name, data[name]) for name in sorted(data)]
 
 
-def _commit(repo, parent, additions, message, write):
+def _commit(repo, base, parent, additions, message, objects):
     """Content-addressed commits without checkout, staging, filters, hooks or a temporary index."""
     def object_id(kind, data):
-        flags = ["-w"] if write else []
-        return _git(repo, "hash-object", *flags, "-t", kind, "--stdin", data=data).decode().strip()
+        oid = _git(repo, "hash-object", "-t", kind, "--stdin", data=data).decode().strip()
+        objects[oid] = (kind, data)
+        return oid
 
     def tree(prefix, children):
         entries = {}
-        for record in _git(repo, "ls-tree", "-z", parent, "--", prefix or ".").split(b"\0"):
+        for record in _git(repo, "ls-tree", "-z", base, "--", prefix or ".").split(b"\0"):
             if record:
                 header, path = record.decode().split("\t", 1)
                 mode, _, oid = header.split()
@@ -290,7 +357,7 @@ def _commit(repo, parent, additions, message, write):
         return object_id("tree", raw)
 
     # Synthetic Git metadata inherits the baseline time, never an audit timestamp.
-    timestamp = _git(repo, "show", "-s", "--format=%ct", parent).decode().strip()
+    timestamp = _git(repo, "show", "-s", "--format=%ct", base).decode().strip()
     ident = f"S3 <freeze@invalid> {timestamp} +0000"
     commit = (f"tree {tree('', additions)}\nparent {parent}\nauthor {ident}\n"
               f"committer {ident}\n\n{message} [skip ci]\n").encode()
@@ -300,12 +367,24 @@ def _commit(repo, parent, additions, message, write):
 def _seal(repo, selection, data, files, evidence, write):
     base, root = selection["main"], selection["resourceRoot"]
     candidate = io.digest(dict(schema="candidate.v1", files=files))
-    archive = _commit(repo, base, {root+"/"+k: v for k, v in data.items()}, "S3 archive", write)
+    # Compute identities before writing. A retry after ref publication can be entirely read-only.
+    objects = {}
+    additions = {root+"/"+k: v for k, v in data.items()}
+    archive = _commit(repo, base, base, additions, "S3 archive", objects)
     manifest = ".m2/manifest.json"
     raw = io.encode(dict(schema="m2.v1", selection=selection, archiveCommit=archive,
                          candidateId=candidate, files=files, evidenceDigest=io.digest(evidence)))
-    record = _commit(repo, archive, {manifest: raw, ".m2/domain.json": io.encode(evidence)},
-                     "S3 record", write)
+    additions.update({manifest: raw, ".m2/domain.json": io.encode(evidence)})
+    record = _commit(repo, base, archive, additions, "S3 record", objects)
+    ref = "refs/m2/" + record
+    existing = _git(repo, "for-each-ref", "--format=%(refname) %(objectname) %(symref)", ref)
+    publish = write and not existing
+    if publish:
+        for oid, (kind, content) in objects.items():
+            actual = _git(repo, "hash-object", "-w", "-t", kind, "--stdin", data=content)
+            require(actual.decode().strip() == oid, "Git object mismatch")
+    else:
+        require(existing == f"{ref} {record} \n".encode(), "missing or conflicting archive ref")
     origin = dict(repository=evidence["repository"], baseCommit=base, archiveCommit=archive,
                   recordCommit=record, manifest=io.file_info(manifest, raw), resourceRoot=root,
                   lessonId=selection["lessonId"], candidateId=candidate, kind="new")
@@ -314,11 +393,18 @@ def _seal(repo, selection, data, files, evidence, write):
     require(_git(repo, "cat-file", "blob", record+":"+manifest) == raw and
             _git(repo, "cat-file", "blob", record+":.m2/domain.json") == io.encode(evidence),
             "record mismatch")
+    blob = _git(repo, "rev-parse", record+":"+manifest).decode().strip()
     return dict(origin=origin, files=files, inputDigest=candidate, evidence=evidence,
-                manifestBlob=_git(repo, "rev-parse", record+":"+manifest).decode().strip())
+                manifestBlob=blob), publish
 
 
-def freeze(repo, lesson, *, selection, current, authorization, research, frozen, domain, static):
+def _facts(proof):
+    # The location of a copy in the draft is an S3 binding, not a research fact.
+    return {**proof, "citations": [{k: v for k, v in c.items() if k != "attachment"}
+                                    for c in proof["citations"]]}
+
+
+def freeze(repo, lesson, *, selection, current, authorization, research, frozen, domain, static=None):
     stage = "S1"
     try:
         require(selection["contract"] == authorization["contract"] == "m2.v1"
@@ -338,20 +424,28 @@ def freeze(repo, lesson, *, selection, current, authorization, research, frozen,
         stage = "S2"
         proof = domain(repo, selection, research)
         if frozen is not None:
-            require(io.encode(proof) == io.encode(frozen["evidence"]["proof"])
-                    and research["teaching"] == frozen["evidence"]["research"]["teaching"],
+            previous = frozen["evidence"]["research"]
+            sources = research["resources"]
+            old = previous["resources"]
+            require(io.encode(_facts(proof)) == io.encode(_facts(frozen["evidence"]["proof"]))
+                    and research["teaching"] == previous["teaching"]
+                    and all(sources[k]["origin"] == old[k]["origin"] for k in sources.keys() & old.keys()),
                     "source changed")
         stage = "S3"
         data = _read(repo / root)
         doc = _markdown(data, research)
-        static(doc, research)
+        if static is not None:
+            static(doc, research)
+        for citation in research["citations"]:
+            if "attachment" in citation:
+                require(citation["attachment"] in data, "missing citation attachment")
         files = _inventory(data, doc, research, authorization["render"])
         evidence = dict(repository=proof["repository"], proof=proof, research=research,
                         mermaid=doc["mermaid"])
         stage = "S2"
         domain(repo, selection, research, doc=doc, data=data)
         stage = "S3"
-        result = _seal(repo, selection, data, files, evidence, frozen is None)
+        result, publish = _seal(repo, selection, data, files, evidence, frozen is None)
         result["roots"] = stamps
         require(data == _read(repo / root), "unstable draft")
         stage = "S1"
@@ -359,9 +453,9 @@ def freeze(repo, lesson, *, selection, current, authorization, research, frozen,
         stage = "S3"
         record = result["origin"]["recordCommit"]
         ref = "refs/m2/" + record
-        if frozen is None:
+        if publish:
             _git(repo, "update-ref", "--no-deref", ref, record, "0" * len(record))
-        else:
+        if frozen is not None:
             require(io.encode(result) == io.encode(frozen), "receipt mismatch")
         require(_git(repo, "rev-parse", "--verify", ref).decode().strip() == record, "lost archive")
         stage = "S1"

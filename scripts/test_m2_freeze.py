@@ -296,3 +296,133 @@ class Freeze(unittest.TestCase):
         self.rejected("S3", frozen=receipt)
         _save(self.repo, ".git/objects/info/alternates", b"/unapproved\n")
         self.rejected("S1", frozen=receipt, research=research)
+
+    def _resource(self, name, raw):
+        _save(self.args["repo"]/"src", name, raw)
+        self.args["research"]["resources"][name] = dict(origin="local v1", sha256=io.sha(raw))
+
+    def test_nested_records(self):
+        self.body.write_text(self.body.read_text()+"\n[轨迹](trace.json)\n")
+        for container in ([{"runId": "a", "agentId": "b", "taskId": "c"}],
+                          {"series": [1, {"nested": [{"approval": True}]}]}):
+            self._resource("trace.json", io.encode(container))
+            self.rejected("S3")
+        self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))
+
+    def test_svg_references(self):
+        self.body.write_text(self.body.read_text()+"\n![图](img.svg)\n")
+        self.args["research"].setdefault("figures", {})["img.svg"] = "只读一次"
+        for body in ('<image href="https&#58;&#47;&#47;example.com/1"/>',
+                     '<image href="missing.png"/>', '<use href="#missing"/>',
+                     '<g xmlns:x="http://www.w3.org/1999/xlink" x:href="//outside/img"/>',
+                     '<script/>', '<animate attributeName="href"/>',
+                     '<g style="fill:u&#114;l(https://outside)"/>', '<g onload="foo()"/>'):
+            with self.subTest(body=body):
+                self._resource("img.svg", f"<svg>{body}</svg>".encode())
+                self.rejected("S3")
+        self._resource("img.svg", b'<!DOCTYPE svg><svg/>')
+        self.rejected("S3")
+        self._resource("img.svg", b'<svg><g id="x"/><use href="#x"/></svg>')
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 3)
+
+    def test_data_floats_and_text_fence(self):
+        parent = self.parent/"enhanced"
+        parent.mkdir()
+        self.args = fixture(parent, enhanced=True)
+        body = self.args["repo"]/"src/content.md"
+        body.write_text(body.read_text()+"\n```text\n计数 = 1\n```\n")
+        for raw in (b"[1e999]", b"[NaN]", b"[Infinity]", b'[{"agentId":"a"}]'):
+            self._resource("data.txt", raw)
+            self.rejected("S3")
+        self._resource("data.txt", b"[1.5]")
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 4)
+
+    def test_each_mermaid_needs_its_own_conclusion(self):
+        draft = self.body.read_text()
+        figures = self.args["research"].setdefault("figures", {})
+        if "mermaid" not in figures:
+            draft += "\n```mermaid\nflowchart LR\nA --> B\n```\n\n请求只读一次。\n"
+            figures["mermaid"] = "请求只读一次"
+        self.body.write_text(draft+"\n```mermaid\nflowchart LR\nP --> Q\n```\n\n流程止于 Q。\n")
+        self.rejected("S3")
+        figures["mermaid"] = ["请求只读一次", "流程止于 Q"]
+        self.assertTrue(D.candidate_files(**self.args)["evidence"]["mermaid"])
+
+    def test_retry_after_ref_publication(self):
+        first = D.candidate_files(**self.args)
+        ref = "refs/m2/" + first["origin"]["recordCommit"]
+        state = io.tree(self.repo)
+        stamps = {path: path.stat().st_mtime_ns for path in (self.repo/".git").rglob("*")}
+        self.assertEqual(D.candidate_files(**self.args), first)
+        self.assertEqual(state, io.tree(self.repo))
+        self.assertEqual({p: p.stat().st_mtime_ns for p in stamps}, stamps)
+        base = first["origin"]["baseCommit"]
+        _git(self.repo, "update-ref", ref, base)
+        self.rejected("S3")
+        self.assertEqual(_git(self.repo, "rev-parse", ref).decode().strip(), base)
+
+    def test_source_precedes_missing_copy(self):
+        frozen = D.candidate_files(**self.args)
+        changed = copy.deepcopy(self.args["research"])
+        changed["citations"][0]["attachment"] = "missing.go"
+        self.rejected("S3", research=changed)
+        self.rejected("S3", frozen=frozen, research=changed)
+        raw = b"[2]"
+        (self.src/"data.txt").write_bytes(raw)
+        self.args["research"]["resources"]["data.txt"]["sha256"] = io.sha(raw)
+        self.rejected("S3", frozen=frozen)
+        (self.src/"data.txt").unlink()
+        self.args["research"]["resources"]["data.txt"]["origin"] = "revised"
+        self.rejected("S2", frozen=frozen)
+
+    def test_question_cannot_reveal_answers(self):
+        draft = self.body.read_text()
+        for text in ("### 答案为一", "```text\n答案为一\n```", "[数据](data.txt \"答案为一\")",
+                     "### 答案**为一**", "### 答案`为一`"):
+            self.body.write_text(draft.replace("## 结论", text+"\n\n## 结论"))
+            with self.subTest(text=text):
+                self.rejected("S3")
+
+    def test_map_and_caption_in_same_section(self):
+        draft = self.body.read_text()
+        research = self.args["research"]
+        copied = "```mermaid\n" + research["model"]["graph"] + "```\n\n重复图。\n"
+        self.body.write_text(draft.replace("B[读取]", "B[错误]").replace("答案为一。", "答案为一。\n\n" + copied))
+        research["figures"]["mermaid"] = ["请求只读一次", "重复图"]
+        self.rejected("S3")
+        research["figures"]["mermaid"] = "请求只读一次"
+        self.body.write_text(draft.replace("请求只读一次。", "").replace("答案为一。", "答案为一。请求只读一次。"))
+        self.rejected("S3")
+
+    def test_missing_code_source_and_changed_original_copy(self):
+        draft = self.body.read_text()
+        for name in ("main.cxx", "main.HPP", "main.C"):
+            self.body.write_text(draft+f"\n[源码]({name})\n")
+            self._resource(name, b"int main() {}\n")
+            self.rejected("S2")
+            (self.src/name).unlink()
+            del self.args["research"]["resources"][name]
+        citation = self.args["research"]["citations"][0]
+        citation["attachment"] = "main.go"
+        self.body.write_text(draft+"\n[源码](main.go)\n")
+        self._resource("main.go", citation["excerpt"].encode())
+        receipt = D.candidate_files(**self.args)
+        self._resource("main.go", b"package changed\n")
+        self.rejected("S3")
+        self.rejected("S3", frozen=receipt)
+
+    def test_upstream_requires_baseline_provenance(self):
+        citation = self.args["research"]["citations"][0]
+        project = "https://github.com/other/repo"
+        citation.update(repository=project, revision="v1.0.0", path="unrelated.go",
+                        url=project+"/blob/v1.0.0/unrelated.go#L1-L1", original="labs/main.go")
+        self.rejected("S2")
+        citation["provenance"] = "upstream.json"
+        record = {key: citation[key] for key in ("repository", "revision", "path", "original", "sha256")}
+        _save(self.repo, "upstream.json", io.encode(record))
+        self.rejected("S2")
+        baseline = _commit(self.repo)
+        self.assertEqual(D._mbi_citation(self.repo, baseline, citation), citation["excerpt"].encode())
+        citation.update(path="other.go", url=project+"/blob/v1.0.0/other.go#L1")
+        with self.assertRaisesRegex(ValueError, "wrong upstream provenance"):
+            D._mbi_citation(self.repo, baseline, citation)

@@ -229,7 +229,13 @@ def _mbi_citation(repo, main, source):
         _require(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+", project)
                  and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?|v?\d+\.\d+\.\d+[-.\w]*", rev),
                  "unversioned upstream")
+        # A matching local byte string alone cannot establish upstream provenance.
         pin = _path(source["original"])
+        record = _path(source["provenance"])
+        raw = io.git(repo, "cat-file", "blob", main + ":" + record)
+        _require(raw == io.read(repo/record) and io.decode(raw) ==
+                 {key: source[key] for key in ("repository", "revision", "path", "original", "sha256")},
+                 "wrong upstream provenance")
         original = current = io.git(repo, "cat-file", "blob", main + ":" + pin)
         _require(current == io.read(repo/pin), "upstream copy changed")
     lines = original.splitlines(keepends=True)
@@ -247,7 +253,8 @@ def _mbi_sources(repo, selection, research, *, doc=None, data=None):
              and research["baseline"] == selection["baseline"], "wrong research version")
     citations = _rows(research["citations"], "citations")
     _unique(citations, "id")
-    originals = {c["id"]: _mbi_citation(repo, main, c) for c in citations}
+    for citation in citations:
+        _mbi_citation(repo, main, citation)
     model = research["model"]
     _require(model["level"] in ("L1", "L2", "L3"), "unknown evidence level")
     if model["level"] != "L1":
@@ -266,15 +273,17 @@ def _mbi_sources(repo, selection, research, *, doc=None, data=None):
         if "/blob/" in url:
             _require(any(url == c["url"] and (path is None or path == c.get("attachment"))
                          for c in citations), "wrong citation link")
-    for c in citations:
-        if "attachment" in c:
-            _require(data[c["attachment"]] == originals[c["id"]], "wrong original attachment")
+    source_types = set("go c cpp cxx cc h hh hpp hxx ipp tpp sql py rs java kt proto sh rb ts cs".split())
     for path in data:
-        if path.endswith((".go", ".cpp", ".cc", ".sql", ".py")):
+        if Path(path).suffix.lower()[1:] in source_types:
             _require(any(c.get("attachment") == path for c in citations), "unbound original")
 
 
 def _mbi_static(doc, research):
+    for citation in research["citations"]:
+        if "attachment" in citation:
+            copy = research["resources"][citation["attachment"]]
+            _require(copy["sha256"] == citation["sha256"], "wrong original attachment")
     model = research["model"]
     sections = research["sections"]
     roles = ("question", "answers", "handout")
@@ -289,7 +298,8 @@ def _mbi_static(doc, research):
     _require(doc["headings"].index((sections["question"],)) <
              doc["headings"].index((sections["answers"],))
              and teaching["answer"] in parts["answers"]
-             and teaching["answer"] not in parts["question"], "answer separation")
+             and not any(teaching["answer"] in text for section, text in doc["shown"]
+                         if section and section[0] == sections["question"]), "answer separation")
     _require(all(teaching[k] in parts["handout"] for k in ("conclusion", "limits")),
              "incomplete handout")
     question = parts["question"]
@@ -297,13 +307,28 @@ def _mbi_static(doc, research):
              and model["prediction"].strip() and model["prediction"] in question
              and question.index(model["prediction"]) < question.index(teaching["result"])
              and model["level"] in question, "missing static replay")
-    _require(any(name == model["systemMap"] and section and
-                 section[0] not in (sections["answers"], sections["handout"])
-                 for name, section in doc["maps"]), "missing visible system map source")
-    if model["systemMap"] == "mermaid":
-        _require(model["graph"].strip() and model["graph"] in doc["diagrams"], "wrong map source")
-    else:
-        _require(model["systemMap"].lower().endswith(".svg"), "expected system SVG source")
+    # Bind the actual graph to its visible occurrence, never to a different answer copy.
+    figures = research["figures"]
+    captions = figures.get("mermaid", [])
+    if isinstance(captions, str):
+        captions = [captions]
+    ends = doc["diagram_starts"][1:] + [len(doc["paragraphs"])]
+    diagrams = iter(zip(doc["diagrams"], captions, doc["diagram_starts"], ends))
+    found = False
+    for name, section in doc["maps"]:
+        matches = name == model["systemMap"]
+        paragraphs = doc["paragraphs"]
+        if name == "mermaid":
+            graph, caption, start, end = next(diagrams)
+            paragraphs = paragraphs[start:end]
+            matches = matches and graph.strip() and graph == model["graph"]
+        else:
+            caption = figures[name]
+            matches = matches and name.lower().endswith(".svg")
+        _require(any(h == section and caption in t for h, t in paragraphs), "figure outside explanation")
+        if matches and section and section[0] not in (sections["answers"], sections["handout"]):
+            found = True
+    _require(found, "missing visible system map source")
 
 
 def candidate_files(repo, lesson, *, selection=None, current=None, authorization=None,

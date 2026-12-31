@@ -286,7 +286,11 @@ def _authorize(auth, ctx, graph, lessons):
         relative = _candidate_root(resource)
         _s1(relative.parts[0].casefold() not in occupied, "existing main path")
         path = root / relative
-        _s1(path.resolve() == path and not path.is_symlink(), "resource escape")
+        for parent in reversed(relative.parents):
+            directory = root / parent
+            _s1(not directory.is_symlink() and (not directory.exists() or directory.is_dir()), "resource parent")
+        _s1(not path.is_symlink() and (not path.exists() or path.is_dir()) and path.resolve() == path,
+            "resource escape or file")
         key = Path(resource.casefold())
         _s1(all(not key.is_relative_to(p) and not p.is_relative_to(key) for p in paths), "resource alias")
         paths.append(key)

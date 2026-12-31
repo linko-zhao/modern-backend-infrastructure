@@ -231,6 +231,19 @@ class Selection(unittest.TestCase):
             self.auth["resources"]["B"] = root
             self.assertEqual(self.choose("B")["selection"]["resourceRoot"], root)
 
+    def test_resource_root_and_parents(self):
+        git = self.repo.parent / "git"
+        (git / "already").write_bytes(b"occupied")
+        (git / "alias").symlink_to(self.repo)
+        for root in ("already", "already/nested", "alias/nested"):
+            with self.subTest(root=root):
+                self.auth["resources"]["B"] = root
+                self.assertRaisesRegex(ValueError, "S1", self.choose)
+        (git / "valid").mkdir()
+        for root in ("valid", "valid/nested"):
+            self.auth["resources"]["B"] = root
+            self.assertEqual(self.choose()["selection"]["resourceRoot"], root)
+
     def snapshot(self, electives=False, practice=()):
         for name in ("weekly-mapping", "knowledge-mapping", "migration"):
             path = Path("docs/curriculum-v3", name+".md")

@@ -1,5 +1,6 @@
 """MBI input boundaries, checks and offline preview commands for scripts/course.py."""
 import argparse
+from collections import defaultdict
 import hashlib
 import json
 import math
@@ -123,8 +124,492 @@ def _knowledge(repo):
     return set(rows)
 
 
-def select(repo, lesson, authorization):
-    """S1 routing only. Prior approvals and actual handoff evidence need preflight."""
+def _digest(value):
+    raw = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _s1(condition, reason):
+    if not condition:
+        raise ValueError("S1: " + reason)
+
+
+def _distinct(values):
+    return isinstance(values, list) and len(set(values)) == len(values)
+
+
+def _identifier(value):
+    return isinstance(value, str) and value != "next" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value)
+
+
+def _mapping(graph):
+    """Check the complete map, including segments outside today's authorization."""
+    units, lessons, expected = {}, {}, []
+    seen = graph["knowledge"].keys()
+    for key, dependencies in graph["knowledge"].items():
+        _s1(_identifier(key) and _distinct(dependencies) and set(dependencies) <= seen,
+                 "unknown, repeated or cyclic knowledge prerequisite")
+    remaining = dict(graph["knowledge"])
+    while remaining:
+        ready = [k for k, deps in remaining.items() if not (remaining.keys() & set(deps))]
+        _s1(ready, "cyclic knowledge prerequisite")
+        for k in ready:
+            del remaining[k]
+    stages = graph["stages"]
+    _s1(_distinct(stages) and all(map(_identifier, stages)), "stage IDs")
+    retired = set(graph["retired"])
+    aliases = defaultdict(set)
+    for unit in graph["units"]:
+        uid = unit["unitId"]
+        level = unit["level"]
+        _s1(_identifier(uid) and uid not in units and uid not in retired, "unit ID")
+        _s1(unit["stageId"] in stages and level in ("base", "advanced", "expert"), "stage or level")
+        _s1(unit["knowledge"] and _distinct(unit["knowledge"]) and set(unit["knowledge"]) <= seen,
+                 "knowledge references")
+        size = unit["segments"]
+        _s1(type(size) is int and size > 0, "unit segments")
+        for alias in unit["legacyIds"]:
+            _s1(_identifier(alias["id"]) and _identifier(alias["version"])
+                     and 1 <= alias["first"] <= alias["last"] <= size, "legacy range")
+            aliases[alias["id"]].update((uid, i) for i in range(alias["first"], alias["last"]+1))
+        for category, keys in unit["prerequisites"].items():
+            _s1(category in ("knowledge", "handoff", "practice", "publish") and _distinct(keys),
+                     "prerequisite type or duplicates")
+            for key in keys:
+                if category == "knowledge":
+                    _s1(key in seen, "unknown knowledge")
+                else:
+                    _s1(key in units and units[key]["level"] in ("base", level),
+                             "unknown, cyclic or optional prerequisite")
+        units[uid] = unit
+        if not unit.get("standalone"):
+            expected.extend([uid, i] for i in range(1, size + 1))
+        else:
+            _s1(unit["kind"] == "P", "standalone practice")
+
+    actual = []
+    for item in graph["lessons"]:
+        name, parts = item["lessonId"], item["parts"]
+        _s1(_identifier(name) and _identifier(item["version"]) and name not in lessons
+                 and name not in units and name not in retired, "lesson identity")
+        _s1(parts and type(item["capacity"]) is int and len(parts) <= item["capacity"], "capacity")
+        group = [units[uid] for uid, index in parts if uid in units and type(index) is int]
+        _s1(len(group) == len(parts) and len({(u["level"], u["stageId"], u["kind"]) for u in group}) == 1,
+                 "incompatible segments")
+        if name in aliases:
+            _s1(aliases[name] == {tuple(p) for p in parts}, "ambiguous legacy identity")
+        if graph["courseId"] == PROJECT:
+            _capacity(item, group)
+        actual.extend(parts)
+        lessons[name] = item
+    _s1(actual == expected and actual, "missing, duplicate or reordered segment")
+    return units, lessons
+
+
+def legacy_lookup(graph, version, alias):
+    units, lessons = _mapping(graph)
+    by_part = {(u, i): name for name, item in lessons.items() for u, i in item["parts"]}
+    return [(by_part.get((uid, i)), uid, i) for uid, unit in units.items()
+            for old in unit["legacyIds"] if (version, alias) == (old["version"], old["id"])
+            for i in range(old["first"], old["last"] + 1)]
+
+
+def _resource(value):
+    from pathlib import PurePosixPath
+    path = PurePosixPath(value)
+    _s1(path.parts and str(path) == value and not path.is_absolute()
+             and all(_identifier(part) for part in path.parts), "unsafe isolated resource root")
+    return path
+
+
+def _guard(lesson, selection):
+    _s1(selection.get("contract") == "m2.v1" and lesson == selection.get("lessonId")
+             and _identifier(lesson) and lesson in selection.get("resources", {})
+             and selection["resources"][lesson] == selection.get("resourceRoot"),
+             "lesson outside fixed selection")
+    _resource(selection["resourceRoot"])
+
+
+def _authorize(auth, ctx, graph, lessons):
+    names = auth["lessons"]
+    _s1(names and _distinct(names) and set(names) <= lessons.keys()
+             and set(names) == auth["resources"].keys(), "unauthorized or unmapped lesson")
+    _s1(auth["courseId"] == graph["courseId"] and auth["mappingDigest"] == _digest(graph)
+             and auth["main"] == ctx["main"] and re.fullmatch("[a-f0-9]{40}|[a-f0-9]{64}", ctx["main"])
+             and ctx["gateVersion"] and graph["version"], "course, mapping, main or gate")
+    target = auth["target"]
+    builder = auth.get("builder", "legacy")
+    if target == "content":
+        _s1(builder is auth["mode"] is auth["render"] is None, "content recipe")
+    else:
+        _s1(target in ("plain", "domain") and builder in ("legacy", "toolkit")
+                 and auth["mode"] in ("single", "directory")
+                 and auth["render"] in (None, "render.json")
+                 and (target != "plain" or auth["render"] is None), "page recipe")
+    root = Path(auth["roots"]["git"])
+    main = Path(auth["roots"]["main"])
+    _s1(root.is_absolute() and root.resolve() == root and main.is_absolute() and main.resolve() == main
+             and not root.is_relative_to(main) and not main.is_relative_to(root), "isolation")
+    paths = []
+    for resource in auth["resources"].values():
+        path = root / _resource(resource)
+        _s1(path.relative_to(root).parts[0] not in ("archive", "content", "lessons", "docs", "labs", "vendor"),
+            "legacy path")
+        _s1(path.resolve() == path and not path.is_symlink()
+            and all(not path.is_relative_to(p) and not p.is_relative_to(path) for p in paths),
+            "resource escape or alias")
+        paths.append(path)
+
+
+def _proof(value):
+    return isinstance(value, str) and bool(re.fullmatch("[a-f0-9]{64}", value))
+
+
+def _qualification(checks):
+    missing = [name for name, (ok, _) in checks.items() if not ok]
+    return dict(ok=not missing, basis=[name for name in checks if name not in missing],
+                reason="ready" if not missing else "missing: " + ", ".join(missing),
+                missing=missing, resume=min((checks[k][1] for k in missing), default=None))
+
+
+def _qualify(auth, ctx, item, blockers, publication):
+    target, name = auth["target"], item["lessonId"]
+    state = ctx["states"].get(name, {})
+    same = (state.get("version") == item["version"] and state.get("target") == target
+            and state.get("courseId") == auth["courseId"])
+    ready = (same and state.get("content") == "Content Ready" and _proof(state.get("approval"))
+             and _proof(state.get("candidateId")))
+    page = target != "content"
+    verified = same and state.get("page") == "Verified" and _proof(state.get("pageId"))
+    content = _qualification({"authorization and route": (True, "S1"), **blockers})
+    base = {"content": (content["ok"], "S1"), "Content Ready": (ready, "S5")}
+    build = _qualification({
+        **base, "page authorization": (page and auth.get("build") is True, "S1"),
+        "builder": (ctx.get("builder") == auth.get("builder", "legacy") and page, "S6"),
+        "tool lock": (_proof(ctx.get("toolLock")), "S6"),
+        "environment": (_proof(ctx.get("environment")), "S6"),
+        "frozen input": (_proof(state.get("candidateId")), "S3"),
+    })
+    handoff = _qualification({
+        **base, **{key: (_proof(state.get(key)), "S5")
+                   for key in ("materials", "professional", "practice", "transfer")},
+        **({"Verified": (verified, "S7")} if page else {}),
+    })
+    publish = _qualification({
+        "domain": (target == "domain", "S1"), "handoff": (handoff["ok"], handoff["resume"]),
+        "Delivered": (same and state.get("delivery") == "Delivered" and _proof(state.get("deliveryId")), "S8"),
+        **publication, "transaction": (_proof(ctx.get("transaction")), "S8"),
+        "publication authorization": (_proof(auth.get("publish", {}).get(name)), "S1"),
+    })
+    reached = ready and (not page or verified)
+    return dict(content=content, build=build, handoff=handoff, publish=publish), reached
+
+
+def _evaluate(repo, auth, ctx, graph, units, item):
+    name = item["lessonId"]
+    group = [units[key] for key in dict.fromkeys(uid for uid, _ in item["parts"])]
+    level = group[0]["level"]
+    evidence, checks, publication = {}, {}, {}
+    if level != "base":
+        checkpoint = ctx.get("checkpoint", {})
+        checks["optional entry"] = (
+            auth.get("enter") == name and checkpoint.get("unitId") == group[0]["checkpoint"]
+            and _proof(checkpoint.get("snapshot")) and _proof(checkpoint.get("isolation")), "S1")
+        evidence["checkpoint"] = checkpoint
+    # A split continuation needs evidence for the preceding segment.
+    first, index = item["parts"][0]
+    if index > 1:
+        label = f"{first}:{index-1}"
+        prior = ctx["facts"].get("segments", {}).get(label)
+        checks["segment:" + label] = (_proof(prior), "S1")
+        evidence["segment:" + label] = prior
+    for unit in group:
+        for category, keys in unit["prerequisites"].items():
+            for key in keys:
+                label = category + ":" + key
+                fact = ctx["facts"].get(category, {}).get(key)
+                if category == "publish":
+                    publication[label] = (_proof(fact), "S1")
+                else:
+                    checks[label] = (_proof(fact), "S1")
+                    evidence[label] = fact
+    if graph["courseId"] == PROJECT:
+        _mbi_checks(group, ctx, checks, evidence)
+    engineering = _engineering(repo, auth, ctx, group)
+    checks["engineering"] = (bool(engineering), "S1")
+    qualifications, reached = _qualify(auth, ctx, item, checks, publication)
+    fixed = dict(contract="m2.v1", courseId=graph["courseId"], lessonId=name, version=item["version"],
+                 parts=item["parts"], units=group, level=level, stageId=group[0]["stageId"],
+                 graphVersion=graph["version"], mappingDigest=auth["mappingDigest"],
+                 authorizationDigest=_digest(auth), gateVersion=ctx["gateVersion"], main=ctx["main"],
+                 resourceRoot=auth["resources"][name], resources=auth["resources"],
+                 sourceSha=auth["baseline"], baseline=auth["baseline"], target=auth["target"],
+                 scenarioIds=list(dict.fromkeys(s for u in group for s in u["scenarioIds"])),
+                 prerequisites=evidence, engineering=engineering)
+    return fixed, qualifications, reached
+
+
+def _select_v3(repo, lesson, auth, ctx, selection):
+    graph = ctx["graph"]
+    _s1(graph["courseId"] in (PROJECT, "C"), "course namespace")
+    _s1(str(repo) == auth["roots"]["main"], "main repository")
+    if graph["courseId"] == PROJECT:
+        _mbi_graph(repo, graph)
+        _s1(auth["target"] != "domain" or auth["mode"] == "single", "single-file domain preview")
+    units, lessons = _mapping(graph)
+    _authorize(auth, ctx, graph, lessons)
+    lock = ctx["lock"]
+    if selection is not None:
+        _s1(lock and lock == ctx["runId"] and lesson in ("next", selection["lessonId"]), "lock or lesson")
+        lesson = selection["lessonId"]
+    else:
+        _s1(lock is None, "occupied run")
+    if auth.get("enter") is not None:
+        _s1(auth["enter"] in auth["lessons"] and lesson in ("next", auth["enter"]), "different optional lesson")
+        lesson = auth["enter"]
+    _s1(lesson == "next" or lesson in auth["lessons"], "lesson is not authorized")
+    rejected = {}
+    for name, item in lessons.items():
+        if name not in auth["lessons"] or lesson not in ("next", name):
+            continue
+        fixed, q, reached = _evaluate(repo, auth, ctx, graph, units, item)
+        if selection is not None:
+            _s1(_digest(fixed) == _digest(selection), "changed selection or prerequisite")
+        if q["content"]["ok"] and (selection is not None or not reached):
+            return json.loads(json.dumps(dict(selection=fixed, qualifications=q)))
+        rejected[name] = dict(qualifications=q, reached=reached)
+    return dict(selection=None, qualifications=q, rejected=rejected, resume="S1")
+
+
+def return_to_base(selection, current, outcome):
+    _s1(selection["level"] in ("advanced", "expert") and outcome in ("completed", "aborted", "failed"),
+             "optional exit")
+    checkpoint = selection["prerequisites"]["checkpoint"]
+    _s1(current["checkpoint"] == checkpoint and _proof(current.get("quarantine"))
+             and _proof(current.get("normal")) and _proof(current.get("fault")), "base snapshot or recheck")
+    return dict(checkpoint)
+
+
+# CD-04/05 are the route. Lesson plans are independent of personal progress.
+RESEARCH = ("T01.V01", "T01.N.S", "T01.N.T", "T01.DB.S", "T01.DB.T")
+T01 = {"T01.01": "01A", "T01.02": "01B", "T01.04": "01C"}
+CAPACITY = {"A": (30, 45), "B": (40, 60), "C": (30, 45), "P": (45, 60)}
+
+
+def _table(text, pattern):
+    for line in text.splitlines():
+        if line.startswith("| "):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if re.fullmatch(pattern, cells[0]):
+                yield cells
+
+
+def _knowledge_v3(text, base):
+    edges, first, uses = {}, {}, {}
+    positions = {uid: i for i, uid in enumerate(base)}
+    for row in _table(text, r"[KYJ]\d+"):
+        key, _, deps = row[:3]
+        start = 4 if key.startswith("K") else 3
+        teach, apply = row[start:start+2]
+        _s1(key not in edges and teach in base and apply in base
+            and base[teach][2].startswith("A") and positions[teach] < positions[apply], "first teaching")
+        edges[key] = [] if deps == "无" else deps.split("、")
+        first[key] = teach
+    for key, deps in edges.items():
+        _s1(_distinct(deps) and all(d in first and positions[first[d]] < positions[first[key]]
+                                    for d in deps), "unknown or late knowledge prerequisite")
+    for prefix, n, count in (("K", 22, 50), ("Y", 9, 25), ("J", 9, 39)):
+        keys = {prefix + str(i).zfill(2 if prefix == "K" else 1) for i in range(1, n+1)}
+        _s1(keys <= edges.keys() and sum(len(edges[k]) for k in keys) == count, "knowledge graph")
+    for stage, topic, taught, reuse, *_ in _table(text, r"E\d"):
+        nodes = []
+        for term in reuse.split():
+            if term == "—":
+                continue
+            begin, _, end = term[1:].partition("–")
+            nodes.extend(term[0]+str(i).zfill(len(begin)) for i in range(int(begin), int(end or begin)+1))
+        _s1(topic not in uses and _distinct(nodes) and all(k in first and first[k][:3] < topic for k in nodes)
+            and set(re.findall(r"[KYJ]\d+", taught)) == {k for k, u in first.items() if u[:3] == topic},
+            "topic reuse or first teaching")
+        uses[topic] = stage, nodes
+    _s1(len(edges) == 40 and len(uses) == 40 and sum(len(n) for s, n in uses.values()) == 240,
+        "incomplete knowledge map")
+    return edges, first, uses
+
+
+def _aliases(text):
+    refs = defaultdict(list)
+    for week, _, a, b, c, *_ in _table(text, r"W\d\d"):
+        for kind, cell in zip("ABC", (a, b, c)):
+            for topic, number in re.findall(r"(?<!\d)(\d\d)(?:\.(\d\d))?(?!\d)", cell):
+                refs["T"+topic].append((week[1:]+kind, number))
+    return refs
+
+
+def projection(repo, *, electives=True, practice=(), layout=None):
+    """Derive a versioned plan. Independent practice has no implicit production ID."""
+    weekly, knowledge, migration = (_read(repo, f"docs/curriculum-v3/{name}.md")
+                                     for name in ("weekly-mapping", "knowledge-mapping", "migration"))
+    rows = {}
+    for row in _table(weekly, r"T\d\d\.\d\d(?:（01[ABC]）)?"):
+        uid = row[0][:6]
+        _s1(uid not in rows, "duplicate unit")
+        rows[uid] = row
+    base = {u: row for u, row in rows.items() if row[1] in ("基", "基增")}
+    retired = [u for u, row in rows.items() if row[1] == "并"]
+    _s1(len(base) == 270 and retired == ["T08.30", "T08.31"], "base coverage")
+    edges, first, uses = _knowledge_v3(knowledge, base)
+    _s1(list(dict.fromkeys(uid[:3] for uid in base)) == [f"T{i:02}" for i in range(1, 41)]
+        and list(dict.fromkeys(s for s, _ in uses.values())) == [f"E{i}" for i in range(9)], "route")
+    _s1(tuple(re.findall(r"T01\.(?:V01|N\.[ST]|DB\.[ST])", migration)) == RESEARCH, "research order")
+    refs = _aliases(weekly)
+    _s1(refs.keys() <= uses.keys(), "unknown legacy topic")
+    layout = layout or {}
+    units, lessons = [], []
+    directions, extensions = {}, {}
+    if electives:
+        for direction, anchor, numbers, *_ in _table(weekly, r"T\d\d[进高][a-z]?"):
+            topic = direction[:3]
+            ids = [f"{topic}.{int(n):02}" for n in numbers.split(",")]
+            _s1(direction not in directions and topic+"."+anchor[:2] in base and
+                ids == [u for u, row in rows.items() if "T"+row[1] == direction], "optional route")
+            directions[direction] = (topic+"."+anchor[:2], ids)
+        for label, nodes, *_ in _table(knowledge, r"ADV\d .*"):
+            extensions[label[:4]] = dict(stage=re.search(r"E\d", label)[0],
+                                         prerequisites=re.findall(r"K\d\d", label),
+                                         knowledge=re.findall(r"[YJ]1\d", nodes))
+        _s1(len(directions) == 81 and sum(len(ids) for _, ids in directions.values()) == 152
+            and len(extensions) == 4, "elective coverage")
+
+    routes = {"base": (None, list(base)), **directions}
+    for direction, (anchor, route) in routes.items():
+        previous = anchor
+        level = "base" if not anchor else "advanced" if "进" in direction else "expert"
+        for uid in route:
+            topic = uid[:3]
+            _, _, template, task = rows[uid]
+            stage, reuse = uses[topic]
+            kind = template[0]
+            _s1(kind in CAPACITY and re.fullmatch(r"[ABCP][0-9]+", template), "unit budget")
+            low, high = CAPACITY[kind]
+            _s1(low <= int(template[1:]) <= high, "unit minutes")
+            taught = [k for k, u in first.items() if uid == u]
+            prior = [k for k, u in first.items() if u[:3] == topic and
+                     (anchor or route.index(u) < route.index(uid))]
+            need = sorted(set(reuse + prior + [d for k in taught for d in edges[k]]))
+            before = [previous] if previous else []
+            prereq = dict(knowledge=need, handoff=before, publish=before)
+            if uid == "T01.04":
+                prereq.update(handoff=["T01.02"], practice=["T01.03"], publish=["T01.02"])
+            minutes = int(template[1:])
+            standalone = kind == "P" and uid not in practice
+            slots = layout.get(uid, [dict(minutes=minutes, window=uid, boundary=uid)])
+            _s1(slots and all(type(slot["minutes"]) is int and slot["minutes"] > 0
+                              and _identifier(slot["window"]) and _identifier(slot["boundary"]) for slot in slots)
+                and sum(slot["minutes"] for slot in slots) >= minutes
+                and (uid not in layout or not standalone and uid not in T01), "segment plan")
+            aliases = [dict(id=old, version="v1", first=1, last=len(slots)) for old, number in refs[topic]
+                       if (not old.startswith("01") or T01.get(uid) == old)
+                       and (not number or uid.endswith("."+number))
+                       and (kind == old[-1] or kind == "P" and old[-1] == "B" or number)]
+            if uid in ("T08.22", "T08.23"):
+                aliases.append(dict(id=retired[int(uid[-1])-2], version="v3", first=1, last=1))
+            units.append(dict(unitId=uid, stageId=stage, level=level, kind=kind, first=taught,
+                              checkpoint=anchor, direction=direction, knowledge=need+taught,
+                              prerequisites=prereq, segments=len(slots), legacyIds=aliases, scenarioIds=[],
+                              slots=slots, minutes=minutes, standalone=standalone, task=task,
+                              research=list(RESEARCH) if uid == "T01.02" else []))
+            if not standalone:
+                for i in range(1, len(slots)+1):
+                    suffix = f"-{i}" if len(slots) > 1 else ""
+                    lessons.append(dict(lessonId=T01.get(uid, "MBI-"+uid+suffix), version="1.0.0",
+                                        capacity=1, parts=[[uid, i]]))
+            previous = uid
+    _s1(layout.keys() <= {u["unitId"] for u in units}, "unknown segment plan")
+    _s1(set(practice) <= {u["unitId"] for u in units if u["kind"] == "P"}, "unknown practice")
+    return dict(courseId=PROJECT, layout=layout, version=_digest([weekly, knowledge, migration]),
+                stages=[f"E{i}" for i in range(9)], units=units, lessons=lessons, knowledge=edges,
+                retired=retired, extensions=extensions, selfTests=["Go", "concurrency", "database", "network"])
+
+
+def _capacity(item, group):
+    kind = group[0]["kind"]
+    low, high = CAPACITY[kind]
+    slots = [u["slots"][i-1] for u, (_, i) in zip(group, item["parts"]) if 1 <= i <= u["segments"]]
+    _s1(len(slots) == len(group) and low <= sum(slot["minutes"] for slot in slots) <= high
+        and len({(s["window"], s["boundary"]) for s in slots}) == 1
+        and len({u["direction"] for u in group}) == 1
+        and (kind != "P" or len(group) == 1), "split by time, incident or implementation")
+    for u in group:
+        if u["unitId"] in T01 or re.fullmatch(r"\d\d[ABC]", item["lessonId"]):
+            _s1(T01.get(u["unitId"]) == item["lessonId"], "reserved old number")
+
+
+def _mbi_graph(repo, graph):
+    practice = [u["unitId"] for u in graph["units"] if u["kind"] == "P" and not u["standalone"]]
+    expected = projection(repo, electives=bool(graph["extensions"]), practice=practice, layout=graph["layout"])
+    for key in expected.keys() - {"lessons"}:
+        _s1(expected[key] == graph[key], "changed MBI route: " + key)
+
+
+def _mbi_checks(group, ctx, checks, evidence):
+    for u in group:
+        uid = u["unitId"]
+        if uid in ("T01.02", "T01.04"):
+            prior = u["prerequisites"]["handoff"][0]
+            receipt = ctx.get("receipt", {})
+            checks["formal handoff"] = (
+                receipt.get("lessonId") == T01[prior] and receipt.get("status") == "PASS"
+                and receipt.get("mappingDigest") == _digest(ctx["graph"])
+                and receipt.get("proof") == evidence["handoff:" + prior]
+                and _proof(receipt.get("proof")), "S1")
+            evidence["receipt"] = receipt
+        if u["research"]:
+            records = ctx.get("research", [])
+            for index, key in enumerate(u["research"]):
+                record = records[index] if index < len(records) else {}
+                checks[key] = (len(records) == len(RESEARCH) and record.get("unitId") == key, "S1")
+                evidence[key] = {"unitId": key}
+                for field in ("design", "materials", "handoff"):
+                    value = record.get(field)
+                    checks[key+":"+field] = (_proof(value), "S1")
+                    evidence[key][field] = value
+        if uid == "T01.04":
+            for key in ("independentIndex", "timeline"):
+                value = ctx.get("T01.03", {}).get(key)
+                checks[key] = (_proof(value), "S1")
+                evidence[key] = value
+
+
+def _engineering(repo, auth, ctx, group):
+    stage, sha = group[0]["stageId"], auth["baseline"]
+    record = ctx["engineering"].get(stage, {})
+    if (not re.fullmatch("[a-f0-9]{40}|[a-f0-9]{64}", sha) or record.get("sourceSha") != sha
+            or (auth["courseId"] == "C" and record.get("kind") != group[0]["kind"])
+            or not _proof(record.get("approval"))
+            or not _distinct(record.get("units")) or any(u["unitId"] not in record["units"] for u in group)):
+        return None
+    if auth["courseId"] == PROJECT:
+        original = record["original"]
+        _resource(original)
+        if auth.get("approvals", {}).get(stage) != _digest(record):
+            return None
+        blob = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{sha}:{original}"],
+                              cwd=repo, capture_output=True)
+        if (blob.returncode or not blob.stdout or hashlib.sha256(blob.stdout).hexdigest() != record["approval"]
+                or _file(repo, original).read_bytes() != blob.stdout):
+            return None
+    return record
+
+
+def select(repo, lesson, authorization, *, context=None, selection=None):
+    if authorization.get("contract") == "m2.v1":
+        try:
+            return _select_v3(repo, lesson, authorization, context, selection)
+        except (KeyError, TypeError, IndexError, AttributeError, OSError) as error:
+            raise ValueError(f"S1: incomplete mapping or evidence: {error}") from error
+    _s1(authorization.get("contract") in (None, "legacy", "1.0.0")
+             and context is None and selection is None, "unsupported selection contract")
     baseline = authorization.get("baseline")
     denied = dict(lessonId=None, source=None, eligible=False, baseline=baseline, prerequisites=[])
     try:
@@ -340,10 +825,13 @@ def build_commands(repo, lesson, out):
     ]
 
 
-def required_checks(role, lesson, target="preview"):
+def required_checks(role, lesson, target="preview", *, selection=None):
+    if selection is not None:
+        _guard(lesson, selection)
     if role in ("preflight", "research", "design", "author", "content-fix", "page-fix", "release-check"):
         return [role]
-    _directory(lesson)
+    if selection is None:
+        _directory(lesson)
     t = [f"T{i:02}" for i in range(1, 15)]
     d = [f"D{i:02}" for i in range(1, 11)]
     c = [f"C{i:02}" for i in range(1, 9)]

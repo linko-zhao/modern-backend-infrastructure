@@ -186,6 +186,14 @@ python3 -B scripts/test-release-index.py
 4. **03 引文与 04 整件。** [01A SYS](../../content/01A/sources.json) 指向 [原规格第 34–62 行](https://github.com/linko-zhao/modern-backend-infrastructure/blob/d96b8c8ee7112507303cab9099b15f5e96cf3ff6eb0f629a16c55c2880a44c77/curriculum-spec.md#L34-L62)。PR 57 后该段字节相同，全文 SHA-256 从 `6703a3f20af5d86803b61df8b4395367d5241c9f600a13971c6b68fd5b3fbcc2` 变为 `24d2819ab79baace9059c581d6528e4f5df911b25bf68394e555fa626b9351b3`。`_local_source` 有原对象时验原摘要并比引用窗口，缺对象回退全文比对此处会失败。错版、引文改动或比对失败退 S2 查原件再冻结。旧运行只在原冻结检出核原全件，缺件暂停。旧 `status_bytes` 仅许授权投影顶层 status 从 draft 到 reviewed 再到 content-ready，嵌套字段或其余字节变化均拒。换课序、主线或规则摘要退 S1，即便只追加未来规则也不跨版续签。
 5. **10 退出复核。** 移除进阶 32 方向 54 单元、高级 49 方向 98 单元及 ADV1–4，仍须从四自测沿基础走完各段退出条件、六条源码线及 Go Runtime、INV-01–10、G1–6 与 E8 综合故障验收。选修只能从局部已验断点隔离进入，退出复验原基础快照。按[工程路线](../curriculum-v3/engineering-roadmap.md)查独立实现、故障、恢复与答辩原件。这里只确认设计要求，尚无真实毕业或试学证明。
 
+### S1 只读接口（02）
+
+仅显式 `contract=m2.v1` 走 `course_domain.select(repo, lesson, authorization, context=…, selection=…)`。旧接口和目录原样使用。预检从 main 读 `projection(repo)`，按固定版本的单元表、知识表与迁移表派生身份。四项自测是学习入口。基础路线用 `electives=False`，ADV1–4 只列方向和局部知识，尚未拆课。编排方用 `practice` 指定需要单独出课的 P，其他 P 保留原任务和独立判据。`layout` 按单元列各段分钟、故障窗口和实现边界，再用 lessons 组合有序片段，逐课核时长与边界。`legacy_lookup(graph, "v1", "04B")` 可反查课件、单元与段号，独立实践没有课件时首项为空。新号只作映射，不能据此写目录。
+
+授权绑定课程、图摘要、主线、工程基线、工程记录摘要、课件列表及隔离资源根。预检交入已核实的知识、正式交接与实践等凭据摘要。工程记录另核所涵盖单元、授权基线 Git 原件及实读字节。01B、01C 要求前课正式 PASS 回执与本图同版。01B 按下表顺序交五组设计、材料与交接摘要，缺证交 #66 登记。01C 另核 T01.03 独立索引和时间线。历史候选与个人学习状态不参与判定。
+
+新选用 next 或授权课号。无合格项取 rejected 逐课查看缺证，不建运行。选修另给 enter、局部快照和隔离凭据，退出时用 `return_to_base` 核封存及基础正反复验凭据。持原锁重核传回固定 selection，动态 qualifications 另取，映射或先修变更退 S1。合成课程 C 仅供[接口夹具](../../scripts/test_m2_selection.py)，未接入生产派工。
+
 ### 首课到迁移课的三次判断
 
 **01A → 五次只读研究。** 01A（T01.01）内容 1.0.0、L1、冻结 Verified，旧 S8 只交预览，未发布。08 查 [Go、并发、数据库、网络四项自测入口](../curriculum-v3/course-positioning.md)，核 K01/J1、504 双时间线、未知与改判信号。按[迁移顺序](../curriculum-v3/migration.md)逐行分记研究设计、可交接材料、学习者实作三栏。以下为应收原件，本次不签交接。

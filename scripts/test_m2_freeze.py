@@ -554,3 +554,29 @@ class Freeze(unittest.TestCase):
             self._resource("data.txt", raw)
             with self.subTest(raw=raw):
                 self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)
+
+    def test_svg_answer_is_checked_at_each_use(self):
+        draft = self.body.read_text()
+        image = "![请求示意](map.svg)\n\n"
+        self.body.write_text(draft.replace("请求只读一次。", image+"请求只读一次。"))
+        figures = self.args["research"]["figures"]
+        figures["map.svg"] = "只读一次"
+        before = io.tree(self.repo/".git")
+        for content in ('<text x="5" y="15">答案为一</text>', '<text>答<tspan>案为</tspan>一</text>',
+                        '<title>答案为一</title>', '<desc>答案&#20026;一</desc>',
+                        '<g aria-label="答案为一"/>'):
+            self._resource("map.svg", f'<svg xmlns="http://www.w3.org/2000/svg">{content}</svg>'.encode())
+            with self.subTest(content=content), self.assertRaisesRegex(ValueError, "^S3: answer separation"):
+                D.candidate_files(**self.args)
+        self.assertEqual(before, io.tree(self.repo/".git"))
+        self.body.write_text(draft.replace("答案为一。", image+"答案为一。"))
+        figures["map.svg"] = "答案为一"
+        self.assertEqual(len(D.candidate_files(**self.args)["files"]), 3)
+
+    def test_svg_decoded_records(self):
+        self.body.write_text(self.body.read_text()+"\n![图](map.svg)\n")
+        self.args["research"]["figures"]["map.svg"] = "只读一次"
+        self._resource("map.svg", b'<svg><text>{&quot;run<tspan>Id</tspan>&quot;:1}</text></svg>')
+        with self.assertRaisesRegex(ValueError, "^S3: management metadata"):
+            D.candidate_files(**self.args)
+        self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))

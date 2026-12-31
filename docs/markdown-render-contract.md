@@ -90,7 +90,7 @@ Markdown 入口只允许预览：输出到本仓 `previews/` 或授权的隔离�
 
 仅供[新路](production/README.md#m2v1)显式调用。当前生产仍用上文 Source v1、旧绑定与历史解析。按[作者规范 1.0](../tools/learning-toolkit/authoring/learning-toolkit-authoring-1.0.md)交 UTF-8 `content.md` 和所需原件，可只交正文。无需作者生成 AST、元数据或表现配置。S3 使用 Python 的 markdown-it-py 3 或 4，缺包即停，不执行脚本、不转换页面。
 
-**交接。** 冻结席在 04 核根且持锁后调用 `course_domain.candidate_files(git根Path, 课号, selection=..., current=..., authorization=..., research=...)`。依次传入 02 固定选择、同课重新核权的完整结果、原授权和根外 S2 研究设计。05 负责实际派工。[合成例](../scripts/test_m2_freeze.py)展示字段和回读。
+**交接。** 冻结席在 04 核根且持锁后调用 `course_domain.candidate_files(git根Path, 课号, selection=..., current=..., authorization=..., research=...)`。依次传入 02 固定选择、同课重新核权的完整结果、原授权和根外 S2 研究设计。05 负责实际派工。[合成例](../scripts/m2_test_freeze.py)展示字段和回读。
 
 - 研究席提供课号、main、工程基线和 citations。每条记录 ID、仓库、固定版本、路径、原件 SHA-256、行号、固定链接及保留换行的引文。本仓取完整 64 位提交并比主线的引用窗口。外部仓库另给主线内的原件路径 original 与来源凭据路径 provenance。后者为同一基线内独立的 JSON，逐字段对应 repository、revision、path、original、sha256。S3 离线核对凭据、版本、路径与字节，无法仅据本地副本证明上游真实性，S4 须独立查原始出处。源码围栏逐字对应引文，源码附件 attachment 对应原件全文。缺版本或来源错退 S2，已核引文不变而附件漏交或改字退 S3。正文中可选查证的 HTTPS 链接逐件列入 optionalLinks。本地资源另记 resources 来源与 SHA-256。
 - 设计席从正文标出 teaching 的目标、条件、步骤、状态、结果、结论、答案、限制。sections 按唯一 H2 分别定位题面、答案和独立讲义。题面写出预测与静态推演，先题后答，讲义独立重述结论和限制。model 标明证据等级、预测与当期系统图。系统图使用可见的本地 SVG 或 Mermaid 围栏原文，figures 逐图标出同节静态解释。多幅 Mermaid 依出现顺序提交解释列表，图后、下一幅图前逐一核对。题面含子标题、图注、替代文本与围栏，均不得泄露答案。L2、L3 另核主线中观察原件的路径和摘要。S4 仍须独立遮答推演、审查讲义是否自足、查证实验来源和证据等级。

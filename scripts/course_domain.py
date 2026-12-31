@@ -168,6 +168,7 @@ def _mapping(graph):
                  "knowledge references")
         size = unit["segments"]
         _s1(type(size) is int and size > 0, "unit segments")
+        _s1(_distinct([(a["version"], a["id"]) for a in unit["legacyIds"]]), "duplicate legacy ID")
         for alias in unit["legacyIds"]:
             _s1(_identifier(alias["id"]) and _identifier(alias["version"])
                      and 1 <= alias["first"] <= alias["last"] <= size, "legacy range")
@@ -196,7 +197,9 @@ def _mapping(graph):
         group = [units[uid] for uid, index in parts if uid in units and type(index) is int]
         _s1(len(group) == len(parts) and len({(u["level"], u["stageId"], u["kind"]) for u in group}) == 1,
                  "incompatible segments")
-        if name in aliases:
+        # The three carried identities are checked against T01 in _capacity.
+        # Their migration references can point to additional topics (e.g. T05).
+        if name in aliases and not (graph["courseId"] == PROJECT and name in T01.values()):
             _s1(aliases[name] == {tuple(p) for p in parts}, "ambiguous legacy identity")
         if graph["courseId"] == PROJECT:
             _capacity(item, group)
@@ -222,12 +225,34 @@ def _resource(value):
     return path
 
 
+def _candidate_root(resource):
+    path = _resource(resource)
+    protected = {"docs", "scripts", "tests", "tools", "templates", "content", "vendor", "samples",
+                 "extensions", "node_modules", "AGENT.md", "README.md", "package.json", "package-lock.json",
+                 "curriculum-roadmap.md", "curriculum-spec.md", "design.md", "knowledge-map.md",
+                 "lesson-spec.md", "research-sources.md", *protected_paths(None)}
+    _s1(path.parts[0].casefold() not in {p.split("/")[0].casefold() for p in protected}, "protected root")
+    return path
+
+
+def _lesson_digest(fixed):
+    return _digest([fixed.get(k) for k in ("lessonId", "version", "parts", "resourceRoot", "mappingDigest")])
+
+
 def _guard(lesson, selection):
     _s1(selection.get("contract") == "m2.v1" and lesson == selection.get("lessonId")
              and _identifier(lesson) and lesson in selection.get("resources", {})
              and selection["resources"][lesson] == selection.get("resourceRoot"),
              "lesson outside fixed selection")
-    _resource(selection["resourceRoot"])
+    _s1(selection.get("lessonDigest") == _lesson_digest(selection), "changed lesson binding")
+    _candidate_root(selection["resourceRoot"])
+
+
+def _s1_git(repo, *args):
+    result = subprocess.run(["git", "--no-replace-objects", "--no-lazy-fetch", *args],
+                            cwd=repo, capture_output=True)
+    _s1(result.returncode == 0, "unavailable Git evidence")
+    return result.stdout
 
 
 def _authorize(auth, ctx, graph, lessons):
@@ -250,15 +275,21 @@ def _authorize(auth, ctx, graph, lessons):
     main = Path(auth["roots"]["main"])
     _s1(root.is_absolute() and root.resolve() == root and main.is_absolute() and main.resolve() == main
              and not root.is_relative_to(main) and not main.is_relative_to(root), "isolation")
+    occupied = {p.name.casefold() for p in main.iterdir()}
+    if graph["courseId"] == PROJECT or (main / ".git").exists():
+        _s1((main / ".git").exists() and _s1_git(main, "rev-parse", "--verify", "HEAD^{commit}").strip()
+            == auth["main"].encode(), "main commit mismatch")
+        names = _s1_git(main, "ls-tree", "-z", "--name-only", auth["main"])
+        occupied.update(n.decode(errors="surrogateescape").casefold() for n in names.split(b"\0"))
     paths = []
     for resource in auth["resources"].values():
-        path = root / _resource(resource)
-        _s1(path.relative_to(root).parts[0] not in ("archive", "content", "lessons", "docs", "labs", "vendor"),
-            "legacy path")
-        _s1(path.resolve() == path and not path.is_symlink()
-            and all(not path.is_relative_to(p) and not p.is_relative_to(path) for p in paths),
-            "resource escape or alias")
-        paths.append(path)
+        relative = _candidate_root(resource)
+        _s1(relative.parts[0].casefold() not in occupied, "existing main path")
+        path = root / relative
+        _s1(path.resolve() == path and not path.is_symlink(), "resource escape")
+        key = Path(resource.casefold())
+        _s1(all(not key.is_relative_to(p) and not p.is_relative_to(key) for p in paths), "resource alias")
+        paths.append(key)
 
 
 def _proof(value):
@@ -302,7 +333,8 @@ def _qualify(auth, ctx, item, blockers, publication):
         "publication authorization": (_proof(auth.get("publish", {}).get(name)), "S1"),
     })
     reached = ready and (not page or verified)
-    return dict(content=content, build=build, handoff=handoff, publish=publish), reached
+    progress = content["ok"] and not reached and (not ready or build["ok"])
+    return dict(content=content, build=build, handoff=handoff, publish=publish), reached, progress
 
 
 def _evaluate(repo, auth, ctx, graph, units, item):
@@ -313,7 +345,8 @@ def _evaluate(repo, auth, ctx, graph, units, item):
     if level != "base":
         checkpoint = ctx.get("checkpoint", {})
         checks["optional entry"] = (
-            auth.get("enter") == name and checkpoint.get("unitId") == group[0]["checkpoint"]
+            auth.get("enter") == name and auth.get("checkpoint") == checkpoint
+            and checkpoint.get("unitId") == group[0]["checkpoint"]
             and _proof(checkpoint.get("snapshot")) and _proof(checkpoint.get("isolation")), "S1")
         evidence["checkpoint"] = checkpoint
     # A split continuation needs evidence for the preceding segment.
@@ -337,8 +370,9 @@ def _evaluate(repo, auth, ctx, graph, units, item):
         _mbi_checks(group, ctx, checks, evidence)
     engineering = _engineering(repo, auth, ctx, group)
     checks["engineering"] = (bool(engineering), "S1")
-    qualifications, reached = _qualify(auth, ctx, item, checks, publication)
-    fixed = dict(contract="m2.v1", courseId=graph["courseId"], lessonId=name, version=item["version"],
+    qualifications, reached, progress = _qualify(auth, ctx, item, checks, publication)
+    fixed = dict(contract="m2.v1", runId=ctx["runId"], courseId=graph["courseId"],
+                 lessonId=name, version=item["version"],
                  parts=item["parts"], units=group, level=level, stageId=group[0]["stageId"],
                  graphVersion=graph["version"], mappingDigest=auth["mappingDigest"],
                  authorizationDigest=_digest(auth), gateVersion=ctx["gateVersion"], main=ctx["main"],
@@ -346,7 +380,8 @@ def _evaluate(repo, auth, ctx, graph, units, item):
                  sourceSha=auth["baseline"], baseline=auth["baseline"], target=auth["target"],
                  scenarioIds=list(dict.fromkeys(s for u in group for s in u["scenarioIds"])),
                  prerequisites=evidence, engineering=engineering)
-    return fixed, qualifications, reached
+    fixed["lessonDigest"] = _lesson_digest(fixed)
+    return fixed, qualifications, reached, progress
 
 
 def _select_v3(repo, lesson, auth, ctx, selection):
@@ -358,24 +393,28 @@ def _select_v3(repo, lesson, auth, ctx, selection):
         _s1(auth["target"] != "domain" or auth["mode"] == "single", "single-file domain preview")
     units, lessons = _mapping(graph)
     _authorize(auth, ctx, graph, lessons)
+    _s1(re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+                          ctx["runId"]), "missing or invalid runId")
     lock = ctx["lock"]
     if selection is not None:
-        _s1(lock and lock == ctx["runId"] and lesson in ("next", selection["lessonId"]), "lock or lesson")
+        _s1(lock == ctx["runId"] == selection["runId"] and lesson in ("next", selection["lessonId"]),
+                 "lock or lesson")
         lesson = selection["lessonId"]
     else:
         _s1(lock is None, "occupied run")
     if auth.get("enter") is not None:
         _s1(auth["enter"] in auth["lessons"] and lesson in ("next", auth["enter"]), "different optional lesson")
         lesson = auth["enter"]
+        _s1(units[lessons[lesson]["parts"][0][0]]["level"] != "base", "entry is optional only")
     _s1(lesson == "next" or lesson in auth["lessons"], "lesson is not authorized")
     rejected = {}
     for name, item in lessons.items():
         if name not in auth["lessons"] or lesson not in ("next", name):
             continue
-        fixed, q, reached = _evaluate(repo, auth, ctx, graph, units, item)
+        fixed, q, reached, progress = _evaluate(repo, auth, ctx, graph, units, item)
         if selection is not None:
             _s1(_digest(fixed) == _digest(selection), "changed selection or prerequisite")
-        if q["content"]["ok"] and (selection is not None or not reached):
+        if progress or (selection is not None and q["content"]["ok"]):
             return json.loads(json.dumps(dict(selection=fixed, qualifications=q)))
         rejected[name] = dict(qualifications=q, reached=reached)
     return dict(selection=None, qualifications=q, rejected=rejected, resume="S1")
@@ -481,6 +520,8 @@ def projection(repo, *, electives=True, practice=(), layout=None):
         _s1(len(directions) == 81 and sum(len(ids) for _, ids in directions.values()) == 152
             and len(extensions) == 4, "elective coverage")
 
+    positions = {uid: index for index, uid in enumerate(base)}
+    publication = {}
     routes = {"base": (None, list(base)), **directions}
     for direction, (anchor, route) in routes.items():
         previous = anchor
@@ -494,22 +535,27 @@ def projection(repo, *, electives=True, practice=(), layout=None):
             low, high = CAPACITY[kind]
             _s1(low <= int(template[1:]) <= high, "unit minutes")
             taught = [k for k, u in first.items() if uid == u]
-            prior = [k for k, u in first.items() if u[:3] == topic and
-                     (anchor or route.index(u) < route.index(uid))]
+            # An elective inherits only what has been taught through its local checkpoint.
+            limit = positions[anchor] + 1 if anchor else positions[uid]
+            prior = [k for k, u in first.items() if u[:3] == topic and positions[u] < limit]
             need = sorted(set(reuse + prior + [d for k in taught for d in edges[k]]))
             before = [previous] if previous else []
-            prereq = dict(knowledge=need, handoff=before, publish=before)
+            standalone = kind == "P" and uid not in practice
+            # Standalone P still needs an actual handoff, but never a publication.
+            prior_page = publication.get(previous)
+            publication[uid] = prior_page if standalone else uid
+            prereq = dict(knowledge=need, handoff=before,
+                          publish=[prior_page] if prior_page and not standalone else [])
             if uid == "T01.04":
                 prereq.update(handoff=["T01.02"], practice=["T01.03"], publish=["T01.02"])
             minutes = int(template[1:])
-            standalone = kind == "P" and uid not in practice
             slots = layout.get(uid, [dict(minutes=minutes, window=uid, boundary=uid)])
             _s1(slots and all(type(slot["minutes"]) is int and slot["minutes"] > 0
                               and _identifier(slot["window"]) and _identifier(slot["boundary"]) for slot in slots)
                 and sum(slot["minutes"] for slot in slots) >= minutes
                 and (uid not in layout or not standalone and uid not in T01), "segment plan")
             aliases = [dict(id=old, version="v1", first=1, last=len(slots)) for old, number in refs[topic]
-                       if (not old.startswith("01") or T01.get(uid) == old)
+                       if (topic != "T01" or not old.startswith("01") or T01.get(uid) == old)
                        and (not number or uid.endswith("."+number))
                        and (kind == old[-1] or kind == "P" and old[-1] == "B" or number)]
             if uid in ("T08.22", "T08.23"):
@@ -594,7 +640,12 @@ def _engineering(repo, auth, ctx, group):
         _resource(original)
         if auth.get("approvals", {}).get(stage) != _digest(record):
             return None
-        blob = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{sha}:{original}"],
+        # A tree or abbreviated SHA-256 name can resolve a blob without being a full commit ID.
+        commit = subprocess.run(["git", "--no-replace-objects", "--no-lazy-fetch", "rev-parse", "--verify",
+                                 sha + "^{commit}"], cwd=repo, capture_output=True)
+        if commit.returncode or commit.stdout.strip() != sha.encode():
+            return None
+        blob = subprocess.run(["git", "--no-replace-objects", "--no-lazy-fetch", "cat-file", "blob", f"{sha}:{original}"],
                               cwd=repo, capture_output=True)
         if (blob.returncode or not blob.stdout or hashlib.sha256(blob.stdout).hexdigest() != record["approval"]
                 or _file(repo, original).read_bytes() != blob.stdout):

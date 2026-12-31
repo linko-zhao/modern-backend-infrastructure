@@ -971,7 +971,24 @@ def _build_files(repo):
     return names
 
 
-def build_inputs(repo, lesson):
+def build_inputs(repo, lesson, *, s6=None):
+    if s6 is not None:
+        import toolkit_evidence_receipt as receipt
+        import toolkit_evidence_inputs as io
+        auth, fixed, frozen = s6["authorization"], s6["selection"], s6["candidate"]
+        io.require(lesson == fixed["lessonId"] and auth.get("builder", "legacy") == "toolkit"
+                   and auth.get("build", True) is True and auth["target"] in ("plain", "domain")
+                   and fixed["target"] == auth["target"] and fixed["authorizationDigest"] == io.digest(auth)
+                   and auth["mode"] in ("single", "directory") and frozen["origin"]["kind"] == "new",
+                   "S1: unauthorized Toolkit source or recipe")
+        # A directory is a migration fixture, never a T12 submission.
+        io.require(fixed["courseId"] != PROJECT or auth["target"] != "domain" or auth["mode"] == "single",
+                   "S1: single-file domain preview")
+        render = auth["render"]
+        io.require(render == ("render.json" if any(f["path"] == "render.json" for f in frozen["files"]) else None)
+                   and (not render or auth["target"] == "domain"), "S3: enhancement mismatch")
+        return dict(selection=fixed, candidate=frozen, tool=receipt.tool_files(repo))
+
     folder = _directory(lesson)
     names = _build_files(repo)
     for path in ("review.md", "lesson-source.json"):
@@ -1003,7 +1020,18 @@ def _regress(repo):
         return subprocess.run(["npm", "test"], cwd=work).returncode
 
 
-def build_commands(repo, lesson, out):
+def build_commands(repo, lesson, out, *, s6=None):
+    if s6 is not None:
+        import toolkit_evidence_inputs as io
+        auth = s6["authorization"]
+        io.require(out == Path(auth["roots"]["temp"]) / "runs", "S1: output root")
+        native = build_inputs(repo, lesson, s6=s6)
+        calls = s6["calls"][-2:]
+        io.require(len(set(calls)) == 2 and calls[-1] == s6["activeCall"], "S6: missing invocation")
+        # C04 emits both check and build commands for each independent invocation.
+        return [dict(action="build", mode=auth["mode"], enhanced=auth["render"] is not None,
+                     mermaid=False, peer=peer, run=None, native=native) for peer in (None, calls[0])]
+
     folder = _directory(lesson)
     _require(_json(repo, f"{folder}/lesson-source.json").get("status") == "content-ready",
              "synchronize approved Source v1 status before building")

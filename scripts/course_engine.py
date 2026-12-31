@@ -198,6 +198,10 @@ def receipt(root, run, task, data, packet):
             'invalid identity, context or dispatch receipt')
     start = parse(verify(root, packet))['at']
     require(stamp(data['registeredAt']) >= stamp(start), 'receipt predates dispatch')
+    if run.get('version') == 'm2.v1':
+        require(created == task['agentId'] and all(
+            other['agentId'] != created for other in run['tasks'] if other != task), 'reused m2 agent')
+        return created
     for other in run['tasks']:
         if other != task and other['receipt']:
             previous = parse(verify(root, other['receipt']))
@@ -610,6 +614,150 @@ def m2_delivery(run, destination, product):
     data.update(schema='delivery.v1', candidateId=candidate['origin']['candidateId'],
                 pageId=page_id, target=auth['target'], destination=destination, files=files)
     return dict(data, deliveryId=io.digest(data))
+
+
+# M2-05: checked task envelopes; the Codex controller alone creates independent seats.
+CONTENT_CHECKS = {
+    'preflight': 'authority baseline roots lock mapping prerequisites facts',
+    'research': 'version source-branch tests causality counterexample limitations',
+    'design': 'goals prerequisites steps independent-practice criteria migration T13-handoff',
+    'write': 'markdown resources source-bindings',
+    'freeze': 'inventory archive manifest',
+    'repair': 'before after regression',
+    'diagnose': 'cause earliest-stage',
+    'teaching': 'hidden-answer mechanism exception transfer independent-output',
+    'technical': 'causality counterexample transaction-boundary source-branch tests',
+    'delivery': 'content-only',
+}
+
+
+def m2_checks(duty, research, selection):
+    checks = CONTENT_CHECKS[duty].split()
+    if duty in ('research', 'technical'):
+        level = research['model']['level']
+        evidence = {'L1': 'assumptions trajectory',
+                    'L2': 'original sample-window denominator missing-samples',
+                    'L3': 'experiment-authority isolated-synthetic baseline fault control recovery cleanup'}
+        require(level in evidence, 'S2: unknown evidence level')
+        checks += ['evidence-grade', *evidence[level].split()]
+        stage = selection['stageId']
+        if stage == 'E0':
+            checks.append('legacy-read-only')
+        elif stage == 'E1':
+            checks.append('isolated-rehearsal')
+        elif stage in {f'E{i}' for i in range(2, 9)}:
+            checks += ['ledger-scope', 'invariants']
+    return checks
+
+
+def m2_source(packet):
+    return at(Path(packet['auth']['roots']['git']), packet['selection']['resourceRoot'])
+
+
+def m2_freeze(packet, frozen=None):
+    """Only the freeze seat writes objects. Controller passes frozen for read-only replay."""
+    require(packet['duty'] == 'freeze', 'not freeze seat')
+    selected = packet['selection']
+    return domain.candidate_files(Path(packet['auth']['roots']['git']),
+                                  selected['lessonId'], selection=selected, current=packet['current'],
+                                  authorization=packet['auth'], research=packet['research'], frozen=frozen)
+
+
+def m2_content_domain(packet, report):
+    duty = packet['duty']
+    if duty not in ('research', 'technical'):
+        return
+    selected = packet['selection']
+    research = packet['research']
+    level = research['model']['level']
+    require(report['findings']['evidence-grade'] == level, 'S2: mixed evidence levels')
+    if level == 'L3':
+        require(packet['auth'].get('experiment') is True, 'S1: L3 needs separate authorization')
+    if duty == 'research':
+        domain._mbi_sources(Path(packet['auth']['roots']['git']), selected, research)
+        return
+    # This catches explicit overclaims. Independent review must check the reasoning
+    # and citations even for statements this lexical guard cannot recognize.
+    text = read(m2_source(packet) / 'content.md').decode()
+    if re.search(r'订单.{0,20}outbox.{0,15}同事务(?:写入)?(?:就|即|已|足以|能够|可以|可|能|直接|等同于|意味着|证明|说明|因此|表明|[，、 ]){1,8}'
+                 r'(?:交易|已经|已|完成|成功|发生|[，、 ]){0,5}(?:成交|结算|记账)', text, re.I):
+        require(any(d['severity'] in ('P0', 'P1') and d['resume'] == 'S2'
+                    for d in report['defects']), 'S2: order and outbox do not prove trade settlement')
+
+
+def m2_submit(packet, findings, *, defects=None, frozen=None, blind=True, enhancements=None):
+    """Called by the assigned seat, once, in its own output directory."""
+    import toolkit_evidence_inputs as io
+    result = dict(packet=fingerprint(packet), findings=findings, frozen=frozen, blind=blind,
+                  defects=[] if defects is None else defects, enhancements=enhancements)
+    for field in ('taskId', 'agentId', 'runId', 'duty', 'candidateId'):
+        result[field] = packet[field]
+    if packet['duty'] == 'delivery':
+        result['delivery'] = m2_delivery(packet['goods'], packet['destination'], m2_source(packet))
+    if packet['duty'] in ('repair', 'write'):
+        result['files'] = io.inventory(m2_source(packet))
+    io.write(safe(packet['output']), encode(result))
+
+
+def m2_content_report(packet, report):
+    """Reject stale, cross-seat, incomplete and unbound approvals before adjudication."""
+    import toolkit_evidence_inputs as io
+    duty = packet['duty']
+    identity = ('taskId', 'agentId', 'runId', 'duty', 'candidateId')
+    fields = set(identity) | {'packet', 'findings', 'frozen', 'blind', 'defects', 'enhancements'}
+    if duty in ('repair', 'write'):
+        fields.add('files')
+        require(report['files'] == io.inventory(m2_source(packet)), 'S3: changed author inputs')
+    if duty == 'delivery':
+        fields.add('delivery')
+        require(report['delivery'] == m2_delivery(packet['goods'], packet['destination'], m2_source(packet)),
+                'S8: wrong content receipt')
+    require(set(report) == fields and report['packet'] == fingerprint(packet)
+            and all(report[k] == packet[k] for k in identity), 'wrong seat or version')
+    require(report['blind'] is True, 'contaminated review')
+    findings = report['findings']
+    require(isinstance(findings, dict) and set(findings) == set(packet['checks'])
+            and all(isinstance(v, str) and v.strip() for v in findings.values()), 'missing hard checks')
+    defects = report['defects']
+    require(isinstance(defects, list) and (not defects or duty in CONTENT or duty == 'diagnose'),
+            'invalid defect report')
+    for issue in defects:
+        require(issue['resume'] in ('S2', 'S3', 'unknown') and issue['severity'] in ('P0', 'P1', 'P2', 'P3'),
+                'invalid content defect')
+        validate('text', issue['reason'])
+        require(set(issue) <= {'severity', 'reason', 'resume', 'impact', 'decision', 'attempt', 'risk',
+                               'recommendation', 'retest'}, 'unexpected identifying review field')
+        if issue['severity'] == 'P3':
+            validate('text', issue['impact'])
+            validate('text', issue['decision'])
+        if issue['severity'] == 'P2':
+            for key in ('attempt', 'reason', 'risk', 'impact', 'recommendation', 'retest'):
+                validate('text', issue[key])
+    if not any(d['severity'] in ('P0', 'P1') for d in defects):
+        require(not any(re.match(r'^(FAIL|BLOCKED|SKIPPED|未执行|未验证|不通过|失败)(?:$|[ ：:])', v.strip(), re.I)
+                        for v in findings.values()), 'hard check not passed')
+    if duty == 'diagnose':
+        require(not defects, 'diagnosis unresolved')
+        require(findings['earliest-stage'] in ('S2', 'S3'), 'unresolved cause')
+    if duty == 'freeze':
+        require(report['frozen'] is not None, 'missing archive')
+        m2_freeze(packet, report['frozen'])
+    else:
+        require(report['frozen'] is None, 'unexpected archive')
+    enhancements = packet.get('enhancements')
+    if enhancements:
+        rows = report['enhancements']
+        require(isinstance(rows, dict) and set(rows) == set(enhancements), 'incomplete enhancement review')
+        for name, sha in enhancements.items():
+            row = rows[name]
+            require(row['sha256'] == sha and row['offline'] is True and row['safe'] is True,
+                    'changed or unsafe enhancement')
+            for field in ('purpose', 'binding', 'wholePageAccess'):
+                validate('text', row[field])
+    else:
+        require(report['enhancements'] is None, 'unrequested enhancement')
+    m2_content_domain(packet, report)
+# End M2-05
 
 
 def _legacy_blobs(repo, oid, items):

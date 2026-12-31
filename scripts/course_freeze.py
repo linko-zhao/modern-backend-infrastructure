@@ -425,6 +425,8 @@ def _inventory(data, doc, research, render):
                 pass  # Binary attachments still require a matching origin and digest.
             else:
                 _markdown_records(text.replace("\r\n", "\n").replace("\r", "\n"), code=True)
+        if name in extras - names and name.lower().endswith(".svg"):
+            _svg(data[name])
     require(set(research["resources"]) == names | (extras - {"render.json"}), "resource origins")
     for name, source in research["resources"].items():
         require(source["origin"].strip() and source["sha256"] == io.sha(data[name]), f"resource {name}")

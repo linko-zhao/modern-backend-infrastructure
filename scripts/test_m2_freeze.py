@@ -580,3 +580,14 @@ class Freeze(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^S3: management metadata"):
             D.candidate_files(**self.args)
         self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))
+
+    def test_svg_only_in_enhancement_still_validated(self):
+        parent = self.parent/"enhanced"
+        parent.mkdir()
+        self.args = fixture(parent, enhanced=True)
+        config = self.args["research"]["enhancement"]["config"]
+        config["workbench"][0]["style"] = "extra.svg"
+        _save(self.args["repo"]/"src", "render.json", io.encode(config))
+        self._resource("extra.svg", b'<svg><image href="missing.png"/></svg>')
+        with self.assertRaisesRegex(ValueError, "^S3: SVG reference"):
+            D.candidate_files(**self.args)

@@ -192,8 +192,9 @@ def _local_source(repo, source):
              "curriculum-roadmap.md", "research-sources.md"), f"unexpected local source: {name}")
     current = _file(repo, name).read_bytes()
     _require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", rev), f"unpinned local source: {name}")
-    original = subprocess.run(["git", "--no-lazy-fetch", "cat-file", "blob", f"{rev}:{name}"],
-                              cwd=repo, capture_output=True)
+    # Use the environment option also on Git versions without --no-lazy-fetch.
+    from toolkit_evidence_inputs import _git
+    original = _git(repo, "cat-file", "blob", f"{rev}:{name}")
     pinned = original.stdout if original.returncode == 0 else current
     if original.returncode or "sha256" in source:
         _require(source.get("sha256") == hashlib.sha256(pinned).hexdigest(),
@@ -208,7 +209,114 @@ def _local_source(repo, source):
     return name
 
 
-def candidate_files(repo, lesson):
+def _mbi_citation(repo, main, source):
+    """Local Git, or an upstream original separately pinned in the course baseline."""
+    import toolkit_evidence_inputs as io
+
+    project, rev, name = source["repository"], source["revision"], _path(source["path"])
+    start, end = source["start"], source["end"]
+    _require(type(start) == type(end) == int and 1 <= start <= end, "source window")
+    url = f"{project}/blob/{rev}/{name}#L{start}"
+    _require(source["url"] == url + f"-L{end}" or start == end and source["url"] == url,
+             "wrong source URL")
+    if project == REPOSITORY:
+        _require(re.fullmatch("[a-f0-9]{64}", rev), "MBI needs full SHA-256 commit")
+        _require(io.git(repo, "cat-file", "-t", rev) == b"commit\n", "missing source commit")
+        original = io.git(repo, "cat-file", "blob", rev + ":" + name)
+        current = io.git(repo, "cat-file", "blob", main + ":" + name)
+        _require(current == io.read(repo/name), "uncommitted source change")
+    else:
+        _require(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+", project)
+                 and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?|v?\d+\.\d+\.\d+[-.\w]*", rev),
+                 "unversioned upstream")
+        pin = _path(source["original"])
+        original = current = io.git(repo, "cat-file", "blob", main + ":" + pin)
+        _require(current == io.read(repo/pin), "upstream copy changed")
+    lines = original.splitlines(keepends=True)
+    _require(io.sha(original) == source["sha256"] and end <= len(lines)
+             and lines[start-1:end] == current.splitlines(keepends=True)[start-1:end]
+             and source["excerpt"].encode() == b"".join(lines[start-1:end]), "wrong source bytes")
+    return original
+
+
+def _mbi_sources(repo, selection, research, *, doc=None, data=None):
+    import toolkit_evidence_inputs as io
+
+    main = selection["main"]
+    _require(research["main"] == main and research["lessonId"] == selection["lessonId"]
+             and research["baseline"] == selection["baseline"], "wrong research version")
+    citations = _rows(research["citations"], "citations")
+    _unique(citations, "id")
+    originals = {c["id"]: _mbi_citation(repo, main, c) for c in citations}
+    model = research["model"]
+    _require(model["level"] in ("L1", "L2", "L3"), "unknown evidence level")
+    if model["level"] != "L1":
+        observation = _path(model["observation"])
+        raw = io.read(repo/observation)
+        _require(raw and io.git(repo, "cat-file", "blob", main + ":" + observation) == raw
+                 and io.sha(raw) == model["sha256"],
+                 "unverified observation")
+    if doc is None:
+        return dict(repository=REPOSITORY, main=main, citations=citations, model=model,
+                    sections=research["sections"])
+
+    _require(all(block in [c["excerpt"] for c in citations] for block in doc["code"]),
+             "unverified code")
+    for path, url in doc["titles"] + [(None, url) for url in doc["urls"]]:
+        if "/blob/" in url:
+            _require(any(url == c["url"] and (path is None or path == c.get("attachment"))
+                         for c in citations), "wrong citation link")
+    for c in citations:
+        if "attachment" in c:
+            _require(data[c["attachment"]] == originals[c["id"]], "wrong original attachment")
+    for path in data:
+        if path.endswith((".go", ".cpp", ".cc", ".sql", ".py")):
+            _require(any(c.get("attachment") == path for c in citations), "unbound original")
+
+
+def _mbi_static(doc, research):
+    model = research["model"]
+    sections = research["sections"]
+    roles = ("question", "answers", "handout")
+    _require(len({sections[k] for k in roles}) == 3, "overlapping teaching sections")
+    parts = {}
+    for role in roles:
+        title = sections[role]
+        _require(doc["headings"].count((title,)) == 1, "ambiguous " + role)
+        parts[role] = "\n".join(t for h, t in doc["paragraphs"] if h and h[0] == title)
+        _require(parts[role].strip(), "empty " + role)
+    teaching = research["teaching"]
+    _require(doc["headings"].index((sections["question"],)) <
+             doc["headings"].index((sections["answers"],))
+             and teaching["answer"] in parts["answers"]
+             and teaching["answer"] not in parts["question"], "answer separation")
+    _require(all(teaching[k] in parts["handout"] for k in ("conclusion", "limits")),
+             "incomplete handout")
+    question = parts["question"]
+    _require(all(teaching[k] in question for k in ("steps", "conditions", "state", "result"))
+             and model["prediction"].strip() and model["prediction"] in question
+             and question.index(model["prediction"]) < question.index(teaching["result"])
+             and model["level"] in question, "missing static replay")
+    _require(any(name == model["systemMap"] and section and
+                 section[0] not in (sections["answers"], sections["handout"])
+                 for name, section in doc["maps"]), "missing visible system map source")
+    if model["systemMap"] == "mermaid":
+        _require(model["graph"].strip() and model["graph"] in doc["diagrams"], "wrong map source")
+    else:
+        _require(model["systemMap"].lower().endswith(".svg"), "expected system SVG source")
+
+
+def candidate_files(repo, lesson, *, selection=None, current=None, authorization=None,
+                    research=None, frozen=None):
+    if any(v is not None for v in (selection, current, authorization, research, frozen)):
+        from course_freeze import freeze
+        if (not isinstance(selection, dict) or not isinstance(authorization, dict)
+                or not re.fullmatch("[0-9a-f]{64}", str(selection.get("main")))
+                or not selection.get("baseline") or selection["baseline"] != authorization.get("baseline")
+                or selection.get("sourceSha") != selection["baseline"]):
+            raise ValueError("S1: invalid MBI selection")
+        return freeze(repo, lesson, selection=selection, current=current, authorization=authorization,
+                      research=research, frozen=frozen, domain=_mbi_sources, static=_mbi_static)
     folder = _directory(lesson)
     meta = _json(repo, f"{folder}/lesson-source.json")
     expected = dict(schema_version="1.0", project=PROJECT, id=lesson, type=lesson[-1],

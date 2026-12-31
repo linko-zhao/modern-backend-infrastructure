@@ -497,8 +497,8 @@ def m2_destination(auth, destination):
     return at(Path(auth['roots']['out']), path)
 
 
-def m2_candidate(repo, selection, frozen):
-    """Recompute from the three pinned Git objects and the live resource tree."""
+def m2_archive(repo, selection, frozen):
+    """Check the original Git objects even when S3 must replace the working draft."""
     import toolkit_evidence_inputs as io
 
     origin = frozen['origin']
@@ -537,9 +537,17 @@ def m2_candidate(repo, selection, frozen):
                 and io.git(repo, 'cat-file', 'blob', record + ':.m2/domain.json') == io.encode(evidence)
                 and io.git(repo, 'rev-parse', '--verify', 'refs/m2/' + record).decode().strip() == record
                 and io.extract(repo, record, root) == files, 'S3: record or evidence mismatch')
-        require(origin['kind'] == 'new' and origin['candidateId'] == value
-                and io.inventory(repo / root) == files, 'S3: candidate mismatch')
+        require(origin['kind'] == 'new' and origin['candidateId'] == value, 'S3: candidate mismatch')
     return origin['candidateId']
+
+
+def m2_candidate(repo, selection, frozen):
+    import toolkit_evidence_inputs as io
+
+    candidate_id = m2_archive(repo, selection, frozen)
+    if frozen['origin']['kind'] == 'new':
+        require(io.inventory(repo / selection['resourceRoot']) == frozen['files'], 'S3: draft changed')
+    return candidate_id
 
 
 def m2_build(auth, frozen, tool):
@@ -620,6 +628,29 @@ def _legacy_blobs(repo, oid, items):
     require(not stream.read(), 'unexpected Git output')
 
 
+# Several checkpoints share a runId. Each page points to its own original.
+_MBI_RUNS = {
+    '6647f3eaeeac40bf862582b93775e924677b7f0fc3e9ca1f7d9459b907029dc3': (
+        'archive/01A/lds-0.1.0/blocked-runfocus/blocked-20261215/blocked-20261214/run.json',
+        'e52498ea6b3da22fc8e1e0ff7cee5944541220fbf1be1b39fb69e2dd225f157b'),
+    '4ad970c0bee04e5770707638bce43d64eba0acf026699e537471459e93d9b1ca': (
+        'archive/01A/lds-0.1.0/blocked-runfocus/blocked-20261215/run.json',
+        '950a6b1a571ce35218b0ba00d124b4e8e7bdf53e04fd86be0a1e831f3470784a'),
+    'c92f47ae75a0a57536802c5adf6758e23dc73a16e2569fe08367ff0f67e7ff7b': (
+        'archive/01A/lds-0.1.0/blocked-runfocus/run.json',
+        '231c9011a8cbb1181e9c11bcfb4807eab25e031672fe1b7024ccce3802628680'),
+    'd34ae14172ba6af8eef94b0c5626bd2bc3c70de82b3f239421bb62640192f07a': (
+        'archive/01A/lds-0.1.0/run.json',
+        'dfd1d941f0b5860c64a8e4acab71747dc1ef2eccdf2cc6454ff155bfa8d79f73'),
+    '6f67498f11ad3f3ba3c3fe8e7b08ed26b1e582b83fe271bdd0ef5f3abc490f3c': (
+        'archive/01A/lds-0.2.0/run.json',
+        '37352e3121f810dcd5402de384395dd5166065221f732227c98de459192f059b'),
+    'e5aab8c389e4da12ad07a02c0a75c9726cb6e59fbb2a14a19455d720b1676b44': (
+        'docs/acceptance/01A/v030/run.json',
+        '22584f643aa6f0eaac7d4732e0d0b9b1b869e66922fc827665e9cfac9636a5ea'),
+}
+
+
 def legacy_snapshot(repo, run):
     """Offline replay. No current build_inputs, worktree substitution or status promotion."""
     import toolkit_evidence_inputs as io
@@ -638,10 +669,12 @@ def legacy_snapshot(repo, run):
                     for p in run['pages']), 'legacy page candidate mismatch')
     commit(run['mainCommit'])
     commit(run['authorization']['baseline'])
-    raw = io.read(REPO / 'docs/acceptance/01A/v030/run.json')
-    require(digest(raw) == '22584f643aa6f0eaac7d4732e0d0b9b1b869e66922fc827665e9cfac9636a5ea',
-            'missing original 01A run')
+    require(run['pageId'] in _MBI_RUNS, 'unknown 01A checkpoint')
+    name, expected = _MBI_RUNS[run['pageId']]
+    raw = io.read(REPO / name)
+    require(digest(raw) == expected, 'missing original 01A run')
     original = io.decode(raw)
+    require(original['status'] != 'Blocked' or run['status'] == 'Blocked', 'blocked checkpoint cannot advance')
     keys = ('runId', 'lessonId', 'authorization', 'mainCommit', 'candidateId', 'pageId', 'candidates', 'pages')
     require(all(run[k] == original[k] for k in keys), 'legacy snapshot not anchored')
     for group, key, revision, items in [('candidates', 'candidateId', 'sourceCommit', 'files'),

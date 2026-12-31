@@ -426,3 +426,14 @@ class Freeze(unittest.TestCase):
         citation.update(path="other.go", url=project+"/blob/v1.0.0/other.go#L1")
         with self.assertRaisesRegex(ValueError, "wrong upstream provenance"):
             D._mbi_citation(self.repo, baseline, citation)
+
+    def test_record_disguised_as_text(self):
+        record = b'[{"runId":"a","agentId":"b","taskId":"c"}]'
+        for prefix in (b"", b"\xef\xbb\xbf \n"):
+            self._resource("data.txt", prefix + record)
+            self.rejected("S3")
+        self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))
+        for raw in (b'\xef\xbb\xbf[{"value":1.5}]', b'ordinary text', record + b'.map(x => x.runId)'):
+            with self.subTest(raw=raw):
+                self._resource("data.txt", raw)
+                self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)

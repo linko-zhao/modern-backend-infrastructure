@@ -47,14 +47,19 @@ class Content(unittest.TestCase):
         findings = {key: key + ' synthetic evidence' for key in packet['checks']}
         if 'evidence-grade' in findings:
             findings['evidence-grade'] = packet['research']['model']['level']
+        if packet['duty'] in E.CONTENT:
+            outcomes = dict.fromkeys(packet['checks'], 'PASS')
+            if any(i['severity'] in ('P0', 'P1') for i in kw.get('defects') or []):
+                outcomes[packet['checks'][0]] = 'FAIL'
+            kw.setdefault('verdicts', outcomes)
         E.m2_submit(packet, kw.pop('findings', findings), **kw)
 
-    def receive(self, packet, **override):
+    def receive(self, packet, *, stopped=False, **override):
         agent = packet['agentId']
         launch = dict(agentId=agent, response=dict(task_name=agent), tool='collaboration.spawn_agent',
                       taskId=packet['taskId'], dispatchSha256=E.fingerprint(packet),
                       registeredAt=E.now(), fork_turns='none')
-        self.flow.receive(packet['duty'], agent, {**launch, **override})
+        self.flow.receive(packet['duty'], agent, {**launch, **override}, stopped=stopped)
 
     def step(self, duty):
         p = self.dispatch(duty)
@@ -104,6 +109,15 @@ class Content(unittest.TestCase):
         self.reload()
         self.assertFalse(self.journal['approvals'])
         self.assertEqual(self.flow.next_roles(), ['research'])
+        before = self.journal['candidate']
+        for duty in ('research', 'design', 'freeze'):
+            self.step(duty)
+        self.assertEqual(self.journal['candidate'], before)
+        self.assertEqual(self.flow.next_roles(), list(E.CONTENT))
+        self.assertEqual(self.flow.state['budgets']['content']['used'], 1)
+        self.review()
+        self.assertEqual(self.journal['contentStatus'], 'Content Ready')
+        self.assertTrue(self.journal['qualifications']['build']['ok'])
 
     def test_content_only(self):
         self.prepare('content', 'B')
@@ -192,11 +206,13 @@ class Content(unittest.TestCase):
         packet = dict(auth=self.params['auth'], selection=self.journal['selection'], duty='technical',
                       research=self.params['research'])
         report = dict(defects=[], findings={'evidence-grade': 'L1'})
-        for text in ('订单与 outbox 同事务写入证明成交', '订单及 outbox 同事务写入等同于记账'):
+        for text in ('订单与 outbox 同事务写入证明成交', '订单及 outbox 同事务写入等同于记账',
+                     '订单与 outbox 同一事务提交，意味着已经结算'):
             (self.src / 'content.md').write_text(text)
             self.assertRaisesRegex(ValueError, 'S2', E.m2_content_domain, packet, report)
-        (self.src / 'content.md').write_text('订单与 outbox 同事务写入不能证明成交。')
-        E.m2_content_domain(packet, report)
+        for text in ('订单与 outbox 同事务写入不能证明成交。', '订单和 outbox 同一事务不代表已经结算。'):
+            (self.src / 'content.md').write_text(text)
+            E.m2_content_domain(packet, report)
         report['findings']['evidence-grade'] = 'L2'
         self.assertRaisesRegex(ValueError, 'mixed evidence', E.m2_content_domain, packet, report)
 
@@ -229,3 +245,54 @@ class Content(unittest.TestCase):
         self.submit(packet, findings=partial)
         self.assertRaisesRegex(ValueError, 'missing hard checks', self.receive, packet)
         self.assertEqual(self.journal['stage'], 'S2')
+
+    def test_freeze_failure_reconciled_before_repair(self):
+        self.prepare()
+        for duty in ('preflight', 'research', 'design'):
+            self.step(duty)
+        source = self.src / 'data.txt'
+        original = source.read_bytes()
+        source.unlink()
+        self.step('write')
+        packet = self.dispatch('freeze')
+        self.assertRaisesRegex(ValueError, 'S3:', self.submit, packet)
+        self.assertRaisesRegex(ValueError, 'unresolved freeze', self.receive, packet)
+        self.assertFalse(self.flow.next_roles())
+        source.write_bytes(original)
+        self.assertRaisesRegex(ValueError, 'unresolved freeze', self.receive, packet, stopped=True)
+        source.unlink()
+        self.receive(packet, stopped=True)
+        self.reload()
+        self.assertEqual(self.flow.next_roles(), ['repair'])
+        error = self.journal['tasks'][-1]['receipt']
+        self.assertIn('S3:', E.parse(E.verify(self.flow.session.root, error))['error'])
+        fix = self.dispatch('repair')
+        source.write_bytes(original)
+        self.submit(fix)
+        self.receive(fix)
+        self.step('freeze')
+        self.assertEqual(self.journal['contentStatus'], 'Draft')
+        self.assertEqual(self.flow.state['budgets']['content']['used'], 1)
+        self.assertEqual(self.flow.next_roles(), list(E.CONTENT))
+
+    def test_explicit_hard_verdicts(self):
+        self.prepare()
+        self.draft()
+        packet = self.dispatch('teaching')
+        self.submit(packet)
+        report = P.load(packet['output'])
+        for bad in ('FAIL\nfailed', 'BLOCKED.', 'NOT APPLICABLE', 'FAIL', 'skip'):
+            verdicts = {**report['verdicts'], 'transfer': bad}
+            self.assertRaises(ValueError, E.m2_content_report, packet, dict(report, verdicts=verdicts))
+        for bad in ('FAIL\nfailed', 'BLOCKED.', 'NOT APPLICABLE'):
+            findings = {**report['findings'], 'transfer': bad}
+            self.assertRaises(ValueError, E.m2_content_report, packet, dict(report, findings=findings))
+        self.assertRaises(ValueError, E.m2_content_report, packet, dict(report, verdicts={}))
+        right = self.dispatch('technical')
+        statuses = dict.fromkeys(right['checks'], 'PASS')
+        statuses[right['checks'][0]] = 'BLOCKED'
+        self.submit(right, verdicts=statuses)
+        self.receive(packet)
+        self.receive(right)
+        self.assertEqual(self.journal['status'], 'Blocked')
+        self.assertFalse(self.journal['approvals'])

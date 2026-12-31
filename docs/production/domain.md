@@ -170,7 +170,7 @@ python3 -B scripts/test-release-index.py
 
 | 只读对象 | 原件与校验 | 缺失或冲突时 |
 |---|---|---|
-| 01A | [baseline.json](../acceptance/01A/baseline.json) 锁定 sourceCommit、buildCommit、旧 candidateId/pageId。08 逐一比对 `content/01A` 正文、vendor 锁及 LDS 0.3.0 ZIP、v030 预览三份 SHA-256 和同版运行、审查、交付记录 | 追回原版重验 08，不换用新页。09 另权隔离回退时逐字节比预览，再查导航、图、讲义和 L1 路径 |
+| 01A | [baseline.json](../acceptance/01A/baseline.json) 锁定 sourceCommit、buildCommit、旧 candidateId/pageId。08 从 sourceCommit 取 `content/01A` 正文，从 buildCommit 取 vendor 锁及 LDS 0.3.0 ZIP，另取 v030 冻结预览。逐一核正文、ZIP、预览的 SHA-256 和同版运行、审查、交付记录 | 追回原版重验 08，不换用新页。09 另权隔离回退时逐字节比预览，再查导航、图、讲义和 L1 路径 |
 | [01B 历史 Draft](https://github.com/linko-zhao/modern-backend-infrastructure/pull/25) | 固定记录头 `0a0b525740eaf89c1c5f01e13e4c2accc88e0fcedb328bf8a6284568264d6137` 的 `docs/acceptance/01B`，取档提交 `d2f5648d239f4acdc836c495ace058cf30896c71007c237b8b7ab8587167b22b` 的 `content/01B`。按[取证表](toolkit/evidence.md)分验 42 件教学快照的旧身份及 33 件转换输入的独立摘要，研究和实验两份说明、七件实验仅供核证 | 06 核固定树、清单与字节，缺档停取证，禁止追浮动头。新稿须独立冻结 64 位 Git 对象，不得只换 kind |
 | 旧订单实验 | `labs/week-01` 树 `ffd66b6a73c82fbc5706c7bac1ac24845cfe12c6ba8f43de5b0258987a4ea350` 的 Dockerfile、compose.yaml、envoy.yaml、go.mod、main.go、run.py、schema.sql 与旧候选同名原件逐件比对 | 事实错退 S2，缺读者附件退 S3。禁止改拓扑或重跑旧实机补缺 |
 | 状态、目录与历史 | 04 对账 [content/STATUS.md](../../content/STATUS.md)、[index.html](../../index.html) 的 course-catalog 与 published-lessons、`lessons/` 正式字节、`archive/`、`previews/`。旧发布表为空，保留 0/96。仅同号、同标题、路径和实际文件一致的正式页计数，归档跳转、旧 4/96、样板与预览排除 | 缺页、重号或计数冲突停 S1。V3 只映射有据项，未知不填零。10 列迁移缺口，另获发布授权且有正式链后才可同事务更新并另席回读 |
@@ -206,7 +206,7 @@ python3 -B scripts/test-release-index.py
 
 ### 领域门禁如何复验
 
-05 依[单课规范](../../lesson-spec.md#11-交付验收清单)和上文内容双审分工，冻结同版核以下 T 项。A/B/C 保留学习产出，V3 允许按专题组合、重复或省略课型，留产出对应关系。独立 P 另交首试与反证。旧每周真实实验责任按旧课回读，新路径逐项核实践去向，无法等效时 05 阻断并报课程维护方另行裁定。E0 只读订单，E1 在新隔离库演练登记，均不验交易不变量。E2 才用新账套按阶段核[业务不变量](../curriculum-v3/domain-model.md)，旧订单和 outbox 同事务写入不能证明成交或结算。
+05 依[单课规范](../../lesson-spec.md#11-交付验收清单)和上文内容双审分工，冻结同版核以下 T 项。按[单元与证据](../curriculum-v3/weekly-mapping.md#二单元与证据)追踪每项 T13 产出。省 A 时标明题头沿用的旧机制及先修，省 B 时在 P 核真值与反例，基础省 C 时在阶段 ADR 比两案，选修无 C 时在返回基础前口述取舍。独立 P 留首试与反证。未列独立 P 的基础题在 B 独交首差和反例，并指向承担该能力的其他 P。05 逐项核承接位置、原件和判据，遗漏即拒绝内容批准，退 S2 补教学设计再重审。旧每周真实实验责任按旧课回读，新路径逐项核实践去向，无法等效时 05 阻断并报课程维护方另行裁定。E0 只读订单，E1 在新隔离库演练登记，均不验交易不变量。E2 才用新账套按阶段核[业务不变量](../curriculum-v3/domain-model.md)，旧订单和 outbox 同事务写入不能证明成交或结算。
 
 | 教学项 | V3 应交证据与拒收点 |
 |---|---|
@@ -222,7 +222,7 @@ python3 -B scripts/test-release-index.py
 | T10 讲义 | 正文与独立讲义均自足，同结论、异常和取舍 |
 | T11 理解 | 遮答验机制、异常与迁移，要求可反驳的独立产出 |
 | T12 实页 | 06 提供单件，07 按下表实验。纯 Markdown 可止于 Content Ready，列 T12 和页面子项未执行 |
-| T13 课型 | A 机制图与预测，B 真实证据诊断卡及未验边界，C 比较迁移卡、短 ADR 与口述 |
+| T13 课型 | A 机制图与预测，B 真实证据诊断卡及未验边界，C 迁移卡与 60–90 秒脱稿口述。课型省略时核上列承接证据 |
 | T14 范围 | 内容亦核授权、保护和预览隔离。07 在 S8 逐件回读，发布另核 |
 
 06 保留旧双建和回执，另核 Toolkit 实物。拿旧回执替新页退 S6。MBI 领域预览必须提交独立 UTF-8 单文件，内嵌 CSS、JS、图与主流程数据。目录只验兼容，Plain 只证静态可读。07 以[设计清单](../../design.md#9-视觉交互验收清单对应教学-t12)和上文 S7 实测矩阵为下限，功能、视觉独测，专业席另核 T 项语义、诊断和业务计数。D 为页面项，区别于 M2-D 决策和专题编号。

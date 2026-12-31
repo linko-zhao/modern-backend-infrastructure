@@ -437,3 +437,12 @@ class Freeze(unittest.TestCase):
             with self.subTest(raw=raw):
                 self._resource("data.txt", raw)
                 self.assertEqual(len(D.candidate_files(**self.args)["files"]), 2)
+
+    def test_reserved_mermaid_image_name(self):
+        draft = self.body.read_text()
+        self._resource("mermaid", b"<svg/>")
+        for name in ("mermaid", "./mermaid", "%6dermaid"):
+            self.body.write_text(draft + f"\n![图]({name})\n")
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "^S3: reserved image name"):
+                D.candidate_files(**self.args)
+        self.assertFalse(_git(self.repo, "for-each-ref", "refs/m2"))

@@ -10,10 +10,12 @@
 
 ## 阅读辅助
 
-README.md 和 render.json 是配套文件，不属于冻结内容。若已安装 Learning Toolkit 1.1.0 候选（内置 LDS 0.3.0），可在解压目录执行以下命令重建单文件。直接阅读无需安装工具。
+打开 HTML 后，从目录「三张遮答卡」开始。按案切换、预测、逐步查证。切换与复位清空预测，回退仅复查本轮，纸面另留对照。L1 三案没有实际读数。L2 两批十组来自既有原件，不触发新请求。入口按运行号、键和尝试号匹配，B1 取 r1-envoy.txt，B2 取首发原采和二发追加。Go 结果取相应 attempt_end，主读取原采或 B2 二发追加，首发缺失保留。工作台下方可展开纸面线索与原件索引。禁脚本也可使用这部分。
+
+content.md 和 18 件材料保持冻结字节。README.md、render.json、work.js、work.css、build.py 为配套文件。使用 Python 3、PATH 中的 Learning Toolkit 1.1.0 候选（内置 LDS 0.3.0）及其 Mermaid 构建依赖，在解压目录运行下列命令。build.py 在临时副本加练习提示、折叠纸面线索和原件索引，提取证据供章节绑定，再依次 check、build。请选择未占用路径。直接阅读无需安装工具。
 
 ```sh
-learning-toolkit build content.md --mode single --resource-root . --render render.json -o ../MBI-01B.html
+python3 build.py ../MBI-01B.html
 ```
 
 正文提及的追加采集顺序可在下方核对。摘自历史提交 `d2f5648d239f:content/01B/evidence/observe.py` 第 37–61 行，供只读对照，不是独立执行脚本。

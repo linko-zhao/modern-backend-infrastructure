@@ -2,6 +2,12 @@
   "collapse": [
     {
       "section": [
+        "纸面线索与原件索引"
+      ],
+      "inToc": false
+    },
+    {
+      "section": [
         "参考答案"
       ],
       "inToc": false
@@ -26,6 +32,15 @@
     },
     {
       "resource": "src/schema.sql"
+    }
+  ],
+  "workbench": [
+    {
+      "section": [
+        "三张遮答卡"
+      ],
+      "script": "work.js",
+      "style": "work.css"
     }
   ]
 }

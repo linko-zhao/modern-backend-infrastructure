@@ -1,70 +1,104 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Blocked, collector, compareBytes, overall, selectionBytes, sha256 } from '../scripts/m2-07-b-evidence.mjs';
+import { a2Chrome, a2Xvfb, Blocked, collector, compareBytes, recompute, selectionBytes, sha256 } from '../scripts/m2-07-b-evidence.mjs';
+import { fileTree } from '../scripts/m2-07-b-identity.mjs';
+import { decide, plannedChecks } from '../scripts/m2-07-b-plan.mjs';
 
-test('keeps original, preview, and Selection lengths separate', () => {
-  const original = Buffer.from('package demo\r\n\r\nvar count=1\r\n');
-  const preview = Buffer.from('package demo\n\nvar count=1\n');
-  assert.deepEqual([original.length, preview.length, preview.subarray(0, -1).length], [29, 26, 25]);
-  assert.equal(compareBytes(original, preview).match, false);
-  assert.equal(compareBytes(preview, Buffer.from(preview)).match, true);
-  assert.equal(compareBytes(Buffer.from('Å\n'), Buffer.from('Å\n')).match, false);
-  assert.equal(compareBytes(Buffer.from(' \t\n'), Buffer.from(' \n')).match, false);
+const original = 'package demo\r\n\r\nvar count=1\r\n';
+const preview = 'package demo\n\nvar count=1\n';
+const spec = (id, rule, expected, overrides = {}) => ({ id, rule, expected, basis: 'A2 Fixture',
+  applicability: 'required', dependencies: [], ...overrides });
+const select = { target: 'pre code', anchor: true, focus: true };
+const chrome = { browser: '151.0.7922.34', product: 'Google Chrome for Testing', binarySha256: a2Chrome,
+  os: 'Debian 13.7', arch: 'x64', protocol: 'file:', headless: true, scripted: true,
+  selection: select, operation: 'selectAllChildren' };
+
+test('preserves original, preview, Selection and Ctrl+C as different byte operations', () => {
+  assert.deepEqual([Buffer.byteLength(original), Buffer.byteLength(preview), Buffer.byteLength(preview.slice(0, -1))], [29, 26, 25]);
+  assert(!compareBytes(Buffer.from(original), Buffer.from(preview)).match);
+  const bytes = Buffer.from('single\n');
+  const strict = compareBytes(bytes, bytes.subarray(0, -1));
+  assert(!decide(spec('ctrl-c', 'bytes', 'single\n'), { ...strict, pass: true }));
+  assert(!compareBytes(Buffer.from('Å\n'), Buffer.from('Å\n')).match);
+  assert(!compareBytes(Buffer.from(' \t\n'), Buffer.from(' \n')).match);
 });
 
-test('Selection exception applies to the single final LF only with matching evidence', () => {
-  const witnessed = { browser: '151.0.7922.34', os: 'Debian 13.7', arch: 'x64', protocol: 'file:',
-    headless: true, scripted: true, target: 'pre code', operation: 'selectAllChildren' };
-  const samples = ['single\n', 'double\n\n', 'CRLF preview\n', '末空格 \n', '\t缩进\n\n中间\n'];
-  for (const sample of samples) {
+test('Selection requires both real endpoints even on exact text and limits the A2 exception', () => {
+  for (const sample of ['single\n', 'double\n\n', preview, '末空格 \n', '\t缩进\n\n中间\n']) {
     const expected = Buffer.from(sample);
     const truncated = expected.subarray(0, -1);
-    assert.equal(selectionBytes(expected, expected, {}).pass, true);
-    assert.equal(selectionBytes(expected, truncated, witnessed).exception, true);
-    assert.equal(selectionBytes(expected, expected.subarray(0, -2), witnessed).pass, false);
-    for (const incorrect of [{ os: 'Debian 13.8' }, { protocol: 'http:' }, { headless: false }, { scripted: false },
-      { target: 'article' }, { operation: 'drag' }, { browser: '151.0.7922.35' }]) {
-      assert.equal(selectionBytes(expected, truncated, { ...witnessed, ...incorrect }).pass, false);
+    assert(!selectionBytes(expected, expected, {}).pass);
+    assert(selectionBytes(expected, expected, { operation:'selectAllChildren', selection:select }).pass);
+    assert(selectionBytes(expected, truncated, chrome).exception);
+    assert(!selectionBytes(expected, expected.subarray(0, -2), chrome).pass);
+    for (const invalid of [{ os: 'Debian 13.8' }, { protocol: 'http:' }, { headless: false }, { scripted: false },
+      { selection: { ...select, target: 'article' } }, { selection: { ...select, anchor: false } },
+      { selection: { ...select, focus: false } }, { product: 'Chromium' }, { binarySha256: 'other' },
+      { operation: 'drag' }, { browser: '151.0.7922.35' }]) {
+      assert(!selectionBytes(expected, truncated, { ...chrome, ...invalid }).pass);
     }
   }
-  assert.equal(selectionBytes(Buffer.from('no LF'), Buffer.from('no L'), witnessed).pass, false);
-  assert.equal(selectionBytes(Buffer.from('x\n\t\ny\n'), Buffer.from('x\n\ny'), witnessed).pass, false);
-  assert.equal(selectionBytes(Buffer.from('Å\n'), Buffer.from('Å'), witnessed).pass, false);
-  const mouse = { ...witnessed, headless: false, operation: 'single-line-drag', display: 'Xvfb/X11',
-    dpr: 1, width: 1440, height: 873 };
-  assert.equal(selectionBytes(Buffer.from('line\n'), Buffer.from('line'), mouse).exception, true);
-  assert.equal(selectionBytes(Buffer.from('line\n'), Buffer.from('line'), { ...mouse, dpr: 2 }).pass, false);
+  const mouse = { ...chrome, headless: false, operation: 'single-line-drag',
+    display: { id: ':146', sha256: a2Xvfb }, dpr: 1, width: 1440, height: 873 };
+  const [expected, picked] = [Buffer.from('line\n'), Buffer.from('line')];
+  assert(selectionBytes(expected, picked, mouse).exception);
+  assert(!selectionBytes(expected, picked, { ...mouse, height: 869 }).pass);
+  assert(!selectionBytes(expected, picked, { ...mouse, display: { id: ':146', sha256: 'wrong' } }).pass);
 });
 
-test('first failure survives independent probes and dependent probes remain unexecuted', async () => {
+test('fixed evidence plan rejects a forged CRLF pass and preserves original failure', async () => {
   const root = mkdtempSync(join(tmpdir(), 'mbi-isolated-evidence-'));
   try {
-    const journal = collector();
-    const failed = await journal.probe('first', async () => ({ pass: false, actual: '15 bytes', expected: '16 bytes' }));
-    const blocked = await journal.probe('clipboard', async () => { throw new Blocked('系统剪贴板不可读'); });
-    const independent = await journal.probe('download', async () => ({ sha256: sha256('original') }));
-    const dependent = await journal.probe('repeat', async () => { assert.fail('not executed'); }, { dependencies: ['first'] });
-    const refused = await journal.probe('missing-observation', async () => ({}));
-    const excluded = await journal.probe('noscript.copy', async () => { assert.fail('not applicable'); },
-      { applicability: 'excluded', basis: '禁脚本入口没有复制按钮' });
-    assert.deepEqual([failed, blocked, independent, dependent, refused, excluded].map(row => row.status),
-      ['FAIL', 'BLOCKED', 'PASS', 'NOT RUN', 'FAIL', 'NOT APPLICABLE']);
+    const plan = [spec('copy', 'bytes', original, { file: 'copy.txt' }), spec('wait', 'browser', null),
+      spec('download', 'bytes', original), spec('repeat', 'browser', null, { dependencies: ['copy'] }),
+      spec('missing', 'browser', null), spec('noscript-copy', 'bytes', original, { applicability: 'excluded' })];
+    writeFileSync(join(root, 'copy.txt'), preview);
+    const journal = collector(plan, decide, root);
+    await journal.probe('copy', async () => ({ ...compareBytes(Buffer.from(original), Buffer.from(preview)),
+      file: 'copy.txt', match: false, pass: true }));
+    await journal.probe('wait', async () => { throw new Blocked('系统剪贴板不可读'); });
+    await journal.probe('download', async () => compareBytes(Buffer.from(original), Buffer.from(original)));
+    await journal.probe('repeat', async () => { assert.fail('not executed'); });
+    await journal.probe('noscript-copy', async () => { assert.fail('not applicable'); });
     const path = join(root, 'report.json');
-    const report = journal.write(path, { diagnosticOnly: true });
-    assert.equal(report.status, 'FAIL');
-    assert.equal(report.firstFailure.id, 'first');
-    const saved = JSON.parse(readFileSync(path, 'utf8'));
-    assert.equal(saved.firstFailure.sha256, sha256(JSON.stringify(saved.firstFailure.evidence)));
+    const result = journal.write(path, {});
+    assert.deepEqual(result.checks.map(row => row.status), ['FAIL', 'BLOCKED', 'PASS', 'NOT RUN', 'NOT RUN', 'NOT APPLICABLE']);
+    assert.equal(result.status, 'FAIL');
+    assert.equal(result.firstFailure.id, 'copy');
+    assert.equal(result.firstFailure.sha256, sha256(JSON.stringify(result.firstFailure.evidence)));
+    assert.equal(recompute(plan, result.samples.slice(2), decide, root).status, 'BLOCKED');
+    assert.throws(() => recompute(plan, [{ id: 'noscript-copy', observed: {} }], decide, root), /inapplicable/);
     assert.throws(() => journal.write(path, {}), { code: 'EEXIST' });
-    await assert.rejects(journal.probe('first', () => ({})), /duplicate/);
-    await assert.rejects(journal.probe('dependency', () => ({}), { dependencies: ['missing'] }), /undeclared/);
-    assert.equal(overall([independent, blocked]), 'BLOCKED');
-    assert.equal(overall([independent, dependent]), 'BLOCKED');
-    assert.equal(overall([independent, excluded]), 'PASS');
+    writeFileSync(join(root, 'copy.txt'), original);
+    assert.match(recompute(plan, result.samples, decide, root).checks[0].validationError, /raw evidence differs/);
   } finally {
     rmSync(root, { recursive: true });
   }
+});
+
+test('same CLI entry does not hide changed transitive runtime bytes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mbi-runtime-'));
+  try {
+    writeFileSync(join(root, 'cli.js'), "import './shell.js'");
+    writeFileSync(join(root, 'shell.js'), 'old');
+    const initial = fileTree(root);
+    writeFileSync(join(root, 'shell.js'), 'new');
+    assert.deepEqual(fileTree(root)[0], initial[0]);
+    assert.notDeepEqual(fileTree(root), initial);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('fixed F01 plan requires Header and leaves deep links independently executable', () => {
+  const plan = JSON.parse(readFileSync(new URL('./fixtures/m2-07-b/expectations.json', import.meta.url)));
+  const build = { products: [{ form: 'enhanced', mode: 'single' }], legacy: false };
+  const rows = plannedChecks(build, plan, 'native', []);
+  const scope = 'enhanced-single-1440-js.';
+  assert(rows.find(row => row.id === scope + 'F01.350').dependencies.includes(scope + 'D07.header-entry'));
+  assert(!rows.find(row => row.id === scope + 'D07.deep-links').dependencies.includes(scope + 'D07.header-entry'));
+  assert.equal(rows.find(row => row.id === scope + 'lf.single.txt.ctrl-c').applicability, 'optional');
 });

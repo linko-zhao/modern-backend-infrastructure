@@ -6,7 +6,8 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {uniqueFragment} from './m2-07-b-evidence.mjs';
+import {chooseHeader, uniqueFragment} from './m2-07-b-evidence.mjs';
+import {verifyInputAndOutput} from './m2-07-b-identity.mjs';
 
 const require = createRequire(import.meta.url);
 const [file, flag] = process.argv.slice(2);
@@ -478,6 +479,19 @@ async function toolkitSmoke() {
   if (!process.env.MBI_PAGE_PACKET) console.warn('未指定 MBI_PAGE_PACKET，仅作开发探测。S7 请将其设为本席 packet.json 的绝对路径。');
   const packet = process.env.MBI_PAGE_PACKET && JSON.parse(fs.readFileSync(process.env.MBI_PAGE_PACKET,'utf8'));
   const sections = packet?.research.sections;
+  const isolation = process.env.MBI_M2_07_B_BUILD;
+  let navigationPlan;
+  if (isolation) {
+    assert(!packet, 'isolated navigation must not be attached to a production packet');
+    const build = JSON.parse(fs.readFileSync(isolation, 'utf8'));
+    assert(build.diagnosticOnly && !build.legacy && build.contract === 'mbi-m2-07-b-isolated@1');
+    assert(build.products.some(product => product.form === 'enhanced' && product.mode === 'single' &&
+      path.resolve(product.entry) === path.resolve(file) && product.sha256 === htmlSha256));
+    navigationPlan = verifyInputAndOutput(build);
+    assert.deepEqual(fs.readFileSync(path.join(build.workingDirectory, 'expectations.json')),
+      fs.readFileSync(new URL('../tests/fixtures/m2-07-b/expectations.json', import.meta.url)));
+
+  }
   assert(!fault || ['drift','oversize'].includes(fault));
   new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file));
   const browser = await chromium.launch({...launch,chromiumSandbox:true});
@@ -587,13 +601,22 @@ async function toolkitSmoke() {
       const initial = cell.initial;
       assert(initial.charset==='UTF-8' && initial.css && initial.script && initial.embedded && initial.title && initial.unique);
       assert.deepEqual(initial.invalid,[]);
-      assert(initial.headings.length && initial.headings.every(id=>id && initial.toc.includes(id)));
+      if (navigationPlan) {
+        assert.deepEqual(initial.toc, navigationPlan.teachingChapters, 'D03 declared teaching directory');
+        assert(navigationPlan.handoutChildren.every(id => !initial.toc.includes(id)) &&
+          !initial.toc.includes(navigationPlan.handout), 'D07 handout subtree');
+      } else {
+        assert(initial.headings.length && initial.headings.every(id=>id && initial.toc.includes(id)));
+      }
       assert.equal(initial.mounted,scripted ? initial.benches : 0);
       assert.equal(initial.openCode,0,'source details must be closed');
       const byLabel=label=>initial.headings[initial.labels.indexOf(label)];
       const source=byLabel(sections?.source) || initial.codeHeadings.find(id=>initial.labels[initial.headings.indexOf(id)]?.includes('源码'))
         || initial.codeHeadings[0] || byLabel(sections?.answers);
-      cell.roles={question:byLabel(sections?.question || initial.shown[0]),handout:byLabel(sections?.handout || initial.closed[0]),source};
+      cell.navigationPlan = navigationPlan && { shortcut: navigationPlan.handoutShortcut,
+        handout: navigationPlan.handout, current: navigationPlan.teachingChapters.at(-1) };
+      cell.roles = navigationPlan ? {question:navigationPlan.question, handout:navigationPlan.handoutShortcut,
+        source:navigationPlan.source} : {question:byLabel(sections?.question || initial.shown[0]),handout:byLabel(sections?.handout || initial.closed[0]),source};
       assert(!initial.expanded && initial.shown.length && initial.closed.length>=2,
         'expected visible questions and separately folded answers and handout');
       await shot('start');
@@ -806,7 +829,9 @@ async function toolkitFocus(page) {
     const activeIndex=[...document.querySelectorAll('summary,a[href],button,input,select,pre[tabindex]')].indexOf(el);
     return {url:location.href,fragment,activeIndex,focus:el.id||el.tagName,y:scrollY,top:rect?.top,bottom:rect?.bottom,
       visible:!!rect && rect.height>0 && rect.top>=-1 && rect.bottom<=innerHeight+1,
-      expanded:[...document.querySelectorAll('main details[open] h2')].map(e=>e.id)};
+      expanded:[...document.querySelectorAll('main details[open] h2')].map(e=>e.id),
+      current:[...document.querySelectorAll('.lds-toc a[aria-current="location"]')].map(a=>decodeURIComponent(a.hash.slice(1))),
+      openPreviews:document.querySelectorAll('main details.ltk-preview[open]').length};
   });
 }
 
@@ -832,9 +857,21 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
     record.retained=retained;
     const multi=!['source','back','forward'].includes(action) ||
       [handout,source].every(id=>state.expanded.includes(id));
-    record.match=multi && record.fragmentMatch && state.visible && (!cell.scripted || state.focus===target || retained);
+    const mapped = cell.navigationPlan;
+    const expectedCurrent = target === handout ? mapped?.current : target;
+    const structural = !mapped ? multi :
+      (target === handout ? state.expanded.includes(mapped.handout) : target !== source || state.openPreviews > 0);
+    const currentMatches = !mapped || !cell.scripted ||
+      (state.current.length === 1 && state.current[0] === expectedCurrent);
+    record.match=structural && currentMatches && record.fragmentMatch && state.visible &&
+      (!cell.scripted || state.focus===target || retained);
   };
   const choose=async(action,id)=>{
+    if (cell.navigationPlan && id === handout) {
+      await chooseHeader(page, id);
+      await observe(action,id);
+      return;
+    }
     const nav=page.locator('.lds-toc');
     if (!await nav.evaluate(el=>el.open)) await nav.locator('summary').press('Enter');
     await (await uniqueFragment(nav, id)).press('Enter');

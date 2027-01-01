@@ -6,17 +6,25 @@ import { arch } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { Blocked, byteRecord, collector, compareBytes, selectionBytes, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
+import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, selectionBytes, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
+
+import { verifyInputAndOutput } from './m2-07-b-identity.mjs';
+import { cells, decide, plannedChecks } from './m2-07-b-plan.mjs';
 
 const [manifest, evidencePath, mode = 'targeted'] = process.argv.slice(2);
 assert(manifest && evidencePath && ['targeted', 'full', 'native', 'native-workbench'].includes(mode),
   'node scripts/m2-07-b-browser.mjs <build.json> <new-evidence-directory> [targeted|full|native|native-workbench]');
 const build = JSON.parse(readFileSync(manifest, 'utf8'));
 assert(build.diagnosticOnly && build.contract === 'mbi-m2-07-b-isolated@1');
-const plan = JSON.parse(readFileSync(join(build.workingDirectory, 'expectations.json'), 'utf8'));
+const plan = verifyInputAndOutput(build);
 const output = resolve(evidencePath);
 mkdirSync(output);
-const journal = collector();
+for (const name of ['expectations.json', 'cases.json']) {
+  assert.deepEqual(readFileSync(join(build.workingDirectory, name)),
+    readFileSync(new URL('../tests/fixtures/m2-07-b/' + name, import.meta.url)), 'frozen plan or cases differ');
+}
+const cases = JSON.parse(readFileSync(join(build.workingDirectory, 'cases.json'), 'utf8'));
+const journal = collector(plannedChecks(build, plan, mode, cases), decide, output);
 const { probe } = journal;
 const require = createRequire(import.meta.url);
 const native = mode.startsWith('native');
@@ -47,7 +55,7 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.MBI_BROWSER_EXECUTABLE,
     headless: !native,
-    args: native ? ['--window-size=1448,960'] : []
+    args: native ? ['--window-size=1448,964'] : []
   });
 } catch (cause) {
   await probe('environment.browser', () => { throw new Blocked(cause.message); });
@@ -58,9 +66,28 @@ try {
   process.exit(2);
 }
 const version = browser.version();
+await probe('environment.browser', async () => ({ version }));
 const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
-const host = { browser: version, os, arch: arch(), headless: !native, protocol: 'file:' };
-const matrix = mode === 'full' ? [320, 390, 768, 1440] : mode === 'targeted' ? [320, 1440] : [1440];
+const executable = process.env.MBI_BROWSER_EXECUTABLE;
+const binarySha256 = executable && sha256(readFileSync(executable));
+const product = binarySha256 === a2Chrome ? execFileSync(executable, ['--version'], { encoding: 'utf8' })
+  .trim().replace(/\s+[0-9.]+$/, '') : undefined;
+const host = { browser: version, product, binarySha256, os, arch: arch(), headless: !native, protocol: 'file:' };
+
+function nativeDisplay() {
+  const id = process.env.DISPLAY;
+  try {
+    const processes = execFileSync('ps', ['-C', 'Xvfb', '-o', 'pid=,args='], { encoding: 'utf8' });
+    const [pid] = processes.split('\n').map(line => line.trim().split(/\s+/))
+      .find(line => line.slice(2).includes(id)) ?? [];
+    if (!pid) return null;
+    const screen = execFileSync('xdpyinfo', ['-display', id], { encoding: 'utf8' });
+    if (!screen.includes('X.Org')) return null;
+    return { id, pid: Number(pid), sha256: sha256(readFileSync('/proc/' + pid + '/exe')) };
+  } catch {
+    return null;
+  }
+}
 
 async function prepare(product, width, scripted) {
   assert.equal(sha256(readFileSync(product.entry)), product.sha256, 'build product differs from manifest');
@@ -102,19 +129,30 @@ async function prepare(product, width, scripted) {
   return { page, context, url, external, errors, online, offline: disconnected.failure().errorText };
 }
 
-const fragmentState = page => page.evaluate(() => {
+const fragmentState = page => page.evaluate(({ handout, source }) => {
   const fragment = decodeURIComponent(location.hash.slice(1));
   const anchor = document.getElementById(fragment);
   const bounds = anchor?.getBoundingClientRect();
   const focus = document.activeElement;
+  const focusBounds = focus.getBoundingClientRect();
+  const sourceHeading = document.getElementById(source);
+  const sourcePreviews = [...document.querySelectorAll('article details.ltk-preview[open]')].filter(panel => {
+    const previous = [...document.querySelectorAll('article h2')].findLast(heading =>
+      heading.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return previous === sourceHeading;
+  });
+  const fold = document.getElementById(handout)?.closest('details');
   return {
-    fragment, focus: focus.id || focus.tagName, y: scrollY, top: bounds?.top, bottom: bounds?.bottom,
+    fragment, focus: focus.id || focus.tagName,
+    focusIndex: [...document.querySelectorAll('a[href],button,select,summary,[tabindex]')].indexOf(focus),
+    focusVisible: focusBounds.height > 0 && focusBounds.top >= 0 && focusBounds.bottom <= innerHeight,
+    handoutOpen: fold?.open ?? null, sourceOpen: sourcePreviews.length, y: scrollY, top: bounds?.top, bottom: bounds?.bottom,
     visible: !!bounds && bounds.bottom > 0 && bounds.top < innerHeight && bounds.height > 0,
     current: [...document.querySelectorAll('.lds-toc a[aria-current="location"]')]
       .map(link => decodeURIComponent(link.hash.slice(1))),
     opened: [...document.querySelectorAll('article details[open] > summary')].map(node => node.id || node.textContent)
   };
-});
+}, plan);
 
 async function selectByKey(select, value) {
   const options = await select.locator('option').evaluateAll(nodes => nodes.map(node => node.value));
@@ -136,7 +174,7 @@ async function historyCheck(cell, label, scripted, enhanced, delay, withTab = fa
   const { page, url } = cell;
   const handout = enhanced && !build.legacy ? plan.handoutShortcut : plan.handout;
   const chooseHandout = enhanced && !build.legacy ?
-    async () => (await uniqueFragment(page.locator('article .ltk-section-shortcuts'), handout)).press('Enter') :
+    () => chooseHeader(page, handout) :
     () => chooseToc(page, handout);
   const observations = [];
   async function observe(action, target, focusRequired = false) {
@@ -172,12 +210,8 @@ async function historyCheck(cell, label, scripted, enhanced, delay, withTab = fa
   await observe('back-again', handout);
   await chooseHandout();
   await observe('recover', handout, true);
-  for (const id of [plan.handout, plan.source]) {
-    await page.goto('about:blank');
-    await page.goto(url + '#' + encodeURIComponent(id));
-    await observe('fresh-' + id, id);
-  }
-  return { delay, withTab, observations, pass: observations.every(item => item.match) };
+  return { delay, withTab, observations };
+
 }
 
 async function openPreview(page, filename) {
@@ -201,9 +235,9 @@ async function sourceChecks(cell, label, scripted) {
       const [download] = await Promise.all([page.waitForEvent('download'), textLink.press('Enter')]);
       assert.equal(download.suggestedFilename(), item.name);
       const actual = readFileSync(await download.path());
-      writeFileSync(join(output, label + '.download-' + item.name), actual, { flag: 'wx' });
-      const proof = compareBytes(expected, actual);
-      return { ...proof, pass: proof.match };
+      const file = label + '.download-' + item.name;
+      writeFileSync(join(output, file), actual, { flag: 'wx' });
+      return { ...compareBytes(expected, actual), file };
     });
     for (const kind of ['dom', 'range', 'selection', 'button']) {
       await probe(label + '.lf.' + item.name + '.' + kind, async () => {
@@ -215,9 +249,9 @@ async function sourceChecks(cell, label, scripted) {
           await page.bringToFront();
           await panel.getByRole('button', { name: /^复制/ }).click();
           const actual = nativeKeys('clipboard');
-          writeFileSync(join(output, label + '.clipboard-' + item.name), actual, { flag: 'wx' });
-          const proof = compareBytes(expected, actual);
-          return { ...proof, preview: byteRecord(parsed), pass: proof.match };
+          const file = label + '.clipboard-' + item.name;
+          writeFileSync(join(output, file), actual, { flag: 'wx' });
+          return { ...compareBytes(expected, actual), preview: byteRecord(parsed), file };
         }
         const captured = await code.evaluate((element, operation) => {
           if (operation === 'dom') return element.textContent;
@@ -227,20 +261,23 @@ async function sourceChecks(cell, label, scripted) {
             return range.toString();
           }
           getSelection().selectAllChildren(element);
-          const selected = getSelection().toString();
-          getSelection().removeAllRanges();
+          const selection = getSelection();
+          const selected = { text: selection.toString(), target: element.matches('pre code') ? 'pre code' : null,
+            anchor: element.contains(selection.anchorNode), focus: element.contains(selection.focusNode) };
+          selection.removeAllRanges();
           return selected;
         }, kind);
-        const actual = Buffer.from(captured, 'utf8');
+        const actual = Buffer.from(kind === 'selection' ? captured.text : captured, 'utf8');
         if (kind === 'selection') return selectionBytes(parsed, actual,
-          { ...host, scripted, target: 'pre code', operation: 'selectAllChildren' });
+          { ...host, scripted, selection: captured, operation: 'selectAllChildren' });
         const proof = compareBytes(parsed, actual);
         return { ...proof, pass: proof.match };
-      }, kind === 'button' && !scripted ?
-        { applicability: 'excluded', basis: '禁脚本输出无可操作复制按钮，下载单列。' } : {});
+      });
     }
   }
-  if (native && scripted) await probe(label + '.lf.single.txt.native-drag', async () => {
+  if (!native || !scripted) return;
+  let selected;
+  await probe(label + '.lf.single.txt.native-drag', async () => {
     const item = plan.sources.find(row => row.name === 'single.txt');
     const panel = await openPreview(page, item.name);
     const code = panel.locator('pre code');
@@ -260,22 +297,24 @@ async function sourceChecks(cell, label, scripted) {
         y: Math.round(top + line.top + line.height / 2) };
     });
     nativeKeys('drag', coordinates.startX, coordinates.y, coordinates.endX, coordinates.y);
-    const selected = await code.evaluate(element => {
+    selected = await code.evaluate(element => {
       const selection = getSelection();
-      return { text: selection.toString(), target: element.contains(selection.anchorNode) && element.contains(selection.focusNode) };
+      return { text: selection.toString(), target: element.matches('pre code') ? 'pre code' : null,
+        anchor: element.contains(selection.anchorNode), focus: element.contains(selection.focusNode) };
     });
+    return selectionBytes(Buffer.from(item.preview), Buffer.from(selected.text), {
+      ...host, ...coordinates, scripted, selection: selected, operation: 'single-line-drag', display: nativeDisplay()
+    });
+  });
+  await probe(label + '.lf.single.txt.ctrl-c', async () => {
+    if (!selected?.anchor || !selected?.focus) throw new NotRun('未完成实际目标选区');
     nativeKeys('Control_L+c');
     const clipboard = nativeKeys('clipboard');
-    writeFileSync(join(output, label + '.native-ctrl-c-single.txt'), clipboard, { flag: 'wx' });
-    const x11 = execFileSync('ps', ['-C', 'Xvfb', '-o', 'args='], { encoding: 'utf8' });
-    const display = x11.split('\n').some(row => row.split(/\s+/).includes(process.env.DISPLAY)) ? 'Xvfb/X11' : 'X11';
-    const read = selectionBytes(Buffer.from(item.preview), Buffer.from(selected.text), {
-      ...host, ...coordinates, scripted, target: selected.target ? 'pre code' : undefined,
-      operation: 'single-line-drag', display
-    });
-    return { ...read, clipboard: byteRecord(clipboard), documentSelection: selected,
-      pass: selected.target && read.pass && clipboard.equals(Buffer.from(selected.text)) };
+    const file = label + '.native-ctrl-c-single.txt';
+    writeFileSync(join(output, file), clipboard, { flag: 'wx' });
+    return { ...compareBytes(Buffer.from(plan.sources.find(row => row.name === 'single.txt').preview), clipboard), file };
   });
+
 }
 
 async function benchChecks(cell, label) {
@@ -300,11 +339,10 @@ async function benchChecks(cell, label) {
   const boardReady = label + '.workbench.initial';
   await probe(boardReady, async () => {
     await board.waitFor();
-    await reset.press('Enter');
-    await expectFrame(0);
+    const first = await trace.innerText();
     await clock(900);
-    await expectFrame(0);
-    return { pass: await point.isDisabled() && await play.isDisabled() && await reveal.isDisabled(),
+    return { frames: [first, await trace.innerText()], pointDisabled: await point.isDisabled(),
+      playDisabled: await play.isDisabled(), revealDisabled: await reveal.isDisabled(),
       gate: await control('status').innerText() };
   });
   await probe(label + '.workbench.pause-before-frame', async () => {
@@ -314,8 +352,8 @@ async function benchChecks(cell, label) {
     await play.press('Space');
     await clock(950);
     await expectFrame(0);
-    return { pass: await reveal.isDisabled(), status: await control('status').innerText() };
-  }, { dependencies: [boardReady] });
+    return { frame: await trace.innerText(), revealDisabled: await reveal.isDisabled(), status: await control('status').innerText() };
+  });
   await probe(label + '.workbench.painted-first-step', async () => {
     await reset.press('Enter');
     await predict('未提交');
@@ -324,14 +362,14 @@ async function benchChecks(cell, label) {
     await page.waitForFunction(() => document.querySelector('[data-workbench]').shadowRoot.querySelector('#trace')
       .textContent.startsWith('1/4'));
     await play.press('Space');
-    await expectFrame(1);
+    const firstFrame = await trace.innerText();
     await reveal.press('Enter');
-    assert(await control('judgment').isVisible());
+    const revealed = await control('judgment').isVisible();
     await back.press('Enter');
     await expectFrame(0);
-    return { pass: await reveal.isDisabled() && await control('judgment').isHidden(),
-      prediction: await prediction.inputValue() };
-  }, { dependencies: [boardReady] });
+    return { firstFrame, revealed, afterBack: await trace.innerText(), revealDisabled: await reveal.isDisabled(),
+      hiddenJudgment: await control('judgment').isHidden(), prediction: await prediction.inputValue() };
+  });
   await probe(label + '.workbench.rapid-switch', async () => {
     await selectByKey(select, 'A');
     await reset.press('Enter');
@@ -341,8 +379,9 @@ async function benchChecks(cell, label) {
     await selectByKey(select, 'C');
     await clock(950);
     await expectFrame(0);
-    return { pass: await select.inputValue() === 'C' && await prediction.inputValue() === '' && await reveal.isDisabled() };
-  }, { dependencies: [boardReady] });
+    return { frame: await trace.innerText(), case: await select.inputValue(), prediction: await prediction.inputValue(),
+      revealDisabled: await reveal.isDisabled() };
+  });
   await probe(label + '.workbench.fold-retains-state', async () => {
     await reset.press('Enter');
     await predict('未知');
@@ -353,15 +392,14 @@ async function benchChecks(cell, label) {
     const fold = handout.locator('..');
     if (await fold.evaluate(node => node.open)) await handout.press('Enter');
     await handout.press('Enter');
-    assert(await fold.evaluate(node => node.open));
+    const opened = await fold.evaluate(node => node.open);
     await handout.press('Space');
-    assert(!await fold.evaluate(node => node.open));
+    const closed = !await fold.evaluate(node => node.open);
     const after = await trace.innerText();
     const focus = await handout.evaluate(node => node === document.activeElement);
-    return { before, after, focus, pass: before === after && await prediction.inputValue() === '未知' && focus };
-  }, { dependencies: [boardReady] });
+    return { before, after, focus, opened, closed, prediction: await prediction.inputValue() };
+  });
   await probe(label + '.workbench.manual-terminal', async () => {
-    const cases = JSON.parse(readFileSync(join(build.workingDirectory, 'cases.json'), 'utf8'));
     const rows = [];
     for (const entry of cases) {
       for (const choice of ['未知', '未提交', '已提交']) {
@@ -378,16 +416,17 @@ async function benchChecks(cell, label) {
         const focused = await reset.evaluate(node => node === node.getRootNode().activeElement);
         assert(focused && await point.isDisabled() && await play.isDisabled());
         await reveal.press('Enter');
-        assert.equal(await control('judgment').innerText(), entry.outcome + '。' + entry.basis);
+        const judgment = await control('judgment').innerText();
         await reset.press('Enter');
         await expectFrame(0);
         assert.equal(await prediction.inputValue(), '');
         assert.equal(await select.inputValue(), entry.id);
-        rows.push({ case: entry.id, choice, observed, focused });
+        rows.push({ case: entry.id, choice, observed, focused, judgment, resetCase: await select.inputValue(),
+          resetPrediction: await prediction.inputValue(), resetFrame: await trace.innerText() });
       }
     }
     return { rows };
-  }, { dependencies: [boardReady] });
+  });
   await probe(label + '.workbench.automatic-terminal', async () => {
     await reset.press('Enter');
     await predict();
@@ -396,37 +435,46 @@ async function benchChecks(cell, label) {
       .querySelector('#trace').textContent.startsWith('4/4'));
     await clock(900);
     await expectFrame(4);
-    return { pass: await reset.evaluate(node => node === node.getRootNode().activeElement),
+    return { frame: await trace.innerText(), focus: await reset.evaluate(node => node === node.getRootNode().activeElement),
       status: await control('status').innerText() };
-  }, { dependencies: [boardReady] });
+  });
   await probe(label + '.workbench.visibility', async () => {
     if (!native) throw new Blocked('真后台切页需要有头 X11 桌面');
     await page.bringToFront();
     await reset.press('Enter');
     await predict();
+    async function awaitVisibility(expected) {
+      try {
+        return await waitForValue(() => page.evaluate(() => document.hidden), hidden => hidden === expected,
+          '未观测到真实切页：document.hidden=' + expected);
+      } catch (cause) {
+        throw new Blocked(cause.message);
+      }
+    }
     async function hideAt(frame) {
+      let during;
+      let hidden;
       nativeKeys('Control_L+t');
       try {
-        await waitForValue(() => page.evaluate(() => document.hidden), hidden => hidden, '真实切页后 document.hidden 未变为 true');
+        hidden = await awaitVisibility(true);
         await clock(1050);
-        await expectFrame(frame);
+        during = await trace.innerText();
       } finally {
         nativeKeys('Control_L+w');
       }
-      await waitForValue(() => page.evaluate(() => document.hidden), hidden => !hidden, '返回原页后 document.hidden 未恢复 false');
+      const returnedHidden = await awaitVisibility(false);
       await clock(950);
-      await expectFrame(frame);
-      assert.equal(await play.getAttribute('aria-pressed'), 'false');
+      return { frame, hidden, during, returnedHidden, returned: await trace.innerText(),
+        playing: await play.getAttribute('aria-pressed') };
     }
     await play.press('Enter');
-    await hideAt(0);
+    const before = await hideAt(0);
     assert(await reveal.isDisabled());
     await play.press('Enter');
     await page.waitForFunction(() => document.querySelector('[data-workbench]').shadowRoot
       .querySelector('#trace').textContent.startsWith('1/4'));
-    await hideAt(1);
-    return { frames: [0, 1], background: 'observed document.hidden on actual X11 tab', explicitResume: true };
-  }, { dependencies: [boardReady] });
+    return { frames: [before, await hideAt(1)] };
+  });
   await probe(label + '.workbench.focus-and-motion', async () => {
     await reset.press('Enter');
     await predict();
@@ -440,7 +488,8 @@ async function benchChecks(cell, label) {
     const geometry = await point.evaluate(node => {
       const { width, height, left, right, top, bottom } = node.getBoundingClientRect();
       return { width, height, visible: left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight,
-        focus: node === node.getRootNode().activeElement, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
+        focus: node === node.getRootNode().activeElement,
+        outline: getComputedStyle(node).outlineStyle === 'solid', reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
     });
     const same = await point.evaluate((node, old) => node === old, reference);
     const sizes = await board.locator('button,select').evaluateAll(nodes => nodes.map(node => {
@@ -449,7 +498,7 @@ async function benchChecks(cell, label) {
     }));
     return { geometry, sizes, same, pass: sizes.every(({ width, height }) => width >= 44 && height >= 44) &&
       geometry.visible && geometry.focus && geometry.reduced && same };
-  }, { dependencies: [boardReady] });
+  });
 }
 
 async function layoutAndNavigation(cell, label, scripted, enhanced) {
@@ -466,29 +515,24 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
       unmounted: !document.querySelector('[data-workbench][data-state]'),
       inline: [...document.querySelectorAll('script,link[rel="stylesheet"]')].every(el => !el.src && !el.href)
     }));
-    const pass = state.utf8 && state.noPageOverflow && state.hasQuestion && state.visibleMechanism && state.staticCard &&
-      (!enhanced || (state.handoutClosed && state.answerClosed)) && (scripted || state.unmounted) &&
-      (!enhanced || !cell.url.endsWith('enhanced-single.html') || state.inline) &&
-      !cell.external.length && !cell.errors.length;
-    return { ...state, offline: cell.offline, external: cell.external, errors: cell.errors, pass: Boolean(pass) };
+    return { ...state, offline: cell.offline, external: cell.external, errors: cell.errors };
   });
   if (!enhanced || build.legacy) return;
   await probe(label + '.D03.explicit-teaching-toc', async () => {
     const actual = await page.locator('.lds-toc a').evaluateAll(links =>
       links.map(link => decodeURIComponent(link.hash.slice(1))));
-    return { expected: plan.teachingChapters, actual, pass: JSON.stringify(actual) === JSON.stringify(plan.teachingChapters) };
+    return { actual };
   });
   await probe(label + '.D07.handout-subtree-excluded', async () => {
     const ignored = [plan.handout, ...plan.handoutChildren];
     const existing = await page.evaluate(ids => ids.map(id => ({ id, tag: document.getElementById(id)?.tagName })), ignored);
     const actual = await page.locator('.lds-toc a').evaluateAll(links =>
       links.map(link => decodeURIComponent(link.hash.slice(1))));
-    return { ignored, existing, actual, pass: existing.every(item => item.tag && !actual.includes(item.id)) };
+    return { existing, actual };
   });
   await probe(label + '.D07.header-entry', async () => {
-    const target = await page.locator('header a[href]').evaluateAll((links, id) => links.filter(link =>
-      decodeURIComponent(link.hash.slice(1)) === id).map(link => link.getAttribute('href')), plan.handoutShortcut);
-    return { expected: '顶部 Header 的原生讲义入口', actual: target, pass: target.length === 1 };
+    return { actual: (await headerEntries(page, plan.handoutShortcut)).filter(link => link.samePage) };
+
   });
   await probe(label + '.D07.body-shortcut', async () => {
     const target = await uniqueFragment(page.locator('article .ltk-section-shortcuts'), plan.handoutShortcut);
@@ -508,8 +552,23 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
     await summary.press('Enter');
     const closed = !await root.evaluate(section => section.open);
     const focusAfterClose = await summary.evaluate(el => el === document.activeElement);
-    return { href: await target.getAttribute('href'), state, opened, closed, title, focusAfterClose,
-      pass: opened && closed && title === plan.handout && focusAfterClose && (!scripted || focused) };
+    return { href: await target.getAttribute('href'), state, opened, closed, title, focusAfterClose, focused };
+  });
+  await probe(label + '.D07.deep-links', async () => {
+    const observations = [];
+    for (const id of [plan.handout, ...plan.handoutChildren, plan.source]) {
+      await page.goto('about:blank');
+      await page.goto(url);
+      if (!scripted && id !== plan.source) {
+        await page.locator('summary[id=' + JSON.stringify(plan.handoutShortcut) + ']').press('Enter');
+      }
+      await page.goto(url + '#' + encodeURIComponent(id));
+      await page.waitForTimeout(350);
+      observations.push({ ...(await fragmentState(page)),
+        panelOpen: id === plan.source ? null : await page.locator('summary[id=' +
+          JSON.stringify(plan.handoutShortcut) + ']').evaluate(node => node.parentElement.open) });
+    }
+    return { observations };
   });
   await probe(label + '.D04.child-to-parent', async () => {
     const observations = [];
@@ -517,26 +576,20 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
       await page.goto(url + '#' + encodeURIComponent(child));
       await page.waitForTimeout(350);
       const state = await fragmentState(page);
-      observations.push({ child, parent, ...state, pass: state.current.length === 1 && state.current[0] === parent && state.visible });
+      observations.push({ child, parent, ...state });
     }
     const handout = plan.handoutShortcut;
     await (await uniqueFragment(page.locator('article .ltk-section-shortcuts'), handout)).press('Enter');
     await page.waitForTimeout(350);
     const state = await fragmentState(page);
     const parent = plan.teachingChapters.at(-1);
-    observations.push({ handout, parent, ...state, pass: state.current.length === 1 && state.current[0] === parent && state.visible });
-    return { observations, pass: observations.every(row => row.pass) };
-  }, scripted ? {} : { applicability: 'excluded', basis: '禁脚本保留原生导航，动态 aria-current 仅在脚本态验。' });
+    observations.push({ handout, parent, ...state });
+    return { observations };
+  });
 }
 
 try {
-  for (const product of build.products) {
-    if (native && (product.form !== 'enhanced' || product.mode !== 'single')) continue;
-    const enhanced = product.form === 'enhanced';
-    for (const width of matrix) {
-      for (const scripted of [true, false]) {
-        if (onlyWorkbench && !scripted) continue;
-        const label = [product.form, product.mode, width, scripted ? 'js' : 'no-js'].join('-');
+  for (const { product, width, scripted, enhanced, label } of cells(build, mode)) {
         let cell;
         try {
           cell = await prepare(product, width, scripted);
@@ -571,12 +624,10 @@ try {
             }
           });
         } catch (error) {
-          await probe(label + '.browser-cell-error', () => { throw error; });
+          appendFileSync(join(output, 'cell-errors.ndjson'), JSON.stringify({label, message: error.message, stack: error.stack}) + '\n');
         } finally {
           await cell?.context.close();
         }
-      }
-    }
   }
 } finally {
   const report = journal.write(join(output, 'report.json'), {

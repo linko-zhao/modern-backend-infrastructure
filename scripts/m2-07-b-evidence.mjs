@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 export class Blocked extends Error {}
+export class NotRun extends Error {}
 
 export function compareBytes(expected, actual) {
   return { match: expected.equals(actual), expected: byteRecord(expected), actual: byteRecord(actual) };
@@ -16,17 +18,30 @@ export function byteRecord(bytes) {
 
 // The exact native Selection operations witnessed in A2. Product version
 // alone is insufficient, and this comparison is never used for copies.
+export const a2Chrome = '0b20b130e7edd9dd51873be867761295fe0cfad490c2b9a64f95bd3cfc08fa71';
+export const a2Xvfb = '16667b1eaafbe0b09527c2152e45f81b4b8e977012281062fc2fb2427afa66ce';
+
 export function selectionBytes(expected, actual, environment) {
   const result = compareBytes(expected, actual);
-  const { browser, os, arch, protocol, headless, scripted, target, operation, display, dpr, width, height } = environment;
-  const a2 = browser === '151.0.7922.34' && os === 'Debian 13.7' && arch === 'x64' &&
-    protocol === 'file:' && scripted === true && target === 'pre code';
+  const { browser, product, binarySha256, os, arch, protocol, headless, scripted,
+    selection, operation, display, dpr, width, height } = environment;
+  const bound = selection?.target === 'pre code' && selection.anchor === true && selection.focus === true &&
+    (operation === 'selectAllChildren' || operation === 'single-line-drag');
+  const a2 = bound && product === 'Google Chrome for Testing' && binarySha256 === a2Chrome &&
+    browser === '151.0.7922.34' && os === 'Debian 13.7' && arch === 'x64' &&
+    protocol === 'file:' && scripted === true;
   const witnessed = a2 && ((headless === true && operation === 'selectAllChildren') ||
-    (headless === false && operation === 'single-line-drag' && display === 'Xvfb/X11' &&
-      dpr === 1 && width === 1440 && height === 873));
-  const exception = !result.match && witnessed && expected.at(-1) === 10 &&
-    actual.equals(expected.subarray(0, -1));
-  return { ...result, pass: result.match || exception, exception, environment };
+    (headless === false && operation === 'single-line-drag' && display?.sha256 === a2Xvfb &&
+      typeof display?.id === 'string' && dpr === 1 && width === 1440 && height === 873));
+  const exception = witnessed && expected.at(-1) === 10 && actual.equals(expected.subarray(0, -1));
+  return { ...result, pass: Boolean(bound && (result.match || exception)), exception: Boolean(exception), environment };
+}
+
+export function resolveByteRecord(record) {
+  assert(typeof record?.hex === 'string' && /^(?:[0-9a-f]{2})*$/.test(record.hex), 'invalid hexadecimal evidence');
+  const bytes = Buffer.from(record.hex, 'hex');
+  assert.deepEqual(byteRecord(bytes), record, 'byte evidence has inconsistent metadata');
+  return bytes;
 }
 
 export async function uniqueFragment(scope, fragment) {
@@ -39,52 +54,104 @@ export async function uniqueFragment(scope, fragment) {
   return link;
 }
 
+export async function headerEntries(page, fragment) {
+  const links = page.locator('header a[href]');
+  const matching = await links.evaluateAll((anchors, id) => anchors.flatMap(link => {
+    const target = new URL(link.href);
+    if (decodeURIComponent(target.hash.slice(1)) !== id) return [];
+    target.hash = '';
+    const current = new URL(location.href);
+    current.hash = '';
+    const targets = [...document.querySelectorAll('summary[id]')].filter(summary => summary.id === id);
+    return [{ id, href: link.getAttribute('href'), targetPage: target.href, currentPage: current.href,
+      samePage: target.href === current.href, targetExists: targets.length === 1, keyboard: link.tabIndex >= 0 }];
+  }), fragment);
+  for (const item of matching) {
+    const link = links.and(page.locator(`a[href=${JSON.stringify(item.href)}]`));
+    item.visible = await link.count() === 1 && await link.isVisible();
+  }
+  return matching;
+}
+
+export async function chooseHeader(page, fragment) {
+  const matches = (await headerEntries(page, fragment)).filter(link => link.samePage);
+  assert(matches.length === 1 && matches[0].visible && matches[0].keyboard && matches[0].targetExists, 'qualified Header handout entry is required');
+  await page.locator(`header a[href=${JSON.stringify(matches[0].href)}]`).press('Enter');
+}
+
 export function overall(checks) {
   const required = checks.filter(check => check.applicability === 'required');
   if (required.some(check => check.status === 'FAIL')) return 'FAIL';
   return required.length && required.every(check => check.status === 'PASS') ? 'PASS' : 'BLOCKED';
 }
 
-export function collector() {
+export function recompute(plan, samples, decide, evidenceDir) {
+  assert(new Set(plan.map(row => row.id)).size === plan.length, 'duplicate plan key');
+  assert(new Set(samples.map(row => row.id)).size === samples.length, 'duplicate sample key');
+  assert(samples.every(row => plan.some(entry => entry.id === row.id)), 'unplanned sample');
   const checks = [];
-  async function probe(id, fn, options = {}) {
-    const { dependencies = [], applicability = 'required', basis = '隔离验收计划适用项' } = options;
-    assert(!checks.some(check => check.id === id), `duplicate evidence key ${id}`);
-    assert(['required', 'optional', 'excluded'].includes(applicability) && basis.length > 0);
-    const prereqs = dependencies.map(key => {
-      const recorded = checks.find(check => check.id === key);
-      assert(recorded, `undeclared evidence dependency ${key}`);
-      return recorded;
+  for (const entry of plan) {
+    const { id, applicability, basis, dependencies } = entry;
+    const check = { id, applicability, basis, dependencies };
+    const sample = samples.find(row => row.id === id);
+    const prereqs = dependencies.map(dependency => {
+      const row = checks.find(item => item.id === dependency);
+      assert(row, 'unknown or forward dependency ' + dependency);
+      return row;
     });
-    const check = { id, dependencies, applicability, basis };
-    if (applicability === 'excluded') {
-      check.status = 'NOT APPLICABLE';
-    } else if (prereqs.some(recorded => recorded.status !== 'PASS')) {
-      check.status = 'NOT RUN';
+    const disabled = applicability === 'excluded' || prereqs.some(row => row.status !== 'PASS');
+    if (disabled || !sample) {
+      assert(!sample, 'sample supplied for inapplicable or unmet dependency ' + id);
+      check.status = applicability === 'excluded' ? 'NOT APPLICABLE' : 'NOT RUN';
+    } else if (sample.problem) {
+      assert(['FAIL', 'BLOCKED', 'NOT RUN'].includes(sample.problem.status) && sample.problem.message);
+      check.status = sample.problem.status;
+      check.observed = sample.problem;
     } else {
+      check.observed = sample.observed;
       try {
-        check.observed = await fn();
-        assert(check.observed && typeof check.observed === 'object' && Object.keys(check.observed).length > 0 &&
-          (check.observed.pass === undefined || typeof check.observed.pass === 'boolean'), 'probe did not capture observations');
-        check.status = check.observed.pass === false ? 'FAIL' : 'PASS';
-      } catch (failure) {
-        check.status = failure instanceof Blocked ? 'BLOCKED' : 'FAIL';
-        check.observed = { message: failure.message, stack: failure.stack };
-        if (failure.code === 'ERR_ASSERTION') {
-          check.observed.expected = failure.expected;
-          check.observed.actual = failure.actual;
+        if (sample.observed?.file) {
+          const name = sample.observed.file;
+          assert.equal(name, basename(name), 'evidence must be local');
+          assert.deepEqual(readFileSync(join(evidenceDir, name)), resolveByteRecord(sample.observed.actual),
+            'raw evidence differs from its byte record');
         }
+        check.status = decide(entry, sample.observed) === true ? 'PASS' : 'FAIL';
+      } catch (cause) {
+        check.status = 'FAIL';
+        check.validationError = cause.message;
       }
     }
     checks.push(check);
-    return check;
+  }
+  const first = checks.find(row => row.status === 'FAIL');
+  const observed = first && (first.observed ?? { validationError: first.validationError });
+  return { status: overall(checks), firstFailure: first ? { id: first.id, evidence: observed,
+    sha256: sha256(JSON.stringify(observed)) } : null, checks };
+}
+
+export function collector(plan, decide, evidenceDir) {
+  const samples = [];
+  const attempted = new Set();
+  async function probe(id, fn) {
+    assert(plan.some(row => row.id === id) && !attempted.has(id), 'unknown or repeated probe ' + id);
+    attempted.add(id);
+    const eligible = recompute(plan, samples, decide, evidenceDir).checks.find(row => row.id === id);
+    const prerequisites = plan.find(row => row.id === id).dependencies;
+    const states = recompute(plan, samples, decide, evidenceDir).checks;
+    if (eligible.applicability === 'excluded' || prerequisites.some(key => states.find(row => row.id === key).status !== 'PASS')) return;
+    try {
+      samples.push({ id, observed: await fn() });
+    } catch (cause) {
+      const status = cause instanceof Blocked ? 'BLOCKED' : cause instanceof NotRun ? 'NOT RUN' : 'FAIL';
+      samples.push({ id, problem: { status, message: cause.message, stack: cause.stack,
+        ...(cause.code === 'ERR_ASSERTION' && { expected: cause.expected, actual: cause.actual }) } });
+    }
   }
 
   function write(output, identity) {
-    const first = checks.find(check => check.status === 'FAIL');
-    const firstFailure = first && { id: first.id, evidence: first.observed,
-      sha256: sha256(JSON.stringify(first.observed)) };
-    const result = { ...identity, status: overall(checks), firstFailure: firstFailure ?? null, checks };
+    const result = { ...identity, planSha256: sha256(JSON.stringify(plan)),
+      ...recompute(plan, samples, decide, evidenceDir), samples };
     writeFileSync(output, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
     return result;
   }

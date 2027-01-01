@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {uniqueFragment} from './m2-07-b-evidence.mjs';
 
 const require = createRequire(import.meta.url);
 const [file, flag] = process.argv.slice(2);
@@ -836,7 +837,7 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
   const choose=async(action,id)=>{
     const nav=page.locator('.lds-toc');
     if (!await nav.evaluate(el=>el.open)) await nav.locator('summary').press('Enter');
-    await nav.locator('a').nth(cell.initial.toc.indexOf(id)).press('Enter');
+    await (await uniqueFragment(nav, id)).press('Enter');
     await observe(action,id);
   };
   await page.goto('about:blank');

@@ -1,0 +1,24 @@
+{
+  "contract": "mbi-m2-07-b-isolated@1",
+  "teachingChapters": ["机制与推演", "三道验收题", "源码与证据"],
+  "childSections": {
+    "入口返回": "机制与推演",
+    "事务证据": "源码与证据"
+  },
+  "question": "三道验收题",
+  "source": "源码与证据",
+  "handout": "本课讲义",
+  "handoutChildren": ["判读顺序"],
+  "handoutShortcut": "toolkit:section:本课讲义",
+  "answers": "参考答案",
+  "sources": [
+    { "name": "single.txt", "original": "package demo123\n", "preview": "package demo123\n" },
+    { "name": "double.txt", "original": "package demo123\n\n", "preview": "package demo123\n\n" },
+    { "name": "none.txt", "original": "package demo123", "preview": "package demo123" },
+    { "name": "crlf.txt", "original": "package demo\r\n\r\nvar count=1\r\n", "preview": "package demo\n\nvar count=1\n" },
+    { "name": "unicode.txt", "original": "证据 Å é 🧾\n", "preview": "证据 Å é 🧾\n" },
+    { "name": "space.txt", "original": "alpha  \n  omega \n", "preview": "alpha  \n  omega \n" },
+    { "name": "tab.txt", "original": "\tkey\tvalue\t\n\tend\n", "preview": "\tkey\tvalue\t\n\tend\n" },
+    { "name": "internal.txt", "original": "one\n\n  two\nthree\n", "preview": "one\n\n  two\nthree\n" }
+  ]
+}

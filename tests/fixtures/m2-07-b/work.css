@@ -1,0 +1,67 @@
+.mbi-bench {
+  margin-block: var(--space-5);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.evidence {
+  font-weight: 700;
+}
+
+.choices,
+.actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+
+.choices label {
+  display: grid;
+  gap: var(--space-2);
+}
+
+button,
+select {
+  min-width: 44px;
+  min-height: 44px;
+  padding: .25em .65em;
+  font: inherit;
+  color: var(--text-heading);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  scroll-margin-block: 8px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  border-width: 2px;
+  padding: calc(.25em - 1px) calc(.65em - 1px);
+}
+
+:where(button, select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+#condition,
+#status,
+#trace {
+  min-block-size: 2.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+}

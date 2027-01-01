@@ -1,0 +1,19 @@
+{
+  "collapse": [
+    { "section": ["三道验收题", "参考答案"], "inToc": false },
+    { "section": ["本课讲义"], "inToc": false, "shortcutLabel": "本课讲义" }
+  ],
+  "preview": [
+    { "resource": "sources/single.txt" },
+    { "resource": "sources/double.txt" },
+    { "resource": "sources/none.txt" },
+    { "resource": "sources/crlf.txt" },
+    { "resource": "sources/unicode.txt" },
+    { "resource": "sources/space.txt" },
+    { "resource": "sources/tab.txt" },
+    { "resource": "sources/internal.txt" }
+  ],
+  "workbench": [
+    { "resource": "cases.json", "script": "work.js", "style": "work.css" }
+  ]
+}

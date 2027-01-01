@@ -18,13 +18,13 @@ export function plannedChecks(build, plan, mode, cases) {
   for (const cell of cells(build, mode)) {
     const { product, width, scripted, native, onlyWorkbench, enhanced, label } = cell;
     const add = (name, rule = name, settings = {}) => {
-      const { dependencies = [], applicability = 'required', basis = 'MBI #65 A2 隔离判例', expected, file } = settings;
-      rows.push({ id: label + '.' + name, rule, expected, file, applicability, basis,
+      const { dependencies = [], applicability = 'required', basis = 'MBI #65 A2 隔离判例', expected, file, selectionCell } = settings;
+      rows.push({ id: label + '.' + name, rule, expected, file, selectionCell, applicability, basis,
         dependencies: ['environment.browser', ...(name === 'environment.page' ? [] : [label + '.environment.page']),
           ...dependencies.map(dependency => label + '.' + dependency)] });
     };
     add('environment.page', 'page', { applicability: 'optional', basis: '当前浏览器格读取固定实物并确认离线',
-      expected: product.sha256 });
+      expected: { sha256: product.sha256, scripted } });
     const newNavigation = enhanced && !build.legacy;
     if (!onlyWorkbench) {
       add('T12.static-offline', 'offline', { expected: { enhanced, scripted, single: product.mode === 'single' } });
@@ -37,7 +37,7 @@ export function plannedChecks(build, plan, mode, cases) {
         add('D04.child-to-parent', 'parent', { expected: { ...plan.childSections, [plan.handoutShortcut]: plan.teachingChapters.at(-1) },
           ...(scripted ? {} : { applicability: 'excluded', basis: 'A2：无脚本仅核原生可达，动态当前项不适用。' }) });
       }
-      if ([320, 1440].includes(width) && (!native || scripted)) {
+      if ([320, 1440].includes(width)) {
         const history = { plan, scripted, newNavigation, enhanced };
         for (const delay of native ? [350] : [350, 1250]) {
           add('F01.' + delay, 'history', { expected: { ...history, delay, withTab: false },
@@ -54,6 +54,8 @@ export function plannedChecks(build, plan, mode, cases) {
           for (const kind of ['download', 'dom', 'range', 'selection', 'button']) {
             add('lf.' + source.name + '.' + kind, kind === 'selection' ? 'selection' : 'bytes', {
               expected: ['download', 'button'].includes(kind) ? source.original : source.preview,
+              ...(kind === 'selection' && { selectionCell: { headless: !native, scripted,
+                operation: 'selectAllChildren', pageKey: label + '.environment.page' } }),
               file: kind === 'download' ? label + '.download-' + source.name :
                 kind === 'button' ? label + '.clipboard-' + source.name : undefined,
               ...(kind === 'button' && !scripted ? copyExcluded : {})
@@ -62,7 +64,8 @@ export function plannedChecks(build, plan, mode, cases) {
         }
         if (native && scripted) {
           const single = plan.sources.find(source => source.name === 'single.txt');
-          add('lf.single.txt.native-drag', 'selection', { expected: single.preview });
+          add('lf.single.txt.native-drag', 'selection', { expected: single.preview,
+            selectionCell: { headless: false, scripted: true, operation: 'single-line-drag', pageKey: label + '.environment.page' } });
           add('lf.single.txt.ctrl-c', 'bytes', { expected: single.preview, applicability: 'optional',
             basis: 'A2：真实 Ctrl+C 原始证据单列，按钮/Selection 门禁各自独立。', file: label + '.native-ctrl-c-single.txt' });
         }
@@ -83,19 +86,38 @@ export function plannedChecks(build, plan, mode, cases) {
 const inViewport = row => Number.isFinite(row.top) && Number.isFinite(row.bottom) &&
   row.top >= row.headerBottom - 1 && row.bottom <= row.viewportHeight + 1 && row.bottom > row.top;
 
-export function decide({ rule, expected, file }, view) {
+export function decide({ rule, expected, file, selectionCell }, view, prior) {
   assert(view && typeof view === 'object' && Object.keys(view).length > 0, 'missing observations');
   if (rule === 'bytes' || rule === 'selection') {
     if (file) assert.equal(view.file, file, 'the planned raw evidence file is required');
     const actual = resolveByteRecord(view.actual);
     const reference = Buffer.from(expected);
     if (rule === 'bytes') return actual.equals(reference);
-    assert(view.environment.selection.text === actual.toString('utf8'), 'Selection endpoints and bytes disagree');
-    return selectionBytes(reference, actual, view.environment).pass;
+    const execution = prior('environment.browser').identity;
+    const page = prior(selectionCell.pageKey);
+    const { headless, scripted, operation } = selectionCell;
+    assert.equal(execution.headless, headless, 'browser identity does not match the planned execution');
+    assert.equal(page.scripted, scripted, 'page script state does not match the planned cell');
+    const { selection } = view.environment;
+    assert.equal(selection.text, actual.toString('utf8'), 'Selection endpoints and bytes disagree');
+    const environment = { ...execution, scripted, selection, operation };
+    const expectedKeys = ['browser', 'product', 'binarySha256', 'os', 'arch', 'headless', 'protocol', 'scripted', 'operation'];
+    if (operation === 'single-line-drag') {
+      Object.assign(environment, page.viewport, { display: execution.display });
+      expectedKeys.push('width', 'height', 'dpr', 'display');
+    }
+    for (const key of expectedKeys) assert.deepEqual(view.environment[key], environment[key],
+      'Selection environment contradicts recorded execution: ' + key);
+    const result = selectionBytes(reference, actual, environment);
+    assert.deepEqual(view.expected, result.expected, 'Selection reference differs from frozen preview');
+    assert.equal(view.match, result.match, 'Selection exact comparison disagrees');
+    assert.equal(view.exception, result.exception, 'Selection exception disagrees');
+    assert.equal(view.pass, result.pass, 'Selection verdict disagrees');
+    return result.pass;
   }
   switch (rule) {
-    case 'browser': return typeof view.version === 'string' && view.version.length > 0;
-    case 'page': return view.sha256 === expected && view.offline === 'net::ERR_INTERNET_DISCONNECTED' && view.online === false;
+    case 'browser': return typeof view.identity?.browser === 'string' && view.identity.browser.length > 0;
+    case 'page': return view.sha256 === expected.sha256 && view.scripted === expected.scripted && view.offline === 'net::ERR_INTERNET_DISCONNECTED' && view.online === false;
     case 'offline': return [view.utf8, view.noPageOverflow, view.hasQuestion, view.visibleMechanism].every(value => value === true) &&
       Boolean(view.staticCard) && (!expected.enhanced || (view.handoutClosed && view.answerClosed)) &&
       (!expected.enhanced || !expected.single || view.inline) && (expected.scripted || view.unmounted) &&
@@ -150,10 +172,17 @@ function historyPassed(view, { plan, scripted, newNavigation, enhanced, delay, w
       const [action, target] = path[index];
       const current = target === handout && newNavigation ? plan.teachingChapters.at(-1) : target;
       const focus = ['question', 'handout', 'source', 'forward', 'reselect', 'recover'].includes(action);
-      return row.action === action && row.fragment === target && inViewport(row) &&
+      const isDisclosure = enhanced && [handout, plan.source].includes(target);
+      const opened = target === handout ? row.handoutOpen === true : row.sourceOpen > 0;
+      const initial = action === 'handout' || action === 'source';
+      const disclosed = row.disclosure;
+      const manual = disclosed?.after.open === true && disclosed.after.readable === true &&
+        (disclosed.before.open ? !initial && disclosed.gesture === null :
+          disclosed.gesture === (delay === 350 ? 'Space' : 'click')) &&
+        (target !== handout || row.handoutOpen === disclosed.before.open);
+      const structural = !isDisclosure || (!scripted && newNavigation ? manual : opened);
+      return row.action === action && row.fragment === target && inViewport(row) && structural &&
         (!scripted || (isDeepStrictEqual(row.current, [current]) && (!focus || row.focus === target))) &&
-        (!enhanced || (target === handout ? row.handoutOpen === true :
-          target !== plan.source || row.sourceOpen > 0)) &&
         (!withTab || (row.afterTab?.focusIndex >= 0 && row.afterTab?.focusIndex !== row.focusIndex &&
           row.afterTab?.focusVisible === true));
     });

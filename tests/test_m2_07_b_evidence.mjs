@@ -102,3 +102,47 @@ test('fixed F01 plan requires Header and leaves deep links independently executa
   assert(!rows.find(row => row.id === scope + 'D07.deep-links').dependencies.includes(scope + 'D07.header-entry'));
   assert.equal(rows.find(row => row.id === scope + 'lf.single.txt.ctrl-c').applicability, 'optional');
 });
+
+test('Selection environmental claims must match the sealed fixed cell and operation', () => {
+  const bound = spec('native.no-js.lf.crlf.txt.selection', 'selection', preview, {
+    selectionCell: { headless: false, scripted: false, operation: 'selectAllChildren', pageKey: 'page' }
+  });
+  const identity = { ...chrome, headless: false, display: { id: ':184', sha256: a2Xvfb } };
+  const page = { scripted: false, viewport: { width: 1440, height: 873, dpr: 1 } };
+  const proof = (key, expected, operation) => selectionBytes(Buffer.from(expected), Buffer.from(expected.slice(0, -1)), {
+    ...identity, ...page.viewport, scripted: page.scripted, operation, selection: { ...select, text: expected.slice(0, -1) }
+  });
+  const prior = id => id === 'page' ? page : { identity };
+  const record = proof(bound, preview, 'selectAllChildren');
+  assert.equal(decide(bound, record, prior), false);
+  assert.throws(() => decide(bound, { ...record, pass: true,
+    environment: { ...record.environment, headless: true, scripted: true } }, prior), /contradicts/);
+
+  const drag = { ...bound, expected: 'line\n',
+    selectionCell: { ...bound.selectionCell, scripted: true, operation: 'single-line-drag' } };
+  page.scripted = true;
+  const valid = proof(drag, 'line\n', 'single-line-drag');
+  assert.equal(decide(drag, valid, prior), true);
+  assert.throws(() => decide(drag, { ...valid, exception: false }, prior), /exception disagrees/);
+  assert.throws(() => decide(drag, { ...valid, environment: { ...valid.environment, height: 869 } }, prior), /contradicts/);
+});
+
+test('F01 script-off captures a closed summary before the native disclosure', () => {
+  const plan = JSON.parse(readFileSync(new URL('./fixtures/m2-07-b/expectations.json', import.meta.url)));
+  const expected = { plan, newNavigation: true, enhanced: true, scripted: false, delay: 350, withTab: false };
+  const handout = plan.handoutShortcut;
+  const source = plan.source;
+  const actions = [['question', plan.question], ['handout', handout], ['source', source], ['back', handout],
+    ['forward', source], ['refresh', source], ['reselect', source], ['back-again', handout], ['recover', handout]];
+  const observations = actions.map(([action, fragment]) => ({
+    action, fragment, top: 30, bottom: 60, headerBottom: 0, viewportHeight: 720, handoutOpen: false,
+    disclosure: { before: { open: false }, gesture: 'Space', after: { open: true, readable: true } }
+  }));
+  const receipt = { delay: 350, withTab: false, observations };
+  assert.equal(decide({ rule: 'history', expected }, receipt), true);
+  assert.equal(decide({ rule: 'history', expected }, { ...receipt,
+    observations: observations.map(row => row.action === 'handout' ? { ...row, disclosure: undefined } : row) }), false);
+  assert.equal(decide({ rule: 'history', expected: { ...expected, scripted: true } }, { ...receipt,
+    observations: observations.map(row => ({ ...row, focus: row.fragment,
+      current: [row.fragment === handout ? source : row.fragment], sourceOpen: 1 })) }), false);
+});

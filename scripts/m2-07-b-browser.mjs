@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { arch } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, selectionBytes, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
+import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, openNativeDisclosure, selectionBytes, sourceSummary, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
 
 import { verifyInputAndOutput } from './m2-07-b-identity.mjs';
 import { cells, decide, plannedChecks } from './m2-07-b-plan.mjs';
@@ -65,14 +65,20 @@ try {
   console.log(JSON.stringify({ result: report.status, checks: report.checks.length, evidence }));
   process.exit(2);
 }
-const version = browser.version();
-await probe('environment.browser', async () => ({ version }));
-const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
-const executable = process.env.MBI_BROWSER_EXECUTABLE;
-const binarySha256 = executable && sha256(readFileSync(executable));
+const browserSession = await browser.newBrowserCDPSession();
+const command = (await browserSession.send('Browser.getBrowserCommandLine')).arguments;
+const executable = realpathSync(command[0]);
+const binarySha256 = sha256(readFileSync(executable));
 const product = binarySha256 === a2Chrome ? execFileSync(executable, ['--version'], { encoding: 'utf8' })
   .trim().replace(/\s+[0-9.]+$/, '') : undefined;
-const host = { browser: version, product, binarySha256, os, arch: arch(), headless: !native, protocol: 'file:' };
+const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
+const headless = command.some(arg => /^--headless(?:=|$)/.test(arg)) || executable.endsWith('/headless_shell');
+assert.equal(headless, !native, 'actual browser command does not match the planned mode');
+const host = { browser: browser.version(), executable, product, binarySha256, os, arch: arch(), headless,
+  protocol: 'file:', display: native ? nativeDisplay() : null };
+const run = JSON.stringify({ mode, buildSha256: sha256(readFileSync(manifest)), host }) + '\n';
+writeFileSync(join(output, 'execution.json'), run, { flag: 'wx' });
+await probe('environment.browser', async () => ({ identity: host }));
 
 function nativeDisplay() {
   const id = process.env.DISPLAY;
@@ -83,7 +89,8 @@ function nativeDisplay() {
     if (!pid) return null;
     const screen = execFileSync('xdpyinfo', ['-display', id], { encoding: 'utf8' });
     if (!screen.includes('X.Org')) return null;
-    return { id, pid: Number(pid), sha256: sha256(readFileSync('/proc/' + pid + '/exe')) };
+    const executable = realpathSync('/proc/' + pid + '/exe');
+    return { id, pid: Number(pid), executable, sha256: sha256(readFileSync(executable)) };
   } catch {
     return null;
   }
@@ -128,7 +135,8 @@ async function prepare(product, width, scripted) {
     });
     const online = await page.evaluate(() => navigator.onLine);
     assert.equal(online, false, 'offline after file navigation');
-    return { page, context, url, external, errors, online, offline: disconnected.failure().errorText };
+    const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio }));
+    return { page, context, url, external, errors, online, offline: disconnected.failure().errorText, viewport };
   } catch (cause) {
     await context.close();
     throw cause;
@@ -190,9 +198,13 @@ async function historyCheck(cell, label, scripted, enhanced, delay, withTab = fa
   async function observe(action, target, focusRequired = false) {
     await page.waitForTimeout(delay);
     const state = await fragmentState(page);
-    const match = state.fragment === target && state.visible &&
-      (!scripted || !focusRequired || state.focus === target);
-    observations.push({ action, target, focusRequired, ...state, match });
+    let disclosure;
+    if (!scripted && enhanced && !build.legacy && [handout, plan.source].includes(target)) {
+      const summary = target === handout ? page.locator('summary[id=' + JSON.stringify(handout) + ']') :
+        await sourceSummary(page, plan.sources[0].name);
+      disclosure = await openNativeDisclosure(summary, delay === 350 ? 'Space' : 'click');
+    }
+    observations.push({ action, target, focusRequired, ...state, disclosure });
     if (withTab) {
       await page.keyboard.press('Tab');
       observations.at(-1).afterTab = await fragmentState(page);
@@ -225,9 +237,7 @@ async function historyCheck(cell, label, scripted, enhanced, delay, withTab = fa
 }
 
 async function openPreview(page, filename) {
-  const pattern = new RegExp('^' + filename.replaceAll('.', '\\.') + ' · ');
-  const summary = page.locator('details.ltk-preview > summary').filter({ hasText: pattern });
-  assert.equal(await summary.count(), 1, 'unique preview bound to ' + filename);
+  const summary = await sourceSummary(page, filename);
   const panel = summary.locator('..');
   if (!await panel.evaluate(node => node.open)) await summary.press('Enter');
   return panel;
@@ -313,7 +323,7 @@ async function sourceChecks(cell, label, scripted) {
         anchor: element.contains(selection.anchorNode), focus: element.contains(selection.focusNode) };
     });
     return selectionBytes(Buffer.from(item.preview), Buffer.from(selected.text), {
-      ...host, ...coordinates, scripted, selection: selected, operation: 'single-line-drag', display: nativeDisplay()
+      ...host, ...coordinates, scripted, selection: selected, operation: 'single-line-drag'
     });
   });
   await probe(label + '.lf.single.txt.ctrl-c', async () => {
@@ -605,7 +615,12 @@ try {
           await probe(label + '.environment.page', async () => {
             try {
               cell = await prepare(product, width, scripted);
-              return { sha256: sha256(readFileSync(product.entry)), online: cell.online, offline: cell.offline };
+              const observed = { sha256: sha256(readFileSync(product.entry)), online: cell.online, offline: cell.offline,
+                scripted, viewport: cell.viewport };
+              const environmentPath = label + '.page-environment.json';
+              const bytes = JSON.stringify(observed) + '\n';
+              writeFileSync(join(output, environmentPath), bytes, { flag: 'wx' });
+              return { ...observed, environmentPath, environmentSha256: sha256(bytes) };
             } catch (cause) {
               if (cause.name === 'TimeoutError') throw new Blocked(cause.message);
               throw cause;
@@ -613,7 +628,7 @@ try {
           });
           if (!cell) continue;
           if (!onlyWorkbench) await layoutAndNavigation(cell, label, scripted, enhanced);
-          if (!onlyWorkbench && (width === 320 || width === 1440) && (!native || scripted)) {
+          if (!onlyWorkbench && (width === 320 || width === 1440)) {
             for (const delay of native ? [350] : [350, 1250]) {
               await probe(label + '.F01.' + delay, () => historyCheck(cell, label + '-' + delay, scripted, enhanced, delay));
             }
@@ -650,7 +665,7 @@ try {
   }
 } finally {
   const report = journal.write(join(output, 'report.json'), {
-    contract: plan.contract, diagnosticOnly: true, mode, host,
+    contract: plan.contract, diagnosticOnly: true, mode, host, executionSha256: sha256(run),
     build: resolve(manifest), buildSha256: sha256(readFileSync(manifest))
   });
   console.log(JSON.stringify({ result: report.status, firstFailure: report.firstFailure?.id,

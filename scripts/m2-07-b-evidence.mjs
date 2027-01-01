@@ -68,7 +68,9 @@ export async function headerEntries(page, fragment) {
   }), fragment);
   for (const item of matching) {
     const link = links.and(page.locator(`a[href=${JSON.stringify(item.href)}]`));
-    item.visible = await link.count() === 1 && await link.isVisible();
+    item.visible = await link.count() === 1 && await link.isVisible() &&
+      await link.evaluate(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true,
+        contentVisibilityAuto: true }));
   }
   return matching;
 }
@@ -77,6 +79,30 @@ export async function chooseHeader(page, fragment) {
   const matches = (await headerEntries(page, fragment)).filter(link => link.samePage);
   assert(matches.length === 1 && matches[0].visible && matches[0].keyboard && matches[0].targetExists, 'qualified Header handout entry is required');
   await page.locator(`header a[href=${JSON.stringify(matches[0].href)}]`).press('Enter');
+}
+
+export async function sourceSummary(page, filename) {
+  const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const summary = page.locator('details.ltk-preview > summary').filter({ hasText: new RegExp('^' + escaped + ' · ') });
+  assert.equal(await summary.count(), 1, 'unique preview bound to ' + filename);
+  return summary;
+}
+
+export async function openNativeDisclosure(summary, gesture) {
+  assert(['Space', 'click'].includes(gesture));
+  assert.equal(await summary.count(), 1, 'unique native disclosure is required');
+  const state = () => summary.evaluate(node => {
+    const detail = node.parentElement;
+    const contents = [...detail.children].filter(child => child !== node);
+    return { open: detail.matches('details[open]'), readable: contents.some(child =>
+      child.checkVisibility({ opacityProperty: true, visibilityProperty: true })) };
+  });
+  const before = await state();
+  if (!before.open) {
+    if (gesture === 'Space') await summary.press('Space');
+    else await summary.click();
+  }
+  return { before, gesture: before.open ? null : gesture, after: await state() };
 }
 
 export function overall(checks) {
@@ -116,7 +142,13 @@ export function recompute(plan, samples, decide, evidenceDir) {
           assert.deepEqual(readFileSync(join(evidenceDir, name)), resolveByteRecord(sample.observed.actual),
             'raw evidence differs from its byte record');
         }
-        check.status = decide(entry, sample.observed) === true ? 'PASS' : 'FAIL';
+        const prior = dependency => {
+          assert(dependencies.includes(dependency), 'undeclared evidence lookup ' + dependency);
+          const proof = checks.find(row => row.id === dependency);
+          assert.equal(proof?.status, 'PASS', 'unverified prerequisite ' + dependency);
+          return proof.observed;
+        };
+        check.status = decide(entry, sample.observed, prior) === true ? 'PASS' : 'FAIL';
       } catch (cause) {
         check.status = 'FAIL';
         check.validationError = cause.message;

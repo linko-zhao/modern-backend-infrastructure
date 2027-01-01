@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {chooseHeader, uniqueFragment} from './m2-07-b-evidence.mjs';
+import {chooseHeader, openNativeDisclosure, sourceSummary, uniqueFragment} from './m2-07-b-evidence.mjs';
 import {verifyInputAndOutput} from './m2-07-b-identity.mjs';
 
 const require = createRequire(import.meta.url);
@@ -614,7 +614,7 @@ async function toolkitSmoke() {
       const source=byLabel(sections?.source) || initial.codeHeadings.find(id=>initial.labels[initial.headings.indexOf(id)]?.includes('源码'))
         || initial.codeHeadings[0] || byLabel(sections?.answers);
       cell.navigationPlan = navigationPlan && { shortcut: navigationPlan.handoutShortcut,
-        handout: navigationPlan.handout, current: navigationPlan.teachingChapters.at(-1) };
+        handout: navigationPlan.handout, sourceFile: navigationPlan.sources[0].name, current: navigationPlan.teachingChapters.at(-1) };
       cell.roles = navigationPlan ? {question:navigationPlan.question, handout:navigationPlan.handoutShortcut,
         source:navigationPlan.source} : {question:byLabel(sections?.question || initial.shown[0]),handout:byLabel(sections?.handout || initial.closed[0]),source};
       assert(!initial.expanded && initial.shown.length && initial.closed.length>=2,
@@ -845,10 +845,6 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
     const record={action,target,delay,tab,fresh:tabPage!==page,...state};
     cell.history.push(record);
     await shot(['history',delay,Number(tab),action].join('-'),tabPage);
-    if (tab) {
-      await tabPage.keyboard.press('Tab');
-      record.afterTab=await toolkitFocus(tabPage);
-    }
     record.fragmentMatch=state.fragment===target;
     // When the reader deliberately moved to a control with Tab, the shell
     // must not take focus back from that control on the history event.
@@ -859,10 +855,22 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
       [handout,source].every(id=>state.expanded.includes(id));
     const mapped = cell.navigationPlan;
     const expectedCurrent = target === handout ? mapped?.current : target;
-    const structural = !mapped ? multi :
+    let structural = !mapped ? multi :
       (target === handout ? state.expanded.includes(mapped.handout) : target !== source || state.openPreviews > 0);
+    if (mapped && !cell.scripted && [handout, source].includes(target)) {
+      const summary = target === handout ? tabPage.locator('summary[id=' + JSON.stringify(handout) + ']') :
+        await sourceSummary(tabPage, mapped.sourceFile);
+      record.disclosure = await openNativeDisclosure(summary, delay === 350 ? 'Space' : 'click');
+      const first = action === 'handout' || action === 'source';
+      structural = record.disclosure.after.open && record.disclosure.after.readable &&
+        (!first || !record.disclosure.before.open);
+    }
     const currentMatches = !mapped || !cell.scripted ||
       (state.current.length === 1 && state.current[0] === expectedCurrent);
+    if (tab) {
+      await tabPage.keyboard.press('Tab');
+      record.afterTab=await toolkitFocus(tabPage);
+    }
     record.match=structural && currentMatches && record.fragmentMatch && state.visible &&
       (!cell.scripted || state.focus===target || retained);
   };

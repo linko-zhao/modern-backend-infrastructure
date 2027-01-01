@@ -9,8 +9,8 @@ import { pathToFileURL } from 'node:url';
 import { Blocked, byteRecord, collector, compareBytes, selectionBytes, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
 
 const [manifest, evidencePath, mode = 'targeted'] = process.argv.slice(2);
-assert(manifest && evidencePath && ['targeted', 'full', 'native'].includes(mode),
-  'node scripts/m2-07-b-browser.mjs <build.json> <new-evidence-directory> [targeted|full|native]');
+assert(manifest && evidencePath && ['targeted', 'full', 'native', 'native-workbench'].includes(mode),
+  'node scripts/m2-07-b-browser.mjs <build.json> <new-evidence-directory> [targeted|full|native|native-workbench]');
 const build = JSON.parse(readFileSync(manifest, 'utf8'));
 assert(build.diagnosticOnly && build.contract === 'mbi-m2-07-b-isolated@1');
 const plan = JSON.parse(readFileSync(join(build.workingDirectory, 'expectations.json'), 'utf8'));
@@ -20,7 +20,8 @@ const journal = collector();
 const { probe } = journal;
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
-const native = mode === 'native';
+const native = mode.startsWith('native');
+const onlyWorkbench = mode === 'native-workbench';
 const nativeInput = process.env.MBI_NATIVE_INPUT;
 const screenshot = (page, name) => page.screenshot({ path: join(output, name + '.png'), timeout: 5000 });
 const nativeKeys = (...keys) => {
@@ -77,7 +78,18 @@ async function prepare(product, width, scripted) {
   assert.equal(disconnected.failure()?.errorText, 'net::ERR_INTERNET_DISCONNECTED');
   scheme = true;
   await page.goto(url);
-  return { page, context, url, external, errors, offline: disconnected.failure().errorText };
+  const cdp = await context.newCDPSession(page);
+  if (native) {
+    // Playwright enables simulated focus by default. Let Chrome see the
+    // real foreground tab for the X11 visibility and keyboard probes.
+    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+  }
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+  });
+  const online = await page.evaluate(() => navigator.onLine);
+  assert.equal(online, false, 'offline after file navigation');
+  return { page, context, url, external, errors, online, offline: disconnected.failure().errorText };
 }
 
 const fragmentState = page => page.evaluate(() => {
@@ -513,12 +525,13 @@ try {
     const enhanced = product.form === 'enhanced';
     for (const width of matrix) {
       for (const scripted of [true, false]) {
+        if (onlyWorkbench && !scripted) continue;
         const label = [product.form, product.mode, width, scripted ? 'js' : 'no-js'].join('-');
         let cell;
         try {
           cell = await prepare(product, width, scripted);
-          await layoutAndNavigation(cell, label, scripted, enhanced);
-          if ((width === 320 || width === 1440) && (!native || scripted)) {
+          if (!onlyWorkbench) await layoutAndNavigation(cell, label, scripted, enhanced);
+          if (!onlyWorkbench && (width === 320 || width === 1440) && (!native || scripted)) {
             for (const delay of native ? [350] : [350, 1250]) {
               await probe(label + '.F01.' + delay, () => historyCheck(cell, label + '-' + delay, scripted, enhanced, delay));
             }
@@ -526,7 +539,7 @@ try {
               await probe(label + '.F01.350-tab', () => historyCheck(cell, label + '-350-tab', scripted, enhanced, 350, true));
             }
           }
-          if (enhanced && (native || (product.mode === 'single' && width === 1440))) {
+          if (!onlyWorkbench && enhanced && (native || (product.mode === 'single' && width === 1440))) {
             await cell.page.goto(cell.url);
             await sourceChecks(cell, label, scripted);
           }

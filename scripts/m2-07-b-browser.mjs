@@ -19,7 +19,6 @@ mkdirSync(output);
 const journal = collector();
 const { probe } = journal;
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
 const native = mode.startsWith('native');
 const onlyWorkbench = mode === 'native-workbench';
 const nativeInput = process.env.MBI_NATIVE_INPUT;
@@ -42,11 +41,22 @@ async function waitForValue(read, accept, message) {
   assert.fail(message + ' · ' + JSON.stringify(value));
 }
 
-const browser = await chromium.launch({
-  executablePath: process.env.MBI_BROWSER_EXECUTABLE,
-  headless: !native,
-  args: native ? ['--window-size=1448,960'] : []
-});
+let browser;
+try {
+  const { chromium } = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
+  browser = await chromium.launch({
+    executablePath: process.env.MBI_BROWSER_EXECUTABLE,
+    headless: !native,
+    args: native ? ['--window-size=1448,960'] : []
+  });
+} catch (cause) {
+  await probe('environment.browser', () => { throw new Blocked(cause.message); });
+  const evidence = join(output, 'report.json');
+  const report = journal.write(evidence, { contract: plan.contract, diagnosticOnly: true, mode,
+    build: resolve(manifest), buildSha256: sha256(readFileSync(manifest)) });
+  console.log(JSON.stringify({ result: report.status, checks: report.checks.length, evidence }));
+  process.exit(2);
+}
 const version = browser.version();
 const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
 const host = { browser: version, os, arch: arch(), headless: !native, protocol: 'file:' };

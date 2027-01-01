@@ -16,6 +16,6 @@ DISPLAY="$X11_DISPLAY" MBI_NATIVE_INPUT="$X11_INPUT" \
 node --test tests/test_m2_07_b_evidence.mjs
 ```
 
-`full` 覆盖四形态、320/390/768/1440 CSS px 与脚本开关。F01 在 320/1440 采集 350/1250ms 原始历史轨迹。增强单页另核工作台与 LF 四通道。有头模式通过调用所供 X11 辅助工具实施真实切页、读系统剪贴板及浏览器原生 200%。按钮取证对照原件，DOM 与 Range 各对照 E；Selection 只对绑定的 A2 环境和已记录操作启用末 LF 例外。每次诊断新建输出目录，原始下载、剪贴板与 `report.json` 留存。顶层退出值为 0（PASS）、1（FAIL）、2（BLOCKED）；具体未执行及不适用在子项记录。
+`full` 覆盖四形态、320/390/768/1440 CSS px 与脚本开关。F01 在 320/1440 采集 350/1250ms 原始历史轨迹。增强单页另核工作台与 LF 四通道。有头模式通过所供 X11 辅助工具实施真实切页、读系统剪贴板及浏览器原生 200%。`native-workbench` 可单独复验有头工作台和原生缩放。按钮取证对照原件，DOM 与 Range 各对照 E；Selection 只对绑定的 A2 环境和已记录操作启用末 LF 例外。每次诊断新建输出目录，原始下载、剪贴板与 `report.json` 留存。顶层退出值为 0（PASS）、1（FAIL）、2（BLOCKED）；具体未执行及不适用在子项记录。
 
 目前可用的 Toolkit 折叠接口生成正文入口。顶部导航和普通子节与一级教学章的映射以实际成品证据单列。单页技术检查和本夹具成绩属于实验候选。正式 T12、课程准入及交付保持原 Draft 门禁。历史 #72 的 50 格 MBI-05 首败、S3 Blocked、三席实页 FAIL 和 S8 拒交沿用原运行身份；本夹具输出另存，供独立重新取证。 [#65](https://github.com/linko-zhao/modern-backend-infrastructure/issues/65) · [Draft #72](https://github.com/linko-zhao/modern-backend-infrastructure/pull/72)

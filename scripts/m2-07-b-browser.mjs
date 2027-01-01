@@ -94,6 +94,16 @@ const fragmentState = page => page.evaluate(() => {
   };
 });
 
+async function selectByKey(select, value) {
+  const options = await select.locator('option').evaluateAll(nodes => nodes.map(node => node.value));
+  const previous = options.indexOf(await select.inputValue());
+  const next = options.indexOf(value);
+  assert(previous >= 0 && next >= 0, 'select option must exist');
+  const key = next > previous ? 'ArrowDown' : 'ArrowUp';
+  for (let i = 0; i < Math.abs(next - previous); i += 1) await select.press(key);
+  assert.equal(await select.inputValue(), value);
+}
+
 async function chooseToc(page, fragment) {
   const toc = page.locator('.lds-toc');
   if (!await toc.evaluate(node => node.open)) await toc.locator('summary').press('Enter');
@@ -260,7 +270,7 @@ async function benchChecks(cell, label) {
   const trace = control('trace');
   const expectFrame = async frame => assert.match(await trace.innerText(), new RegExp('^' + frame + '/4'));
   const predict = async (value = '未知') => {
-    await prediction.selectOption(value);
+    await selectByKey(prediction, value);
     assert(await play.isDisabled() && await point.isDisabled(), '选择预测不代表提交');
     await control('submit').press('Enter');
   };
@@ -301,12 +311,12 @@ async function benchChecks(cell, label) {
       prediction: await prediction.inputValue() };
   }, { dependencies: [boardReady] });
   await probe(label + '.workbench.rapid-switch', async () => {
-    await select.selectOption('A');
+    await selectByKey(select, 'A');
     await reset.press('Enter');
     await predict('已提交');
     await play.press('Enter');
-    await select.selectOption('B');
-    await select.selectOption('C');
+    await selectByKey(select, 'B');
+    await selectByKey(select, 'C');
     await clock(950);
     await expectFrame(0);
     return { pass: await select.inputValue() === 'C' && await prediction.inputValue() === '' && await reveal.isDisabled() };
@@ -333,7 +343,7 @@ async function benchChecks(cell, label) {
     const rows = [];
     for (const entry of cases) {
       for (const choice of ['未知', '未提交', '已提交']) {
-        await select.selectOption(entry.id);
+        await selectByKey(select, entry.id);
         await reset.press('Enter');
         await predict(choice);
         const observed = [];
@@ -411,7 +421,12 @@ async function benchChecks(cell, label) {
         focus: node === node.getRootNode().activeElement, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
     });
     const same = await point.evaluate((node, old) => node === old, reference);
-    return { geometry, same, pass: geometry.width >= 44 && geometry.height >= 44 && geometry.visible && geometry.focus && geometry.reduced && same };
+    const sizes = await board.locator('button,select').evaluateAll(nodes => nodes.map(node => {
+      const { width, height } = node.getBoundingClientRect();
+      return { id: node.id, width, height };
+    }));
+    return { geometry, sizes, same, pass: sizes.every(({ width, height }) => width >= 44 && height >= 44) &&
+      geometry.visible && geometry.focus && geometry.reduced && same };
   }, { dependencies: [boardReady] });
 }
 

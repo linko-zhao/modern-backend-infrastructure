@@ -190,12 +190,12 @@ async function sweep(desktop) {
   return toolkit && !scripted ? targets : report;
 }
 
-async function viewers(page, name, report) {
+async function viewers(page, name, report, screenshot = capture) {
   for (const [i, trigger] of (await page.locator('figure .lds-figure-open:visible').all()).entries()) {
     await trigger.evaluate(el => { el.scrollIntoView({block:'center'}); el.focus(); });
     const position = () => trigger.evaluate(el => ({y:scrollY, top:el.getBoundingClientRect().top, focused:document.activeElement === el}));
     const before = await position();
-    await capture(page, name + '-figure-' + i);
+    await screenshot(page, name + '-figure-' + i);
     await page.keyboard.press('Enter');
     const dialog = page.locator('dialog.lds-viewer[open]');
     await dialog.waitFor();
@@ -220,7 +220,7 @@ async function viewers(page, name, report) {
       for (const axis of ['x','y']) assert(info[axis]<=1 || reach[axis]>0,'viewer arrow '+axis);
       report.dimensions[i].viewer={...info,reach};
     }
-    await capture(page, name + '-original-' + i);
+    await screenshot(page, name + '-original-' + i);
     await fit.press('Enter');
     if (flag==='--toolkit' && name.startsWith('390-')) await page.mouse.click(1,1);
     else if (i % 2 || (flag==='--toolkit' && name.startsWith('1440-'))) await dialog.getByRole('button',{name:'关闭'}).press('Enter');
@@ -495,9 +495,17 @@ async function toolkitSmoke() {
     }) : await browser.newContext({...settings,viewport:{width,height}});
     context.setDefaultTimeout(15000);
     const page = await context.newPage();
+    const session = await context.newCDPSession(page);
+    const screenshot = async (target,stem) => {
+      if (!zoom) return capture(target,stem);
+      // Playwright may clip in CSS coordinates at native browser zoom.
+      // Capture the compositor surface with no document-space clip.
+      const {data}=await session.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      fs.writeFileSync(path.join(shots,stem+'.png'),Buffer.from(data,'base64'));
+    };
     const shot = async (label,target=page) => {
       const filename = name+'-'+label+'.png';
-      await target.screenshot({path:path.join(shots,filename)});
+      await screenshot(target,name+'-'+label);
       cell.screenshots.push(filename);
     };
     const tick = () => clock.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
@@ -518,7 +526,6 @@ async function toolkitSmoke() {
       });
       await page.goto(url);
       await page.bringToFront();
-      const session = await context.newCDPSession(page);
       await session.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
       const metrics = ()=>page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,
         font:parseFloat(getComputedStyle(document.documentElement).fontSize),online:navigator.onLine,
@@ -623,7 +630,7 @@ async function toolkitSmoke() {
       cell.style = await page.evaluate(toolkitStyles);
       assert(cell.style.minimum>=4.5 && (!scripted || cell.style.marker>=3),'contrast');
       if (scripted) {
-        await viewers(page,name,report);
+        await viewers(page,name,report,screenshot);
         cell.viewers=report.dimensions;
       }
       await toolkitControls(page,cell,shot);

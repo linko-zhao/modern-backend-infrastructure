@@ -1068,27 +1068,143 @@ def _case_steps(description):
 
 
 def _page_frames(root, cell, sha):
+    _require(cell["track"] == cell["name"] + ".json", "S7: reused track")
     track = _json(root, cell["track"])
     frames = track["frames"]
-    _require(track["htmlSha256"] == sha and not track.get("error") and len(frames) == cell["frames"]
-             and frames[0]["scrollY"] == frames[-1]["scrollY"] == 0 and track["max"] > 0,
+    _require(all(track[k] == cell[k] for k in ("taskId", "pageId", "name", "url", "width", "scripted"))
+             and track["height"] == cell["after"]["height"] and track["htmlSha256"] == sha
+             and not track.get("error") and len(frames) == cell["frames"] and frames
+             and frames[0]["pass"] == "start" and frames[0]["scrollY"] == 0 and track["max"] > 0,
              "S7: missing or failed sweep")
-    for speed in ("continuous", "fast"):
-        run = [f for f in frames if f["pass"] == speed]
-        _require({f["direction"] for f in run} == {"down", "up"}
-                 and abs(max(f["scrollY"] for f in run) - track["max"]) <= 1 and run[-1]["scrollY"] == 0,
+    # Reconstruct both scheduled traversals, including ±8px around each edge.
+    # The browser may quantize the last target by half a CSS pixel at 200%.
+    height, last = track["height"], track["max"]
+    start = frames[0]
+    targets = []
+    for speed, step in (("continuous", height // 5), ("fast", height)):
+        points = set(range(0, last, step)) | {last}
+        for box in start["figures"] + start["workbenches"]:
+            for edge in (box["top"] - height, box["bottom"]):
+                for delta in (-8, 8):
+                    points.add(math.floor(max(0, min(last, edge + delta)) + .5))
+        down = sorted(points)
+        targets.extend((speed, "down", y) for y in down[1:])
+        targets.extend((speed, "up", y) for y in reversed(down[:-1]))
+    _require(len(targets) + 1 == len(frames), "S7: missing frames")
+    for prev, row, (speed, direction, target) in zip(frames, frames[1:], targets):
+        _require(row["pass"] == speed and row["direction"] == direction and row["time"] > prev["time"]
+                 and abs(row["scrollY"] - target) <= .5 and (row["scrollY"] > prev["scrollY"]) == (direction == "down"),
                  "S7: incomplete scroll traversal")
     if track["desktop"]:
         left = [f["toc"]["left"] for f in frames]
         _require(max(left) - min(left) <= 1, "S7: rail drift")
     for f in frames:
-        _require(f["width"] == cell["width"] and f["scrollWidth"] <= f["width"]
-                 and f["centers"] and all(abs(x - f["width"]/2) <= 1 for x in f["centers"])
+        centers = [(b["left"] + b["right"]) / 2 for b in f["content"]]
+        _require(f["width"] == cell["width"] and f["scrollWidth"] <= f["width"] and not f["scrollX"]
+                 and centers and centers == f["centers"] and all(abs(x - f["width"]/2) <= 1 for x in centers)
+                 and len(f["figures"]) == len(track["dimensions"])
+                 and len(f["workbenches"]) == cell["initial"]["mounted"]
                  and (not cell["scripted"] or f["current"] == [f["expected"]]),
                  "S7: wrong current chapter, overflow or off-center")
         for fig in f["figures"]:
             _require(fig["reading"]["left"] - 1 <= fig["left"] < fig["right"] <= fig["reading"]["right"] + 1
                      and fig["scrollWidth"] <= fig["clientWidth"], "S7: figure overflow")
+    return frames
+
+
+def _page_history(cell, sections):
+    from urllib.parse import unquote
+    initial = cell["initial"]
+    ids = dict(zip(initial["labels"], initial["headings"], strict=True))
+    q, h = ids[sections["question"]], ids[sections["handout"]]
+    source = cell["roles"]["source"]
+    _require(cell["roles"] == dict(question=q, handout=h, source=source) and len({q, h, source}) == 3
+             and source in [ids[t] for t in initial["closed"]]
+             and (source in initial["codeHeadings"] if initial["codeHeadings"] else source == ids[sections["answers"]])
+             and ("source" not in sections or source == ids[sections["source"]]), "S7: wrong F01 chapters")
+    actions = "question handout source back forward refresh reselect back-again recover deep-0 deep-1".split()
+    sequence = list(zip(actions, (q, h, source, h, source, source, source, h, h, h, source)))
+    history = cell["history"]
+    _require(len(history) == 4 * len(sequence), "S7: incomplete F01")
+    labels = []
+    for i, (delay, tab, action, target) in enumerate(
+            (d, t, a, key) for d in (350, 1250) for t in (False, True) for a, key in sequence):
+        row = history[i]
+        path, _, fragment = row["url"].partition("#")
+        _require(row["delay"] == delay and row["tab"] is tab and row["action"] == action
+                 and row["fresh"] is action.startswith("deep-")
+                 and path == cell["url"] and unquote(fragment) == target == row["fragment"] == row["target"]
+                 and row["visible"] and row["match"] and -1 <= row["top"] < row["bottom"] <= cell["height"] + 1,
+                 "S7: wrong F01 history or viewport")
+        if action in ("source", "back", "forward"):
+            _require({h, source} <= set(row["expanded"]), "S7: F01 chapters not open together")
+        if tab:
+            _require(row["afterTab"]["focus"] and row["afterTab"]["fragment"] == target, "S7: missing Tab")
+        if cell["scripted"]:
+            retained = (tab and action in ("back", "forward", "back-again")
+                        and row["activeIndex"] >= 0 and row["activeIndex"] == history[i-1]["afterTab"]["activeIndex"]
+                        and row["focus"] == history[i-1]["afterTab"]["focus"])
+            _require(row["focus"] == target or retained, "S7: F01 focus regression")
+        labels.append(f"history-{delay}-{int(tab)}-{action}")
+    return labels
+
+
+def _page_images(root, cell, labels):
+    from course_engine import read, _page_png
+    width, height = cell["width"], cell["after"]["height"]
+    name = cell["name"]
+    names = [f"{name}-{label}.png" for label in labels]
+    _require(len(names) == len(set(names)) and names == cell["screenshots"], "S7: missing or reused screenshot")
+    if cell["scripted"]:
+        names.extend(f"{name}-{kind}-{i}.png" for i in range(len(cell["viewers"])) for kind in ("figure", "original"))
+    for filename in names:
+        w, h = _page_png(read(_file(root, filename)))
+        target = (1440 if width == 320 else 320) if filename.startswith(name + "-resize-") else width
+        _require((w, h) == (target, height) or (cell["mode"] == "zoom" and w == 2*width and abs(h - 2*height) <= 1),
+                 "S7: wrong screenshot size")
+
+
+def _check_steps(rows, steps):
+    _require(len(rows) == len(steps), "S7: wrong step count")
+    for i, (action, count) in enumerate(steps):
+        text = rows[i]
+        _require(re.findall(r"\b[0-9]+/[0-9]+\b", text) == [f"{i+1}/{len(steps)}"]
+                 and action in text and re.findall(r"累计\s*([0-9]+)\s*次", text) == [str(count)]
+                 and re.findall(r"[0-9]+", text.split(action, 1)[-1]) == [str(count)],
+                 "S7: altered action or ambiguous count")
+
+
+def _page_cases(cell, cases):
+    labels = []
+    groups = defaultdict(list)
+    for row in cell["cases"]:
+        groups[row["instance"]].append(row)
+    _require(set(groups) == set(range(cell["initial"]["benches"])), "S7: missing workbench")
+    for instance, rows in groups.items():
+        names = [r["name"] for r in rows]
+        _require(len(names) == len(set(names)) and (not cases or set(names) == set(cases)), "S7: missing blind case")
+        for i, row in enumerate(rows):
+            name = names[i]
+            _require(row["index"] == i and row["reset"] == row["start"] and row["prediction"] and row["steps"]
+                     and row["resetChoice"] == name and row["resetPrediction"] == ""
+                     and "暂停" in row["play"] and "播放" in row["pause"]
+                     and row["switched"]["name"] == names[(i+1) % len(names)]
+                     and row["switched"]["prediction"] == "" and "播放" in row["switched"]["play"],
+                     "S7: workbench controls, switch or reset")
+            if cell["width"] in (320, 1440) and cell["mode"] != "zoom":
+                before, resized = row["before"], row["resize"]
+                _require(before["width"] == cell["width"] and {before["width"], resized["width"]} == {320, 1440}
+                         and before["height"] == resized["height"] == cell["height"]
+                         and before["focused"] and resized["focused"] and resized["returned"] and resized["visible"]
+                         and -1 <= resized["top"] < resized["bottom"] <= resized["height"] + 1
+                         and resized["trace"] == row["steps"][0] and resized["prediction"] == row["prediction"],
+                         "S7: workbench focus or state lost after resize")
+                labels.append(f"resize-{instance}-{i}")
+            labels.append(f"case-{instance}-{i}")
+            expected = _case_steps(cases.get(name))
+            if expected:
+                _check_steps(row["steps"], expected)
+    return labels
 
 
 def _page_smoke(packet, observed, root):
@@ -1101,7 +1217,8 @@ def _page_smoke(packet, observed, root):
     smoke, negative = (_json(root, name) for name in ("smoke.json", "geometry.json"))
     sha = observed["htmlSha256"]
     for report in (smoke, negative):
-        _require(report["htmlSha256"] == sha and report["url"] == observed["url"]
+        _require(report["taskId"] == packet["taskId"] and report["pageId"] == packet["pageId"]
+                 and report["htmlSha256"] == sha and report["url"] == observed["url"]
                  and report["browser"] in observed["browser"] and report["failures"] == [],
                  "S7: failed or unrelated page script")
     _require([r["error"] for r in negative["checks"]] == ["TOC horizontal drift", "ordinary figure overflow #0"],
@@ -1127,19 +1244,32 @@ def _page_smoke(packet, observed, root):
     research = packet["research"]
     required = {research["sections"][key] for key in ("handout", "answers")}
     downloads = sorted((Path(k).name, digest(read(_file(root, v)))) for k, v in observed["downloads"].items())
+    trajectories = set()
+    benches = research.get("enhancement", {}).get("config", {}).get("workbench", [])
     for cell in cells:
-        _page_frames(root, cell, sha)
+        name = f'{cell["width"]}-{cell["height"]}-{cell["mode"]}-{"on" if cell["scripted"] else "off"}'
+        _require(cell["name"] == name and _json(root, name + "-actions.json") == cell
+                 and all(cell[k] == smoke[k] for k in ("taskId", "pageId", "url", "htmlSha256"))
+                 and all(u.split("#")[0] == smoke["url"] or u.startswith("data:") for u in cell["requests"])
+                 and cell["after"]["width"] == cell["width"]
+                 and (cell["mode"] == "zoom" or cell["after"]["height"] == cell["height"])
+                 and not cell["initial"]["openCode"] and len(benches) == cell["initial"]["benches"]
+                 and cell["initial"]["mounted"] == (len(benches) if cell["scripted"] else 0),
+                 "S7: wrong smoke actions, request, viewport or source disclosure")
+        frames = _page_frames(root, cell, sha)
+        ident = hashlib.sha256(json.dumps(frames, sort_keys=True).encode()).digest()
+        _require(ident not in trajectories, "S7: reused frames")
+        trajectories.add(ident)
+        labels = ["start", "end"]
+        if cell["scripted"]:
+            labels.extend(_page_cases(cell, research.get("cases", {})))
         style = cell["style"]
         _require(all(style["colors"][k].upper() == v.upper() for k, v in palette.items())
                  and style["minimum"] >= 4.5 and (not cell["scripted"] or style["marker"] >= 3),
                  "S7: LDS color or contrast mismatch")
         if cell["mode"] == "standard" and (cell["width"], cell["height"]) in ((320, 640), (1440, 900)):
-            history = cell["history"]
-            actions = "question handout source back forward refresh reselect back-again recover deep-0 deep-1".split()
-            _require([(r["delay"], r["tab"], r["action"]) for r in history] ==
-                     [(delay, tab, action) for delay in (350, 1250) for tab in (False, True) for action in actions]
-                     and all(r["match"] and r["visible"] and r["fragment"] == r["target"] for r in history),
-                     "S7: missing F01 history or focus regression")
+            labels.extend(_page_history(cell, research["sections"]))
+        _page_images(root, cell, labels)
         _require(cell["offline"] == "net::ERR_INTERNET_DISCONNECTED" and not cell["errors"]
                  and cell["requests"][0] == observed["url"] and not cell["after"]["online"]
                  and cell["after"]["reduced"] and cell["screenshots"] and cell["focus"]["active"]
@@ -1158,38 +1288,58 @@ def _page_smoke(packet, observed, root):
                          "goal conditions steps state result conclusion answer limits".split()),
                      "S7: missing static path")
             continue
-        cases = research.get("cases", {})
-        _require(not cases or {c["name"] for c in cell["cases"]} == set(cases), "S7: missing blind case")
-        for row in cell["cases"]:
-            steps = _case_steps(cases.get(row["name"]))
-            _require(row["reset"] == row["start"] and row["prediction"] and row["steps"]
-                     and ("resize" not in row or row["resize"]["visible"]), "S7: workbench state or focus")
-            if not steps:
-                continue
-            _require(len(row["steps"]) == len(steps), "S7: wrong step count")
-            for i, (action, count) in enumerate(steps):
-                text = row["steps"][i]
-                _require(action in text and re.search(rf"(?<![0-9]){i+1}/{len(steps)}(?![0-9])", text)
-                         and re.search(rf"(?<![0-9]){count}(?![0-9])", text.split(action, 1)[-1]),
-                         "S7: altered action or count")
+
+
+def _page_domain(packet, observed, evidence_dir, benches):
+    """Cross-check the independent seat against its own browser captures."""
+    from course_engine import parse, read
+    cases = packet["research"].get("cases", {})
+    actual = observed["scenarios"]
+    _require(isinstance(actual, dict) and (not cases or actual.keys() == cases.keys())
+             and (not benches or actual), "S7: wrong or empty cases")
+    for name, row in actual.items():
+        expected = _case_steps(cases.get(name))
+        _require(row["steps"] and (not cases or row["steps"] == cases[name])
+                 and all(type(n) is int for n in row["counts"])
+                 and (not expected or row["counts"] == [n for _, n in expected])
+                 and all(isinstance(row[k], str) and row[k].strip() for k in ("prediction", "diagnostic", "reset")),
+                 "S7: incorrect blind case " + name)
+    if not benches:
+        return
+    evidence = defaultdict(list)
+    for key, action, state in parse(read(_file(evidence_dir, observed["coordinates"]))):
+        if key != "320x640-js1-z1-f16" or not isinstance(state, dict):
+            continue
+        for bench in state.get("work", []):
+            controls = {e["id"]: e for e in bench["controls"]}
+            if all(k in controls for k in ("case", "prediction", "trace")):
+                evidence[action].append((controls["case"]["value"], controls["prediction"]["value"],
+                                         controls["trace"]["text"]))
+    for name, row in actual.items():
+        texts = []
+        for i in range(len(row["counts"])):
+            values = [t for current, p, t in evidence[f"{name}-step{i+1}"]
+                      if current == name and p == row["prediction"]]
+            _require(len(values) == 1 and values[0].strip(), "S7: missing scenario step")
+            texts.extend(values)
+        expected = _case_steps(cases.get(name))
+        if expected:
+            _check_steps(texts, expected)
+        switched = evidence[name + "-switch"]
+        reset = evidence[name + "-reset"]
+        _require(texts and switched and reset and all(cur == name and not prediction and t == switched[0][2]
+                 and t != texts[-1] for cur, prediction, t in switched + reset), "S7: wrong observed reset")
 
 
 def validate_page(packet, observed, evidence_dir):
     """T12 cannot be signed by a directory or a readable Plain export."""
     _require(packet["auth"]["mode"] == "single" and packet["page"]["entry"] == "lesson.html"
              and len(packet["page"]["files"]) == 1, "S7: standalone page required")
+    benches = packet["research"].get("enhancement", {}).get("config", {}).get("workbench", [])
     if packet["role"] == "functional":
         _page_smoke(packet, observed, evidence_dir)
     if packet["role"] == "domain":
-        cases = packet["research"].get("cases", {})
-        actual = observed["scenarios"]
-        _require(isinstance(actual, dict) and actual.keys() == cases.keys(), "S7: wrong cases")
-        for name, description in cases.items():
-            row = actual[name]
-            expected = _case_steps(description)
-            _require(row["steps"] == description and (not expected or row["counts"] == [n for _, n in expected])
-                     and all(row[k] is not None and str(row[k]).strip() for k in ("prediction", "diagnostic", "reset")),
-                     "S7: incorrect blind case " + name)
+        _page_domain(packet, observed, evidence_dir, benches)
 
 
 M2_PAGE_CHECKS = {

@@ -67,13 +67,19 @@ async function ready(page) {
 // Runs in the file itself. Queue our frame *after* the shell's scroll handler
 // so aria-current and geometry describe the same paint, even on fast passes.
 async function sweep(desktop) {
+  // Toolkit uses the LDS shell without a compact select. Short screens and
+  // enlarged type can make the rail flow even at desktop viewport widths.
+  const toolkit = typeof desktop === 'object';
+  const scripted = !toolkit || desktop.scripted;
   const root = document.documentElement;
   const rail = document.querySelector('.lds-toc');
   const compact = document.querySelector('.lds-compact-nav');
   const blocks = [...document.querySelectorAll('main > :is(.lds-reading,.lds-wide,.lds-workbench)')];
-  const headings = [...document.querySelectorAll('[data-mbi-toc-heading]')];
+  if (toolkit) desktop = getComputedStyle(rail).position === 'sticky';
+  const headings = toolkit ? [...rail.querySelectorAll('a')].map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    : [...document.querySelectorAll('[data-mbi-toc-heading]')];
   const images = [...document.querySelectorAll('main figure img')];
-  const benches = [...document.querySelectorAll('[data-mbi-workbench]')];
+  const benches = [...document.querySelectorAll(toolkit ? '[data-workbench][data-state]' : '[data-mbi-workbench]')];
   const bounds = el => {
     const {left, right, top, bottom} = el.getBoundingClientRect();
     return {left, right, top, bottom};
@@ -109,14 +115,25 @@ async function sweep(desktop) {
     frames.push({pass,time,scrollY,scrollX,width,scrollWidth:root.scrollWidth,toc,content,centers,figures,workbenches,current,expected:expected?.id});
     report.minLeft = Math.min(report.minLeft, toc.left);
     report.maxLeft = Math.max(report.maxLeft, toc.left);
+    if (toolkit) {
+      const frame = frames.at(-1);
+      frame.direction = !pass || pass === 'start' ? 'start' : scrollY > frames.at(-2).scrollY ? 'down' : 'up';
+      frame.centerError = Math.max(...centers.map(x => Math.abs(x - width / 2)));
+      frame.drift = report.maxLeft - report.minLeft;
+    }
     if (desktop && report.maxLeft - report.minLeft > 1) return 'TOC horizontal drift';
     if (desktop && (getComputedStyle(rail).position !== 'sticky' || toc.top < 0 || toc.bottom > innerHeight + 1)) return 'TOC not sticky';
     const mobile = !desktop && compact;
-    if (rail.open !== desktop || !inside(mobile ? bounds(compact) : toc,{left:0,right:width})) return 'TOC state';
+    const expanded = toolkit ? !scripted || matchMedia('(min-width: 75rem)').matches : desktop;
+    if (rail.open !== expanded || !inside(mobile ? bounds(compact) : toc,{left:0,right:width})) return 'TOC state';
     if (mobile && (toc.right !== toc.left || compact.disabled || compact.value ||
         compact.title !== '当前章节：' + [...compact.options].find(option => option.value === expected.id)?.textContent)) return 'compact TOC state';
-    if (expected && (current.length !== 1 || current[0] !== expected.id)) return 'wrong or duplicate current location';
-    if (desktop && expected) {
+    if (scripted && expected && (current.length !== 1 || current[0] !== expected.id)) return 'wrong or duplicate current location';
+    if (desktop && scripted && expected) {
+      if (toolkit) {
+        const active = bounds(links[0]);
+        if (active.top < toc.top - 1 || active.bottom > toc.bottom + 1) return 'current chapter out of rail';
+      }
       const marker = getComputedStyle(links[0]);
       if (!parseFloat(marker.borderInlineStartWidth) || marker.borderInlineStartColor === 'rgba(0, 0, 0, 0)') return 'invisible current marker';
     }
@@ -135,7 +152,17 @@ async function sweep(desktop) {
     if ([...content,...workbenches,...figures].some(b => b.top < toc.bottom && b.bottom > toc.top && b.left < toc.right && b.right > toc.left)) return 'TOC overlaps content';
     if (scrollX || root.scrollWidth > width || rail.scrollWidth > rail.clientWidth) return 'horizontal overflow';
   }
-  report.error = await new Promise(resolve => requestAnimationFrame(t => resolve(sample('start', t))));
+  if (toolkit && !scripted) {
+    // Timers and rAF are disabled in this document. The external frame
+    // clock drives synchronous measurements, leaving page scripts disabled.
+    window.readFrame = pass => {
+      report.error = sample(pass, performance.now());
+      return report.error;
+    };
+    window.readReport = () => report;
+    window.readFrame('start');
+  } else report.error = await new Promise(resolve => requestAnimationFrame(t => resolve(sample('start', t))));
+  const targets = [];
   for (const [pass,step] of [['continuous',Math.floor(innerHeight / 5)],['fast',innerHeight]]) {
     const points = new Set([0,max]);
     for (let y = step; y < max; y += step) points.add(y);
@@ -147,19 +174,20 @@ async function sweep(desktop) {
     }
     const down = [...points].sort((a,b) => a-b);
     for (const y of down.concat(down.slice().reverse())) {
+      if (toolkit && !scripted) { targets.push([pass,y]); continue; }
       if (report.error) return report;
       if (y === scrollY) continue;
       report.error = await new Promise(resolve => {
         const timer = setTimeout(() => resolve('scroll stalled at target ' + y), 2000);
         window.addEventListener('scroll', () => requestAnimationFrame(t => {
           clearTimeout(timer);
-          resolve(sample(pass, t) || (scrollY !== y ? 'missed scroll target ' + y : undefined));
+          resolve(sample(pass, t) || ((toolkit ? Math.abs(scrollY-y) > 0.5 : scrollY !== y) ? 'missed scroll target ' + y : undefined));
         }), {once:true});
         scrollTo({top:y,behavior:'instant'});
       });
     }
   }
-  return report;
+  return toolkit && !scripted ? targets : report;
 }
 
 async function viewers(page, name, report) {
@@ -199,6 +227,11 @@ async function checkDetails(page) {
     await fold.locator(':scope > summary').press('Enter');
     assert(!await fold.evaluate(el => el.open));
   }
+}
+
+if (flag === '--toolkit') {
+  await toolkitSmoke();
+  process.exit(0);
 }
 
 const browser = await chromium.launch(launch);
@@ -419,3 +452,423 @@ try {
     console.log(`C07 actual Chromium 200% zoom PASS · ${before.width} → ${after} CSS px`);
   } finally { await context.close(); }
 } finally { fs.rmSync(dir, {recursive:true,force:true}); }
+
+// Explicit m2.v1 branch for the Toolkit 1.0.0 standalone page. Positive
+// runs use the moved, unmodified file. Geometry probes run in disposable tabs.
+async function toolkitSmoke() {
+  const fault = process.argv[4];
+  assert(!fault || ['drift','oversize'].includes(fault));
+  new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file));
+  const browser = await chromium.launch({...launch,chromiumSandbox:true});
+  const result = {htmlSha256,url,browser:browser.version(),fault,checks:[],failures:[],cells:[]};
+  const dir = fs.mkdtempSync(path.join(tmpdir(),'mbi-toolkit-'));
+  const clock = await browser.newPage({offline:true});
+  async function runCell([width,height,mode],scripted) {
+    const name = [width,height,mode,scripted?'on':'off'].join('-');
+    const cell = {name,width,height,mode,scripted,requests:[],errors:[],downloads:[],screenshots:[]};
+    result.cells.push(cell);
+    const settings = {offline:true,javaScriptEnabled:scripted,reducedMotion:'reduce'};
+    const zoom = mode === 'zoom';
+    const context = zoom ? await chromium.launchPersistentContext(path.join(dir,name),{
+      ...settings,...launch,chromiumSandbox:true,channel:'chromium',viewport:null,
+      args:[`--disable-extensions-except=${dir}/ext`,`--load-extension=${dir}/ext`,`--window-size=${width*2},${height*2}`]
+    }) : await browser.newContext({...settings,viewport:{width,height}});
+    context.setDefaultTimeout(6000);
+    const page = await context.newPage();
+    const shot = async label => {
+      const filename = name+'-'+label+'.png';
+      await page.screenshot({path:path.join(shots,filename)});
+      cell.screenshots.push(filename);
+    };
+    const tick = () => clock.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+    try {
+      // Probe before file navigation. Record the failed request separately.
+      const [probe] = await Promise.all([
+        page.waitForEvent('requestfailed'),
+        page.evaluate(()=>fetch('https://offline-probe.invalid/').catch(()=>{}))
+      ]);
+      cell.offline = probe.failure().errorText;
+      assert.equal(cell.offline,'net::ERR_INTERNET_DISCONNECTED');
+      page.on('pageerror',e=>cell.errors.push(e.message));
+      page.on('console',e=>{if (e.type()==='error') cell.errors.push(e.text());});
+      page.on('requestfailed',r=>cell.errors.push(r.failure().errorText));
+      page.on('request',r=>{
+        cell.requests.push(r.url().slice(0,300));
+        if (r.url().split('#')[0]!==url && !r.url().startsWith('data:')) cell.errors.push(r.url());
+      });
+      await page.goto(url);
+      await page.bringToFront();
+      const session = await context.newCDPSession(page);
+      await session.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      const metrics = ()=>page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,
+        font:parseFloat(getComputedStyle(document.documentElement).fontSize),online:navigator.onLine,
+        reduced:matchMedia('(prefers-reduced-motion:reduce)').matches}));
+      cell.before = await metrics();
+      if (zoom) {
+        const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+        cell.nativeZoom = await worker.evaluate(async()=>{
+          const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+          await chrome.tabs.setZoomSettings(tab.id,{mode:'automatic',scope:'per-tab'});
+          await chrome.tabs.setZoom(tab.id,2);
+          return chrome.tabs.getZoom(tab.id);
+        });
+        assert.equal(cell.nativeZoom,2);
+      }
+      if (mode==='font') await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await Promise.all([...document.images].map(i=>i.decode()));
+      });
+      await tick();
+      cell.after = await metrics();
+      assert.equal(cell.after.width,width);
+      assert.equal(cell.after.online,false);
+      assert(cell.after.reduced);
+      if (zoom) {
+        assert.equal(cell.after.dpr,cell.before.dpr*2);
+        assert.equal(cell.before.width,width*2);
+      }
+      if (mode==='font') assert.equal(cell.after.font,cell.before.font*2);
+      if (scripted) await page.waitForFunction(()=>[...document.querySelectorAll('[data-workbench]')].every(b=>b.dataset.state==='ready'));
+      cell.initial = await page.evaluate(()=>{
+        const root = document.querySelector('main[id="toolkit:content"] > article.lds-reading');
+        const ids = [...document.querySelectorAll('[id]')].map(el=>el.id);
+        const links = [...document.links];
+        const invalid = links.filter(a=>a.hash && a.getAttribute('href').startsWith('#')
+          ? !ids.includes(decodeURIComponent(a.hash.slice(1))) : !a.download && !/^https?:/.test(a.protocol));
+        const embedded = [...document.querySelectorAll('img,script,link,iframe,video,audio,source,object')].every(el=>
+          el.matches('img') ? el.alt && el.src.startsWith('data:image/') : el.matches('script:not([src])'));
+        return {charset:document.characterSet,embedded,css:document.querySelectorAll('style').length,
+          script:document.scripts.length,title:root.querySelector('h1').innerText,
+          invalid:invalid.map(a=>a.href),unique:new Set(ids).size===ids.length,
+          headings:[...root.querySelectorAll('h2')].map(h=>h.id),
+          toc:[...document.querySelectorAll('.lds-toc a')].map(a=>decodeURIComponent(a.hash.slice(1))),
+          folded:[...root.querySelectorAll('details:not([open])')].map(d=>d.querySelector('summary').innerText),
+          expanded:root.querySelectorAll('details[open]').length,
+          mounted:root.querySelectorAll('[data-workbench][data-state]').length,
+          benches:root.querySelectorAll('[data-workbench]').length};
+      });
+      const initial = cell.initial;
+      assert(initial.charset==='UTF-8' && initial.css && initial.script && initial.embedded && initial.title && initial.unique);
+      assert.deepEqual(initial.invalid,[]);
+      assert(initial.headings.length && initial.headings.every(id=>id && initial.toc.includes(id)));
+      assert.equal(initial.mounted,scripted ? initial.benches : 0);
+      assert(!initial.expanded);
+      await shot('start');
+      const disclosures = page.locator('main details');
+      for (const d of await disclosures.all()) {
+        const summary = d.locator(':scope > summary');
+        await summary.press('Enter');
+        assert(await d.evaluate(el=>el.open));
+      }
+      await page.evaluate(()=>scrollTo(0,0));
+      if (fault) await page.evaluate(kind=>{
+        if (kind==='drift') addEventListener('scroll',()=>{document.querySelector('.lds-toc').style.translate='5px';});
+        else document.querySelector('figure .lds-figure-media img').style.setProperty('min-inline-size','125%','important');
+      },fault);
+      await tick();
+      const frames = await page.evaluate(sweep,{scripted});
+      if (!scripted) {
+        let previous = 0;
+        for (const [pass,y] of frames) {
+          if (y===previous) continue;
+          previous=y;
+          await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+          await tick();
+          if (await page.evaluate(pass=>window.readFrame(pass),pass)) break;
+        }
+      }
+      const report = scripted ? frames : await page.evaluate(()=>window.readReport());
+      cell.track = name+'.json';
+      fs.writeFileSync(path.join(shots,cell.track),JSON.stringify({htmlSha256,...report}));
+      cell.frames = report.frames.length;
+      cell.error = report.error;
+      assert(!report.error,report.error+' y='+report.frames.at(-1).scrollY);
+      assert(!fault,'fault escaped');
+      assert(report.max>0 && report.frames.at(-1).scrollY===0,'missing return sweep');
+      await geometry(page);
+      cell.style = await page.evaluate(toolkitStyles);
+      assert(cell.style.minimum>=4.5 && (!scripted || cell.style.marker>=3),'contrast');
+      if (scripted) {
+        await viewers(page,name,report);
+        cell.viewers=report.dimensions;
+      }
+      await toolkitControls(page,cell,shot);
+      assert.deepEqual(cell.errors,[]);
+      result.checks.push(name);
+    } catch (e) {
+      cell.failure = String(e);
+      result.failures.push({name,error:cell.failure,stack:e.stack});
+      await shot('failure');
+      console.error(name,e.stack);
+    } finally {
+      await context.close();
+      console.log(name,cell.frames,cell.failure||'PASS');
+    }
+  }
+  try {
+    fs.mkdirSync(path.join(dir,'ext'));
+    fs.writeFileSync(path.join(dir,'ext/manifest.json'),JSON.stringify({manifest_version:3,name:'T12 zoom',version:'1.0',background:{service_worker:'zoom.js'}}));
+    fs.writeFileSync(path.join(dir,'ext/zoom.js'),'chrome.runtime.onInstalled.addListener(()=>{});');
+    const sizes=[[1920,1080],[1536,864],[1366,768],[1280,720],[1024,768],[390,844],[320,640],
+      [1440,900],[1600,900],[2560,1440],[1199,900],[1200,900],[1201,900],[767,900],[768,900],
+      [769,900],[479,900],[480,900],[481,900],[1440,639],[1440,640],[1440,641]];
+    const matrix=[...sizes.map(([w,h])=>[w,h,'standard']),[1440,900,'font'],[320,640,'font'],[320,450,'zoom']];
+    if (fault) await runCell(matrix[0],true);
+    else {
+      const todo = matrix.flatMap(size=>[true,false].map(js=>[size,js]));
+      async function next() {while(todo.length) await runCell(...todo.shift());}
+      await Promise.all(Array.from({length:4},next));
+    }
+    assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),htmlSha256);
+    assert.deepEqual(result.failures,[]);
+  } finally {
+    fs.writeFileSync(path.join(shots,'smoke.json'),JSON.stringify(result));
+    await browser.close();
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+}
+
+function toolkitStyles() {
+  const root = getComputedStyle(document.documentElement);
+  const colors = {};
+  for (const name of root) if (name.startsWith('--') && /^#[\da-f]{6}$/i.test(root.getPropertyValue(name))) {
+    colors[name]=root.getPropertyValue(name);
+  }
+  const luminance = rgb => rgb.match(/\d+/g).slice(0,3).map(Number).reduce((s,c,i)=>{
+    const v=c/255;
+    return s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  },.05);
+  const contrast = (a,b)=>Math.max(luminance(a),luminance(b))/Math.min(luminance(a),luminance(b));
+  function sample(el) {
+    const css=getComputedStyle(el);
+    let background=el;
+    while (background && getComputedStyle(background).backgroundColor==='rgba(0, 0, 0, 0)') {
+      background=background.parentElement || background.getRootNode().host;
+    }
+    const bg=background ? getComputedStyle(background).backgroundColor : 'rgb(255,255,255)';
+    const {width,height}=el.getBoundingClientRect();
+    return {tag:el.tagName,fg:css.color,bg,ratio:contrast(css.color,bg),size:css.fontSize,width,height};
+  }
+  const elements=[...document.querySelectorAll('article :is(h1,h2,p,summary,a,td,th,code),.lds-toc a')];
+  for (const bench of document.querySelectorAll('[data-state="ready"]')) {
+    elements.push(...bench.shadowRoot.querySelectorAll('label,button:enabled,output,select:enabled'));
+  }
+  const actual=elements.filter(el=>el.getBoundingClientRect().width).map(sample);
+  const current=document.querySelector('.lds-toc a[aria-current]');
+  const marker=current ? contrast(getComputedStyle(current).borderInlineStartColor,sample(current).bg) : null;
+  return {colors,actual,minimum:Math.min(...actual.map(s=>s.ratio)),marker:marker??undefined};
+}
+
+async function toolkitControls(page,cell,shot) {
+  const {scripted,width,height,mode}=cell;
+  cell.reading = await page.locator('article').innerText();
+  cell.sources = [];
+  for (const block of await page.locator('pre code').all()) {
+    const selected = await block.evaluate(el=>{
+      getSelection().selectAllChildren(el);
+      return {text:el.textContent,selected:getSelection().toString()};
+    });
+    assert.equal(selected.selected,selected.text,'source selection differs from displayed code');
+    if (scripted) {
+      const button=block.locator('xpath=../..').getByRole('button',{name:'复制'});
+      if (await button.count()) {
+        await button.press('Enter');
+        await button.getByText(/已复制|请手动复制/).or(button.filter({hasText:/已复制|请手动复制/})).first().waitFor();
+        selected.copy=await button.textContent();
+      }
+    }
+    cell.sources.push(selected);
+  }
+  cell.scrolls=[];
+  for (const el of await page.locator('pre,.lds-table-scroll,.lds-figure-scroll').all()) {
+    const max = await el.evaluate(e=>e.scrollWidth-e.clientWidth);
+    if (max<=0) continue;
+    await el.evaluate(e=>{e.scrollLeft=0;});
+    await el.press('ArrowRight');
+    await page.waitForTimeout(300);
+    const reach=await el.evaluate(e=>{
+      const key=e.scrollLeft;
+      e.scrollLeft=e.scrollWidth;
+      const last=e.scrollLeft;
+      e.scrollLeft=0;
+      return {key,last};
+    });
+    cell.scrolls.push({max,...reach});
+    assert(reach.key>0 && Math.abs(reach.last-max)<=1,'local horizontal scroll');
+  }
+  for (const link of await page.locator('a[download]').all()) {
+    const name=await link.getAttribute('download');
+    assert(name && path.basename(name)===name && !['.','..'].includes(name));
+    const [item]=await Promise.all([page.waitForEvent('download'),link.press('Enter')]);
+    assert.equal(item.suggestedFilename(),name);
+    const folder=fs.mkdtempSync(path.join(shots,'download-'));
+    const saved=path.join(folder,name);
+    await item.saveAs(saved);
+    const bytes=fs.readFileSync(saved);
+    const data=await link.getAttribute('href');
+    assert(/^data:.*?;base64,/.test(data) && bytes.equals(Buffer.from(data.split(',')[1],'base64')));
+    cell.downloads.push({name,saved:path.relative(shots,saved),size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
+  }
+  const rail=page.locator('.lds-toc'),summary=rail.locator('summary');
+  if (scripted) {
+    if (!await rail.evaluate(e=>e.open)) await summary.press('Enter');
+    await rail.locator('a').first().press('Escape');
+    assert(await summary.evaluate(e=>!e.parentElement.open && document.activeElement===e));
+    await geometry(page);
+    await summary.press('Enter');
+  }
+  const last=rail.locator('a').last();
+  await last.press('Enter');
+  await page.waitForTimeout(100);
+  cell.end=await toolkitFocus(page);
+  assert.equal(cell.end.fragment,cell.initial.toc.at(-1));
+  if (scripted) assert(cell.end.focus===cell.end.fragment && cell.end.visible,'end heading focus');
+  await shot('end');
+  const control=page.locator('article :is(button:enabled,a[href],select:enabled,summary,[tabindex="0"]):visible').last();
+  await control.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const focus = await control.evaluate(el=>{
+    const {top,bottom}=el.getBoundingClientRect();
+    return {top,bottom,active:el===document.activeElement,height:innerHeight,outline:getComputedStyle(el).outline};
+  });
+  cell.focus=focus;
+  assert(focus.active && focus.top>=-1 && focus.bottom<=focus.height+1,'last control focus');
+  if (scripted) {
+    cell.cases=[];
+    for (const host of await page.locator('[data-workbench]').all()) {
+      await toolkitCases(page,host,cell,shot);
+    }
+  }
+  if (mode==='standard' && (width===320 || (width===1440 && height===900))) {
+    cell.history=[];
+    for (const delay of [350,1250]) {
+      for (const tab of [false,true]) await toolkitHistory(page,cell,delay,tab,shot);
+    }
+  }
+}
+
+async function toolkitFocus(page) {
+  return page.evaluate(()=>{
+    const fragment=decodeURIComponent(location.hash.slice(1));
+    const title=document.getElementById(fragment);
+    const rect=title?.getBoundingClientRect();
+    const el=document.activeElement;
+    const activeIndex=[...document.querySelectorAll('summary,a[href],button,input,select,pre[tabindex]')].indexOf(el);
+    return {url:location.href,fragment,activeIndex,focus:el.id||el.tagName,y:scrollY,top:rect?.top,bottom:rect?.bottom,
+      visible:!!rect && rect.height>0 && rect.top>=-1 && rect.bottom<=innerHeight+1,
+      expanded:[...document.querySelectorAll('main details[open] summary')].map(e=>e.textContent)};
+  });
+}
+
+async function toolkitHistory(page,cell,delay,tab,shot) {
+  const headings=cell.initial.headings;
+  const handout=headings.find(id=>id.includes('讲义'));
+  const source=headings.find(id=>id.includes('源码'));
+  const task=headings.find(id=>id.includes('三道验收题')) || headings[headings.indexOf(handout)-1];
+  assert(task && handout && source,'F01 missing task, handout or source');
+  const observe=async(action,target)=>{
+    await page.waitForTimeout(delay);
+    const state=await toolkitFocus(page);
+    const previous=cell.history.at(-1);
+    const record={action,target,delay,tab,...state};
+    cell.history.push(record);
+    await shot(['history',delay,Number(tab),action].join('-'));
+    if (tab) {
+      await page.keyboard.press('Tab');
+      record.afterTab=await toolkitFocus(page);
+    }
+    assert.equal(state.fragment,target);
+    // When the reader deliberately moved to a control with Tab, the shell
+    // must not take focus back from that control on the history event.
+    const retained=tab && ['back','forward','back-again'].includes(action)
+      && state.activeIndex>=0 && state.activeIndex===previous.afterTab.activeIndex;
+    record.retained=retained;
+    assert(state.visible && (!cell.scripted || state.focus===target || retained),'F01 '+action+' '+JSON.stringify(state));
+  };
+  const choose=async(action,id)=>{
+    const nav=page.locator('.lds-toc');
+    if (!await nav.evaluate(el=>el.open)) await nav.locator('summary').press('Enter');
+    await nav.locator('a').nth(cell.initial.toc.indexOf(id)).press('Enter');
+    await observe(action,id);
+  };
+  await page.goto(url);
+  await choose('question',task);
+  await choose('handout',handout);
+  await choose('source',source);
+  await page.goBack(); await observe('back',handout);
+  await page.goForward(); await observe('forward',source);
+  await page.reload(); await observe('refresh',source);
+  await choose('reselect',source);
+  await page.goBack(); await observe('back-again',handout);
+  await choose('recover',handout);
+  for (const [i,target] of [handout,source].entries()) {
+    await page.goto('about:blank');
+    await page.goto(url+'#'+encodeURIComponent(target));
+    await observe('deep-'+i,target);
+  }
+}
+
+async function toolkitCases(page,host,cell,shot) {
+  const choice=host.locator('#case'),prediction=host.locator('#prediction');
+  const reset=host.locator('#reset'),play=host.locator('#play'),step=host.locator('#step');
+  const trace=host.locator('#trace');
+  const names=await choice.locator('option').evaluateAll(options=>options.map(o=>o.value));
+  assert(names.length>=3,'blind cases');
+  for (const [index,name] of names.entries()) {
+    const record={name,steps:[]};
+    cell.cases.push(record);
+    await choice.selectOption(name);
+    record.start=await trace.innerText();
+    assert.equal(await prediction.inputValue(),'');
+    assert(await step.isDisabled() && await play.isDisabled());
+    await prediction.selectOption({index:1});
+    await play.press('Enter');
+    assert.match(await play.innerText(),/暂停/);
+    await play.press('Enter');
+    assert.match(await play.innerText(),/播放/);
+    await reset.press('Enter');
+    assert.equal(await trace.innerText(),record.start);
+    await prediction.selectOption({index:1});
+    record.prediction=await prediction.inputValue();
+    while (!await step.isDisabled()) {
+      const before=await trace.innerText();
+      await step.press('Enter');
+      const state=await trace.innerText();
+      assert(state!==before && record.steps.length<100,'step did not advance');
+      record.steps.push(state);
+      if (record.steps.length===1) {
+        if ([320,1440].includes(cell.width) && cell.mode!=='zoom') {
+          await page.setViewportSize({width:cell.width===320 ? 1440 : 320,height:cell.height});
+          await ready(page);
+          record.resize=await step.evaluate(el=>{
+            const {top,bottom}=el.getBoundingClientRect();
+            return {top,bottom,height:innerHeight,focused:el===el.getRootNode().activeElement};
+          });
+          await shot('resize-'+index);
+          const {top,bottom,height,focused}=record.resize;
+          assert(focused && top>=-1 && bottom<=height+1,'workbench focus after resize');
+          await page.setViewportSize({width:cell.width,height:cell.height});
+          await ready(page);
+        }
+        const fold=page.locator('main details summary').first();
+        await fold.press('Enter'); await fold.press('Enter');
+        assert.equal(await trace.innerText(),state);
+        assert.equal(await prediction.inputValue(),record.prediction);
+      }
+    }
+    assert(record.steps.length>0);
+    await shot('case-'+index);
+    await reset.press('Enter');
+    record.reset=await trace.innerText();
+    assert.equal(record.reset,record.start);
+    assert.equal(await choice.inputValue(),name);
+    assert.equal(await prediction.inputValue(),'');
+    await prediction.selectOption({index:1});
+    await play.press('Enter');
+    await choice.selectOption(names[(index+1)%names.length]);
+    assert.equal(await prediction.inputValue(),'');
+    assert.match(await play.innerText(),/播放/);
+  }
+}

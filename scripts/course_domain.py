@@ -1050,6 +1050,126 @@ def build_commands(repo, lesson, out, *, s6=None):
     ]
 
 
+def page_downloads(packet):
+    """Require every frozen Markdown attachment, excluding display-only assets."""
+    from course_freeze import _markdown, _read
+    from course_engine import m2_source
+    doc = _markdown(_read(m2_source(packet)), packet["research"])
+    return {name for name, _ in doc["links"]}
+
+
+def _case_steps(description):
+    steps = [part.rsplit(" ", 1) for part in description.split("、")]
+    return [(action, int(count)) for action, count in steps]
+
+
+def _page_frames(root, cell, sha):
+    track = _json(root, cell["track"])
+    frames = track["frames"]
+    _require(track["htmlSha256"] == sha and not track.get("error") and len(frames) == cell["frames"]
+             and frames[0]["scrollY"] == frames[-1]["scrollY"] == 0 and track["max"] > 0,
+             "S7: missing or failed sweep")
+    for speed in ("continuous", "fast"):
+        run = [f for f in frames if f["pass"] == speed]
+        _require({f["direction"] for f in run} == {"down", "up"}
+                 and abs(max(f["scrollY"] for f in run) - track["max"]) <= 1 and run[-1]["scrollY"] == 0,
+                 "S7: incomplete scroll traversal")
+    if track["desktop"]:
+        left = [f["toc"]["left"] for f in frames]
+        _require(max(left) - min(left) <= 1, "S7: rail drift")
+    for f in frames:
+        _require(f["width"] == cell["width"] and f["scrollWidth"] <= f["width"]
+                 and f["centers"] and all(abs(x - f["width"]/2) <= 1 for x in f["centers"])
+                 and (not cell["scripted"] or f["current"] == [f["expected"]]),
+                 "S7: wrong current chapter, overflow or off-center")
+        for fig in f["figures"]:
+            _require(fig["reading"]["left"] - 1 <= fig["left"] < fig["right"] <= fig["reading"]["right"] + 1
+                     and fig["scrollWidth"] <= fig["clientWidth"], "S7: figure overflow")
+
+
+def _page_smoke(packet, observed, root):
+    from course_engine import digest, read, screenshot_width
+    smoke, negative = (_json(root, name) for name in ("smoke.json", "geometry.json"))
+    sha = observed["htmlSha256"]
+    for report in (smoke, negative):
+        _require(report["htmlSha256"] == sha and report["url"] == observed["url"]
+                 and report["browser"] in observed["browser"] and report["failures"] == [],
+                 "S7: failed or unrelated page script")
+    _require([r["error"] for r in negative["checks"]] == ["TOC horizontal drift", "ordinary figure overflow #0"],
+             "S7: missing specific fault rejection")
+    for r in negative["checks"]:
+        _require(screenshot_width(read(_file(root, r["screenshot"]))) == 1920, "S7: missing fault screenshot")
+    widths = [(1920, 1080), (1536, 864), (1366, 768), (1280, 720), (1024, 768), (390, 844),
+              (320, 640), (1440, 900), (1600, 900), (2560, 1440), (1199, 900), (1200, 900),
+              (1201, 900), (767, 900), (768, 900), (769, 900), (479, 900), (480, 900), (481, 900),
+              (1440, 639), (1440, 640), (1440, 641)]
+    matrix = [(w, h, "standard") for w, h in widths] + [(1440, 900, "font"), (320, 640, "font"), (320, 450, "zoom")]
+    expected = {(w, h, mode, js) for w, h, mode in matrix for js in (True, False)}
+    cells = smoke["cells"]
+    _require(len(cells) == len(expected) == len(smoke["checks"])
+             and {c["name"] for c in cells} == set(smoke["checks"])
+             and {(c["width"], c["height"], c["mode"], c["scripted"]) for c in cells} == expected,
+             "S7: incomplete T12 matrix")
+    research = packet["research"]
+    required = {research["sections"][key] for key in ("handout", "answers")}
+    downloads = sorted((Path(k).name, digest(read(_file(root, v)))) for k, v in observed["downloads"].items())
+    for cell in cells:
+        _page_frames(root, cell, sha)
+        _require(cell["offline"] == "net::ERR_INTERNET_DISCONNECTED" and not cell["errors"]
+                 and cell["requests"][0] == observed["url"] and not cell["after"]["online"]
+                 and cell["after"]["reduced"] and cell["screenshots"] and cell["focus"]["active"]
+                 and required <= set(cell["initial"]["folded"]) and not cell["initial"]["expanded"],
+                 "S7: offline, focus or disclosure evidence missing")
+        _require(sorted((d["name"], digest(read(_file(root, d["saved"])))) for d in cell["downloads"]) == downloads,
+                 "S7: download mismatch")
+        if cell["mode"] == "zoom":
+            _require(cell["nativeZoom"] == 2 and cell["before"]["dpr"]*2 == cell["after"]["dpr"]
+                     and cell["before"]["width"] == cell["after"]["width"]*2, "S7: missing native zoom")
+        if cell["mode"] == "font":
+            _require(cell["before"]["font"]*2 == cell["after"]["font"], "S7: missing enlarged text")
+        if not cell["scripted"]:
+            _require(all(value in cell["reading"] for value in research["teaching"].values()),
+                     "S7: missing static path")
+            continue
+        cases = research.get("cases", {})
+        _require({c["name"] for c in cell["cases"]} == set(cases), "S7: missing blind case")
+        for row in cell["cases"]:
+            steps = _case_steps(cases[row["name"]])
+            _require(row["reset"] == row["start"] and row["prediction"] and len(row["steps"]) == len(steps),
+                     "S7: workbench reset or step count")
+            for i, (action, count) in enumerate(steps):
+                _require(f'{row["name"]} · 步骤 {i+1}/{len(steps)} · {action} · 累计 {count} 次'
+                         in row["steps"][i], "S7: altered action or count")
+
+
+def validate_page(packet, observed, evidence_dir):
+    """T12 cannot be signed by a directory or a readable Plain export."""
+    _require(packet["auth"]["mode"] == "single" and packet["page"]["entry"] == "lesson.html"
+             and len(packet["page"]["files"]) == 1, "S7: standalone page required")
+    if packet["role"] == "functional":
+        _page_smoke(packet, observed, evidence_dir)
+    if packet["role"] == "domain":
+        cases = packet["research"].get("cases", {})
+        actual = observed["scenarios"]
+        _require(isinstance(actual, dict) and actual.keys() == cases.keys(), "S7: wrong cases")
+        for name, description in cases.items():
+            row = actual[name]
+            _require(row["steps"] == description and row["counts"] == [n for _, n in _case_steps(description)]
+                     and all(str(row[k]).strip() for k in ("prediction", "diagnostic", "reset")),
+                     "S7: incorrect blind case " + name)
+
+
+M2_PAGE_CHECKS = {
+    "functional": "V08 V09 V10 V12 V13 keyboard reduced-motion deep-links source-selection reset "
+                  "smoke geometry breakpoints font-200 MBI-01 MBI-02 MBI-03 MBI-04 MBI-05",
+    "visual": "V11 V14 keyboard reduced-motion focus readability continuous-scroll states "
+              "breakpoints font-200 MBI-02 MBI-03 MBI-04 MBI-06 MBI-07",
+    "domain": "V09 V12 V13 fidelity source downloads diagnostic prediction state counts failure "
+              "evidence-grade business-boundary",
+    "delivery": "scope chain authority gates risks protected inventory destination delivery-id",
+}
+
+
 def required_checks(role, lesson, target="preview", *, selection=None):
     if selection is not None:
         _guard(lesson, selection)
@@ -1062,6 +1182,13 @@ def required_checks(role, lesson, target="preview", *, selection=None):
     c = [f"C{i:02}" for i in range(1, 9)]
     browser = ["offline", "width-320", "width-390", "wide", "breakpoints", "zoom-200",
                "keyboard", "reduced-motion", "no-js"]
+    if selection is not None and role in M2_PAGE_CHECKS:
+        required = M2_PAGE_CHECKS[role].split()
+        if role == "delivery":
+            return required + (t[:11] + t[12:] if target == "content" else t + c + d)
+        scope = {"functional": t + d[2:4] + d[5:], "visual": ["T12"] + d[:8] + ["D10"],
+                 "domain": t}[role]
+        return required + scope + c[6:] + "offline width-320 width-390 width-768 width-1440 zoom-200 no-js".split()
     if role == "teaching":
         return "T01 T02 T03 T04 T05 T07 T09 T10 T11 T13".split()
     if role == "technical":

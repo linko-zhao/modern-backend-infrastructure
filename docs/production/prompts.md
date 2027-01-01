@@ -279,3 +279,14 @@ preview 核实隔离页面与正式区未变。publish 另审独立授权、发�
 - E0 只读旧订单，E1 限新隔离演练，E2 起核新账套范围与适用 INV。订单和 outbox 同事务写入不能证明成交、结算或记账。若出现此类外推，报告 P0 或 P1 并退 S2。脚本仅拦截明确的错误表达，独立技术席仍需核实全部语义。
 - 增强稿技术席按 packet.enhancements 逐件附 enhancements，列 sha256、purpose、binding、wholePageAccess，实核离线且安全才给 offline 与 safe 为真。逐项核 AI 代码、数据、脚本绑定及整页读写风险。外联、错件、漏审均停。
 - diagnose 仅查因并给 earliest-stage。内容目标 delivery 只复算实物、批准与交付前身份，S6、S7 未执行。
+
+## m2.v1 实页与交付席位（显式获权的隔离入口）
+
+主控持锁恢复并先核未决操作，用 `course.dispatch_page(session, role, agent)` 分发本席 packet。S7 三席全新空上下文，互不读取他席任务、结果、截图或建议。全派齐后才收件。只读 packet 指定的已审稿和实物，不改 HTML。每席只写本席 evidence 和一次 result.json。亲测后用 `course_engine.page_submit(packet, findings, verdicts, observed, defects=[], blind=True)` 封存。findings 和 verdicts 按 checks 逐项写操作、原件位置、期望与实得，以及 PASS、FAIL 或 BLOCKED。缺证不通过。C05 无配置写明不适用依据，核静态完整，必需增强缺件不得降格。专项证据复用列版本、适用性与未重跑依据。
+
+- functional 沿上文实测 V08–10、12–13。实走目录、折叠深链、键盘焦点与历史、源码选区及末尾 LF、下载原名和字节、静态答案、减少动效、交互切换和复位。记录首败、时序、控制台及请求。按[实测矩阵](domain.md#领域门禁如何复验)在转移后的单文件上依次执行 `node scripts/smoke-markdown.mjs <HTML> --toolkit` 和 `node scripts/test-markdown-geometry.mjs <HTML> --toolkit`，指定 `MBI_SCREENSHOT_DIR` 为本席 evidence，保留命令、退出码、日志及 smoke.json、geometry.json。旧课仍执行原命令。
+- visual 独立看图，按 V11、14 实测图窗原始尺寸、适屏、关闭与焦点、全程双向滚动、窄屏末列提示、字级、改宽及缩放前后坐标，逐图写观察。
+- domain 独立对照实页、已审原件和真实下载，核目标、步骤、源码、答案及证据等义，脚本关闭仍可学完。逐案对照预测、动作、快照、诊断、计数、失败和复位，核对业务边界、L1/L2/L3 和 T01–14，禁止以推演冒充实测。Plain 与目录只核兼容，不能代签 T12。适用席按 [MBI-01–07](toolkit/m1-review.md) 原序列复验并保留各步轨迹、焦点坐标和字节差异，既往接受不沿用。
+- S7 各自把完整 product 搬到本席 evidence 下“中文 空格”目录，断网 file:// 打开实际入口。覆盖 320、390、768、1440、脚本两态和原生 200%。observed 记录 taskId、pageId、browser、url、htmlSha256、widths、nativeZoom、zoom（before/after 的 width、dpr）、offline、keyboard、reducedMotion、noJS、screenshots（PNG 路径数组）、requests 和 coordinates（日志路径）、downloads（源相对路径到实存路径），所有文件路径相对本席 evidence。专业席附 scenarios 逐案实见，键为案例名，值逐项列 prediction、steps、counts、diagnostic、reset。
+- delivery 另派全新席。复算授权、门禁、风险、回执、输入及全树含隐藏件，核保护区及目标位置，将独立计算的 delivery.v1 全对象作为 observed，另留复算原件。内容只核 S1–5，列 S6/S7 未执行。不得写目标或发布。
+- 泄盲报告 blind=False。缺陷列 severity、reason、resume（S2、S3、S6、S7、S8 或 unknown）。P0 隔离，未知根因独诊。P2 附 attempt、risk、impact、recommendation、retest 和处置依据，P3 附 impact、decision。主控用 `course.receive_page(session, task, launch)` 核真实派工与原件，重审全部受影响席；仅独核通过后用 `course.deliver_page(session)` 无覆盖交付并回读，禁止写发布或学习状态。

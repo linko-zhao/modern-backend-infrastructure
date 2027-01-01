@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {chooseHeader, openNativeDisclosure, sourceSummary, uniqueFragment} from './m2-07-b-evidence.mjs';
+import {chooseHandoutEntry, openNativeDisclosure, sourceSummary, uniqueFragment} from './m2-07-b-evidence.mjs';
 import {verifyInputAndOutput} from './m2-07-b-identity.mjs';
 
 const require = createRequire(import.meta.url);
@@ -876,7 +876,7 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
   };
   const choose=async(action,id)=>{
     if (cell.navigationPlan && id === handout) {
-      await chooseHeader(page, id);
+      await chooseHandoutEntry(page, id);
       await observe(action,id);
       return;
     }

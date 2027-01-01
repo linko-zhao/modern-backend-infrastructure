@@ -6,7 +6,7 @@ import { arch } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, nativePng, openNativeDisclosure, selectionBytes, sourceSummary, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
+import { a2Chrome, Blocked, NotRun, byteRecord, chooseHandoutEntry, collector, compareBytes, handoutEntry, nativePng, openNativeDisclosure, selectionBytes, sourceSummary, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
 
 import { verifyInputAndOutput } from './m2-07-b-identity.mjs';
 import { cells, decide, plannedChecks } from './m2-07-b-plan.mjs';
@@ -196,7 +196,7 @@ async function historyCheck(cell, label, scripted, enhanced, delay, withTab = fa
   const { page, url } = cell;
   const handout = enhanced && !build.legacy ? plan.handoutShortcut : plan.handout;
   const chooseHandout = enhanced && !build.legacy ?
-    () => chooseHeader(page, handout) :
+    () => chooseHandoutEntry(page, handout) :
     () => chooseToc(page, handout);
   const observations = [];
   async function observe(action, target, focusRequired = false) {
@@ -560,7 +560,9 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
   await probe(label + '.D03.explicit-teaching-toc', async () => {
     const actual = await page.locator('.lds-toc a').evaluateAll(links =>
       links.map(link => decodeURIComponent(link.hash.slice(1))));
-    return { actual };
+    const outline = await page.locator('article :is(h2,h3)[id]').evaluateAll(headings =>
+      headings.filter(node => !node.closest('details')).map(node => [node.tagName, node.id]));
+    return { actual, outline };
   });
   await probe(label + '.D07.handout-subtree-excluded', async () => {
     const ignored = [plan.handout, ...plan.handoutChildren];
@@ -569,17 +571,16 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
       links.map(link => decodeURIComponent(link.hash.slice(1))));
     return { existing, actual };
   });
-  await probe(label + '.D07.header-entry', async () => {
-    return { actual: (await headerEntries(page, plan.handoutShortcut)).filter(link => link.samePage) };
-
+  await probe(label + '.D07.independent-entry', async () => {
+    const { entry } = await handoutEntry(page, plan.handoutShortcut);
+    return entry;
   });
-  await probe(label + '.D07.body-shortcut', async () => {
-    const target = await uniqueFragment(page.locator('article .ltk-section-shortcuts'), plan.handoutShortcut);
+  await probe(label + '.T10.handout-access', async () => {
     const summary = page.locator('summary[id=' + JSON.stringify(plan.handoutShortcut) + ']');
     assert.equal(await summary.count(), 1);
     const root = summary.locator('..');
     assert.equal(await root.evaluate(section => section.open), false);
-    await target.press('Enter');
+    const target = await chooseHandoutEntry(page, plan.handoutShortcut);
     await page.waitForTimeout(350);
     const state = await fragmentState(page);
     assert.equal(state.fragment, plan.handoutShortcut);
@@ -590,7 +591,8 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
     const title = await root.locator('h2').innerText();
     await summary.press('Enter');
     const closed = !await root.evaluate(section => section.open);
-    const focusAfterClose = await summary.evaluate(el => el === document.activeElement);
+    const focusAfterClose = await summary.evaluate(el => el === document.activeElement &&
+      el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight);
     return { href: await target.getAttribute('href'), state, opened, closed, title, focusAfterClose, focused };
   });
   await probe(label + '.D07.deep-links', async () => {
@@ -618,7 +620,7 @@ async function layoutAndNavigation(cell, label, scripted, enhanced) {
       observations.push({ child, parent, ...state });
     }
     const handout = plan.handoutShortcut;
-    await (await uniqueFragment(page.locator('article .ltk-section-shortcuts'), handout)).press('Enter');
+    await chooseHandoutEntry(page, handout);
     await page.waitForTimeout(350);
     const state = await fragmentState(page);
     const parent = plan.teachingChapters.at(-1);

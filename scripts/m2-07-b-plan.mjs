@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { Blocked, nativePng, resolveByteRecord, selectionBytes, sha256 } from './m2-07-b-evidence.mjs';
+import { Blocked, nativePng, resolveByteRecord, selectionBytes, sha256, validHandoutEntry } from './m2-07-b-evidence.mjs';
 
 export function cells(build, mode) {
   const native = mode.startsWith('native');
@@ -31,10 +31,10 @@ export function plannedChecks(build, plan, mode, cases) {
     if (!onlyWorkbench) {
       add('T12.static-offline', 'offline', { expected: { enhanced, scripted, single: product.mode === 'single' } });
       if (newNavigation) {
-        add('D03.explicit-teaching-toc', 'toc', { expected: plan.teachingChapters });
+        add('D03.explicit-teaching-toc', 'toc', { expected: { chapters: plan.teachingChapters, children: plan.childSections } });
         add('D07.handout-subtree-excluded', 'excludedTree', { expected: [plan.handout, ...plan.handoutChildren] });
-        add('D07.header-entry', 'header', { expected: plan.handoutShortcut });
-        add('D07.body-shortcut', 'bodyShortcut', { expected: { scripted, handout: plan.handout, shortcut: plan.handoutShortcut } });
+        add('D07.independent-entry', 'entry', { expected: plan.handoutShortcut });
+        add('T10.handout-access', 'handoutAccess', { expected: { scripted, handout: plan.handout, shortcut: plan.handoutShortcut } });
         add('D07.deep-links', 'deepLinks', { expected: { scripted, ids: [plan.handout, ...plan.handoutChildren, plan.source] } });
         add('D04.child-to-parent', 'parent', { expected: { ...plan.childSections, [plan.handoutShortcut]: plan.teachingChapters.at(-1) },
           ...(scripted ? {} : { applicability: 'excluded', basis: 'A2：无脚本仅核原生可达，动态当前项不适用。' }) });
@@ -43,11 +43,11 @@ export function plannedChecks(build, plan, mode, cases) {
         const history = { plan, scripted, newNavigation, enhanced };
         for (const delay of native ? [350] : [350, 1250]) {
           add('F01.' + delay, 'history', { expected: { ...history, delay, withTab: false },
-            dependencies: newNavigation ? ['D07.header-entry'] : [] });
+            dependencies: newNavigation ? ['D07.independent-entry'] : [] });
         }
         if (enhanced && product.mode === 'single' && scripted && width === 320) {
           add('F01.350-tab', 'history', { expected: { ...history, delay: 350, withTab: true },
-            dependencies: newNavigation ? ['D07.header-entry'] : [] });
+            dependencies: newNavigation ? ['D07.independent-entry'] : [] });
         }
       }
       if (enhanced && (native || (product.mode === 'single' && width === 1440))) {
@@ -129,13 +129,20 @@ export function decide({ rule, expected, file, selectionCell }, view, prior, evi
       Boolean(view.staticCard) && (!expected.enhanced || (view.handoutClosed && view.answerClosed)) &&
       (!expected.enhanced || !expected.single || view.inline) && (expected.scripted || view.unmounted) &&
       view.offline === 'net::ERR_INTERNET_DISCONNECTED' && view.external.length === 0 && view.errors.length === 0;
-    case 'toc': return isDeepStrictEqual(view.actual, expected);
+    case 'toc': {
+      const chapters = [];
+      const children = [];
+      for (const [tag, id] of view.outline) {
+        if (tag === 'H2') chapters.push(id);
+        else children.push([id, chapters.at(-1)]);
+      }
+      return isDeepStrictEqual(view.actual, expected.chapters) && isDeepStrictEqual(chapters, expected.chapters) &&
+        isDeepStrictEqual(children, Object.entries(expected.children));
+    }
     case 'excludedTree': return isDeepStrictEqual(view.existing.map(item => item.id), expected) &&
       view.existing.every(item => /^H[2-6]$/.test(item.tag) && !view.actual.includes(item.id));
-    case 'header': return view.actual.length === 1 && view.actual[0].id === expected &&
-      view.actual[0].samePage === true && view.actual[0].targetPage === view.actual[0].currentPage &&
-      view.actual[0].visible === true && view.actual[0].keyboard === true && view.actual[0].targetExists === true;
-    case 'bodyShortcut': return view.state.fragment === expected.shortcut && inViewport(view.state) && view.opened && view.closed &&
+    case 'entry': return validHandoutEntry(view, expected);
+    case 'handoutAccess': return view.state.fragment === expected.shortcut && inViewport(view.state) && view.opened && view.closed &&
       view.title === expected.handout && view.focusAfterClose && (!expected.scripted || view.focused);
     case 'deepLinks': return isDeepStrictEqual(view.observations.map(row => row.fragment), expected.ids) &&
       view.observations.every(row => inViewport(row) && (!expected.scripted || row.panelOpen !== false));

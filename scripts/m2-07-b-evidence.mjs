@@ -80,31 +80,39 @@ export async function uniqueFragment(scope, fragment) {
   return link;
 }
 
-export async function headerEntries(page, fragment) {
-  const links = page.locator('header a[href]');
-  const matching = await links.evaluateAll((anchors, id) => anchors.flatMap(link => {
-    const target = new URL(link.href);
-    if (decodeURIComponent(target.hash.slice(1)) !== id) return [];
+export async function handoutEntry(page, fragment) {
+  const scope = page.locator('header, article > .ltk-section-shortcuts');
+  const link = await uniqueFragment(scope, fragment);
+  const entry = await link.evaluate((element, id) => {
+    const targets = [...document.querySelectorAll('[id]')].filter(node => node.id === id);
+    const target = new URL(element.href);
     target.hash = '';
     const current = new URL(location.href);
     current.hash = '';
-    const targets = [...document.querySelectorAll('summary[id]')].filter(summary => summary.id === id);
-    return [{ id, href: link.getAttribute('href'), targetPage: target.href, currentPage: current.href,
-      samePage: target.href === current.href, targetExists: targets.length === 1, keyboard: link.tabIndex >= 0 }];
-  }), fragment);
-  for (const item of matching) {
-    const link = links.and(page.locator(`a[href=${JSON.stringify(item.href)}]`));
-    item.visible = await link.count() === 1 && await link.isVisible() &&
-      await link.evaluate(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true,
-        contentVisibilityAuto: true }));
-  }
-  return matching;
+    return {
+      id, href: element.getAttribute('href'), placement: element.closest('header') ? 'header' : 'article',
+      label: element.innerText, samePage: target.href === current.href,
+      targetExists: targets.length === 1 && targets[0].matches('details > summary'),
+      keyboard: element.tabIndex >= 0 && !element.closest('[inert], [aria-hidden="true"]'),
+      visible: element.getClientRects().length > 0 && element.checkVisibility({
+        opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true
+      })
+    };
+  }, fragment);
+  return { link, entry };
 }
 
-export async function chooseHeader(page, fragment) {
-  const matches = (await headerEntries(page, fragment)).filter(link => link.samePage);
-  assert(matches.length === 1 && matches[0].visible && matches[0].keyboard && matches[0].targetExists, 'qualified Header handout entry is required');
-  await page.locator(`header a[href=${JSON.stringify(matches[0].href)}]`).press('Enter');
+export function validHandoutEntry(entry, fragment) {
+  return entry.id === fragment && ['header', 'article'].includes(entry.placement) &&
+    ['#' + fragment, '#' + encodeURIComponent(fragment)].includes(entry.href) &&
+    entry.label.includes('讲义') && entry.samePage && entry.targetExists && entry.keyboard && entry.visible;
+}
+
+export async function chooseHandoutEntry(page, fragment) {
+  const { link, entry } = await handoutEntry(page, fragment);
+  assert(validHandoutEntry(entry, fragment), 'a visible, keyboard-accessible handout shortcut is required');
+  await link.press('Enter');
+  return link;
 }
 
 export async function sourceSummary(page, filename) {

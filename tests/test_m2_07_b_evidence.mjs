@@ -100,13 +100,13 @@ test('same CLI entry does not hide changed transitive runtime bytes', () => {
   }
 });
 
-test('fixed F01 plan requires Header and leaves deep links independently executable', () => {
+test('fixed F01 plan requires an independent entry and leaves deep links independently executable', () => {
   const plan = JSON.parse(readFileSync(new URL('./fixtures/m2-07-b/expectations.json', import.meta.url)));
   const build = { products: [{ form: 'enhanced', mode: 'single', entry: '/candidate.html' }], legacy: false };
   const rows = plannedChecks(build, plan, 'native', []);
   const scope = 'enhanced-single-1440-js.';
-  assert(rows.find(row => row.id === scope + 'F01.350').dependencies.includes(scope + 'D07.header-entry'));
-  assert(!rows.find(row => row.id === scope + 'D07.deep-links').dependencies.includes(scope + 'D07.header-entry'));
+  assert(rows.find(row => row.id === scope + 'F01.350').dependencies.includes(scope + 'D07.independent-entry'));
+  assert(!rows.find(row => row.id === scope + 'D07.deep-links').dependencies.includes(scope + 'D07.independent-entry'));
   assert.equal(rows.find(row => row.id === scope + 'lf.single.txt.ctrl-c').applicability, 'optional');
 });
 
@@ -190,5 +190,30 @@ test('native zoom checks the real PNG file and blocks missing or single-color ca
     assert.throws(() => decide(entry, view, prior, root), Blocked);
   } finally {
     rmSync(root, { recursive: true });
+  }
+});
+
+test('only declared teaching chapters enter the directory and own ordinary subsections', () => {
+  const check = { rule: 'toc', expected: { chapters: ['A', 'B'], children: { sub: 'A' } } };
+  const outline = [['H2', 'A'], ['H3', 'sub'], ['H2', 'B']];
+  const actual = ['A', 'B'];
+  assert(decide(check, { actual, outline }));
+  assert(!decide(check, { actual: ['A', 'sub', 'B'], outline }));
+  assert(!decide(check, { actual, outline: [outline[0], outline[2], outline[1]] }));
+  const parent = { rule: 'parent', expected: { sub: 'A' } };
+  const row = { fragment: 'sub', top: 20, bottom: 45, headerBottom: 0, viewportHeight: 400 };
+  assert(decide(parent, { observations: [{ ...row, current: ['A'] }] }));
+  assert(!decide(parent, { observations: [{ ...row, current: ['sub'] }] }));
+});
+
+test('an explicit handout shortcut in the header or at article start qualifies', () => {
+  const check = { rule: 'entry', expected: 'toolkit:section:本课讲义' };
+  const entry = { id: check.expected, href: '#' + encodeURIComponent(check.expected), placement: 'article',
+    label: '打开本课讲义', samePage: true, targetExists: true, keyboard: true, visible: true };
+  assert(decide(check, entry));
+  assert(decide(check, { ...entry, placement: 'header' }));
+  for (const invalid of [{ label: '更多' }, { href: '#wrong' }, { keyboard: false }, { visible: false },
+    { samePage: false }, { targetExists: false }, { placement: 'toc' }]) {
+    assert(!decide(check, { ...entry, ...invalid }));
   }
 });

@@ -822,6 +822,9 @@ def m2_delivery(run, destination, product):
     selection, auth = run['selection'], run['authorization']
     m2_destination(auth, destination)
     files = io.inventory(product)
+    parents = {parent for row in files for parent in Path(row['path']).parents}
+    require(all(p.relative_to(product) in parents for p in product.rglob('*') if p.is_dir()),
+            'S8: unexpected empty directory')
     candidate = run['candidate']
     page_id = None
     if auth['target'] == 'content':
@@ -1408,4 +1411,54 @@ def page_report(packet, report, product):
     else:
         page_browser(packet, report['observed'])
     return True
+
+
+def verify_delivery(root, delivery_id):
+    """Offline receipt audit using only the sealed log and authorized out tree."""
+    import toolkit_evidence_inputs as io
+    root = safe(root)
+    raw = io.read(root / 'run.json')
+    run = validate('m2Run', io.decode(raw))
+    auth, selected = run['authorization'], run['selection']
+    name = fingerprint([selected['courseId'], selected['lessonId']])
+    require(root == at(Path(auth['roots']['log']), run['runId'])
+            and read(root.parent / '.locks' / (name + '.head')) == digest(raw).encode()
+            and read(root / 'history' / (digest(raw) + '.json')) == raw
+            and run['deliveryStatus'] and not run['pending'], 'S8: unsealed receipt')
+    slots = run['receipts']
+    approved = run['approvals']
+    for saved in approved.values():
+        verify(root, saved['receipt'])
+    expected = slots[run['deliveryStatus']['key']]
+    dest = run['basis']['destination']
+    product = m2_destination(auth, dest)
+    require(expected['deliveryId'] == validate('sha', delivery_id)
+            and expected == m2_delivery(run, dest, product), 'S8: incomplete or conflicting destination')
+    s6_reviews(root, run, run['candidate']['origin']['candidateId'])
+    for t in run['tasks']:
+        verify(root, t['receipt'])
+    for key, item in slots.items():
+        if key.startswith(('send.', 'launch.')):
+            verify(root, item)
+    roles = ('delivery',)
+    if auth['target'] != 'content':
+        page_build(root, run)
+        roles += PAGE_SEATS
+        decision = parse(verify(root, approved['S7']['receipt']))
+        require(decision['page'] == run['page'] and run['verificationStatus'] == 'Verified',
+                'S7: wrong verification')
+    for role in roles:
+        tid = slots['page.v1'][role]
+        task, = [t for t in run['tasks'] if t['taskId'] == tid]
+        launch = slots[tid]
+        receipt(root, run, task, launch, task['receipt'])
+        result = validate('m2PageReview', parse(verify(root, launch['result'])))
+        require(task['role'] == result['role'] == role and result['packet'] == task['receipt']['sha256']
+                and result['pageId'] == expected['pageId'] and result['candidateId'] == expected['candidateId']
+                and result['verdicts'] == dict.fromkeys(task['checks'], 'PASS')
+                and result['evidence'] == io.inventory(at(root, task['writes'][1]))
+                and (result['observed'] == expected if role == 'delivery'
+                     else decision['reviews'][role] == launch['result']), 'S8: unbound evidence')
+    require(read(root / 'run.json') == raw, 'S8: journal changed')
+    return expected
 # End M2-07

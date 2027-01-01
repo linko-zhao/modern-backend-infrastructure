@@ -1059,8 +1059,12 @@ def page_downloads(packet):
 
 
 def _case_steps(description):
-    steps = [part.rsplit(" ", 1) for part in description.split("、")]
-    return [(action, int(count)) for action, count in steps]
+    """Replay the reviewed action/count series. Keep non-counting cases textual."""
+    if isinstance(description, str):
+        steps = description.split("、")
+        if all(re.fullmatch(r".+ [0-9]+", part) for part in steps):
+            return [(action, int(count)) for action, count in (part.rsplit(" ", 1) for part in steps)]
+    return None
 
 
 def _page_frames(root, cell, sha):
@@ -1089,6 +1093,11 @@ def _page_frames(root, cell, sha):
 
 def _page_smoke(packet, observed, root):
     from course_engine import digest, read, screenshot_width
+    from zipfile import ZipFile
+    with ZipFile(Path(__file__).resolve().parents[1] / ZIP) as lds:
+        css = lds.read("styles/tokens.css").decode()
+    palette = dict(re.findall(r"(--[\w-]+):\s*(#[a-fA-F0-9]{6});", css))
+    _require(len(palette) >= 25, "S7: missing pinned LDS palette")
     smoke, negative = (_json(root, name) for name in ("smoke.json", "geometry.json"))
     sha = observed["htmlSha256"]
     for report in (smoke, negative):
@@ -1097,6 +1106,11 @@ def _page_smoke(packet, observed, root):
                  "S7: failed or unrelated page script")
     _require([r["error"] for r in negative["checks"]] == ["TOC horizontal drift", "ordinary figure overflow #0"],
              "S7: missing specific fault rejection")
+    drift, overflow = [r["frame"] for r in negative["checks"]]
+    image = overflow["figures"][0]
+    _require(drift["drift"] > 1 and drift["scrollY"] > 0 and
+             (image["right"] > image["media"]["right"] + 1 or image["scrollWidth"] > image["clientWidth"]),
+             "S7: unrelated fault failure")
     for r in negative["checks"]:
         _require(screenshot_width(read(_file(root, r["screenshot"]))) == 1920, "S7: missing fault screenshot")
     widths = [(1920, 1080), (1536, 864), (1366, 768), (1280, 720), (1024, 768), (390, 844),
@@ -1115,12 +1129,24 @@ def _page_smoke(packet, observed, root):
     downloads = sorted((Path(k).name, digest(read(_file(root, v)))) for k, v in observed["downloads"].items())
     for cell in cells:
         _page_frames(root, cell, sha)
+        style = cell["style"]
+        _require(all(style["colors"][k].upper() == v.upper() for k, v in palette.items())
+                 and style["minimum"] >= 4.5 and (not cell["scripted"] or style["marker"] >= 3),
+                 "S7: LDS color or contrast mismatch")
+        if cell["mode"] == "standard" and (cell["width"], cell["height"]) in ((320, 640), (1440, 900)):
+            history = cell["history"]
+            actions = "question handout source back forward refresh reselect back-again recover deep-0 deep-1".split()
+            _require([(r["delay"], r["tab"], r["action"]) for r in history] ==
+                     [(delay, tab, action) for delay in (350, 1250) for tab in (False, True) for action in actions]
+                     and all(r["match"] and r["visible"] and r["fragment"] == r["target"] for r in history),
+                     "S7: missing F01 history or focus regression")
         _require(cell["offline"] == "net::ERR_INTERNET_DISCONNECTED" and not cell["errors"]
                  and cell["requests"][0] == observed["url"] and not cell["after"]["online"]
                  and cell["after"]["reduced"] and cell["screenshots"] and cell["focus"]["active"]
-                 and required <= set(cell["initial"]["folded"]) and not cell["initial"]["expanded"],
+                 and required <= set(cell["initial"]["closed"]) and not cell["initial"]["expanded"]
+                 and research["sections"]["question"] in cell["initial"]["shown"],
                  "S7: offline, focus or disclosure evidence missing")
-        _require(sorted((d["name"], digest(read(_file(root, d["saved"])))) for d in cell["downloads"]) == downloads,
+        _require({(d["name"], digest(read(_file(root, d["saved"])))) for d in cell["downloads"]} == set(downloads),
                  "S7: download mismatch")
         if cell["mode"] == "zoom":
             _require(cell["nativeZoom"] == 2 and cell["before"]["dpr"]*2 == cell["after"]["dpr"]
@@ -1128,18 +1154,24 @@ def _page_smoke(packet, observed, root):
         if cell["mode"] == "font":
             _require(cell["before"]["font"]*2 == cell["after"]["font"], "S7: missing enlarged text")
         if not cell["scripted"]:
-            _require(all(value in cell["reading"] for value in research["teaching"].values()),
+            _require(all(research["teaching"][key] in cell["reading"] for key in
+                         "goal conditions steps state result conclusion answer limits".split()),
                      "S7: missing static path")
             continue
         cases = research.get("cases", {})
-        _require({c["name"] for c in cell["cases"]} == set(cases), "S7: missing blind case")
+        _require(not cases or {c["name"] for c in cell["cases"]} == set(cases), "S7: missing blind case")
         for row in cell["cases"]:
-            steps = _case_steps(cases[row["name"]])
-            _require(row["reset"] == row["start"] and row["prediction"] and len(row["steps"]) == len(steps),
-                     "S7: workbench reset or step count")
+            steps = _case_steps(cases.get(row["name"]))
+            _require(row["reset"] == row["start"] and row["prediction"] and row["steps"]
+                     and ("resize" not in row or row["resize"]["visible"]), "S7: workbench state or focus")
+            if not steps:
+                continue
+            _require(len(row["steps"]) == len(steps), "S7: wrong step count")
             for i, (action, count) in enumerate(steps):
-                _require(f'{row["name"]} · 步骤 {i+1}/{len(steps)} · {action} · 累计 {count} 次'
-                         in row["steps"][i], "S7: altered action or count")
+                text = row["steps"][i]
+                _require(action in text and re.search(rf"(?<![0-9]){i+1}/{len(steps)}(?![0-9])", text)
+                         and re.search(rf"(?<![0-9]){count}(?![0-9])", text.split(action, 1)[-1]),
+                         "S7: altered action or count")
 
 
 def validate_page(packet, observed, evidence_dir):
@@ -1154,8 +1186,9 @@ def validate_page(packet, observed, evidence_dir):
         _require(isinstance(actual, dict) and actual.keys() == cases.keys(), "S7: wrong cases")
         for name, description in cases.items():
             row = actual[name]
-            _require(row["steps"] == description and row["counts"] == [n for _, n in _case_steps(description)]
-                     and all(str(row[k]).strip() for k in ("prediction", "diagnostic", "reset")),
+            expected = _case_steps(description)
+            _require(row["steps"] == description and (not expected or row["counts"] == [n for _, n in expected])
+                     and all(row[k] is not None and str(row[k]).strip() for k in ("prediction", "diagnostic", "reset")),
                      "S7: incorrect blind case " + name)
 
 

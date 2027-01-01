@@ -564,7 +564,12 @@ class M2Run:
                     self._check_approval(stage)
                 if stage == 'S6':
                     require(q['build']['ok'] is True, 'build ineligible')
+                if stage == 'S6' and r['page'] and 'content.v1' in r['receipts']:
+                    engine.page_build(self.root, r)
                 if stage == 'S8':
+                    if r['deliveryStatus'] and 'page.v1' in r['receipts']:
+                        require(_page_reviews(self, 'S8') == r['receipts'][r['deliveryStatus']['key']],
+                                'S8: changed delivery evidence')
                     source = self._delivered()
                     if source:
                         status = source['deliveryStatus']
@@ -2200,7 +2205,7 @@ def dispatch_page(session, role, agent):
     import course_engine as engine
     product = _page_ready(session)
     r = session.run
-    active = r['receipts'].setdefault('page.v1', {})
+    active = r['receipts'].get('page.v1', {})
     roles = engine.PAGE_SEATS if r['stage'] == 'S7' else ('delivery',)
     require(role in roles and role not in active and not r['deliveryStatus']
             and validate('text', agent) != r['controllerId'] and agent == agent.strip()
@@ -2212,6 +2217,7 @@ def dispatch_page(session, role, agent):
     packet = _page_packet(session, task, now(), product)
     task['receipt'] = dict(path=base + '/packet.json', sha256=fingerprint(packet))
     active[role] = tid
+    r['receipts']['page.v1'] = active
     r['tasks'].append(validate('m2Task', task))
     r['pending'] = dict(key='send.' + tid, expected=task['receipt'])
     session._save('page dispatch reserved', status='Interrupted')

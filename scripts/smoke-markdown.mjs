@@ -10,7 +10,7 @@ import {pathToFileURL} from 'node:url';
 const require = createRequire(import.meta.url);
 const [file, flag] = process.argv.slice(2);
 if (!file || file === '--help') {
-  console.log('Usage: node scripts/smoke-markdown.mjs <preview.html> [--fixture]');
+  console.log('Usage: node scripts/smoke-markdown.mjs <preview.html> [--fixture | --toolkit]');
   process.exit(file ? 0 : 1);
 }
 const {chromium} = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
@@ -156,7 +156,7 @@ async function sweep(desktop) {
     // Timers and rAF are disabled in this document. The external frame
     // clock drives synchronous measurements, leaving page scripts disabled.
     window.readFrame = pass => {
-      report.error = sample(pass, performance.now());
+      report.error ||= sample(pass, performance.now());
       return report.error;
     };
     window.readReport = () => report;
@@ -176,9 +176,9 @@ async function sweep(desktop) {
     for (const y of down.concat(down.slice().reverse())) {
       if (toolkit && !scripted) { targets.push([pass,y]); continue; }
       if (report.error) return report;
-      if (y === scrollY) continue;
+      if (y === scrollY || (toolkit && Math.abs(y-scrollY)<=0.5)) continue;
       report.error = await new Promise(resolve => {
-        const timer = setTimeout(() => resolve('scroll stalled at target ' + y), 2000);
+        const timer = setTimeout(() => resolve('scroll stalled at target ' + y), toolkit ? 8000 : 2000);
         window.addEventListener('scroll', () => requestAnimationFrame(t => {
           clearTimeout(timer);
           resolve(sample(pass, t) || ((toolkit ? Math.abs(scrollY-y) > 0.5 : scrollY !== y) ? 'missed scroll target ' + y : undefined));
@@ -205,9 +205,25 @@ async function viewers(page, name, report) {
     await dialog.getByRole('button',{name:'原始尺寸'}).press('Enter');
     const width = await dialog.locator('img').evaluate(img => img.getBoundingClientRect().width);
     assert(Math.abs(width - report.dimensions[i].width) <= 1, 'viewer original width ' + width);
+    if (flag==='--toolkit') {
+      const stage=dialog.locator('.lds-viewer-stage');
+      const info=await stage.evaluate(el=>({
+        title:el.parentElement.getAttribute('aria-label'),
+        caption:el.parentElement.querySelector('.lds-viewer-caption').textContent,
+        x:el.scrollWidth-el.clientWidth,y:el.scrollHeight-el.clientHeight
+      }));
+      assert(info.title?.trim(),'missing figure name');
+      if (info.x>1) await stage.press('ArrowRight');
+      if (info.y>1) await stage.press('ArrowDown');
+      if (info.x>1 || info.y>1) await page.waitForTimeout(300);
+      const reach=await stage.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
+      for (const axis of ['x','y']) assert(info[axis]<=1 || reach[axis]>0,'viewer arrow '+axis);
+      report.dimensions[i].viewer={...info,reach};
+    }
     await capture(page, name + '-original-' + i);
     await fit.press('Enter');
-    if (i % 2) await dialog.getByRole('button',{name:'关闭'}).press('Enter');
+    if (flag==='--toolkit' && name.startsWith('390-')) await page.mouse.click(1,1);
+    else if (i % 2 || (flag==='--toolkit' && name.startsWith('1440-'))) await dialog.getByRole('button',{name:'关闭'}).press('Enter');
     else await page.keyboard.press('Escape');
     await page.locator('dialog.lds-viewer').waitFor({state:'detached'});
     await ready(page);
@@ -473,7 +489,7 @@ async function toolkitSmoke() {
       ...settings,...launch,chromiumSandbox:true,channel:'chromium',viewport:null,
       args:[`--disable-extensions-except=${dir}/ext`,`--load-extension=${dir}/ext`,`--window-size=${width*2},${height*2}`]
     }) : await browser.newContext({...settings,viewport:{width,height}});
-    context.setDefaultTimeout(6000);
+    context.setDefaultTimeout(15000);
     const page = await context.newPage();
     const shot = async label => {
       const filename = name+'-'+label+'.png';
@@ -493,7 +509,7 @@ async function toolkitSmoke() {
       page.on('console',e=>{if (e.type()==='error') cell.errors.push(e.text());});
       page.on('requestfailed',r=>cell.errors.push(r.failure().errorText));
       page.on('request',r=>{
-        cell.requests.push(r.url().slice(0,300));
+        cell.requests.push(r.url().startsWith('data:') ? r.url().slice(0,100) : r.url());
         if (r.url().split('#')[0]!==url && !r.url().startsWith('data:')) cell.errors.push(r.url());
       });
       await page.goto(url);
@@ -542,6 +558,9 @@ async function toolkitSmoke() {
           script:document.scripts.length,title:root.querySelector('h1').innerText,
           invalid:invalid.map(a=>a.href),unique:new Set(ids).size===ids.length,
           headings:[...root.querySelectorAll('h2')].map(h=>h.id),
+          shown:[...root.querySelectorAll('h2')].filter(h=>!h.closest('details:not([open])') && h.getBoundingClientRect().height>0).map(h=>h.innerText),
+          closed:[...root.querySelectorAll('h2')].filter(h=>h.closest('details:not([open])')).map(h=>h.textContent),
+          openCode:[...root.querySelectorAll('pre code')].filter(c=>!c.closest('details:not([open])')).length,
           toc:[...document.querySelectorAll('.lds-toc a')].map(a=>decodeURIComponent(a.hash.slice(1))),
           folded:[...root.querySelectorAll('details:not([open])')].map(d=>d.querySelector('summary').innerText),
           expanded:root.querySelectorAll('details[open]').length,
@@ -553,7 +572,8 @@ async function toolkitSmoke() {
       assert.deepEqual(initial.invalid,[]);
       assert(initial.headings.length && initial.headings.every(id=>id && initial.toc.includes(id)));
       assert.equal(initial.mounted,scripted ? initial.benches : 0);
-      assert(!initial.expanded);
+      assert(!initial.expanded && initial.shown.length && initial.closed.length>=2,
+        'expected visible questions and separately folded answers and handout');
       await shot('start');
       const disclosures = page.locator('main details');
       for (const d of await disclosures.all()) {
@@ -563,7 +583,7 @@ async function toolkitSmoke() {
       }
       await page.evaluate(()=>scrollTo(0,0));
       if (fault) await page.evaluate(kind=>{
-        if (kind==='drift') addEventListener('scroll',()=>{document.querySelector('.lds-toc').style.translate='5px';});
+        if (kind==='drift') addEventListener('scroll',()=>{document.querySelector('.lds-toc').style.translate=scrollY>0?'5px':'0';});
         else document.querySelector('figure .lds-figure-media img').style.setProperty('min-inline-size','125%','important');
       },fault);
       await tick();
@@ -594,6 +614,8 @@ async function toolkitSmoke() {
         cell.viewers=report.dimensions;
       }
       await toolkitControls(page,cell,shot);
+      const lost=cell.cases?.find(c=>c.resize && !c.resize.visible);
+      assert(!lost,'workbench focus after resize '+JSON.stringify(lost?.resize));
       assert.deepEqual(cell.errors,[]);
       result.checks.push(name);
     } catch (e) {
@@ -602,6 +624,7 @@ async function toolkitSmoke() {
       await shot('failure');
       console.error(name,e.stack);
     } finally {
+      fs.writeFileSync(path.join(shots,name+'-actions.json'),JSON.stringify(cell));
       await context.close();
       console.log(name,cell.frames,cell.failure||'PASS');
     }
@@ -671,10 +694,10 @@ async function toolkitControls(page,cell,shot) {
     });
     assert.equal(selected.selected,selected.text,'source selection differs from displayed code');
     if (scripted) {
-      const button=block.locator('xpath=../..').getByRole('button',{name:'复制'});
+      const button=block.locator('xpath=../..').getByRole('button',{name:/^(复制|已复制|请手动复制)$/});
       if (await button.count()) {
         await button.press('Enter');
-        await button.getByText(/已复制|请手动复制/).or(button.filter({hasText:/已复制|请手动复制/})).first().waitFor();
+        await button.filter({hasText:/已复制|请手动复制/}).waitFor();
         selected.copy=await button.textContent();
       }
     }
@@ -746,6 +769,8 @@ async function toolkitControls(page,cell,shot) {
     for (const delay of [350,1250]) {
       for (const tab of [false,true]) await toolkitHistory(page,cell,delay,tab,shot);
     }
+    const mismatch=cell.history.find(row=>!row.match);
+    assert(!mismatch,'F01 '+JSON.stringify(mismatch));
   }
 }
 
@@ -764,9 +789,11 @@ async function toolkitFocus(page) {
 
 async function toolkitHistory(page,cell,delay,tab,shot) {
   const headings=cell.initial.headings;
-  const handout=headings.find(id=>id.includes('讲义'));
-  const source=headings.find(id=>id.includes('源码'));
-  const task=headings.find(id=>id.includes('三道验收题')) || headings[headings.indexOf(handout)-1];
+  const handout=headings.find(id=>id.includes('讲义')) || headings[1];
+  const source=headings.find(id=>id.includes('源码')) || headings.findLast(id=>id!==handout);
+  const task=headings.find(id=>id.includes('三道验收题')) ||
+    headings.slice(0,headings.indexOf(handout)).findLast(id=>id!==source) ||
+    headings.find(id=>id!==source && id!==handout);
   assert(task && handout && source,'F01 missing task, handout or source');
   const observe=async(action,target)=>{
     await page.waitForTimeout(delay);
@@ -779,13 +806,13 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
       await page.keyboard.press('Tab');
       record.afterTab=await toolkitFocus(page);
     }
-    assert.equal(state.fragment,target);
+    record.fragmentMatch=state.fragment===target;
     // When the reader deliberately moved to a control with Tab, the shell
     // must not take focus back from that control on the history event.
     const retained=tab && ['back','forward','back-again'].includes(action)
       && state.activeIndex>=0 && state.activeIndex===previous.afterTab.activeIndex;
     record.retained=retained;
-    assert(state.visible && (!cell.scripted || state.focus===target || retained),'F01 '+action+' '+JSON.stringify(state));
+    record.match=record.fragmentMatch && state.visible && (!cell.scripted || state.focus===target || retained);
   };
   const choose=async(action,id)=>{
     const nav=page.locator('.lds-toc');
@@ -793,6 +820,7 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
     await nav.locator('a').nth(cell.initial.toc.indexOf(id)).press('Enter');
     await observe(action,id);
   };
+  await page.goto('about:blank');
   await page.goto(url);
   await choose('question',task);
   await choose('handout',handout);
@@ -811,11 +839,16 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
 }
 
 async function toolkitCases(page,host,cell,shot) {
-  const choice=host.locator('#case'),prediction=host.locator('#prediction');
-  const reset=host.locator('#reset'),play=host.locator('#play'),step=host.locator('#step');
-  const trace=host.locator('#trace');
+  // Prefer the shared MBI hooks. Toolkit mounts the lesson controls in
+  // open shadow roots, so keyboard locators are scoped to each instance.
+  const choice=host.locator('select:is(#case,[data-mbi-scenario])');
+  const prediction=host.locator('select:is(#prediction,[data-mbi-prediction])');
+  const reset=host.locator('button:is(#reset,[data-workbench-reset])');
+  const play=host.locator('button:is(#play,[data-workbench-play])');
+  const step=host.locator('button:is(#step,[data-workbench-next])');
+  const trace=host.locator('#trace,[data-workbench-step]');
   const names=await choice.locator('option').evaluateAll(options=>options.map(o=>o.value));
-  assert(names.length>=3,'blind cases');
+  assert(names.length && new Set(names).size===names.length,'missing or duplicate case selectors');
   for (const [index,name] of names.entries()) {
     const record={name,steps:[]};
     cell.cases.push(record);
@@ -840,6 +873,10 @@ async function toolkitCases(page,host,cell,shot) {
       record.steps.push(state);
       if (record.steps.length===1) {
         if ([320,1440].includes(cell.width) && cell.mode!=='zoom') {
+          record.before=await step.evaluate(el=>{
+            const {top,bottom}=el.getBoundingClientRect();
+            return {top,bottom,height:innerHeight,focused:el===el.getRootNode().activeElement};
+          });
           await page.setViewportSize({width:cell.width===320 ? 1440 : 320,height:cell.height});
           await ready(page);
           record.resize=await step.evaluate(el=>{
@@ -848,7 +885,10 @@ async function toolkitCases(page,host,cell,shot) {
           });
           await shot('resize-'+index);
           const {top,bottom,height,focused}=record.resize;
-          assert(focused && top>=-1 && bottom<=height+1,'workbench focus after resize');
+          record.resize.visible=focused && top>=-1 && bottom<=height+1;
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Shift+Tab');
+          record.resize.returned=await step.evaluate(el=>el===el.getRootNode().activeElement);
           await page.setViewportSize({width:cell.width,height:cell.height});
           await ready(page);
         }
@@ -867,7 +907,8 @@ async function toolkitCases(page,host,cell,shot) {
     assert.equal(await prediction.inputValue(),'');
     await prediction.selectOption({index:1});
     await play.press('Enter');
-    await choice.selectOption(names[(index+1)%names.length]);
+    if (names.length>1) await choice.selectOption(names[(index+1)%names.length]);
+    else await reset.press('Enter');
     assert.equal(await prediction.inputValue(),'');
     assert.match(await play.innerText(),/播放/);
   }

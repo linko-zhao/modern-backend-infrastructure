@@ -77,6 +77,9 @@ export function plannedChecks(build, plan, mode, cases) {
   return rows;
 }
 
+const inViewport = row => Number.isFinite(row.top) && Number.isFinite(row.bottom) &&
+  row.top >= row.headerBottom - 1 && row.bottom <= row.viewportHeight + 1 && row.bottom > row.top;
+
 export function decide({ rule, expected, file }, view) {
   assert(view && typeof view === 'object' && Object.keys(view).length > 0, 'missing observations');
   if (rule === 'bytes' || rule === 'selection') {
@@ -99,12 +102,12 @@ export function decide({ rule, expected, file }, view) {
     case 'header': return view.actual.length === 1 && view.actual[0].id === expected &&
       view.actual[0].samePage === true && view.actual[0].targetPage === view.actual[0].currentPage &&
       view.actual[0].visible === true && view.actual[0].keyboard === true && view.actual[0].targetExists === true;
-    case 'bodyShortcut': return view.state.fragment === expected.shortcut && view.state.visible && view.opened && view.closed &&
+    case 'bodyShortcut': return view.state.fragment === expected.shortcut && inViewport(view.state) && view.opened && view.closed &&
       view.title === expected.handout && view.focusAfterClose && (!expected.scripted || view.focused);
     case 'deepLinks': return isDeepStrictEqual(view.observations.map(row => row.fragment), expected.ids) &&
-      view.observations.every(row => row.visible && (!expected.scripted || row.panelOpen !== false));
+      view.observations.every(row => inViewport(row) && (!expected.scripted || row.panelOpen !== false));
     case 'parent': return isDeepStrictEqual(view.observations.map(row => row.fragment), Object.keys(expected)) &&
-      view.observations.every(row => row.visible && isDeepStrictEqual(row.current, [expected[row.fragment]]));
+      view.observations.every(row => inViewport(row) && isDeepStrictEqual(row.current, [expected[row.fragment]]));
     case 'history': return historyPassed(view, expected);
     case 'initial': return view.frames.length === 2 && view.frames.every(frame => frame.startsWith('0/4')) &&
       view.pointDisabled && view.playDisabled && view.revealDisabled;
@@ -143,7 +146,7 @@ function historyPassed(view, { plan, scripted, newNavigation, enhanced, delay, w
       const [action, target] = path[index];
       const current = target === handout && newNavigation ? plan.teachingChapters.at(-1) : target;
       const focus = ['question', 'handout', 'source', 'forward', 'reselect', 'recover'].includes(action);
-      return row.action === action && row.fragment === target && row.visible &&
+      return row.action === action && row.fragment === target && inViewport(row) &&
         (!scripted || (isDeepStrictEqual(row.current, [current]) && (!focus || row.focus === target))) &&
         (!enhanced || (target === handout ? row.handoutOpen === true :
           target !== plan.source || row.sourceOpen > 0)) &&

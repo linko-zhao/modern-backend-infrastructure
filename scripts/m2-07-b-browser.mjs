@@ -135,6 +135,9 @@ const fragmentState = page => page.evaluate(({ handout, source }) => {
   const bounds = anchor?.getBoundingClientRect();
   const focus = document.activeElement;
   const focusBounds = focus.getBoundingClientRect();
+  const headerBottom = Math.max(0, ...[...document.querySelectorAll('header')].filter(header =>
+    ['sticky', 'fixed'].includes(getComputedStyle(header).position))
+    .map(header => header.getBoundingClientRect().bottom));
   const sourceHeading = document.getElementById(source);
   const sourcePreviews = [...document.querySelectorAll('article details.ltk-preview[open]')].filter(panel => {
     const previous = [...document.querySelectorAll('article h2')].findLast(heading =>
@@ -147,7 +150,8 @@ const fragmentState = page => page.evaluate(({ handout, source }) => {
     focusIndex: [...document.querySelectorAll('a[href],button,select,summary,[tabindex]')].indexOf(focus),
     focusVisible: focusBounds.height > 0 && focusBounds.top >= 0 && focusBounds.bottom <= innerHeight,
     handoutOpen: fold?.open ?? null, sourceOpen: sourcePreviews.length, y: scrollY, top: bounds?.top, bottom: bounds?.bottom,
-    visible: !!bounds && bounds.bottom > 0 && bounds.top < innerHeight && bounds.height > 0,
+    viewportHeight: innerHeight, headerBottom,
+    visible: !!bounds && bounds.top >= headerBottom - 1 && bounds.bottom <= innerHeight + 1 && bounds.height > 0,
     current: [...document.querySelectorAll('.lds-toc a[aria-current="location"]')]
       .map(link => decodeURIComponent(link.hash.slice(1))),
     opened: [...document.querySelectorAll('article details[open] > summary')].map(node => node.id || node.textContent)

@@ -267,3 +267,15 @@ preview 核实隔离页面与正式区未变。publish 另审独立授权、发�
 核对一致性、幂等及受保护路径未变。按 records.md 交 result.json 与实际输出。
 缺失、差异、部分写入或未验证立即报告，不补写、不重发。
 ```
+
+## m2.v1 内容席位补充
+
+仅用于[授权接口](controller.md#m2v1--获权-s15-派工)。主控分发当前一席的说明与任务包。执行席用 `course_engine.m2_submit(packet, findings, defects=...)` 一次性封存。findings 按 checks 每项写可核实的实际证据与判断，空缺或未做不能报通过。无硬缺陷声明表示逐项通过。失去互盲时报告 blind=False，禁止继续。问题逐条给 severity、reason、resume（S2、S3 或 unknown）。P2 附 attempt、risk、impact、recommendation、retest，P3 附 impact、decision。复验逐条给修复依据，禁止泄露身份。
+
+- preflight 核授权与原课资格。research 按固定 SHA 查方法、测试、反例与证据等级。design 依原件定目标、前置、步骤、独立实践、迁移与判据。
+- write 仅写获权草稿和必要资源，repair 只改所列输入，给前后差异及回归。另派 freeze 核原件后用 `m2_freeze(packet)` 的结果作为 frozen 参数。主控只读重算。
+- teaching 遮住答案查机制推演、异常、迁移与独立产出，technical 查版本、源码分支、调用边、测试断言、反例及交易边界。按 [T01–T11、T13–T14](domain.md#m2v1) 分席核对，重叠项各自给证据。T13 逐项写省略课型的承接位置、原件和判据。T14 含内容目标，T12 留待实页，不能把未执行的实机实验记为通过。
+- research 和 technical 把 evidence-grade 精确填为本次模型的 L1、L2 或 L3。L1 列假设和轨迹，L2 核离线原件、窗口、分母和缺失，L3 核单独实验授权、隔离合成数据、基线、故障、对照、恢复和清理。主控先核书面实验授权，只对适用 L3 原件将其投影到本次授权的 experiment 真值，不启动实验。没有反证或等级混用均停止。
+- E0 只读旧订单，E1 限新隔离演练，E2 起核新账套范围与适用 INV。订单和 outbox 同事务写入不能证明成交、结算或记账。若出现此类外推，报告 P0 或 P1 并退 S2。脚本仅拦截明确的错误表达，独立技术席仍需核实全部语义。
+- 增强稿技术席按 packet.enhancements 逐件附 enhancements，列 sha256、purpose、binding、wholePageAccess，实核离线且安全才给 offline 与 safe 为真。逐项核 AI 代码、数据、脚本绑定及整页读写风险。外联、错件、漏审均停。
+- diagnose 仅查因并给 earliest-stage。内容目标 delivery 只复算实物、批准与交付前身份，S6、S7 未执行。

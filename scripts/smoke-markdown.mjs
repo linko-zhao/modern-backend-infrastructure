@@ -473,6 +473,8 @@ try {
 // runs use the moved, unmodified file. Geometry probes run in disposable tabs.
 async function toolkitSmoke() {
   const fault = process.argv[4];
+  // Export MBI_PAGE_PACKET=<functional packet.json> for both --toolkit commands.
+  if (!process.env.MBI_PAGE_PACKET) console.warn('未指定 MBI_PAGE_PACKET，仅作开发探测。S7 请将其设为本席 packet.json 的绝对路径。');
   const packet = process.env.MBI_PAGE_PACKET && JSON.parse(fs.readFileSync(process.env.MBI_PAGE_PACKET,'utf8'));
   const sections = packet?.research.sections;
   assert(!fault || ['drift','oversize'].includes(fault));

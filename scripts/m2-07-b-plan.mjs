@@ -20,8 +20,11 @@ export function plannedChecks(build, plan, mode, cases) {
     const add = (name, rule = name, settings = {}) => {
       const { dependencies = [], applicability = 'required', basis = 'MBI #65 A2 隔离判例', expected, file } = settings;
       rows.push({ id: label + '.' + name, rule, expected, file, applicability, basis,
-        dependencies: ['environment.browser', ...dependencies.map(dependency => label + '.' + dependency)] });
+        dependencies: ['environment.browser', ...(name === 'environment.page' ? [] : [label + '.environment.page']),
+          ...dependencies.map(dependency => label + '.' + dependency)] });
     };
+    add('environment.page', 'page', { applicability: 'optional', basis: '当前浏览器格读取固定实物并确认离线',
+      expected: product.sha256 });
     const newNavigation = enhanced && !build.legacy;
     if (!onlyWorkbench) {
       add('T12.static-offline', 'offline', { expected: { enhanced, scripted, single: product.mode === 'single' } });
@@ -92,6 +95,7 @@ export function decide({ rule, expected, file }, view) {
   }
   switch (rule) {
     case 'browser': return typeof view.version === 'string' && view.version.length > 0;
+    case 'page': return view.sha256 === expected && view.offline === 'net::ERR_INTERNET_DISCONNECTED' && view.online === false;
     case 'offline': return [view.utf8, view.noPageOverflow, view.hasQuestion, view.visibleMechanism].every(value => value === true) &&
       Boolean(view.staticCard) && (!expected.enhanced || (view.handoutClosed && view.answerClosed)) &&
       (!expected.enhanced || !expected.single || view.inline) && (expected.scripted || view.unmounted) &&

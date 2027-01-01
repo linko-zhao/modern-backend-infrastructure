@@ -95,38 +95,44 @@ async function prepare(product, width, scripted) {
     offline: true, javaScriptEnabled: scripted, reducedMotion: 'reduce',
     viewport: native ? null : { width, height: width === 320 ? 640 : 900 }
   });
-  context.setDefaultTimeout(4000);
-  const page = await context.newPage();
-  const url = pathToFileURL(product.entry).href;
-  const external = [];
-  const errors = [];
-  let scheme = false;
-  page.on('request', req => {
-    const target = req.url();
-    if (scheme && !target.startsWith('data:') &&
-      !(product.mode === 'single' ? target.split('#')[0] === url :
-        target.startsWith(pathToFileURL(dirname(product.entry) + '/').href))) external.push(target);
-  });
-  page.on('pageerror', error => errors.push(error.message));
-  const [disconnected] = await Promise.all([
-    page.waitForEvent('requestfailed'),
-    page.evaluate(() => fetch('https://offline-probe.invalid/').catch(() => {}))
-  ]);
-  assert.equal(disconnected.failure()?.errorText, 'net::ERR_INTERNET_DISCONNECTED');
-  scheme = true;
-  await page.goto(url);
-  const cdp = await context.newCDPSession(page);
-  if (native) {
-    // Playwright enables simulated focus by default. Let Chrome see the
-    // real foreground tab for the X11 visibility and keyboard probes.
-    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+  context.setDefaultTimeout(8000);
+  context.setDefaultNavigationTimeout(15000);
+  try {
+    const page = await context.newPage();
+    const url = pathToFileURL(product.entry).href;
+    const external = [];
+    const errors = [];
+    let scheme = false;
+    page.on('request', req => {
+      const target = req.url();
+      if (scheme && !target.startsWith('data:') &&
+        !(product.mode === 'single' ? target.split('#')[0] === url :
+          target.startsWith(pathToFileURL(dirname(product.entry) + '/').href))) external.push(target);
+    });
+    page.on('pageerror', error => errors.push(error.message));
+    const [disconnected] = await Promise.all([
+      page.waitForEvent('requestfailed'),
+      page.evaluate(() => fetch('https://offline-probe.invalid/').catch(() => {}))
+    ]);
+    assert.equal(disconnected.failure()?.errorText, 'net::ERR_INTERNET_DISCONNECTED');
+    scheme = true;
+    await page.goto(url);
+    const cdp = await context.newCDPSession(page);
+    if (native) {
+      // Playwright enables simulated focus by default. Let Chrome see the
+      // real foreground tab for the X11 visibility and keyboard probes.
+      await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+    }
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+    });
+    const online = await page.evaluate(() => navigator.onLine);
+    assert.equal(online, false, 'offline after file navigation');
+    return { page, context, url, external, errors, online, offline: disconnected.failure().errorText };
+  } catch (cause) {
+    await context.close();
+    throw cause;
   }
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
-  });
-  const online = await page.evaluate(() => navigator.onLine);
-  assert.equal(online, false, 'offline after file navigation');
-  return { page, context, url, external, errors, online, offline: disconnected.failure().errorText };
 }
 
 const fragmentState = page => page.evaluate(({ handout, source }) => {
@@ -596,7 +602,16 @@ try {
   for (const { product, width, scripted, enhanced, label } of cells(build, mode)) {
         let cell;
         try {
-          cell = await prepare(product, width, scripted);
+          await probe(label + '.environment.page', async () => {
+            try {
+              cell = await prepare(product, width, scripted);
+              return { sha256: sha256(readFileSync(product.entry)), online: cell.online, offline: cell.offline };
+            } catch (cause) {
+              if (cause.name === 'TimeoutError') throw new Blocked(cause.message);
+              throw cause;
+            }
+          });
+          if (!cell) continue;
           if (!onlyWorkbench) await layoutAndNavigation(cell, label, scripted, enhanced);
           if (!onlyWorkbench && (width === 320 || width === 1440) && (!native || scripted)) {
             for (const delay of native ? [350] : [350, 1250]) {

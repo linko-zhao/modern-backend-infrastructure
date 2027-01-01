@@ -997,13 +997,13 @@ class M2Content:
                 point = min([self._report('diagnose')['findings']['earliest-stage']] +
                             [d['resume'] for d in pending if d['resume'] != 'unknown'])
             elif any(d['resume'] == 'unknown' for d in pending):
-                self.state['defects'] = defects
+                self.state['defects'] = hard if self.auth['target'] == 'content' else defects
                 self.state['due'] = ['diagnose']
                 s._save('S4: isolate and diagnose')
                 return
             else:
                 point = min(d['resume'] for d in pending)
-            self.state['defects'] = defects
+            self.state['defects'] = hard if self.auth['target'] == 'content' else defects
             budget = self.state['budgets']['content']
             if budget['used'] >= budget['limit']:
                 if hard or point != 'S3' or self.state.get('trialCopy'):

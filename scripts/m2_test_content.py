@@ -137,6 +137,7 @@ class Content(unittest.TestCase):
         self.review([minor, dict(severity='P1', reason='wrong expected result', resume='S3')])
         self.assertEqual(self.flow.next_roles(), ['repair'])
         fix = self.dispatch('repair')
+        self.assertNotIn(minor, fix['defects'])
         with (self.src / 'content.md').open('a') as out:
             out.write('\n## 修正\n第二次请求带结果。\n')
         self.submit(fix)

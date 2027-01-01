@@ -39,6 +39,7 @@ S3 派 author 产出并自检，按记录契约冻结完整候选，登记 Draft
 S4 在同一冻结候选并行派 teaching 和 technical 盲审，收齐前不汇报彼此意见。
 S5 有整改需求才派 content-fix，冻结修订，重派全新 teaching 和 technical 并行复审。
 满足内容门禁由你依次自动登记 Reviewed、Content Ready。content 转 S8，仅交付内容。
+第七批 01B 显式选 content，按 README 第七批条款设内容、页面各两轮，核同图交接与五次研究。S1 不要求 M2-07、工具升级或对仓试产。S8 标明未执行的页面项；内容批准不签 HTML 和发布。
 S6 派 build 从已批准输入构建，记录构建输入和独立离线页面身份。合格才记 Built。
 S7 在同一页面及对应源上并行派 functional 和 visual 盲审，收齐后先查根因，
 按下文分流。修订后由全新 build 重建，两位全新页面审查者再并行完整复验。

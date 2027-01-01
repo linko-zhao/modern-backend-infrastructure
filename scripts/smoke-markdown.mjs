@@ -473,15 +473,19 @@ try {
 // runs use the moved, unmodified file. Geometry probes run in disposable tabs.
 async function toolkitSmoke() {
   const fault = process.argv[4];
+  const packet = process.env.MBI_PAGE_PACKET && JSON.parse(fs.readFileSync(process.env.MBI_PAGE_PACKET,'utf8'));
+  const sections = packet?.research.sections;
   assert(!fault || ['drift','oversize'].includes(fault));
   new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file));
   const browser = await chromium.launch({...launch,chromiumSandbox:true});
-  const result = {htmlSha256,url,browser:browser.version(),fault,checks:[],failures:[],cells:[]};
+  const result = {htmlSha256,url,browser:browser.version(),fault,checks:[],failures:[],cells:[],
+    taskId:packet?.taskId,pageId:packet?.pageId};
   const dir = fs.mkdtempSync(path.join(tmpdir(),'mbi-toolkit-'));
   const clock = await browser.newPage({offline:true});
   async function runCell([width,height,mode],scripted) {
     const name = [width,height,mode,scripted?'on':'off'].join('-');
-    const cell = {name,width,height,mode,scripted,requests:[],errors:[],downloads:[],screenshots:[]};
+    const cell = {name,width,height,mode,scripted,htmlSha256,url,taskId:packet?.taskId,pageId:packet?.pageId,
+      requests:[],errors:[],downloads:[],screenshots:[]};
     result.cells.push(cell);
     const settings = {offline:true,javaScriptEnabled:scripted,reducedMotion:'reduce'};
     const zoom = mode === 'zoom';
@@ -491,9 +495,9 @@ async function toolkitSmoke() {
     }) : await browser.newContext({...settings,viewport:{width,height}});
     context.setDefaultTimeout(15000);
     const page = await context.newPage();
-    const shot = async label => {
+    const shot = async (label,target=page) => {
       const filename = name+'-'+label+'.png';
-      await page.screenshot({path:path.join(shots,filename)});
+      await target.screenshot({path:path.join(shots,filename)});
       cell.screenshots.push(filename);
     };
     const tick = () => clock.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
@@ -505,10 +509,10 @@ async function toolkitSmoke() {
       ]);
       cell.offline = probe.failure().errorText;
       assert.equal(cell.offline,'net::ERR_INTERNET_DISCONNECTED');
-      page.on('pageerror',e=>cell.errors.push(e.message));
-      page.on('console',e=>{if (e.type()==='error') cell.errors.push(e.text());});
-      page.on('requestfailed',r=>cell.errors.push(r.failure().errorText));
-      page.on('request',r=>{
+      context.on('weberror',e=>cell.errors.push(e.error().message));
+      context.on('console',e=>{if (e.type()==='error') cell.errors.push(e.text());});
+      context.on('requestfailed',r=>cell.errors.push(r.failure().errorText));
+      context.on('request',r=>{
         cell.requests.push(r.url().startsWith('data:') ? r.url().slice(0,100) : r.url());
         if (r.url().split('#')[0]!==url && !r.url().startsWith('data:')) cell.errors.push(r.url());
       });
@@ -558,6 +562,9 @@ async function toolkitSmoke() {
           script:document.scripts.length,title:root.querySelector('h1').innerText,
           invalid:invalid.map(a=>a.href),unique:new Set(ids).size===ids.length,
           headings:[...root.querySelectorAll('h2')].map(h=>h.id),
+          labels:[...root.querySelectorAll('h2')].map(h=>h.textContent.trim()),
+          codeHeadings:[...root.querySelectorAll('pre code')].map(c=>[...root.querySelectorAll('h2')]
+            .findLast(h=>h.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)?.id),
           shown:[...root.querySelectorAll('h2')].filter(h=>!h.closest('details:not([open])') && h.getBoundingClientRect().height>0).map(h=>h.innerText),
           closed:[...root.querySelectorAll('h2')].filter(h=>h.closest('details:not([open])')).map(h=>h.textContent),
           openCode:[...root.querySelectorAll('pre code')].filter(c=>!c.closest('details:not([open])')).length,
@@ -572,6 +579,11 @@ async function toolkitSmoke() {
       assert.deepEqual(initial.invalid,[]);
       assert(initial.headings.length && initial.headings.every(id=>id && initial.toc.includes(id)));
       assert.equal(initial.mounted,scripted ? initial.benches : 0);
+      assert.equal(initial.openCode,0,'source details must be closed');
+      const byLabel=label=>initial.headings[initial.labels.indexOf(label)];
+      const source=byLabel(sections?.source) || initial.codeHeadings.find(id=>initial.labels[initial.headings.indexOf(id)]?.includes('源码'))
+        || initial.codeHeadings[0] || byLabel(sections?.answers);
+      cell.roles={question:byLabel(sections?.question || initial.shown[0]),handout:byLabel(sections?.handout || initial.closed[0]),source};
       assert(!initial.expanded && initial.shown.length && initial.closed.length>=2,
         'expected visible questions and separately folded answers and handout');
       await shot('start');
@@ -600,7 +612,8 @@ async function toolkitSmoke() {
       }
       const report = scripted ? frames : await page.evaluate(()=>window.readReport());
       cell.track = name+'.json';
-      fs.writeFileSync(path.join(shots,cell.track),JSON.stringify({htmlSha256,...report}));
+      fs.writeFileSync(path.join(shots,cell.track),JSON.stringify({name,htmlSha256,url,scripted,width,height:cell.after.height,
+        taskId:packet?.taskId,pageId:packet?.pageId,...report}));
       cell.frames = report.frames.length;
       cell.error = report.error;
       assert(!report.error,report.error+' y='+report.frames.at(-1).scrollY);
@@ -760,8 +773,8 @@ async function toolkitControls(page,cell,shot) {
   assert(focus.active && focus.top>=-1 && focus.bottom<=focus.height+1,'last control focus');
   if (scripted) {
     cell.cases=[];
-    for (const host of await page.locator('[data-workbench]').all()) {
-      await toolkitCases(page,host,cell,shot);
+    for (const [instance,host] of (await page.locator('[data-workbench]').all()).entries()) {
+      await toolkitCases(page,host,cell,shot,instance);
     }
   }
   if (mode==='standard' && (width===320 || (width===1440 && height===900))) {
@@ -783,28 +796,23 @@ async function toolkitFocus(page) {
     const activeIndex=[...document.querySelectorAll('summary,a[href],button,input,select,pre[tabindex]')].indexOf(el);
     return {url:location.href,fragment,activeIndex,focus:el.id||el.tagName,y:scrollY,top:rect?.top,bottom:rect?.bottom,
       visible:!!rect && rect.height>0 && rect.top>=-1 && rect.bottom<=innerHeight+1,
-      expanded:[...document.querySelectorAll('main details[open] summary')].map(e=>e.textContent)};
+      expanded:[...document.querySelectorAll('main details[open] h2')].map(e=>e.id)};
   });
 }
 
 async function toolkitHistory(page,cell,delay,tab,shot) {
-  const headings=cell.initial.headings;
-  const handout=headings.find(id=>id.includes('讲义')) || headings[1];
-  const source=headings.find(id=>id.includes('源码')) || headings.findLast(id=>id!==handout);
-  const task=headings.find(id=>id.includes('三道验收题')) ||
-    headings.slice(0,headings.indexOf(handout)).findLast(id=>id!==source) ||
-    headings.find(id=>id!==source && id!==handout);
-  assert(task && handout && source,'F01 missing task, handout or source');
-  const observe=async(action,target)=>{
-    await page.waitForTimeout(delay);
-    const state=await toolkitFocus(page);
+  const {question:task,handout,source}=cell.roles;
+  assert(task && handout && source && new Set([task,handout,source]).size===3,'F01 needs three distinct chapters');
+  const observe=async(action,target,tabPage=page)=>{
+    await tabPage.waitForTimeout(delay);
+    const state=await toolkitFocus(tabPage);
     const previous=cell.history.at(-1);
-    const record={action,target,delay,tab,...state};
+    const record={action,target,delay,tab,fresh:tabPage!==page,...state};
     cell.history.push(record);
-    await shot(['history',delay,Number(tab),action].join('-'));
+    await shot(['history',delay,Number(tab),action].join('-'),tabPage);
     if (tab) {
-      await page.keyboard.press('Tab');
-      record.afterTab=await toolkitFocus(page);
+      await tabPage.keyboard.press('Tab');
+      record.afterTab=await toolkitFocus(tabPage);
     }
     record.fragmentMatch=state.fragment===target;
     // When the reader deliberately moved to a control with Tab, the shell
@@ -812,7 +820,9 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
     const retained=tab && ['back','forward','back-again'].includes(action)
       && state.activeIndex>=0 && state.activeIndex===previous.afterTab.activeIndex;
     record.retained=retained;
-    record.match=record.fragmentMatch && state.visible && (!cell.scripted || state.focus===target || retained);
+    const multi=!['source','back','forward'].includes(action) ||
+      [handout,source].every(id=>state.expanded.includes(id));
+    record.match=multi && record.fragmentMatch && state.visible && (!cell.scripted || state.focus===target || retained);
   };
   const choose=async(action,id)=>{
     const nav=page.locator('.lds-toc');
@@ -832,13 +842,19 @@ async function toolkitHistory(page,cell,delay,tab,shot) {
   await page.goBack(); await observe('back-again',handout);
   await choose('recover',handout);
   for (const [i,target] of [handout,source].entries()) {
-    await page.goto('about:blank');
-    await page.goto(url+'#'+encodeURIComponent(target));
-    await observe('deep-'+i,target);
+    const fresh=await page.context().newPage();
+    try {
+      await fresh.goto(url+'#'+encodeURIComponent(target));
+      await fresh.bringToFront();
+      await observe('deep-'+i,target,fresh);
+    } finally {
+      await fresh.close();
+      await page.bringToFront();
+    }
   }
 }
 
-async function toolkitCases(page,host,cell,shot) {
+async function toolkitCases(page,host,cell,shot,instance) {
   // Prefer the shared MBI hooks. Toolkit mounts the lesson controls in
   // open shadow roots, so keyboard locators are scoped to each instance.
   const choice=host.locator('select:is(#case,[data-mbi-scenario])');
@@ -850,7 +866,7 @@ async function toolkitCases(page,host,cell,shot) {
   const names=await choice.locator('option').evaluateAll(options=>options.map(o=>o.value));
   assert(names.length && new Set(names).size===names.length,'missing or duplicate case selectors');
   for (const [index,name] of names.entries()) {
-    const record={name,steps:[]};
+    const record={instance,index,name,steps:[]};
     cell.cases.push(record);
     await choice.selectOption(name);
     record.start=await trace.innerText();
@@ -858,9 +874,11 @@ async function toolkitCases(page,host,cell,shot) {
     assert(await step.isDisabled() && await play.isDisabled());
     await prediction.selectOption({index:1});
     await play.press('Enter');
-    assert.match(await play.innerText(),/暂停/);
+    record.play=await play.innerText();
+    assert.match(record.play,/暂停/);
     await play.press('Enter');
-    assert.match(await play.innerText(),/播放/);
+    record.pause=await play.innerText();
+    assert.match(record.pause,/播放/);
     await reset.press('Enter');
     assert.equal(await trace.innerText(),record.start);
     await prediction.selectOption({index:1});
@@ -875,15 +893,17 @@ async function toolkitCases(page,host,cell,shot) {
         if ([320,1440].includes(cell.width) && cell.mode!=='zoom') {
           record.before=await step.evaluate(el=>{
             const {top,bottom}=el.getBoundingClientRect();
-            return {top,bottom,height:innerHeight,focused:el===el.getRootNode().activeElement};
+            return {top,bottom,width:innerWidth,height:innerHeight,focused:el===el.getRootNode().activeElement};
           });
           await page.setViewportSize({width:cell.width===320 ? 1440 : 320,height:cell.height});
           await ready(page);
           record.resize=await step.evaluate(el=>{
             const {top,bottom}=el.getBoundingClientRect();
-            return {top,bottom,height:innerHeight,focused:el===el.getRootNode().activeElement};
+            return {top,bottom,width:innerWidth,height:innerHeight,focused:el===el.getRootNode().activeElement};
           });
-          await shot('resize-'+index);
+          record.resize.trace=await trace.innerText();
+          record.resize.prediction=await prediction.inputValue();
+          await shot('resize-'+instance+'-'+index);
           const {top,bottom,height,focused}=record.resize;
           record.resize.visible=focused && top>=-1 && bottom<=height+1;
           await page.keyboard.press('Tab');
@@ -899,17 +919,20 @@ async function toolkitCases(page,host,cell,shot) {
       }
     }
     assert(record.steps.length>0);
-    await shot('case-'+index);
+    await shot('case-'+instance+'-'+index);
     await reset.press('Enter');
     record.reset=await trace.innerText();
     assert.equal(record.reset,record.start);
-    assert.equal(await choice.inputValue(),name);
-    assert.equal(await prediction.inputValue(),'');
+    record.resetChoice=await choice.inputValue();
+    record.resetPrediction=await prediction.inputValue();
+    assert.equal(record.resetChoice,name);
+    assert.equal(record.resetPrediction,'');
     await prediction.selectOption({index:1});
     await play.press('Enter');
     if (names.length>1) await choice.selectOption(names[(index+1)%names.length]);
     else await reset.press('Enter');
-    assert.equal(await prediction.inputValue(),'');
-    assert.match(await play.innerText(),/播放/);
+    record.switched={name:await choice.inputValue(),prediction:await prediction.inputValue(),play:await play.innerText()};
+    assert.equal(record.switched.prediction,'');
+    assert.match(record.switched.play,/播放/);
   }
 }

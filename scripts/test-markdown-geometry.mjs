@@ -35,6 +35,13 @@ if (process.argv[3]==='--toolkit') {
       assert.equal(result.status,1,result.stderr);
       assert.equal(evidence.fault,kind);
       assert.equal(evidence.htmlSha256,report.htmlSha256);
+      assert.equal(evidence.url,report.url);
+      if (report.checks.length) {
+        assert.equal(report.taskId,evidence.taskId);
+        assert.equal(report.pageId,evidence.pageId);
+      }
+      report.taskId=evidence.taskId;
+      report.pageId=evidence.pageId;
       assert.equal(track.error,expected,result.stderr);
       assert.equal(cell.error,expected);
       assert(fs.statSync(png).size>0);

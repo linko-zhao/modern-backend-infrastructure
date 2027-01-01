@@ -1337,8 +1337,70 @@ def _page_domain(packet, observed, evidence_dir, benches):
                  and t != texts[-1] for cur, prediction, t in switched + reset), "S7: wrong observed reset")
 
 
+def _plain_page(packet, observed, root):
+    """Plain is a static HTML target. S7's shared browser and download gates still apply."""
+    from course_engine import m2_page, m2_source, parse, read
+    from course_freeze import _markdown, _read as source_files
+    import toolkit_evidence_inputs as io
+
+    auth, fixed = packet["auth"], packet["selection"]
+    page, frozen, research = packet["page"], packet["candidate"], packet["research"]
+    _require(packet["version"] == fixed["contract"] == auth["contract"] == "m2.v1"
+             and auth["target"] == fixed["target"] == "plain" and auth["render"] is None
+             and fixed["authorizationDigest"] == io.digest(auth) and auth["builder"] == "toolkit"
+             and "enhancement" not in research and research == frozen["evidence"]["research"]
+             and frozen["origin"]["kind"] == "new" and research["lessonId"] == packet["lessonId"] == fixed["lessonId"]
+             and "T12" not in packet["checks"] and "plain-static" in packet["checks"],
+             "S7: invalid Plain authority, enhancement or checks")
+    moved = root / "中文 空格"
+    entry = {"single": "lesson.html", "directory": "lesson/index.html"}.get(auth["mode"])
+    _require(entry and page["entry"] == entry and observed["url"] == (moved / entry).as_uri()
+             and observed["taskId"] == packet["taskId"]
+             and observed["pageId"] == packet["pageId"] == page["pageId"]
+             and observed["htmlSha256"] == io.sha(read(_file(moved, entry)))
+             and packet["candidateId"] == frozen["origin"]["candidateId"] == frozen["inputDigest"]
+             and page == m2_page(packet["candidateId"], page["buildId"], entry, moved),
+             "S7: wrong Plain entry, identity or files")
+    if auth["mode"] == "directory":
+        manifest = _json(moved, "lesson/.learning-toolkit.json")
+        _require(manifest["format"] == "learning-toolkit/directory-v1" and
+                 {"lesson/" + k: v for k, v in manifest["files"].items()} ==
+                 {r["path"]: r["sha256"] for r in page["files"] if r["path"] != "lesson/.learning-toolkit.json"},
+                 "S7: incomplete Plain directory")
+    else:
+        _require(len(page["files"]) == 1, "S7: extra single-page files")
+    source = m2_source(packet)
+    _require(io.inventory(source) == frozen["files"] and
+             io.digest(dict(schema="candidate.v1", files=frozen["files"])) == packet["candidateId"]
+             and all(r["path"] != "render.json" for r in frozen["files"]), "S7: changed or enhanced source")
+    doc = _markdown(source_files(source), research)
+    _mbi_static(doc, research)
+    # Replay the approved prose and excerpts in order. The diagram source,
+    # image alt attributes and link titles are not rendered as body text.
+    visible = set(doc["paragraphs"]) | {(h, h[-1]) for h in doc["headings"]}
+    expected = [text for pair in doc["shown"] for text in [pair[1]]
+                if pair in visible or text in doc["code"]]
+    expected.insert(0, doc["display"][0])
+    headings = [h[-1] for h in doc["headings"] if len(h) <= 2]
+    coverage = set()
+    for key, action, inventory in parse(read(_file(root, observed["coordinates"]))):
+        if action != "inventory":
+            continue
+        _require(key not in coverage and [h[1] for h in inventory["headings"]] == headings,
+                 "S7: duplicate or wrong Plain chapter inventory")
+        coverage.add(key)
+        text = " ".join(inventory["text"].split())
+        for value in expected:
+            _, found, text = text.partition(" ".join(value.split())) if value.strip() else ("", "", text)
+            _require(found or not value.strip(), "S7: missing or reordered Plain content")
+    _require({f"{size}-js{js}-z1-f16" for size in ("320x640", "390x844", "768x900", "1440x900")
+              for js in (0, 1)} <= coverage, "S7: incomplete Plain reading evidence")
+
+
 def validate_page(packet, observed, evidence_dir):
     """T12 cannot be signed by a directory or a readable Plain export."""
+    if packet["auth"].get("target") == "plain" or packet.get("selection", {}).get("target") == "plain":
+        return _plain_page(packet, observed, evidence_dir)
     _require(packet["auth"]["mode"] == "single" and packet["page"]["entry"] == "lesson.html"
              and len(packet["page"]["files"]) == 1, "S7: standalone page required")
     benches = packet["research"].get("enhancement", {}).get("config", {}).get("workbench", [])
@@ -1372,6 +1434,21 @@ def required_checks(role, lesson, target="preview", *, selection=None):
     browser = ["offline", "width-320", "width-390", "wide", "breakpoints", "zoom-200",
                "keyboard", "reduced-motion", "no-js"]
     if selection is not None and role in M2_PAGE_CHECKS:
+        if selection.get("target") == "plain" or target == "plain":
+            _require(selection.get("target") == "plain" and target in ("plain", "preview")
+                     and selection.get("render") is None, "S7: conflicting Plain selection")
+            teaching = t[:11] + t[12:]
+            common = ["plain-static", "static-handout", "static-answers"]
+            if role == "delivery":
+                return common + M2_PAGE_CHECKS[role].split() + teaching + c
+            checks = {
+                "functional": "V08 V09 V10 V12 V13 keyboard reduced-motion deep-links source-selection",
+                "visual": "V11 V14 focus readability continuous-scroll",
+                "domain": "V09 V12 V13 fidelity source downloads diagnostic evidence-grade business-boundary",
+            }
+            scope = d[:5] + ["D08", "D10"] if role == "visual" else teaching
+            return common + checks[role].split() + scope + c[6:] + (
+                "offline width-320 width-390 width-768 width-1440 zoom-200 no-js".split())
         required = M2_PAGE_CHECKS[role].split()
         if role == "delivery":
             return required + (t[:11] + t[12:] if target == "content" else t + c + d)

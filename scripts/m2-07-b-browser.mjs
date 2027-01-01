@@ -50,6 +50,7 @@ async function waitForValue(read, accept, message) {
 }
 
 let browser;
+let host;
 try {
   const { chromium } = require(process.env.MBI_PLAYWRIGHT_MODULE || 'playwright-core');
   browser = await chromium.launch({
@@ -57,7 +58,22 @@ try {
     headless: !native,
     args: native ? ['--window-size=1448,964'] : []
   });
+  const browserSession = await browser.newBrowserCDPSession();
+  const processes = (await browserSession.send('SystemInfo.getProcessInfo')).processInfo;
+  const pid = processes.find(process => process.type === 'browser')?.id;
+  assert(Number.isInteger(pid) && pid > 0, 'Chrome browser process is unavailable');
+  const command = readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0');
+  const executable = realpathSync('/proc/' + pid + '/exe');
+  const binarySha256 = sha256(readFileSync(executable));
+  const product = binarySha256 === a2Chrome ? execFileSync(executable, ['--version'], { encoding: 'utf8' })
+    .trim().replace(/\s+[0-9.]+$/, '') : undefined;
+  const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
+  const headless = command.some(arg => /^--headless(?:=|$)/.test(arg)) || executable.endsWith('/headless_shell');
+  assert.equal(headless, !native, 'actual browser command does not match the planned mode');
+  host = { browser: browser.version(), pid, executable, product, binarySha256, os, arch: arch(), headless,
+    protocol: 'file:', display: native ? nativeDisplay() : null };
 } catch (cause) {
+  await browser?.close();
   await probe('environment.browser', () => { throw new Blocked(cause.message); });
   const evidence = join(output, 'report.json');
   const report = journal.write(evidence, { contract: plan.contract, diagnosticOnly: true, mode,
@@ -65,17 +81,6 @@ try {
   console.log(JSON.stringify({ result: report.status, checks: report.checks.length, evidence }));
   process.exit(2);
 }
-const browserSession = await browser.newBrowserCDPSession();
-const command = (await browserSession.send('Browser.getBrowserCommandLine')).arguments;
-const executable = realpathSync(command[0]);
-const binarySha256 = sha256(readFileSync(executable));
-const product = binarySha256 === a2Chrome ? execFileSync(executable, ['--version'], { encoding: 'utf8' })
-  .trim().replace(/\s+[0-9.]+$/, '') : undefined;
-const os = 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim();
-const headless = command.some(arg => /^--headless(?:=|$)/.test(arg)) || executable.endsWith('/headless_shell');
-assert.equal(headless, !native, 'actual browser command does not match the planned mode');
-const host = { browser: browser.version(), executable, product, binarySha256, os, arch: arch(), headless,
-  protocol: 'file:', display: native ? nativeDisplay() : null };
 const run = JSON.stringify({ mode, buildSha256: sha256(readFileSync(manifest)), host }) + '\n';
 writeFileSync(join(output, 'execution.json'), run, { flag: 'wx' });
 await probe('environment.browser', async () => ({ identity: host }));

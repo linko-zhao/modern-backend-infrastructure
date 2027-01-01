@@ -34,6 +34,10 @@ if (environment?.observed) {
   const identity = execution.host;
   assert.deepEqual(identity, report.host, 'browser execution identity differs from the receipt');
   assert.deepEqual(identity, environment.observed.identity, 'browser setup differs from the execution record');
+  const confirmed = Object.fromEntries(report.samples.filter(({ id, observed }) => id.endsWith('.button') && observed)
+    .map(({ id, observed }) => [id, { file: observed.file, clickTrusted: observed.clickTrusted,
+      clipboardSha256: observed.clipboardSha256 }]));
+  assert.deepEqual(confirmed, execution.clipboardReads, 'X11 clipboard evidence differs from recorded trusted reads');
   assert.equal(identity.headless, !report.mode.startsWith('native'), 'browser execution contradicts the planned mode');
   assert.equal(identity.arch, arch());
   assert.equal(identity.os, 'Debian ' + readFileSync('/etc/debian_version', 'utf8').trim());
@@ -57,5 +61,7 @@ for (const row of expected.filter(row => row.rule === 'page')) {
 const actual = recompute(expected, report.samples, decide, evidenceDir);
 assert(!actual.checks.some(check => check.validationError && check.id.includes('.lf.') &&
   (check.id.endsWith('.selection') || check.id.endsWith('.native-drag'))), 'contradictory Selection evidence');
+assert(!actual.checks.some(check => check.validationError && check.id.endsWith('.button')),
+  'contradictory X11 clipboard evidence');
 assert.deepEqual({ status: report.status, checks: report.checks, firstFailure: report.firstFailure }, actual);
 console.log(JSON.stringify({ verification: 'MATCH', candidate: actual.status, firstFailure: actual.firstFailure?.id }));

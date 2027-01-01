@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { a2Chrome, a2Xvfb, Blocked, collector, compareBytes, recompute, selectionBytes, sha256 } from '../scripts/m2-07-b-evidence.mjs';
+import { a2Chrome, a2Xvfb, Blocked, collector, compareBytes, nativePng, recompute, selectionBytes, sha256 } from '../scripts/m2-07-b-evidence.mjs';
 import { fileTree } from '../scripts/m2-07-b-identity.mjs';
 import { decide, plannedChecks } from '../scripts/m2-07-b-plan.mjs';
 
@@ -12,6 +13,8 @@ const preview = 'package demo\n\nvar count=1\n';
 const spec = (id, rule, expected, overrides = {}) => ({ id, rule, expected, basis: 'A2 Fixture',
   applicability: 'required', dependencies: [], ...overrides });
 const select = { target: 'pre code', anchor: true, focus: true };
+const coordinates = { startX: 376, endX: 557, y: 524,
+  targetBounds: { left: 378, right: 553, top: 518, bottom: 530 } };
 const chrome = { browser: '151.0.7922.34', product: 'Google Chrome for Testing', binarySha256: a2Chrome,
   os: 'Debian 13.7', arch: 'x64', protocol: 'file:', headless: true, scripted: true,
   selection: select, operation: 'selectAllChildren' };
@@ -42,9 +45,13 @@ test('Selection requires both real endpoints even on exact text and limits the A
     }
   }
   const mouse = { ...chrome, headless: false, operation: 'single-line-drag',
-    display: { id: ':146', sha256: a2Xvfb }, dpr: 1, width: 1440, height: 873 };
+    display: { id: ':146', sha256: a2Xvfb }, ...coordinates, dpr: 1, width: 1440, height: 873 };
   const [expected, picked] = [Buffer.from('line\n'), Buffer.from('line')];
   assert(selectionBytes(expected, picked, mouse).exception);
+  const { startX, ...missing } = mouse;
+  assert.equal(startX, coordinates.startX);
+  assert(!selectionBytes(expected, picked, missing).pass);
+  assert(!selectionBytes(expected, picked, { ...mouse, y: 501 }).pass);
   assert(!selectionBytes(expected, picked, { ...mouse, height: 869 }).pass);
   assert(!selectionBytes(expected, picked, { ...mouse, display: { id: ':146', sha256: 'wrong' } }).pass);
 });
@@ -95,7 +102,7 @@ test('same CLI entry does not hide changed transitive runtime bytes', () => {
 
 test('fixed F01 plan requires Header and leaves deep links independently executable', () => {
   const plan = JSON.parse(readFileSync(new URL('./fixtures/m2-07-b/expectations.json', import.meta.url)));
-  const build = { products: [{ form: 'enhanced', mode: 'single' }], legacy: false };
+  const build = { products: [{ form: 'enhanced', mode: 'single', entry: '/candidate.html' }], legacy: false };
   const rows = plannedChecks(build, plan, 'native', []);
   const scope = 'enhanced-single-1440-js.';
   assert(rows.find(row => row.id === scope + 'F01.350').dependencies.includes(scope + 'D07.header-entry'));
@@ -110,7 +117,7 @@ test('Selection environmental claims must match the sealed fixed cell and operat
   const identity = { ...chrome, headless: false, display: { id: ':184', sha256: a2Xvfb } };
   const page = { scripted: false, viewport: { width: 1440, height: 873, dpr: 1 } };
   const proof = (key, expected, operation) => selectionBytes(Buffer.from(expected), Buffer.from(expected.slice(0, -1)), {
-    ...identity, ...page.viewport, scripted: page.scripted, operation, selection: { ...select, text: expected.slice(0, -1) }
+    ...identity, ...page.viewport, ...coordinates, scripted: page.scripted, operation, selection: { ...select, text: expected.slice(0, -1) }
   });
   const prior = id => id === 'page' ? page : { identity };
   const record = proof(bound, preview, 'selectAllChildren');
@@ -145,4 +152,43 @@ test('F01 script-off captures a closed summary before the native disclosure', ()
   assert.equal(decide({ rule: 'history', expected: { ...expected, scripted: true } }, { ...receipt,
     observations: observations.map(row => ({ ...row, focus: row.fragment,
       current: [row.fragment === handout ? source : row.fragment], sourceOpen: 1 })) }), false);
+});
+
+test('a download replacing the captured clipboard fails even with matching self-reported bytes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mbi-clipboard-'));
+  try {
+    const file = 'clipboard-crlf.txt';
+    const entry = spec('lf.crlf.button', 'button', original, { file });
+    const proof = compareBytes(Buffer.from(original), Buffer.from(original));
+    writeFileSync(join(root, file), original);
+    const actual = recompute([entry], [{ id: entry.id, observed: { ...proof, file, clickTrusted: true,
+      clipboardSha256: sha256(preview) } }], decide, root);
+    assert.equal(actual.checks[0].status, 'FAIL');
+    assert.match(actual.checks[0].validationError, /X11 clipboard digest differs/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('native zoom checks the real PNG file and blocks missing or single-color captures', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mbi-native-png-'));
+  try {
+    const name = 'native-200.png';
+    const path = join(root, name);
+    const url = 'file:///candidate.html';
+    const entry = spec('zoom', 'zoom', url, { file: name });
+    execFileSync('convert', ['-size', '8x4', 'gradient:black-white', path]);
+    const view = { before: { dpr: 1, width: 8 }, after: { dpr: 2, width: 4, height: 2,
+      overflow: false, hidden: false, title: 'Candidate', url }, nativeKeys: 5,
+      activeWindow: { pid: 42, title: 'Candidate - Chrome' },
+      screenshot: { name, ...nativePng(path) } };
+    const prior = () => ({ identity: { pid: 42 } });
+    assert.equal(decide(entry, view, prior, root), true);
+    rmSync(path);
+    assert.throws(() => decide(entry, view, prior, root), Blocked);
+    execFileSync('convert', ['-size', '8x4', 'xc:white', path]);
+    assert.throws(() => decide(entry, view, prior, root), Blocked);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -21,6 +22,31 @@ export function byteRecord(bytes) {
 export const a2Chrome = '0b20b130e7edd9dd51873be867761295fe0cfad490c2b9a64f95bd3cfc08fa71';
 export const a2Xvfb = '16667b1eaafbe0b09527c2152e45f81b4b8e977012281062fc2fb2427afa66ce';
 
+function singleLineDrag({ startX, endX, y, targetBounds }) {
+  const { left, right, top, bottom } = targetBounds ?? {};
+  return [startX, endX, y, left, right, top, bottom].every(Number.isFinite) &&
+    startX < endX && left < right && top < y && y < bottom &&
+    Math.abs(startX - left) <= 3 && Math.abs(endX - right) <= 5;
+}
+
+let lastPng;
+export function nativePng(path) {
+  let bytes;
+  try {
+    bytes = readFileSync(path);
+    const digest = sha256(bytes);
+    if (lastPng?.sha256 === digest) return lastPng;
+    const [type, width, height, colors] = execFileSync('identify', ['-format', '%m %w %h %k', 'png:-'],
+      { input: bytes, encoding: 'utf8', timeout: 8000 }).trim().split(/\s+/);
+    assert(type === 'PNG' && Number(width) > 0 && Number(height) > 0 && Number(colors) > 1,
+      'PNG is blank or invalid');
+    lastPng = { sha256: digest, width: Number(width), height: Number(height), colors: Number(colors) };
+    return lastPng;
+  } catch (cause) {
+    throw new Blocked('原生窗口 PNG 缺失、不可读或单色：' + cause.message);
+  }
+}
+
 export function selectionBytes(expected, actual, environment) {
   const result = compareBytes(expected, actual);
   const { browser, product, binarySha256, os, arch, protocol, headless, scripted,
@@ -32,7 +58,7 @@ export function selectionBytes(expected, actual, environment) {
     protocol === 'file:' && scripted === true;
   const witnessed = a2 && ((headless === true && operation === 'selectAllChildren') ||
     (headless === false && operation === 'single-line-drag' && display?.sha256 === a2Xvfb &&
-      typeof display?.id === 'string' && dpr === 1 && width === 1440 && height === 873));
+      typeof display?.id === 'string' && singleLineDrag(environment) && dpr === 1 && width === 1440 && height === 873));
   const exception = witnessed && expected.at(-1) === 10 && actual.equals(expected.subarray(0, -1));
   return { ...result, pass: Boolean(bound && (result.match || exception)), exception: Boolean(exception), environment };
 }
@@ -148,9 +174,9 @@ export function recompute(plan, samples, decide, evidenceDir) {
           assert.equal(proof?.status, 'PASS', 'unverified prerequisite ' + dependency);
           return proof.observed;
         };
-        check.status = decide(entry, sample.observed, prior) === true ? 'PASS' : 'FAIL';
+        check.status = decide(entry, sample.observed, prior, evidenceDir) === true ? 'PASS' : 'FAIL';
       } catch (cause) {
-        check.status = 'FAIL';
+        check.status = cause instanceof Blocked ? 'BLOCKED' : 'FAIL';
         check.validationError = cause.message;
       }
     }

@@ -6,7 +6,7 @@ import { arch } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, openNativeDisclosure, selectionBytes, sourceSummary, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
+import { a2Chrome, Blocked, NotRun, byteRecord, chooseHeader, collector, compareBytes, headerEntries, nativePng, openNativeDisclosure, selectionBytes, sourceSummary, sha256, uniqueFragment } from './m2-07-b-evidence.mjs';
 
 import { verifyInputAndOutput } from './m2-07-b-identity.mjs';
 import { cells, decide, plannedChecks } from './m2-07-b-plan.mjs';
@@ -81,8 +81,7 @@ try {
   console.log(JSON.stringify({ result: report.status, checks: report.checks.length, evidence }));
   process.exit(2);
 }
-const run = JSON.stringify({ mode, buildSha256: sha256(readFileSync(manifest)), host }) + '\n';
-writeFileSync(join(output, 'execution.json'), run, { flag: 'wx' });
+const clipboardReads = {};
 await probe('environment.browser', async () => ({ identity: host }));
 
 function nativeDisplay() {
@@ -272,11 +271,25 @@ async function sourceChecks(cell, label, scripted) {
         assert.equal(await code.count(), 1);
         if (kind === 'button') {
           await page.bringToFront();
-          await panel.getByRole('button', { name: /^复制/ }).click();
+          const button = panel.getByRole('button', { name: /^复制/ });
+          await button.evaluate(element => element.addEventListener('click', event => {
+            element.dataset.mbiTrustedClick = String(event.isTrusted);
+          }, { once: true }));
+          await button.click();
+          const clicked = panel.getByRole('button', { name: /已复制/ });
+          try {
+            await clicked.waitFor({ timeout: 8000 });
+          } catch (cause) {
+            throw new Blocked('未观测到复制完成状态：' + cause.message);
+          }
+          const clickTrusted = await clicked.getAttribute('data-mbi-trusted-click') === 'true';
+          if (!clickTrusted) throw new Blocked('缺复制按钮真实点击证据');
           const actual = nativeKeys('clipboard');
           const file = label + '.clipboard-' + item.name;
           writeFileSync(join(output, file), actual, { flag: 'wx' });
-          return { ...compareBytes(expected, actual), preview: byteRecord(parsed), file };
+          const clipboardSha256 = sha256(actual);
+          clipboardReads[label + '.lf.' + item.name + '.button'] = { file, clickTrusted, clipboardSha256 };
+          return { ...compareBytes(expected, actual), preview: byteRecord(parsed), file, clickTrusted, clipboardSha256 };
         }
         const captured = await code.evaluate((element, operation) => {
           if (operation === 'dom') return element.textContent;
@@ -319,7 +332,8 @@ async function sourceChecks(cell, label, scripted) {
       const tail = Math.max(...rects.filter(rect => Math.abs(rect.top - line.top) < 4).map(rect => rect.right));
       return { width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
         startX: Math.round(left + line.left - 2), endX: Math.round(left + tail + 4),
-        y: Math.round(top + line.top + line.height / 2) };
+        y: Math.round(top + line.top + line.height / 2),
+        targetBounds: { left: left + line.left, right: left + tail, top: top + line.top, bottom: top + line.bottom } };
     });
     nativeKeys('drag', coordinates.startX, coordinates.y, coordinates.endX, coordinates.y);
     selected = await code.evaluate(element => {
@@ -649,15 +663,31 @@ try {
           if (native) await probe(label + '.native-zoom', async () => {
             await cell.page.bringToFront();
             const metrics = () => cell.page.evaluate(() => ({ dpr: devicePixelRatio, width: innerWidth,
-              overflow: document.documentElement.scrollWidth > innerWidth + 1 }));
+              height: innerHeight, overflow: document.documentElement.scrollWidth > innerWidth + 1,
+              title: document.title, hidden: document.hidden, url: location.href }));
             const before = await metrics();
             try {
               nativeKeys(...Array(5).fill('Control_L+equal'));
               const after = await waitForValue(metrics, value => value.dpr === before.dpr * 2,
                 '原生浏览器快捷键未观测到 200%');
-              await screenshot(cell.page, label + '-native-200');
-              return { before, after, nativeKeys: 5, pass: after.dpr === before.dpr * 2 &&
-                Math.abs(after.width * 2 - before.width) <= 2 && !after.overflow };
+              const name = label + '-native-200.png';
+              try {
+                const root = execFileSync('xprop', ['-root', '_NET_ACTIVE_WINDOW'], { encoding: 'utf8', timeout: 5000 });
+                const id = root.match(/0x[0-9a-f]+/i)?.[0];
+                assert(id && id !== '0x0', '缺活动 Chrome 窗口');
+                const properties = execFileSync('xprop', ['-id', id, '_NET_WM_PID', '_NET_WM_NAME'],
+                  { encoding: 'utf8', timeout: 5000 });
+                const pid = Number(properties.match(/_NET_WM_PID[^=]*= *(\d+)/)?.[1]);
+                const title = properties.match(/_NET_WM_NAME[^=]*= *"([^\n]*)"/)?.[1] ?? '';
+                assert(pid === host.pid && title.includes(after.title) && !after.hidden, '实际前台窗体与受验页不符');
+                const raw = execFileSync('import', ['-window', 'root', 'png:-'], { timeout: 15000, maxBuffer: 16 * 1024 * 1024 });
+                const screenshotPath = join(output, name);
+                writeFileSync(screenshotPath, raw, { flag: 'wx' });
+                const screenshot = { name, ...nativePng(screenshotPath) };
+                return { before, after, nativeKeys: 5, activeWindow: { pid, title }, screenshot };
+              } catch (cause) {
+                throw new Blocked(cause.message);
+              }
             } finally {
               nativeKeys('Control_L+0');
             }
@@ -669,6 +699,8 @@ try {
         }
   }
 } finally {
+  const run = JSON.stringify({ mode, buildSha256: sha256(readFileSync(manifest)), host, clipboardReads }) + '\n';
+  writeFileSync(join(output, 'execution.json'), run, { flag: 'wx' });
   const report = journal.write(join(output, 'report.json'), {
     contract: plan.contract, diagnosticOnly: true, mode, host, executionSha256: sha256(run),
     build: resolve(manifest), buildSha256: sha256(readFileSync(manifest))

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { resolveByteRecord, selectionBytes } from './m2-07-b-evidence.mjs';
+import { Blocked, nativePng, resolveByteRecord, selectionBytes, sha256 } from './m2-07-b-evidence.mjs';
 
 export function cells(build, mode) {
   const native = mode.startsWith('native');
@@ -52,7 +54,7 @@ export function plannedChecks(build, plan, mode, cases) {
         const copyExcluded = { applicability: 'excluded', basis: 'A2：禁脚本没有可操作复制按钮，下载单列。' };
         for (const source of plan.sources) {
           for (const kind of ['download', 'dom', 'range', 'selection', 'button']) {
-            add('lf.' + source.name + '.' + kind, kind === 'selection' ? 'selection' : 'bytes', {
+            add('lf.' + source.name + '.' + kind, kind === 'selection' ? 'selection' : kind === 'button' ? 'button' : 'bytes', {
               expected: ['download', 'button'].includes(kind) ? source.original : source.preview,
               ...(kind === 'selection' && { selectionCell: { headless: !native, scripted,
                 operation: 'selectAllChildren', pageKey: label + '.environment.page' } }),
@@ -78,7 +80,7 @@ export function plannedChecks(build, plan, mode, cases) {
           dependencies: part === 'initial' ? [] : ['workbench.initial'] });
       }
     }
-    if (native) add('native-zoom', 'zoom');
+    if (native) add('native-zoom', 'zoom', { expected: pathToFileURL(product.entry).href, file: label + '-native-200.png' });
   }
   return rows;
 }
@@ -86,13 +88,17 @@ export function plannedChecks(build, plan, mode, cases) {
 const inViewport = row => Number.isFinite(row.top) && Number.isFinite(row.bottom) &&
   row.top >= row.headerBottom - 1 && row.bottom <= row.viewportHeight + 1 && row.bottom > row.top;
 
-export function decide({ rule, expected, file, selectionCell }, view, prior) {
+export function decide({ rule, expected, file, selectionCell }, view, prior, evidenceDir) {
   assert(view && typeof view === 'object' && Object.keys(view).length > 0, 'missing observations');
-  if (rule === 'bytes' || rule === 'selection') {
+  if (['bytes', 'selection', 'button'].includes(rule)) {
     if (file) assert.equal(view.file, file, 'the planned raw evidence file is required');
     const actual = resolveByteRecord(view.actual);
     const reference = Buffer.from(expected);
-    if (rule === 'bytes') return actual.equals(reference);
+    if (rule === 'button') {
+      assert.equal(view.clickTrusted, true, 'trusted button click is missing');
+      assert.equal(view.clipboardSha256, sha256(actual), 'X11 clipboard digest differs from observed bytes');
+    }
+    if (rule !== 'selection') return actual.equals(reference);
     const execution = prior('environment.browser').identity;
     const page = prior(selectionCell.pageKey);
     const { headless, scripted, operation } = selectionCell;
@@ -103,7 +109,8 @@ export function decide({ rule, expected, file, selectionCell }, view, prior) {
     const environment = { ...execution, scripted, selection, operation };
     const expectedKeys = ['browser', 'product', 'binarySha256', 'os', 'arch', 'headless', 'protocol', 'scripted', 'operation'];
     if (operation === 'single-line-drag') {
-      Object.assign(environment, page.viewport, { display: execution.display });
+      const { startX, endX, y, targetBounds } = view.environment;
+      Object.assign(environment, page.viewport, { display: execution.display, startX, endX, y, targetBounds });
       expectedKeys.push('width', 'height', 'dpr', 'display');
     }
     for (const key of expectedKeys) assert.deepEqual(view.environment[key], environment[key],
@@ -156,8 +163,21 @@ export function decide({ rule, expected, file, selectionCell }, view, prior) {
     case 'focus-and-motion': return view.sizes.length >= 8 &&
       view.sizes.every(({ width, height }) => width >= 44 && height >= 44) &&
       view.geometry.visible && view.geometry.focus && view.geometry.reduced && view.geometry.outline && view.same;
-    case 'zoom': return view.nativeKeys === 5 && view.after.dpr === view.before.dpr * 2 &&
-      Math.abs(view.after.width * 2 - view.before.width) <= 2 && !view.after.overflow;
+    case 'zoom': {
+      if (view.screenshot?.name !== file) throw new Blocked('缺少对应实页的原生窗口 PNG');
+      const { name, ...record } = view.screenshot;
+      if (!isDeepStrictEqual(nativePng(join(evidenceDir, name)), record) ||
+        record.width < view.after.width * view.after.dpr - 2 || record.height < view.after.height * view.after.dpr - 2) {
+        throw new Blocked('原生窗口 PNG 与实测记录不符');
+      }
+      const browser = prior('environment.browser').identity;
+      if (view.after.url !== expected || view.after.hidden || !view.after.title ||
+        view.activeWindow?.pid !== browser.pid || !view.activeWindow.title.includes(view.after.title)) {
+        throw new Blocked('原生窗口与实际受验页面不符');
+      }
+      return view.nativeKeys === 5 && view.after.dpr === view.before.dpr * 2 &&
+        Math.abs(view.after.width * 2 - view.before.width) <= 2 && !view.after.overflow;
+    }
     default: throw Error('unknown check rule: ' + rule);
   }
 }

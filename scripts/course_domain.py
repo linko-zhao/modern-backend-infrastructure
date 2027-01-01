@@ -1164,14 +1164,14 @@ def _page_images(root, cell, labels):
                  "S7: wrong screenshot size")
 
 
-def _check_steps(rows, steps):
-    _require(len(rows) == len(steps), "S7: wrong step count")
-    for i, (action, count) in enumerate(steps):
-        text = rows[i]
-        _require(re.findall(r"\b[0-9]+/[0-9]+\b", text) == [f"{i+1}/{len(steps)}"]
-                 and action in text and re.findall(r"累计\s*([0-9]+)\s*次", text) == [str(count)]
-                 and re.findall(r"[0-9]+", text.split(action, 1)[-1]) == [str(count)],
-                 "S7: altered action or ambiguous count")
+def _check_steps(name, rows, steps):
+    _require(steps and len(rows) == len(steps), "S7: missing or wrong step count")
+    for i, (action, count) in enumerate(steps, 1):
+        fields = [part.strip() for part in rows[i-1].split("·")]
+        _require(fields[:4] == [name, f"步骤 {i}/{len(steps)}", action, f"累计 {count} 次"]
+                 and (len(fields) == 4 or (len(fields) == 5 and i == len(steps)
+                                          and not re.search(r"累计|[0-9]", fields[4]))),
+                 "S7: altered case, action or ambiguous count")
 
 
 def _page_cases(cell, cases):
@@ -1203,7 +1203,7 @@ def _page_cases(cell, cases):
             labels.append(f"case-{instance}-{i}")
             expected = _case_steps(cases.get(name))
             if expected:
-                _check_steps(row["steps"], expected)
+                _check_steps(name, row["steps"], expected)
     return labels
 
 
@@ -1315,6 +1315,11 @@ def _page_domain(packet, observed, evidence_dir, benches):
             if all(k in controls for k in ("case", "prediction", "trace")):
                 evidence[action].append((controls["case"]["value"], controls["prediction"]["value"],
                                          controls["trace"]["text"]))
+    switched_names = {key.removesuffix("-switch") for key in evidence if key.endswith("-switch")}
+    step_keys = {key for key in evidence if re.fullmatch(r".+-step[0-9]+", key)}
+    _require(switched_names == actual.keys() and step_keys ==
+             {f"{name}-step{i+1}" for name, row in actual.items() for i in range(len(row["counts"]))},
+             "S7: missing or extra observed case or step")
     for name, row in actual.items():
         texts = []
         for i in range(len(row["counts"])):
@@ -1322,9 +1327,10 @@ def _page_domain(packet, observed, evidence_dir, benches):
                       if current == name and p == row["prediction"]]
             _require(len(values) == 1 and values[0].strip(), "S7: missing scenario step")
             texts.extend(values)
-        expected = _case_steps(cases.get(name))
-        if expected:
-            _check_steps(texts, expected)
+        expected = _case_steps(cases.get(name, row["steps"]))
+        _require(expected and row["counts"] == [n for _, n in expected],
+                 "S7: missing or inconsistent scenario counts")
+        _check_steps(name, texts, expected)
         switched = evidence[name + "-switch"]
         reset = evidence[name + "-reset"]
         _require(texts and switched and reset and all(cur == name and not prediction and t == switched[0][2]

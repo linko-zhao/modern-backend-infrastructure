@@ -1,5 +1,7 @@
 # 从已存在的 Markdown 候选接续生产
 
+新课以 [V3 日常生产](README.md#日常生产)为准。旧 CLI 写操作须明确附加 `--legacy`，以下历史命令不适用新课。
+
 在 Codex 中给唯一主控以下指令，替换尖括号中的值。提供授权原件，明确课号、仓库、版本、预览目标、可写范围及有效期。无需转交席位报告或手工签字。
 
 > 请作为唯一主控，按本仓 docs/production/ 契约，在 <记录根> 恢复 <课号> 的隔离预览生产。依据本次授权和现有 Markdown，未有有效断点时用独立的 preflight、research、design、author 依次核证和冻结。按 controller.md 调用本仓 CLI，逐次创建空上下文子 Agent，自动完成双审、整改、构建、验证和交付。禁止发布或调度。缺证时保留原件并报告具体恢复条件。
@@ -125,11 +127,11 @@ python3 scripts/course.py resume --controller "$CTL" --root "$ROOT" --run "$RUN"
 
 ## m2.v1 · 获权 S1–5 派工
 
-仅供显式获权调用，既有 1.0.0 CLI、构建缺省、发布和调度不变。主控先核本次授权原件、时限、工具版本、真实源与门禁，按[记录接口](records.md#m2-04-离线记录接口)准备五区。嵌套根的父目录须在预检前获权准备好。传给脚本的 context、basis、research 为本次核实的领域事实、批准依据与原件证明，缺证不代填。入口为 scripts/course.py 的 Python 接口。
+仅供显式获权调用，发布和调度不变。主控先核本次授权原件、时限、工具版本、真实源与门禁，按[记录接口](records.md#m2-04-离线记录接口)准备五区。嵌套根的父目录须在预检前获权准备好。传给脚本的 context、basis、research 为本次核实的领域事实、批准依据与原件证明，缺证不代填。入口为 scripts/course.py 的 Python 接口。
 
 1. 主控使用 `with M2Content.start(auth, requested, context=context, controller=controller, basis=basis, research=research) as flow`。保管 flow.session.root.name 和 flow.context，重启时以原 ID、原课锁和当前核准证据调用 `M2Content.recover(auth, run_id, context=..., controller=..., basis=..., research=...)`。待对账或有在途任务时先核对实物，不能凭超时接管。
 2. 从 `flow.next_roles()` 取待派职责，按 `flow.dispatch(duty, agentId)` 预留新席，确认落盘再用全新空上下文直派。仅给本席 tasks/任务号/packet.json、该职责说明及获准输入。真实启动后按上文 receipt.json 留 tool、fork_turns、平台返回原件、UTC、任务与派工摘要。执行者只写自己的 result.json 及 packet 所列授权对象。退出失败、报告缺失、证据错版均不作通过。
-3. 用 `flow.receive(duty, agentId, launch)` 核实际派工回执与本席产物。主控仍须核实真实来源、空上下文和检查实质。S4 两席先分派再收件，审查污染时先停原席，`flow.reject(duty, agentId, reason)` 封存错件，换新席。P0 先隔离，未知原因派 diagnose 只读，硬伤按最早阶段重做。内容和页面预算默认各三轮，首派 repair 时落账，不因恢复重置。超限、输入无进展或未知写入先停。
+3. 用 `flow.receive(duty, agentId, launch)` 核实际派工回执与本席产物。主控仍须核实真实来源、空上下文和检查实质。S4 两席先分派再收件，审查污染时先停原席，`flow.reject(duty, agentId, reason)` 封存错件，换新席。P0 先隔离，未知原因派 diagnose 只读，硬伤按最早阶段重做。日常内容和页面预算各最多两轮，首派 repair 时落账，不因恢复重置。超限、输入无进展或未知写入先停。
 4. 同版双审及专业项齐全自动记录 Reviewed 和 Content Ready。内容目标另派 delivery 复算既有内容清单与目标身份，不向 out 写入，不记正式交付。页面目标只在原锁重核建页资格后交 flow.session 给 S6。未实现阶段不以派工成功代签。
 
 S4 收件细则优先于旧版仅凭问题清单判断的约定。每席须在 `m2_submit` 另交 `verdicts`，键与 `findings` 一样完整覆盖任务包检查和逐项复验，值只能为 PASS、FAIL 或 BLOCKED。每项均需独立证据。FAIL 必须关联 P0/P1 整改，BLOCKED 停止批准，不接受省略、默认通过或不适用。旧式报告不得沿用为新版结论，变更 contentReview 依据，重派两席。只变更研究批准依据时重走研究、设计、同稿冻结核对和盲审，不派可写整改，不扣次数。
@@ -145,7 +147,7 @@ S3 冻结异常由冻结席的 `m2_freeze` 封存原始错误。主控先查旧�
 
 ### m2.v1 候选 S6（M2-06，显式授权的隔离入口）
 
-现行 CLI 和缺省 legacy 不变。新稿缺省 legacy 时暂停，禁止强喂旧渲染器。限同一运行 S5 已批准，控制席经 M2Run.audit 同课重核建页资格后，按以下步骤使用 Python 接口。无授权或保护凭据退 S1，事实变化退 S2，改源或换件退 S3，漏审增强退 S4，配方、输出、调用中断或证据损坏退 S6。保留原始双流、退出码、现场及合格预览，查清未知副作用后重新派工，不覆盖旧调用目录。
+新稿缺省 Toolkit。显式 legacy 时暂停，禁止强喂旧渲染器。限同一运行 S5 已批准，控制席经 M2Run.audit 同课重核建页资格后，按以下步骤使用 Python 接口。无授权或保护凭据退 S1，事实变化退 S2，改源或换件退 S3，漏审增强退 S4，配方、输出、调用中断或证据损坏退 S6。保留原始双流、退出码、现场及合格预览，查清未知副作用后重新派工，不覆盖旧调用目录。
 
 1. 按 [M1 取证](toolkit/evidence.md) 备好外证、固定版本及只读实装。由于 04 要求课程主仓和 S3 副本保持原清单，先在授权临时根下准备独立 Git 转换副本 `adapter`，用只读导入方式从 S3 副本取齐固定三提交和 `refs/m2/<recordCommit>`，不共享对象目录，不修改工作稿。扫描开始后至复核结束全区禁写，临时根下另建互斥的 0700 `runs`、`failures` 分别设为 TOOLKIT_RUN_ROOT、TOOLKIT_FAILURE_ROOT。三个锁、作者规范、正式五件及安装证据按 C01，缺证拒绝。
 2. 控制席 `task = course.dispatch_build(session, duty, agentId)`。先 execute，再 verify，按上方身份规则各派新席。每席只取自己的任务及相应只读证据，核包内矩阵，以 `course_engine.build(session.root, session.run, task, execute=(duty == 'execute'))` 生成独立结果。执行席独占两个新调用，各按同一授权配方进行 check 和 build；复算席只读取档、保护、实物、原始流和七份 C06 记录，禁止再次转换。无增强只验 Plain，四组合仅在接入迁移或相关条件失效时执行。

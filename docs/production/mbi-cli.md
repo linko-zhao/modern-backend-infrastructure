@@ -1,4 +1,6 @@
-# MBI 隔离预览执行补充
+# MBI 历史隔离预览执行补充
+
+新课从 [V3 日常生产](README.md#日常生产)进入。下列旧写操作只供显式回退，调用 course.py 旧写命令时附加 `--legacy`。
 
 先按[主控交接](controller.md)导入 S1–S3，再由同一主控接续。检查依据见[领域规则](domain.md)，报告和摘要遵循[记录契约](records.md)。生产入口是 `scripts/course.py`。`scripts/course_domain.py` 只提供本仓适配与自检，不能批准或发布。
 

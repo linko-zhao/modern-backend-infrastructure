@@ -4,7 +4,13 @@
 
 执行[单课生产契约](README.md)时，把下列要求加入对应[角色任务](prompts.md)。本页规定本仓取证、适用门禁、现有工具和交付路径。阶段迁移、整改轮次与授权以契约为准，身份和报告按[记录契约](records.md)。命令从仓库根目录运行。每次执行保留环境与版本、实际参数、退出码、输出和证据摘要，任一必需命令失败即停。
 
-## S1 选课依据
+## 日常选课与工程边界
+
+按[日常生产](README.md#日常生产)与下方 V3 课程路由选择。Go 分布式交易以实际请求、数据库提交、outbox 和结算的分别证据为准，不能由超时断言未提交，也不能由 outbox 推断已结算。保留 S2 专业证据、S4 双审和适用的 T01–T14。旧 32 周选课、Source v1、模板命令、全量矩阵仅供历史核查与显式回退。
+
+隔离回归 01B 时，仅复制 candidates/MBI-01B 下除 lesson.html、reading.md 外的原件到仓外。适配器只允许运行与 Git 归档逐字节一致的 build.py 生成证据视图，原件包不含临时转换。新稿直接绑定工作台，不引入预处理脚本。
+
+## S1 历史选课依据
 
 `preflight` 只读核实授权所指主线、工作区、进度与候选，交出可选项、依赖和阻断事实。使用已经同步且能核证的最新 main，记录权威引用及完整提交 ID。本仓支持 64 位 Git 对象名。仅有本地 HEAD 不能证明主线最新。
 
@@ -83,7 +89,7 @@ git diff --check "${BASE:?}"
 
 S4 初审与每轮 S5 复审，`technical` 均须从冻结快照自行列出并逐个打开全部教学本地链接与锚点（含正文、独立讲义、答案和图解）、全部来源原件（含 `sources.json` 各条目）及所有声明附件（含目录外实验原件）。核对实际落点、版本、引用内容和适用范围。清单逐项记录引用位置、目标路径或 URL、锚点、版本或摘要、实际结果及证据位置，标明缺口。不得抽样、照抄作者自检或以文件存在代替打开核验。受盲审隔离的 `review.md` 由 S8 交付席独立检查。
 
-## S6 构建与静态检查
+## S6 历史模板构建与静态检查
 
 `build` 在获准的隔离检出中核对 Content Ready 对应的候选与实际构建输入。按[转换契约](../markdown-render-contract.md#构建与校验)使用 Node.js 22+、npm、Python 3.9+、Git、unzip、cmp 和 SHA-256 工具。先按依赖锁准备环境，离线构建时不下载资源。`OUT` 是本任务获准的全新仓外产物目录。保存脚本、模板、Adapter、依赖锁、固定 LDS v0.3.0 ZIP 与 vendor lock 的版本和摘要，另列实际读取的 `review.md` 及状态变更后的元数据。校验与构建均不得改候选。首课的锁定版本与验收入口见 [01A 冻结基线](../acceptance/01A/README.md)。
 
@@ -164,7 +170,7 @@ python3 -B scripts/test-release-index.py
 
 ## m2.v1
 
-**未来接入候选，未生效。** 上文 production 1.0.0 仍管当前生产，默认 legacy。以下只规定 MBI 如何向[公共流程](README.md#m2v1)提供事实、门禁和反例，沿用[身份与恢复](records.md#m2v1)和[公共判例](tests.md#m2v1)。文中 02–10 指 [MBI 各 M2 任务](https://github.com/linko-zhao/modern-backend-infrastructure/issues/58)。M2-R06 仅核对 [MAR 的共同索引所在单](https://github.com/linko-zhao/mini-agent-runtime/issues/77)，MBI 不引入旧 Profile 或额外审批。共同验收缺项仍挡住两仓后继。
+**V3 路由和接入记录。** 当前默认 Toolkit。以下只规定 MBI 如何向[公共流程](README.md#m2v1)提供事实、门禁和反例，沿用[身份与恢复](records.md#m2v1)和[公共判例](tests.md#m2v1)。文中 02–10 指 [MBI 各 M2 任务](https://github.com/linko-zhao/modern-backend-infrastructure/issues/58)。M2-R06 仅核对 [MAR 的共同索引所在单](https://github.com/linko-zhao/mini-agent-runtime/issues/77)，MBI 不引入旧 Profile 或额外审批。两仓按各自实际教学条件推进。
 
 ### 保护基线与拒收条件
 

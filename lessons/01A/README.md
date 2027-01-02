@@ -7,3 +7,5 @@
 冻结正文保留原路径，末尾三条 `../../labs/week-01/` 链接仅在[原文位置](../../content/01A/content.md)有效。阅读副本时请从这里查阅仓内原件：[API](../../labs/week-01/main.go)、[DDL](../../labs/week-01/schema.sql)、[RUN](../../labs/week-01/run.py)。工程版本为 `d96b8c8ee711`，完整提交和文件摘要见来源索引。
 
 内容 1.0.0，LDS 0.3.0，冻结未发布。[基线](../../docs/acceptance/01A/baseline.json)记录原件提交 `34ee260bf94d` 和构建提交 `80f12546cc0f`。生产元数据与复审记录留在原址。
+
+[三个引用文件的离线副本](_source/labs/week-01/)供对照。运行实验需使用上述版本的[完整工程](../../labs/week-01/)。

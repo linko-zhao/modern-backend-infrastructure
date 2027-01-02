@@ -96,7 +96,8 @@ class Dispatch(unittest.TestCase):
         run['selection']['authorizationDigest'] = io.digest(auth)
         del auth['builder']
         self.assertRaises(ValueError, inputs)
-        self.assertEqual(P.m2_auth(auth)['builder'], 'legacy')
+        self.assertEqual(P.m2_auth(auth)['builder'], 'toolkit')
+        self.assertEqual(P.m2_auth(dict(auth, builder='legacy'))['builder'], 'legacy')
         auth['builder'] = 'toolkit'
         out = Path(auth['roots']['temp']) / 'runs'
         self.assertRaises(ValueError, D.build_commands, E.REPO, lesson, out, s6=run)

@@ -6,11 +6,11 @@
 
 在本仓全新 Codex 会话使用这一句（可附课号、授权、目标或运行标识）：
 
-> 请担任课程生产主控，按 docs/production/ 里的 README.md、prompts.md、domain.md 和 records.md 自主执行或恢复当前授权范围内的一课，每项任务都新建独立子 Agent，完成审查、整改和交付，遇到阻断保留证据和恢复点。
+> 请担任主控，按 docs/production/README.md 和 prompts.md 使用 V3 与固定 Toolkit 生产或恢复授权的一课。核查先修、独立双审内容、实际验收离线页面和实验，交付 HTML 和完整原件包。不得公开发布或修改学习进度。
 
 主控先读[单课生产契约](docs/production/README.md)，再读[领域门禁](docs/production/domain.md)、[角色提示词](docs/production/prompts.md)、[记录契约](docs/production/records.md)及其两份 schema。先从磁盘核实授权、基线和断点，再按主控提示词派工。首次执行、恢复和获准的自动调用共用同一套规则。预授权内无需逐课人工确认，真实读者反馈可选，AI 不得代签。不能创建独立上下文时按契约阻断。
 
-默认目标为隔离预览。主控指令不授予写入、实机、推送、发布或调度权限。已有候选的编排见[主控执行手册](docs/production/controller.md)，独立派工依赖 Codex。规范维护或只读研究按授权范围执行，不自动启动一课。
+默认目标为 V3 个人学习交付（Toolkit 增强单文件及原件包），仅显式要求时交内容。下文旧课序、Source v1 和模板构建仅供历史回读和授权回退。主控指令不授予写入、实机、推送、发布或调度权限。已有候选的编排见[主控执行手册](docs/production/controller.md)，独立派工依赖 Codex。规范维护或只读研究按授权范围执行，不自动启动一课。
 
 ## 一、规范职责与仓库入口
 

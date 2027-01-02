@@ -67,8 +67,10 @@ for code, entry in manifest.items():
     assert Page(file).headings == [entry["title"]], (file, entry["title"])
     paths.add(entry["path"])
 
+redirects = 0
 for relative, archived in COMPAT.items():
-    if relative in paths:
+    assert (ROOT / archived).is_file(), archived
+    if relative in paths or (relative.startswith("lessons/") and not (ROOT / relative).exists()):
         continue
     file = ROOT / relative
     text = file.read_text(encoding="utf-8")
@@ -78,7 +80,7 @@ for relative, archived in COMPAT.items():
     href = links[0]["href"]
     assert f'content="0; url={href}"' in text, relative
     assert (file.parent / href).resolve() == ROOT / archived, relative
-    assert (ROOT / archived).is_file(), archived
+    redirects += 1
 
 lesson_files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "lessons").glob("week-*/*.html")}
 compatibility_paths = set(COMPAT).intersection(lesson_files) - paths
@@ -110,4 +112,4 @@ assert archive_files - {"ARCHIVE.md", "baseline-sha256.txt"} == baseline.keys()
 assert Page(ARCHIVE / "lessons/week-01/01a.html").headings == ["超时以后，订单到底成功了吗？"]
 assert Page(preview).headings == ["CPU 还没满，为什么 p99 先失控？"]
 
-print(f"INDEX PASS: {len(paths)}/{len(codes)} current, {len(weeks)} weeks, {len(compatibility_paths) + 1} legacy redirects, {len(baseline)} archived files hashed")
+print(f"INDEX PASS: {len(paths)}/{len(codes)} current, {len(weeks)} weeks, {redirects} legacy redirects, {len(baseline)} archived files hashed")

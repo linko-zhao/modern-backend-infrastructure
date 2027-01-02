@@ -85,15 +85,21 @@ try{
  fs.writeFileSync(input,JSON.stringify({...base,sections:base.sections.filter(s=>!s.roles.includes('review'))}));
  run('node',[build,'--source',input,'--output',path.join(work,'missing.html')],false);
  fs.writeFileSync(input,JSON.stringify(base));
- run('node',[build,'--source',input,'--output',path.join(root,'lessons/week-02/02a.html')],false);
- const redirect=path.join(root,'lessons/week-02/02b.html');
+ // The builder resolves formal paths relative to its own repository root.
+ const formalRoot=path.join(work,'formal-repo');
+ const week=path.join(formalRoot,'lessons/week-02');
+ fs.mkdirSync(week,{recursive:true});
+ for(const file of ['scripts/build-lesson.mjs','scripts/validate-lesson.py','templates/lesson','design.md','index.html']){
+  fs.cpSync(path.join(root,file),path.join(formalRoot,file),{recursive:true});
+ }
+ const formalBuild=path.join(formalRoot,'scripts/build-lesson.mjs');
+ run('node',[formalBuild,'--source',input,'--output',path.join(week,'02a.html')],false);
+ const redirect=path.join(week,'02b.html');
  fs.writeFileSync(redirect,'<!doctype html><html lang="zh-CN" data-legacy-archive="2026-12-14"><body>legacy placeholder</body></html>');
- try{
-  const formalBase=structuredClone(base);formalBase.meta={...formalBase.meta,id:'02B',type:'B',preview:false};
-  fs.writeFileSync(input,JSON.stringify(formalBase));
-  run('node',[build,'--source',input,'--output',redirect,'--formal']);
-  assert(fs.readFileSync(redirect,'utf8').includes('data-lesson-id="02B"'));
- }finally{if(fs.existsSync(redirect))fs.unlinkSync(redirect);}
+ const formalBase=structuredClone(base);formalBase.meta={...formalBase.meta,id:'02B',type:'B',preview:false};
+ fs.writeFileSync(input,JSON.stringify(formalBase));
+ run('node',[formalBuild,'--source',input,'--output',redirect,'--formal']);
+ assert(fs.readFileSync(redirect,'utf8').includes('data-lesson-id="02B"'));
  console.log('13 invalid HTML mutations + missing role + formal overwrite guard rejected; authorized legacy placeholder replacement PASS');
  // Explicit primary labels and contiguous child ownership, independent of headings.
  const prose=path.join(fixture,'mechanism.html'),originalProse=fs.readFileSync(prose,'utf8');

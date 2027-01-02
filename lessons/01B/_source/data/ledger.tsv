@@ -1,0 +1,6 @@
+request_id	order_id	sku	quantity	HEX(o.intent_hash)	event_id	aggregate_version	payload
+req-b880060efa44467d8641e2b14fd3e24a	1	sku-01	1	263AA6378D361FB267FF6C029128D655101766A6C5224FC44DAA470752952583	order-created-1	1	{"sku": "sku-01", "order_id": 1, "quantity": 1}
+req-e53223a566ea402a8ef14b1d083d51c2	4	sku-01	1	263AA6378D361FB267FF6C029128D655101766A6C5224FC44DAA470752952583	order-created-4	1	{"sku": "sku-01", "order_id": 4, "quantity": 1}
+req-1d8f2056831f49f3bf2015c45fdfb956	5	sku-01	1	263AA6378D361FB267FF6C029128D655101766A6C5224FC44DAA470752952583	order-created-5	1	{"sku": "sku-01", "order_id": 5, "quantity": 1}
+req-fb530f2b20c340b282e7228cfed3eefe	7	sku-01	1	263AA6378D361FB267FF6C029128D655101766A6C5224FC44DAA470752952583	order-created-7	1	{"sku": "sku-01", "order_id": 7, "quantity": 1}
+req-136343b57ef14647871d6db0639dc1f4	9	sku-01	1	263AA6378D361FB267FF6C029128D655101766A6C5224FC44DAA470752952583	order-created-9	1	{"sku": "sku-01", "order_id": 9, "quantity": 1}

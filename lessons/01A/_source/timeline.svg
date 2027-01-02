@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="640" viewBox="0 0 280 512" role="img" aria-labelledby="title desc" font-family="sans-serif" font-size="15" fill="#383838">
+  <title id="title">同一条 504 截止线，两种事务结局</title>
+  <desc id="desc">甲在提交前暂停，入口超时后显式回滚。乙在提交成功后才暂停，超时时两行已提交。两边均在首次尝试终态后独立查询。</desc>
+  <rect x="1" y="1" width="278" height="510" rx="12" fill="#FFFFFF" stroke="#D4D4D4"/>
+  <path d="M12 109V388M149 109V388" stroke="#536979" stroke-width="2" stroke-dasharray="4 5"/>
+  <g text-anchor="middle">
+    <text x="140" y="26">L1 假设 · 时间向下，不按比例</text>
+    <text x="140" y="53">Envoy 收齐请求，开始计时</text>
+    <text x="140" y="76">API → MySQL　写订单和待办</text>
+    <g fill="#EDF1F4">
+      <rect x="5" y="91" width="133" height="36" rx="6"/>
+      <rect x="142" y="91" width="133" height="36" rx="6"/>
+    </g>
+    <g font-weight="700" fill="#40586B">
+      <text x="71" y="114">甲 · 提交前等</text>
+      <text x="209" y="114">乙 · 提交后等</text>
+    </g>
+    <text x="76" y="153">两行已写入</text>
+    <text x="76" y="176">尚未提交</text>
+    <text x="213" y="153">API → 库 提交</text>
+    <text x="213" y="176">库 → API 成功</text>
+    <text x="76" y="207">API 等取消</text>
+    <text x="76" y="229">或定时器到期</text>
+    <text x="213" y="207">API 等取消</text>
+    <text x="213" y="229">或定时器到期</text>
+    <rect x="2" y="246" width="276" height="62" fill="#F4EEEC"/>
+    <path d="M2 246H278" stroke="#8B6159" stroke-width="2"/>
+    <g font-weight="700" fill="#75483E">
+      <text x="140" y="271">600 ms · Envoy 重置上游流</text>
+      <text x="140" y="294">两组客户端均收到 504</text>
+    </g>
+    <text x="76" y="334">取消唤醒 API</text>
+    <text x="213" y="334">取消唤醒 API</text>
+    <text x="76" y="360">API → 库 回滚</text>
+    <text x="76" y="383">库 → API 成功</text>
+    <text x="213" y="360">提交仍有效</text>
+    <text x="213" y="383">不写成功响应</text>
+    <text x="140" y="416">首次尝试终态后、重试前</text>
+    <text x="140" y="439">主库新会话查行数（订单 / 待办）</text>
+    <rect x="6" y="454" width="131" height="48" rx="6" fill="#F4F4F4"/>
+    <rect x="143" y="454" width="131" height="48" rx="6" fill="#EFF2EF"/>
+    <g font-weight="700" font-size="18">
+      <text x="71" y="484">甲　0 / 0</text>
+      <text x="209" y="484">乙　1 / 1</text>
+    </g>
+  </g>
+</svg>

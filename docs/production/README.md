@@ -7,7 +7,7 @@
 新课依次执行以下步骤。冲突时本节优先。历史控制器、迁移矩阵、全量兼容性回归及正式发布检查仅用于对应的历史恢复、工具升级或公开发行。不得据此重签旧结果。
 
 1. S1 按 [V3 周映射](../curriculum-v3/weekly-mapping.md)核实授权、真实先修、交接与工程材料，判断是否需要动态实验。S2 设计难点、观察对象、操作、预期结果、错误反馈与揭答。请求时序、重试、事务与故障诊断优先动态实验。纯理论课说明不采用的理由。
-2. S3 依[正式安装与作者规范](../../tools/learning-toolkit/README.md)冻结干净原件目录，含 content.md、render.json、引用的工程与数据、必要的工作台 JS/CSS、图解和使用说明。不要混入运行记录、旧 HTML 或凭据。S4 独立教学和技术双审，同版核对事实、证据边界、实验状态和预测答案。S5 主控确认材料齐全才批准。保留已有 M2Content 内容路径和显式 content 交付。
+2. S3 依[正式安装与作者规范](../../tools/learning-toolkit/README.md)在仓外隔离区编写、冻结并送审干净原件目录，含 content.md、按需使用的 render.json、引用的工程与数据、必要的工作台 JS/CSS、图解和使用说明。不要混入运行记录、旧 HTML 或凭据。S4 独立教学和技术双审，同版核对事实、证据边界、实验状态和预测答案。S5 主控确认材料齐全才批准。保留已有 M2Content 内容路径和显式 content 交付。
 3. S6 读已批准原件副本，运行下方命令。默认通过本仓适配器检查固定实装并生成 Toolkit Enhanced 单文件及原件包。参数或版本错误即停，不退回旧构建器。仅明确备课时加 `--target content`，只打包，S6 页面与 S7 未执行。
 4. S7 独立验收者将 lesson.html 单独移至空目录，断网 Chromium 约 1440 和 390 px 打开。核正文、目录与子节归属、独立讲义、遮答、键盘、静态退路和源码下载原字节。普通复制允许无语义影响的换行转换。按设计实际预测、逐证推演、切案和复位。折叠、静图、预览或纸卡不算动态实验。
 5. S8 独立回读并解包，比对原件及已验页面，交付 lesson.html 与 source.zip。Built 仅表示待验。个人交付不写公开目录、个人进度或 Published。P0/P1 阻断对应阶段，P2/P3 记录后置，内容与页面各最多整改两轮，仅复验受影响部分。
@@ -17,6 +17,14 @@ python3 scripts/course.py build-personal --source "$SOURCE" --output "$OUT" --to
 ```
 
 OUT 为仓外全新目录，INSTALL 为[固定锁](../../tools/learning-toolkit/toolkit.lock.json)对应的安装目录，省略 `--toolkit` 时使用仓内 tools/learning-toolkit。保留原命令 `status` 和 `report` 回读历史。只有授权回退才在旧写命令加 `--legacy` 并在隔离检出中恢复相应版本的全套输入、脚本及工具。不要混用旧锁和新工具。
+
+## 个人学习归档
+
+从 01C 起，主控在独立验收及交付审查通过后，将已验单文件 `lesson.html`、简明 `README.md` 和完整原件目录 `_source/` 保存到 `lessons/<lesson-id>/`（如 `lessons/01C/`）。直接使用正式课号，不加仓库前缀或周目录。用独立分支和候选 PR 表达候选状态，不再新建 `candidates/<课号>/`。同一 PR 在根 `index.html` 个人学习区添加指向 `lessons/<lesson-id>/lesson.html` 的相对链接。01A、01B 仍链接原路径。
+
+- 原件沿用 Toolkit 作者规范。正文放在 `_source/content.md`。在 `_source/` 下按需放置增强配置 `render.json`、图解 `images/`、源码及工程附件 `src/`、实验数据与记录 `data/`、动态实验 `workbench/lab.js` 与 `workbench/lab.css`。Markdown 和资源引用均按引用文件所在位置使用相对路径。
+- 单课 README 仅写课程名称、学习目标、阅读入口、原件说明及必要的实验运行说明。不建空目录或占位文件，不归档运行日志、缓存、测试截图、Agent 对话或临时构建文件。`source.zip` 供下载，默认不提交 Git。
+- 个人归档与仓外构建输出、公开发行目录 `lessons/week-NN/` 分开。保留历史发布记录，不更新 `published-lessons`、发布计数或个人学习进度。
 
 | 开工时依次读取 | 决定什么 |
 | --- | --- |

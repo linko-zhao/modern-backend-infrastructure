@@ -1,0 +1,46 @@
+{
+  "collapse": [
+    {
+      "section": [
+        "纸面线索与原件索引"
+      ],
+      "inToc": false
+    },
+    {
+      "section": [
+        "参考答案"
+      ],
+      "inToc": false
+    },
+    {
+      "section": [
+        "本课讲义"
+      ],
+      "inToc": false,
+      "shortcutLabel": "打开本课讲义"
+    }
+  ],
+  "preview": [
+    {
+      "resource": "src/envoy.yaml"
+    },
+    {
+      "resource": "src/lab-run.py"
+    },
+    {
+      "resource": "src/main.go"
+    },
+    {
+      "resource": "src/schema.sql"
+    }
+  ],
+  "workbench": [
+    {
+      "section": [
+        "三张遮答卡"
+      ],
+      "script": "work.js",
+      "style": "work.css"
+    }
+  ]
+}

@@ -278,10 +278,18 @@ try {
         await geometry(page);
       }
       await checkDetails(page);
-      const handout = page.locator('.lds-header-tools a:not(.lds-header-lab)').first();
-      if (await handout.count()) {
-        await handout.press('Enter');
-        await page.waitForFunction(() => document.activeElement.matches('[data-handout] > summary'));
+      for (const fold of await page.locator('details[data-handout]').all()) {
+        const id = await fold.locator(':scope > .lds-disclosure-content > h2[id]').getAttribute('id');
+        assert(id, 'missing handout heading id');
+        const href = `a[href=${JSON.stringify('#' + id)}]:visible`;
+        const header = page.locator(`.lds-header-tools ${href}`);
+        const entry = await header.count() ? header : page.locator(`main ${href}`);
+        assert.equal(await entry.count(), 1, `unique handout entry for ${id}`);
+        await entry.press('Enter');
+        await page.waitForFunction(target => {
+          const details = document.getElementById(target).closest('details[data-handout]');
+          return details.open && document.activeElement === details.querySelector(':scope > summary');
+        }, id);
       }
       const sub = page.locator('[data-mbi-toc-parent]').first();
       if (await sub.count()) {

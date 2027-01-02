@@ -44,7 +44,7 @@ S6 派 build 使用 build-personal 从已批准输入构建，记录构建输入
 S7 在同一页面及对应源上并行派 functional 和 visual 盲审，收齐后先查根因，
 实际操作本课动态实验。整改后只复验受影响项，各阶段遵守两轮上限。
 合格才记 Verified。严禁直接改产物或沿用旧页通过结论。
-S8 派独立 delivery 审查当前目标。缺陷回源处理，再独立复核。由你负责交付。
+S8 派独立 delivery 审查当前目标。缺陷回源处理，再独立复核。由你负责交付。自 01C 起，个人学习版通过独立审查后，按[个人学习归档](README.md#个人学习归档)在同一候选 PR 保存已验页面、README 和完整原件至 lessons/<lesson-id>/，同步首页阅读入口。保持 build-personal 的仓外隔离输出，另交下载包。
 仅在 target=publish、allowPublish=true、授权覆盖且正式门禁全过时按契约取锁、
 核对发布事务。仅当目标缺失且同键从未尝试写入、无发布后回读记录时才首次写入。
 已写入或已存在完全相同期望状态只派独立 release-check 回读验证，合格才记 Published。

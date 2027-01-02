@@ -2,7 +2,7 @@
 
 **客户端收到了 504，重试会不会再扣一次钱？** 这门课面向有生产经验的后端工程师。从一次超时追到实现分支、事务记录和故障现场，用能推翻自己判断的证据决定下一步。
 
-**现在可读** [01A 冻结预览](docs/acceptance/01A/README.md)。现行课程用 Go 订单系统研究基础设施，仍按 W01–W32 和每周 A/B/C 三课组织。正式目录仍为 [0/96](index.html)。[01B](https://github.com/linko-zhao/modern-backend-infrastructure/pull/25) 仅为固定候选，不能据此开始制作 01C。
+**现在可读** [个人学习课件（01A、01B）](index.html#personal-heading) · [01A 冻结预览](docs/acceptance/01A/README.md)。现行课程用 Go 订单系统研究基础设施，仍按 W01–W32 和每周 A/B/C 三课组织。正式目录仍为 [0/96](index.html)。[01B](https://github.com/linko-zhao/modern-backend-infrastructure/pull/25) 仅为固定候选，不能据此开始制作 01C。
 
 ## V3 自学路线（正式规格候选，尚未生效）
 

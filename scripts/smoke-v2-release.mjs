@@ -214,7 +214,7 @@ try{
   await page.setViewportSize({width:390,height:844});await overflow('390px disclosures');
   await page.locator('h1').scrollIntoViewIfNeeded();await shot('sample-mobile-heading');
   const archiveChecks=[
-    {legacy:Object.hasOwn(data.manifest,'01A')?null:path.join(root,'lessons/week-01/01a.html'),archived:archived01A,heading:'超时以后，订单到底成功了吗？'},
+    {archived:archived01A,heading:'超时以后，订单到底成功了吗？'},
     {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,heading:'CPU 还没满，为什么 p99 先失控？'},
     {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,fragment:'#redis',heading:'CPU 还没满，为什么 p99 先失控？'},
     {legacy:path.join(root,'samples/v2/week-02/02a.html'),archived:sample,fragment:'#experiment',heading:'CPU 还没满，为什么 p99 先失控？'}
